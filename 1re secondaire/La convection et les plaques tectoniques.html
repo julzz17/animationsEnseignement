@@ -279,7 +279,18 @@ function drawBal(){
  g.fillStyle=ink;g.beginPath();g.arc(150,38,5,0,7);g.fill();
 }
 
+function chamber(x,y,rx,ry,fill,hot,tx,ty,flow){
+ Wt();const pulse=.5+.5*Math.sin(simT*3);
+ ctx.strokeStyle=flow>0?`rgba(255,${150+80*flow|0},60,1)`:hot?'rgba(200,70,25,.9)':'rgba(110,70,60,.8)';ctx.lineWidth=flow>0?6:4;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(x,y-ry+2);ctx.quadraticCurveTo(x+(tx-x)*.3,(y+ty)/2,tx,ty+3);ctx.stroke();
+ if(hot){const g=ctx.createRadialGradient(x,y,0,x,y,rx*1.8);g.addColorStop(0,`rgba(255,140,40,${.35+.15*pulse})`);g.addColorStop(1,'rgba(255,120,30,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,rx*1.8,ry*2.2,0,0,7);ctx.fill()}
+ ctx.save();ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fillStyle=hot?'#5a1a0c':'#4a3530';ctx.fill();ctx.clip();
+ const top=y+ry-2*ry*cl(fill,0,1);const g2=ctx.createLinearGradient(0,top,0,y+ry);g2.addColorStop(0,hot?'#ffd25a':'#8a5a48');g2.addColorStop(1,hot?'#e2561a':'#6a4438');ctx.fillStyle=g2;ctx.fillRect(x-rx,top,2*rx,y+ry-top);
+ if(hot){ctx.fillStyle='rgba(255,240,180,.8)';for(let k=0;k<4;k++){const bx=x-rx*.6+k*rx*.4,by=y+ry-((simT*12+k*7)%(2*ry*cl(fill,.2,1)));ctx.beginPath();ctx.arc(bx,by,1.6,0,7);ctx.fill()}}
+ ctx.restore();ctx.strokeStyle=hot?'#ffb347':'#8a6a5e';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.stroke();
+}
 /* ================= Vue 2 : collision ================= */
+const CHY=176,CHR=13,DCY=207;
 const SEA=140,LAND=104,OFL=178,OTH=34,MT=212,CBOT=228,XC=600,VX=XC+165;
 const SLAB=[],SLX=[];{let x=XC,y=OFL,th=0;for(let u=0;u<=700;u+=2){SLAB.push([x,y,th]);th=Math.min(u/150,1)*.62;x+=2*Math.cos(th);y+=2*Math.sin(th)}let i=0;for(let X=0;X<=500;X++){while(i<SLAB.length-1&&SLAB[i][0]<XC+X)i++;SLX.push(SLAB[i][1])}}
 const pathPt=s=>{if(s<=XC)return[s,OFL,0];const u=(s-XC)/2,i=Math.min(u|0,SLAB.length-2),f=u-i,a=SLAB[i],b=SLAB[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]]};
@@ -287,7 +298,7 @@ const slabTop=x=>x<=XC?OFL:SLX[Math.min(500,Math.round(x-XC))];
 const CO={};
 const TREES=Array.from({length:40},(_,i)=>({m:-900+i*31+rnd()*14,k:rnd()}));
 function initColl(){CO.f=Fluid({y0:MT,y1:515,N:520,cells:[[0,XC,1],[XC,1000,-1]],amp:5000,rmin:17,rmax:27});resetColl()}
-function resetColl(){Object.assign(CO,{d:0,My:0,coll:false,cf:1,tc:0,hA:6,hH:0,blobs:[],next:1.2,erupt:0,lava:[],qT:2.5,quake:0})}
+function resetColl(){Object.assign(CO,{d:0,My:0,coll:false,cf:1,tc:0,hA:6,hH:0,blobs:[],next:1.2,erupt:0,lava:[],qT:2.5,quake:0,fill:.35})}
 const xF=()=>260+CO.d;
 function topL(x){return LAND+CO.cf*(OFL-LAND)*sm((x-(xF()-50))/50)-CO.hH*Math.exp(-(((x-XC)/85)**2))}
 function topR(x){let y=LAND+CO.cf*(OFL-LAND)*(1-sm((x-(XC-10))/62));
@@ -303,8 +314,9 @@ function stepColl(dt){
  CO.qT-=dt*k*(CO.coll?.6:1);if(CO.qT<=0&&heat>.03){CO.qT=3.5+rnd()*2.5;CO.quake=1;shake=6}
  CO.quake=Math.max(0,CO.quake-dt*1.2);
  const cy=topR(VX);
- for(const b of CO.blobs){b.y-=42*dt;b.x+=(VX-b.x)*Math.min(1,dt*.9);if(b.y<=cy+6)b.done=true}
- if(CO.blobs.some(b=>b.done)){CO.erupt=1.8}
+ for(const b of CO.blobs){b.y-=42*dt;b.x+=(VX-b.x)*Math.min(1,dt*.9);if(b.y<=CHY+CHR*.4)b.done=true}
+ for(const b of CO.blobs)if(b.done)CO.fill+=.4;
+ if(CO.fill>=1){CO.fill=.3;if(!CO.coll)CO.erupt=1.8}
  CO.blobs=CO.blobs.filter(b=>!b.done);
  if(CO.erupt>0){CO.erupt-=dt;for(let i=0;i<3;i++)CO.lava.push({x:VX+(rnd()-.5)*6,y:cy,vx:(rnd()-.5)*90,vy:-90-rnd()*110,l:1,sm:rnd()<.35})}
  for(const l of CO.lava){l.x+=l.vx*dt;l.y+=l.vy*dt;if(l.sm){l.vy=-30;l.l-=dt*.45}else{l.vy+=260*dt;l.l-=dt*.9}}
@@ -330,8 +342,7 @@ function drawColl(){
   ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(b[0]+nb[0]*OTH,b[1]+nb[1]*OTH);ctx.lineTo(a[0]+na[0]*OTH,a[1]+na[1]*OTH);ctx.fill()}
  ctx.globalAlpha=1;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=2;
  for(let m=-2000;m<1000;m+=36){const s=m+CO.d;if(s<s0+4||s>XC+300)continue;const[x,y,th]=pathPt(s);ctx.beginPath();ctx.moveTo(x,y+3);ctx.lineTo(x-Math.sin(th)*(OTH-3),y+Math.cos(th)*(OTH-3));ctx.stroke()}
- // magma qui monte vers le volcan
- for(const b of CO.blobs){const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r*2);g.addColorStop(0,'rgba(255,230,120,1)');g.addColorStop(.5,'rgba(255,120,30,.9)');g.addColorStop(1,'rgba(255,80,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r*2,0,7);ctx.fill()}
+
  // continent de gauche
  const xf=xF()+(CO.coll?4:0),PL=[];for(let x=-6;x<=xf;x+=4)PL.push([x,topL(x)]);PL.push([xf,topL(xf)]);
  ctx.fillStyle=landFill();ctx.beginPath();ctx.moveTo(-6,CBOT+40);PL.forEach(p=>ctx.lineTo(...p));ctx.lineTo(xf,OFL+OTH);
@@ -346,6 +357,10 @@ function drawColl(){
  for(const x of[880,915,950,975])tree(x,topR(x)+1,x%2);
  // maison
  {const x=840,y=topR(x);ctx.fillStyle='#f3e3c8';ctx.fillRect(x-9,y-12,18,12);ctx.fillStyle='#b5482a';ctx.beginPath();ctx.moveTo(x-12,y-11);ctx.lineTo(x,y-21);ctx.lineTo(x+12,y-11);ctx.fill()}
+ // magma qui monte vers le volcan
+ for(const b of CO.blobs){const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r*2);g.addColorStop(0,'rgba(255,230,120,1)');g.addColorStop(.5,'rgba(255,120,30,.9)');g.addColorStop(1,'rgba(255,80,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r*2,0,7);ctx.fill()}
+ // chambre magmatique
+ if(CO.hA>12)chamber(VX,CHY,32,CHR,CO.fill,!CO.coll||CO.cf>.5,VX,topR(VX),CO.erupt>0?Math.min(1,CO.erupt):0);
  // cratère, lave et fumée
  const cy=topR(VX);
  if(CO.hA>12&&!CO.coll){ctx.fillStyle=CO.erupt>0?'#ff7a1a':'#7a3a20';ctx.beginPath();ctx.ellipse(VX,cy+1,5,2,0,0,7);ctx.fill()}
@@ -361,6 +376,7 @@ function drawColl(){
   if(!CO.coll&&XC-xf>130)pill('Plaque océanique',(xf+XC)/2*sc,(OFL+17)*sc,'rgba(255,255,255,.88)');
   pill(CO.coll?'Deux continents se poussent':'Plaque continentale',(CO.coll?600:860)*sc,(CBOT-26)*sc+(CO.coll?CO.hH*0*sc:0),'rgba(255,255,255,.88)');
   if(!CO.coll&&CO.d>40)pill('La plaque océanique, plus lourde, s’enfonce',(XC+175)*sc,345*sc,'rgba(40,12,6,.85)','#fff');
+  if(CO.hA>14)pill(CO.coll?'Chambre magmatique refroidie':'Chambre magmatique',(VX+36)*sc+(CO.coll?100:80),(CHY-CHR-12)*sc,'rgba(40,12,6,.85)','#ffd25a');
   if(CO.hA>14&&!CO.coll)pill('Volcan',(VX+48)*sc,(cy+2)*sc,'rgba(255,255,255,.9)','#a83a0c');
   if(CO.coll&&CO.hH>30)pill('Hautes montagnes',(XC+175)*sc,(LAND-40)*sc,'rgba(255,255,255,.9)','#2a1a12');
   if(CO.quake>.15)pill('Séisme!',(CO.coll?XC:XC+70)*sc,(CO.coll?262:250)*sc,'#c0201a','#fff',15);
@@ -380,7 +396,7 @@ function drawColl(){
 /* ================= Vue 3 : éloignement ================= */
 const DV={};
 function initDiv(){DV.f=Fluid({y0:MT,y1:515,N:520,cells:[[0,500,-1],[500,1000,1]],amp:5000,rmin:17,rmax:27});resetDiv()}
-function resetDiv(){Object.assign(DV,{W:0,blobs:[],next:.6,lava:[],bub:[],erupt:0})}
+function resetDiv(){Object.assign(DV,{W:0,blobs:[],next:.6,lava:[],bub:[],erupt:0,fill:.3})}
 const dfac=()=>Math.min(1,DV.W/70);
 function topDL(x){const xl=500-DV.W/2;return LAND+dfac()*(OFL-LAND)*sm((x-(xl-50))/50)}
 function topDR(x){const xr=500+DV.W/2;return LAND+dfac()*(OFL-LAND)*(1-sm((x-xr)/50))}
@@ -390,8 +406,10 @@ function stepDiv(dt){
  if(DV.W<760)DV.W=Math.min(760,DV.W+v*dt);
  DV.next-=dt*heat/.7;if(DV.next<=0&&heat>.03&&DV.W<760){DV.next=1.1+rnd()*.8;DV.blobs.push({x:500+(rnd()-.5)*20,y:500,r:6+rnd()*4})}
  const ty=topMid(500);
- for(const b of DV.blobs){b.y-=55*dt;b.x+=(500-b.x)*dt;if(b.y<=ty+4)b.done=true}
- for(const b of DV.blobs)if(b.done){if(ty<SEA){DV.erupt=1.2}else for(let i=0;i<7;i++)DV.bub.push({x:500+(rnd()-.5)*16,y:ty-2,r:2+rnd()*3,v:30+rnd()*30})}
+ for(const b of DV.blobs){b.y-=55*dt;b.x+=(500-b.x)*dt;if(b.y<=DCY+8)b.done=true}
+ for(const b of DV.blobs)if(b.done)DV.fill+=.45;
+ if(DV.fill>=1){DV.fill=.3;DV.cond=1;if(ty<SEA){DV.erupt=1.2}else for(let i=0;i<9;i++)DV.bub.push({x:500+(rnd()-.5)*16,y:ty-2,r:2+rnd()*3,v:30+rnd()*30})}
+ DV.cond=Math.max(0,(DV.cond||0)-dt);
  DV.blobs=DV.blobs.filter(b=>!b.done);
  if(DV.erupt>0){DV.erupt-=dt;for(let i=0;i<2;i++)DV.lava.push({x:500+(rnd()-.5)*8,y:ty,vx:(rnd()-.5)*70,vy:-70-rnd()*80,l:1})}
  for(const l of DV.lava){l.x+=l.vx*dt;l.y+=l.vy*dt;l.vy+=240*dt;l.l-=dt*1.1}
@@ -419,6 +437,7 @@ function drawDiv(){
  for(let i=0;i<14;i++){const x0=40+i*33;const xL=x0-DV.W/2,xR=1000-x0+DV.W/2;if(xL<xl-60&&xL>4)tree(xL,topDL(xL)+1,i%2);if(xR>xr+60&&xR<996)tree(xR,topDR(xR)+1,(i+1)%2)}
  // fissures au début
  if(DV.W<60&&DV.W>2){ctx.strokeStyle='rgba(40,15,5,.8)';ctx.lineWidth=2;for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(500+s*DV.W/2,topMid(500));ctx.lineTo(500+s*(DV.W/2+6),topMid(500)+14);ctx.lineTo(500+s*(DV.W/2+2),topMid(500)+30);ctx.stroke()}}
+ if(DV.W>2)chamber(500,DCY,Math.min(42,12+DV.W*.4),13,DV.fill,true,500,topMid(500),DV.cond||0);
  for(const l of DV.lava){ctx.fillStyle=`rgba(255,${120+l.l*100|0},40,${l.l})`;ctx.beginPath();ctx.arc(l.x,l.y,3,0,7);ctx.fill()}
  ctx.fillStyle='rgba(220,240,255,.75)';for(const b of DV.bub){ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill()}
  coreBand(515);
@@ -430,7 +449,8 @@ function drawDiv(){
   pill(fmt(Math.round((b2-b1)*6.5/10)*10)+' km',500*sc,yy*sc,'rgba(255,255,255,.95)','#2a1a12')}
  if(big()){
   if(DV.W>160){pill('Nouvelle croûte',(500-DV.W/4)*sc,(OFL+18)*sc,'rgba(255,255,255,.88)');pill('Dorsale',500*sc,(OFL-26)*sc,'rgba(255,255,255,.88)','#a83a0c')}
-  else if(DV.W>6&&DV.W<=160)pill(DV.W<45?'Le sol se fend : une vallée (rift)':'La mer envahit la vallée',500*sc,(MT+22)*sc,'rgba(255,255,255,.9)','#a83a0c');
+  else if(DV.W>6&&DV.W<=160)pill(DV.W<45?'Le sol se fend : une vallée (rift)':'La mer envahit la vallée',500*sc,(MT+48)*sc,'rgba(255,255,255,.9)','#a83a0c');
+  if(DV.W>20)pill('Chambre magmatique',(500+Math.min(42,12+DV.W*.4)+6)*sc+72,(DCY+4)*sc,'rgba(40,12,6,.85)','#ffd25a');
   if(heat>.03)pill('Le magma monte et pousse les plaques de chaque côté',500*sc,330*sc,'rgba(40,12,6,.85)','#fff');
   pill('Plaque',120*sc,(CBOT-28)*sc,'rgba(255,255,255,.88)');pill('Plaque',880*sc,(CBOT-28)*sc,'rgba(255,255,255,.88)');
   pill('Manteau : magma',130*sc,490*sc,'rgba(40,12,6,.8)','#fff');
@@ -508,8 +528,8 @@ function drawFrot(){
 /* ================= Textes ================= */
 const TXT={
  conv:{t:'Pourquoi le magma bouge-t-il?',s:['Le noyau chauffe le magma. Les particules chaudes s’agitent et s’éloignent les unes des autres.','Dans une même boîte, il y a donc moins de particules chaudes : ce magma est plus léger. Il monte, comme une bulle.','En haut, il refroidit : ses particules se rapprochent. Plus lourd, il redescend.','Cette boucle est un <b>courant de convection</b>. Elle entraîne les plaques de la croûte.'],ex:'',cap:'Clique sur une particule pour la suivre. Les boîtes A et B ont la même grosseur. Compte les particules : la boîte la plus chaude en contient moins, donc elle est plus légère. Modèle simplifié : le magma du manteau est en réalité une roche très chaude et pâteuse qui bouge très lentement.'},
- coll:{t:'Collision : les plaques se rapprochent',s:['Sous la zone de rencontre, deux courants de convection redescendent.','Ils entraînent les deux plaques l’une vers l’autre.','La plaque océanique, plus lourde, glisse sous le continent : il y a des séismes et des volcans.','Quand les deux continents se rencontrent, la croûte se plisse et forme de très hautes montagnes.'],ex:'<b>Exemples :</b> les Andes (volcans), l’Himalaya (deux continents qui se poussent).',cap:'Coupe de la Terre. Les plaques avancent de 2 à 10 cm par année, à peu près la vitesse à laquelle tes ongles poussent! Ici, des millions d’années passent en quelques secondes. Les dimensions ne sont pas à l’échelle.'},
- div:{t:'Éloignement : les plaques s’écartent',s:['Sous la zone, un courant de convection monte, puis se sépare vers la gauche et vers la droite.','Il entraîne les deux plaques dans des directions opposées : le sol se fend.','Le magma remonte dans la fente, refroidit et forme une nouvelle croûte (une dorsale).','La mer envahit la vallée : un océan naît et s’élargit.'],ex:'<b>Exemples :</b> la dorsale au milieu de l’océan Atlantique (Islande), le rift de l’Afrique de l’Est.',cap:'Coupe de la Terre. Les bandes de nouvelle croûte sont plus chaudes (orange) près de la dorsale, puis refroidissent en s’éloignant. Des millions d’années passent en quelques secondes. Les dimensions ne sont pas à l’échelle.'},
+ coll:{t:'Collision : les plaques se rapprochent',s:['Sous la zone de rencontre, deux courants de convection redescendent.','Ils entraînent les deux plaques l’une vers l’autre.','La plaque océanique, plus lourde, glisse sous le continent : séismes! Le magma formé remplit une chambre magmatique, puis sort par le volcan.','Quand les deux continents se rencontrent, la croûte se plisse et forme de très hautes montagnes.'],ex:'<b>Exemples :</b> les Andes (volcans), l’Himalaya (deux continents qui se poussent).',cap:'Coupe de la Terre. Les plaques avancent de 2 à 10 cm par année, à peu près la vitesse à laquelle tes ongles poussent! Ici, des millions d’années passent en quelques secondes. Les dimensions ne sont pas à l’échelle.'},
+ div:{t:'Éloignement : les plaques s’écartent',s:['Sous la zone, un courant de convection monte, puis se sépare vers la gauche et vers la droite.','Il entraîne les deux plaques dans des directions opposées : le sol se fend.','Le magma remplit une chambre magmatique, sort par la fente, refroidit et forme une nouvelle croûte (une dorsale).','La mer envahit la vallée : un océan naît et s’élargit.'],ex:'<b>Exemples :</b> la dorsale au milieu de l’océan Atlantique (Islande), le rift de l’Afrique de l’Est.',cap:'Coupe de la Terre. Les bandes de nouvelle croûte sont plus chaudes (orange) près de la dorsale, puis refroidissent en s’éloignant. Des millions d’années passent en quelques secondes. Les dimensions ne sont pas à l’échelle.'},
  frot:{t:'Frottement : les plaques glissent côte à côte',s:['Deux courants de convection entraînent les plaques dans des directions opposées, côte à côte.','Les bords des plaques frottent et restent coincés : le sol se déforme et la tension monte.','D’un coup, ça lâche : les plaques glissent brusquement. C’est un séisme!'],ex:'<b>Exemple :</b> la faille de San Andreas, en Californie.',cap:'Vue du dessus. Observe la route et la clôture près de la faille : elles se courbent, puis se cassent à chaque séisme. Ici, des centaines d’années passent en quelques secondes.'}
 };
 function measHTML(){
