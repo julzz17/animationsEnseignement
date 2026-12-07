@@ -30,7 +30,7 @@ background:radial-gradient(40vw 40vw at 8% 12%,light-dark(#9fd3ff,#1d3f6e) 0,tra
 .raised,.pill.raised{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:0 10px 30px var(--shadow),inset 0 1px 0 var(--edge),inset 0 -1px 0 light-dark(rgba(255,255,255,.25),rgba(255,255,255,.04))}
 .inset{background:var(--well);border:1px solid light-dark(rgba(255,255,255,.5),rgba(255,255,255,.06));box-shadow:inset 0 1px 3px light-dark(rgba(20,30,60,.12),rgba(0,0,0,.4))}
 .app{max-width:1680px;margin:0 auto;padding:14px clamp(12px,1.6vw,24px);display:grid;gap:14px;grid-template-columns:minmax(270px,300px) minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:auto minmax(0,1fr) auto}
-.top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;row-gap:8px;gap:10px 14px;align-items:center}
 h1{font-size:26px;line-height:1.1;margin:0 auto 0 4px;font-weight:800}
 h2{font-size:17px;margin:0;font-weight:700}
 .back{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px 0 10px;border-radius:99px;font-weight:700;font-size:14px;color:var(--vio);text-decoration:none}
@@ -71,8 +71,8 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 .timebar button[aria-pressed=true]{color:#fff;background:var(--vio);border-color:transparent}
 #pause{min-width:7.5em}
 .body{display:flex;flex-direction:column}
-.svgbox{flex:1;min-height:230px;position:relative}
-.svgbox>svg{position:absolute;inset:0;width:100%;height:100%}
+.svgbox{flex:1;min-height:260px;position:relative}
+.svgbox>svg{position:absolute;inset:0 0 54px 0;width:100%;height:calc(100% - 54px)}
 .body text{font:600 12px Figtree,sans-serif;fill:var(--mut)}
 .org{transition:filter .4s,opacity .4s;opacity:.6}
 .org.on{opacity:1;filter:drop-shadow(0 0 6px var(--vio2)) drop-shadow(0 0 2px var(--vio2))}
@@ -84,7 +84,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 .talk{display:contents}
 .bubble{position:relative;margin:0 auto 6px;padding:8px 16px;border-radius:20px;font-weight:700;font-size:16px;text-align:center;max-width:100%;min-height:42px;display:grid;place-items:center}
 .bubble.alert{color:var(--warn)}
-.give{position:absolute;left:0;right:0;bottom:4px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:none}.give button{pointer-events:auto}
+.give{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-wrap:wrap-reverse;gap:6px;justify-content:center;pointer-events:none}.give button{pointer-events:auto}
 .give button{min-height:40px;padding:6px 14px;border-radius:99px;font-weight:700;font-size:13.5px;color:var(--blue);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .give button[hidden]{display:none!important}
 #breath.fast{color:var(--vio)}
@@ -136,9 +136,10 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
  .col,.grow{min-height:0}.grow{flex:1;display:flex;flex-direction:column}
  .grow>.log,.grow>.effs{flex:1;min-height:0;overflow:auto;align-content:start;padding:2px}
  .colA .panel:first-child{flex:none}
- .colB>.panel:last-child{flex:none;max-height:42%;overflow:auto}
+ .colB>.panel:last-child{flex:none;max-height:32%;overflow:auto}
 }
 @media(min-width:1100px) and (max-height:800px){.foot{display:none}.app{grid-template-rows:auto minmax(0,1fr)}}
+@media(min-width:1100px) and (max-width:1420px){h1{font-size:21px}.top{column-gap:8px}.top .pill{padding:8px 12px;font-size:13px}.timebar button{padding:0 11px;font-size:13px}.back{padding:0 11px 0 8px;font-size:13px}}
 @media(max-width:1099px){.app{grid-template-columns:minmax(250px,300px) minmax(0,1fr)}.colC{grid-column:1/-1}.log{max-height:260px}.svgbox{min-height:440px}}
 @media(max-width:700px){.app{grid-template-columns:1fr}.top{order:-2}.colB{order:-1}.gauges{grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:22px;width:100%}.svgbox{min-height:380px}}
 #fig{transform-origin:170px 250px;transform-box:view-box;transition:transform .9s ease-in,filter 1s,opacity 1s}
@@ -197,8 +198,9 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
   <section class="panel raised body grow" aria-labelledby="hBody">
     <div class="bhead"><h2 id="hBody">Le corps</h2><span class="mini inset" id="ambT">Extérieur : 22 °C</span><span class="mini inset" id="breath">Respiration : 12 /min</span></div>
     <div class="bubble raised" id="say" aria-live="polite">« Je me sens bien. »</div>
-    <div class="svgbox"><div class="death raised" id="death" hidden><b id="deathT">Décès</b><p id="deathM"></p><button id="again">Recommencer</button></div><div class="give"><button id="giveW" class="primary"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2.5s6.5 7.4 6.5 11.7a6.5 6.5 0 0 1-13 0C5.5 9.9 12 2.5 12 2.5z"/></svg>Lui donner de l'eau</button><button id="giveR" hidden>Lui donner une boisson réhydratante</button><button id="coatOn" hidden>Lui donner un manteau</button><button id="coatOff" hidden>Lui enlever le manteau</button><button id="slow" hidden>Le faire ralentir</button><button id="calm" hidden>L'aider à respirer calmement</button><button id="iv" hidden>Appeler les secours (soluté)</button><button id="wc" hidden>L'envoyer aux toilettes</button></div><svg viewBox="0 10 340 425" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Silhouette du corps humain : les organes qui agissent s'allument">
+    <div class="svgbox"><div class="give"><button id="giveW" class="primary"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2.5s6.5 7.4 6.5 11.7a6.5 6.5 0 0 1-13 0C5.5 9.9 12 2.5 12 2.5z"/></svg>Lui donner de l'eau</button><button id="giveR" hidden>Lui donner une boisson réhydratante</button><button id="coatOn" hidden>Lui donner un manteau</button><button id="coatOff" hidden>Lui enlever le manteau</button><button id="slow" hidden>Le faire ralentir</button><button id="calm" hidden>L'aider à respirer calmement</button><button id="iv" hidden>Appeler les secours (soluté)</button><button id="wc" hidden>L'envoyer aux toilettes</button></div><div class="death raised" id="death" hidden><b id="deathT">Décès</b><p id="deathM"></p><button id="again">Recommencer</button></div><svg viewBox="0 10 340 437" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Silhouette du corps humain : les organes qui agissent s'allument">
       
+      <ellipse id="puddle" cx="170" cy="428" rx="0" ry="0" fill="#f3e07a" stroke="#c9a640" stroke-width="2" opacity=".9" style="transition:rx 1.5s ease-out,ry 1.5s ease-out,opacity 1s"/>
       <g id="fig">
         <g id="skin" fill="var(--skin)" stroke="#d9a58c" stroke-width="4" style="transition:stroke .5s">
           <rect x="84" y="112" width="26" height="170" rx="13" transform="rotate(6 97 112)"/>
@@ -209,6 +211,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
           <rect x="108" y="100" width="124" height="196" rx="48"/>
           <circle cx="170" cy="56" r="36"/>
         </g>
+        <g id="blush" opacity="0" style="transition:opacity .5s" fill="#ff6b81"><ellipse cx="150" cy="68" rx="7" ry="4"/><ellipse cx="190" cy="68" rx="7" ry="4"/></g>
         <g id="sweat" fill="#3fa0e0" opacity="0" style="transition:opacity .5s">
           <path d="M136 30c0 0 5 6 5 9a5 5 0 0 1-10 0c0-3 5-9 5-9z"/><path d="M206 38c0 0 5 6 5 9a5 5 0 0 1-10 0c0-3 5-9 5-9z"/>
           <path d="M96 190c0 0 5 6 5 9a5 5 0 0 1-10 0c0-3 5-9 5-9z"/><path d="M248 200c0 0 5 6 5 9a5 5 0 0 1-10 0c0-3 5-9 5-9z"/>
@@ -300,7 +303,7 @@ function step(s,dt,ev){
   // eau et minéraux
   s.W+=((s.uncon?0:.06)-s.urine-.24*s.sw)*dt+aW-lW;
   s.S+=((s.uncon?0:.05)-saltOut-.04*s.sw)*dt+aS-lS;
-  s.blad=Math.min(1.15,s.blad+s.urine*dt/5);
+  s.blad=Math.min(1.35,s.blad+s.urine*dt/5);
   s.W=clamp(s.W,75,125);s.S=clamp(s.S,75,125);
   // respiration (tronc cérébral)
   const tV=R?clamp(1+.5*(s.P-40),.3,5):1;
@@ -454,6 +457,7 @@ function tick(dtMin){
  const n=Math.max(1,Math.round(dtMin/.1));
  for(let i=0;i<n;i++)step(s,dtMin/n,k=>addLog(k==='mange'?"L'individu, assoiffé, boit et mange : de l'eau et des minéraux sont absorbés.":"L'individu, assoiffé, boit de l'eau.",1));
  const v=vals(); hist.push(v); vitals(v);
+ if(s.blad>=1.3){s.blad=0;oops=s.t+8;$('puddle').setAttribute('fill',urineCol(Math.max(.45,Math.min(1,(.075-s.urine)/.06+.25))));addLog("Oups ! Il n'a pas pu se retenir et a uriné sur lui… La vessie a une capacité limitée (environ 500 mL) : il faut la vider régulièrement.",0)}
  if(s.coat&&s.T>37.5&&!vit.faint&&!vit.dead){s.coat=false;coatMsg=s.t+5;addLog("Il a trop chaud : il retire lui-même son manteau pour laisser la chaleur s'échapper.",1)} if(hist.length>200)hist.shift();
  for(const th of TH){if(!flags[th[0]]&&th[1](s[th[0]]??0)){flags[th[0]]=1;if(s.reg)addLog(th[3],th[4])}else if(flags[th[0]]&&th[2](s[th[0]]??0))flags[th[0]]=0}
  for(const l of L){const st=loopsSeen[l.id];
@@ -484,6 +488,7 @@ function render(){
  $('lungs').style.animationDuration=(60/rate).toFixed(2)+'s';$('lungs').style.setProperty('--amp',(1.04+.035*Math.min(4,s.Veff)).toFixed(3));
  $('breath').textContent=`Respiration : ${rate} /min`;$('breath').classList.toggle('fast',rate>15);
  $('fig').classList.toggle('shiver',s.shiv>.15);
+ {const on=oops>s.t||(oops>0&&s.t-oops<10);$('puddle').setAttribute('rx',on?70:0);$('puddle').setAttribute('ry',on?9:0);$('blush').setAttribute('opacity',oops>s.t?1:0)}
  $('coat').setAttribute('opacity',s.coat?1:0);
  $('sweat').setAttribute('opacity',Math.min(1,s.sw*1.3));
  $('skin').setAttribute('stroke',s.vaso>1.15?'#e8452c':s.vaso<.85?'#7a9cc9':'#d9a58c');
@@ -532,9 +537,10 @@ function vitals(v){
 }
 
 /* ---------- Ce que ressent le personnage ---------- */
-let lastSay='',coatMsg=-1;
+let lastSay='',coatMsg=-1,oops=-1;
 function say(){
  const f=[];
+ if(!vit.dead&&!vit.faint&&oops>s.t)f.push("Oups… trop tard !");
  if(!vit.dead&&!vit.faint&&coatMsg>s.t)f.push("J'ai trop chaud, j'enlève mon manteau !");
  if(vit.dead){$('say').textContent='…';$('say').classList.add('alert');lastSay='';for(const b of $('say').parentNode.querySelectorAll('.give button'))b.hidden=true;return}
  if(vit.faint){const t='… (Il est évanoui.)';if(lastSay!==t){lastSay=t;$('say').textContent=t;$('say').classList.add('alert')}for(const b of document.querySelectorAll('.give button'))b.hidden=b.id!=='iv';return}
@@ -589,7 +595,7 @@ $('speed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(
  if(b.id==='pause'){togglePause();return}if(b.id==='reset')return;
  speed=+b.dataset.s;for(const x of $('speed').querySelectorAll('[data-s]'))x.setAttribute('aria-pressed',x===b)});
 $('again').addEventListener('click',()=>$('reset').click());
-$('reset').addEventListener('click',()=>{coatMsg=-1;vit={faint:null,dead:null,ok:0};document.body.classList.remove('fainted','dead');$('death').hidden=true;if(paused)togglePause();const reg=s.reg,ad=s.autoDrink;s=newState();s.reg=reg;s.autoDrink=ad;hist=[];log=[];flags={};lastStim={};loopsSeen={};
+$('reset').addEventListener('click',()=>{coatMsg=-1;oops=-1;vit={faint:null,dead:null,ok:0};document.body.classList.remove('fainted','dead');$('death').hidden=true;if(paused)togglePause();const reg=s.reg,ad=s.autoDrink;s=newState();s.reg=reg;s.autoDrink=ad;hist=[];log=[];flags={};lastStim={};loopsSeen={};
  for(const x of $('act').children)x.setAttribute('aria-pressed',x.dataset.e==='0');$('text').value=22;$('textv').textContent='22 °C';
  $('log').innerHTML='';addLog("Départ : le corps est au repos, à 22 °C, en homéostasie.",5);render()});
 
