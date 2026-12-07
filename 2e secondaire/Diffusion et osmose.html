@@ -95,6 +95,8 @@ h1{font-size:clamp(22px,2.6vw,32px);font-weight:700;line-height:1.05}
 .rng .ligne{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .rng output{font-variant-numeric:tabular-nums;font-weight:700}
 input[type=range]{width:100%;height:30px;margin:0;cursor:pointer}
+input[type=range].vide{opacity:.4}
+.rng output.vide{color:#6b4fd8;font-weight:600;font-size:13px}
 #cA{accent-color:var(--A)}#cB{accent-color:var(--B)}
 .aide{font-size:12.5px;color:var(--mut);margin:0}
 .memb{display:grid;gap:7px;margin:4px 0 2px}
@@ -222,9 +224,9 @@ body.mode-scn .graph{display:none}
         </div>
         <h2 style="margin-top:14px">② Concentration de chaque milieu</h2>
         <label class="rng"><span class="ligne"><span>Concentration du milieu <span style="color:var(--A)">A</span></span><output id="oA">20 g/L</output></span>
-          <input type="range" id="cA" min="0" max="100" step="5" value="20"></label>
+          <input type="range" id="cA" min="0" max="100" step="5" value="50"></label>
         <label class="rng"><span class="ligne"><span>Concentration du milieu <span style="color:var(--B)">B</span></span><output id="oB">80 g/L</output></span>
-          <input type="range" id="cB" min="0" max="100" step="5" value="80"></label>
+          <input type="range" id="cB" min="0" max="100" step="5" value="50"></label>
         <div class="legende">
           <span><i style="width:8px;height:8px;background:var(--eau)"></i>eau</span>
           <span><i id="legSol" style="width:14px;height:14px;background:var(--sol)"></i><span id="legSolNom">soluté</span></span>
@@ -269,6 +271,9 @@ let affC = [0, 0], affW = [EAU0, EAU0];
 let chocs = [];            // effets « bong » sur la membrane
 let hist = [], tHist = 0, tSim = 0;
 let passe = { eau: [0, 0], sol: [0, 0] };   // passages nets récents
+let choisi = [false, false];   // concentrations choisies par l'élève (simulateur)
+const valC = c => choisi[c] ? +$(c ? "#cB" : "#cA").value : 0;
+const pret = () => membrane && choisi[0] && choisi[1];
 let scenario = null, fracAff = 0.5, deco = [], signe0 = 0;
 const inverse = d => signe0 !== 0 && Math.sign(d) === -signe0;
 const eauMin = () => scenario ? 28 : EAU_MIN;
@@ -343,7 +348,7 @@ const rayon = t => (t === "e" ? 3.3 : 6.5) * echelle();
 const vit = t => (t === "e" ? 0.17 : 0.11) * W;
 
 function reinitialiser() {
-  const cA = +$("#cA").value, cB = +$("#cB").value;
+  const cA = valC(0), cB = valC(1);
   parts = [];
   for (const cote of [0, 1]) {
     for (let i = 0; i < EAU0; i++) parts.push(nouvelle("e", cote));
@@ -538,7 +543,7 @@ function fleche(x, y, dir, coul, txt, sc) {
   ctx.fillStyle = coul; ctx.fillText(txt, x, y - e * 1.4); ctx.restore();
 }
 function fleches(g, sc) {
-  if (scenario && !reponseDonnee) return;           // pas d'indice avant la prédiction
+  if (scenario ? !reponseDonnee : !pret()) return;  // pas d'indice avant la prédiction ou les choix
   const d = affC[1] - affC[0];
   if (Math.abs(d) < (eqVerrou ? 1e9 : 4) || inverse(d)) return;
   const yBas = scenario ? g.y0 : g.y1 - Math.min(niv[0], niv[1]);
@@ -704,14 +709,17 @@ function majMesures() {
   for (const c of [0, 1]) {
     const el = c ? $("#mB") : $("#mA");
     el.querySelector(".nom").textContent = noms[c];
-    el.querySelector(".cv").textContent = Math.round(affC[c]);
+    const inconnu = !scenario && !choisi[c];
+    el.querySelector(".cv").textContent = inconnu ? "?" : Math.round(affC[c]);
+    if (inconnu) { el.querySelector(".barre i").style.width = "0%"; el.querySelector(".det").textContent = `Volume ${Math.round(affW[c] * ML_PAR_EAU)} mL · concentration à choisir`; continue; }
     el.querySelector(".barre i").style.width = Math.min(100, affC[c]) + "%";
     el.querySelector(".det").textContent = `Volume ${Math.round(affW[c] * ML_PAR_EAU)} mL · ${s[c]} particule${s[c] > 1 ? "s" : ""} de ${solNom}`;
   }
   const d = affC[1] - affC[0], ad = Math.abs(d);
   const plus = d > 0 ? "B" : "A", moins = d > 0 ? "A" : "B";
   let html;
-  if (!membrane) html = `<span class="tag" style="background:#6b4fd8">ÉTAPE ①</span><strong>Choisis ce que la membrane laisse passer.</strong>L'animation démarrera ensuite.`;
+  if (!membrane) html = `<span class="tag" style="background:#6b4fd8">ÉTAPE ①</span><strong>Choisis ce que la membrane laisse passer.</strong>L'animation démarrera quand les étapes ① et ② seront faites.`;
+  else if (!scenario && (!choisi[0] || !choisi[1])) html = `<span class="tag" style="background:#6b4fd8">ÉTAPE ②</span><strong>Choisis la concentration de chaque milieu.</strong>Déplace les deux curseurs : l'animation démarrera ensuite.`;
   else if (scenario && !reponseDonnee) html = `<span class="tag" style="background:#6b4fd8">TA PRÉDICTION</span><strong>Que va-t-il se passer ?</strong>Choisis ta réponse à droite : l'animation démarrera ensuite.`;
   else if (s[0] + s[1] === 0) html = `<span class="tag" style="background:#6a7a8f">AUCUN SOLUTÉ</span><strong>De l'eau pure des deux côtés.</strong>Ajoute du soluté avec les curseurs.`;
   else if (ad < (eqVerrou ? 1e9 : 4) || inverse(d)) html = `<span class="tag" style="background:var(--ok)">ÉQUILIBRE</span><strong>Même concentration des deux côtés.</strong>Les particules traversent encore, autant dans un sens que dans l'autre. Les nombres varient un peu : c'est le hasard des collisions.`;
@@ -734,8 +742,10 @@ function parler(txt, h = "joie") {
   humeur(h);
 }
 function parlerDebut() {
-  if (!membrane) return parler("Avant de commencer : <b>que laisse passer la membrane ?</b> Choisis à droite, étape ①.", "joie");
-  const cA = +$("#cA").value, cB = +$("#cB").value;
+  if (!membrane && !choisi[0] && !choisi[1]) return parler("Avant de commencer, fais les étapes <b>①</b> et <b>②</b> à droite !", "joie");
+  if (!membrane) return parler("Super ! Maintenant, choisis <b>ce que la membrane laisse passer</b> (étape ①).", "joie");
+  if (!choisi[0] || !choisi[1]) return parler(`Choisis maintenant la concentration ${!choisi[0] && !choisi[1] ? "des milieux <b>A</b> et <b>B</b>" : "du milieu <b>" + (choisi[0] ? "B" : "A") + "</b>"} (étape ②).`, "joie");
+  const cA = valC(0), cB = valC(1);
   const plus = cB > cA ? "B" : "A", moins = cB > cA ? "A" : "B";
   if (cA === 0 && cB === 0) return parler("De l'eau pure des deux côtés… Pas de soluté, pas d'aventure ! Monte un curseur.", "zen");
   if (cA === cB) return parler("Même concentration des deux côtés. Il ne se passera pas grand-chose… Change un curseur pour voir !", "zen");
@@ -896,7 +906,11 @@ function majPause() {
   b.classList.toggle("joue", enPause);
 }
 $("#play").onclick = () => {
-  if (!membrane) { parler("Pas si vite ! Choisis d'abord <b>ce que la membrane laisse passer</b> (étape ①).", "surpris"); document.querySelector(".memb").animate([{ transform: "scale(1)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 400, iterations: 2 }); return; }
+  if (!scenario && !pret()) {
+    parler(!membrane ? "Pas si vite ! Choisis d'abord <b>ce que la membrane laisse passer</b> (étape ①)." : "Pas si vite ! Choisis d'abord <b>la concentration de chaque milieu</b> (étape ②).", "surpris");
+    const cible = !membrane ? document.querySelector(".memb") : (!choisi[0] ? $("#cA") : $("#cB")).closest(".rng");
+    cible.animate([{ transform: "scale(1)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 400, iterations: 2 }); return;
+  }
   if (scenario && !reponseDonnee) { parler("Fais d'abord ta <b>prédiction</b> à droite !", "surpris"); return; }
   enPause = !enPause; majPause();
 };
@@ -905,22 +919,32 @@ document.querySelectorAll(".vit button").forEach(b => b.onclick = () => {
   vitesse = +b.dataset.v;
   document.querySelectorAll(".vit button").forEach(x => x.setAttribute("aria-pressed", x === b));
 });
-function majSorties() { $("#oA").textContent = $("#cA").value + " g/L"; $("#oB").textContent = $("#cB").value + " g/L"; }
+function majSorties() {
+  [["#cA", "#oA", 0], ["#cB", "#oB", 1]].forEach(([i, o, c]) => {
+    const ok = scenario || choisi[c];
+    $(o).textContent = ok ? $(i).value + " g/L" : "à choisir"; $(o).classList.toggle("vide", !ok); $(i).classList.toggle("vide", !ok);
+  });
+}
 function quitterScenario() {
   if (!scenario) return;
-  scenario = null; noms = NOMS0.slice(); solNom = "soluté"; solCouleur = "#e8457a"; appliquerLegende();
+  scenario = null; choisi = [true, true]; noms = NOMS0.slice(); solNom = "soluté"; solCouleur = "#e8457a"; appliquerLegende();
   document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", "false"));
   $("#scnCorps").innerHTML = ""; document.querySelectorAll(".icone").forEach(x => x.hidden = true);
 }
 for (const id of ["#cA", "#cB"]) {
-  $(id).addEventListener("input", () => { quitterScenario(); majSorties(); reinitialiser(); });
+  const choisir = () => {
+    const etaitPret = pret(); choisi[id === "#cA" ? 0 : 1] = true;
+    quitterScenario(); majSorties(); reinitialiser();
+    if (pret() && (!etaitPret || !enPause)) { enPause = false; majPause(); }
+  };
+  $(id).addEventListener("input", choisir); $(id).addEventListener("change", choisir);
 }
 function choisirMembrane(m, sansReset) {
   membrane = m;
   document.querySelectorAll(".memb button").forEach(x => x.setAttribute("aria-pressed", x.dataset.m === m));
   if (!sansReset) { equilibreDepuis = null; finAnnoncee = false; eqVerrou = false; parlerDebut(); majMesures(); }
 }
-document.querySelectorAll(".memb button").forEach(b => b.onclick = () => { quitterScenario(); choisirMembrane(b.dataset.m, true); reinitialiser(); enPause = false; majPause(); });
+document.querySelectorAll(".memb button").forEach(b => b.onclick = () => { quitterScenario(); choisirMembrane(b.dataset.m, true); reinitialiser(); if (pret()) { enPause = false; majPause(); } });
 $("#voirEau").onchange = e => { voirEau = e.target.checked; };
 function appliquerLegende() {
   $("#legSol").style.background = solCouleur; $("#legSolNom").textContent = solNom;
@@ -933,7 +957,7 @@ function onglet(scn) {
   if (scn && !scenario) preparerScenario(SCN[0]);
 }
 $("#tSim").onclick = () => {
-  if (scenario) { quitterScenario(); membrane = null; document.querySelectorAll(".memb button").forEach(x => x.setAttribute("aria-pressed", "false")); reinitialiser(); enPause = true; majPause(); }
+  if (scenario) { quitterScenario(); membrane = null; choisi = [false, false]; majSorties(); document.querySelectorAll(".memb button").forEach(x => x.setAttribute("aria-pressed", "false")); reinitialiser(); enPause = true; majPause(); }
   onglet(false);
 };
 $("#tScn").onclick = () => onglet(true);
