@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La convection et les plaques tectoniques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ST 1re secondaire : convection du magma (manteau) et mouvements des plaques tectoniques.
+   Pas de masse volumique : on compare le nombre de particules dans deux boîtes de même grosseur. */
+:root{color-scheme:light dark;--sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;
+--ink:light-dark(#2a1a12,#f3e9e2);--mut:light-dark(#6b5446,#c7b3a6);--hot:light-dark(#d2550f,#ff8d4f);--cold:light-dark(#7a2a1a,#d9826a);--yel:#ffd23f;
+--glass:light-dark(rgba(255,255,255,.5),rgba(40,30,30,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(80,64,60,.5));--gedge:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.15));--gshadow:light-dark(rgba(90,40,20,.15),rgba(0,0,0,.45));--edge:light-dark(rgba(90,40,20,.13),rgba(255,255,255,.14));
+--b1:light-dark(#ffd1b0,#4a2414);--b2:light-dark(#f7e6c4,#3d3418);--b3:light-dark(#c9dcfb,#16284f);--b4:light-dark(#ffc4b8,#4a1c1c)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:light-dark(#f6efe9,#140e0c)}
+html,body{margin:0}
+body{color:var(--ink);font:15px/1.45 var(--sf);letter-spacing:-.005em;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+background:radial-gradient(40vw 40vw at 4% 10%,var(--b1) 0,transparent 70%),radial-gradient(42vw 40vw at 96% 6%,var(--b2) 0,transparent 70%),radial-gradient(48vw 44vw at 74% 80%,var(--b3) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,var(--b4) 0,transparent 70%) fixed,light-dark(#f6efe9,#140e0c)}
+h1,h2,h3{letter-spacing:-.022em}
+.top{margin:12px max(2.4vw,12px) 0;border-radius:26px;padding:10px max(1.6vw,14px);color:#fff;background:linear-gradient(135deg,rgba(168,62,18,.88),rgba(96,30,14,.86));-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.35);box-shadow:0 16px 40px rgba(120,40,10,.28),inset 0 1px 0 rgba(255,255,255,.4);flex:none}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
+.ttl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(19px,1.75vw,26px);line-height:1.08;margin:0;font-weight:700}
+.head p{margin:3px 0 0;color:#ffe1cf;font-size:14px;max-width:70ch}
+.tabs{display:flex;gap:4px;padding:4px;flex-wrap:wrap;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.22);border-radius:99px;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+.tabs button{font:500 14.5px var(--sf);color:#fff3ea;background:none;border:0;border-radius:99px;padding:8px 11px;min-height:40px;cursor:pointer;transition:background .2s}
+.tabs button:hover{background:rgba(255,255,255,.12)}
+.tabs button[aria-pressed=true]{background:rgba(255,255,255,.94);color:#7a2a10;box-shadow:0 4px 14px rgba(0,0,0,.18),inset 0 1px 0 #fff}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px 18px;padding:12px max(2.4vw,12px) 12px}
+.figcol{display:flex;flex-direction:column;min-height:0}
+.figwrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.fig{position:relative;border-radius:24px;overflow:hidden;background:#3a1408;border:1px solid var(--gedge);box-shadow:0 14px 36px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.35);width:100%;aspect-ratio:1000/560}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.cap{font-size:13.5px;color:var(--mut);margin:8px 4px 0;flex:none;line-height:1.35;width:100%}
+.side{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto;padding:2px}
+.pan{flex:none;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 10px 26px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:22px;padding:11px 14px}
+.pan h2{font-size:16.5px;margin:0 0 6px;font-weight:700;line-height:1.2}
+.pan ol{margin:0;padding-left:1.2em;font-size:13.5px;line-height:1.3}
+.pan ol li+li{margin-top:3px}
+.pan p{margin:0;font-size:14px}
+.ex{margin-top:7px!important;font-size:13.5px!important;color:var(--mut)}
+.ex b{color:var(--ink)}
+.btns{display:flex;gap:8px}
+.btn{flex:1;font:600 15px var(--sf);min-height:44px;padding:8px 12px;border-radius:99px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);cursor:pointer;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px var(--gshadow),inset 0 1px 0 var(--gedge)}
+.btn.pri{color:#fff;background:linear-gradient(180deg,#e0661e,#a83a0c);border-color:rgba(255,255,255,.5);box-shadow:0 6px 16px rgba(168,58,12,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.pri[aria-pressed=true]{background:linear-gradient(180deg,#3d9a52,#1f6e34);box-shadow:0 6px 16px rgba(31,110,52,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.lbl{font-size:13px;color:var(--mut);margin:7px 0 2px;display:flex;justify-content:space-between}
+.lbl b{color:var(--ink);font-weight:600}
+.seg{display:flex;border:1px solid var(--gedge);border-radius:99px;background:light-dark(rgba(90,40,20,.06),rgba(0,0,0,.25));padding:3px;box-shadow:inset 0 1px 3px var(--gshadow);gap:2px}
+.seg button{flex:1;font:500 14px var(--sf);min-height:36px;border:0;background:transparent;color:var(--ink);cursor:pointer;border-radius:99px}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#e0661e,#b8460f);color:#fff;box-shadow:0 4px 12px rgba(168,58,12,.3),inset 0 1px 0 rgba(255,255,255,.45)}
+input[type=range]{width:100%;height:30px;accent-color:#d2550f;margin:0}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:-4px}
+.chk{display:flex;align-items:center;gap:9px;min-height:32px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#d2550f;margin:0}
+.row{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:14px;margin:2px 0}
+.row b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.bar{height:12px;border-radius:99px;background:color-mix(in srgb,var(--mut) 22%,transparent);overflow:hidden;margin:4px 0 6px;box-shadow:inset 0 1px 2px var(--gshadow)}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f2b33d,#e0661e,#c0201a);transition:width .2s}
+#bal{width:100%;aspect-ratio:300/104;display:block}
+.verdict{margin-top:6px!important;padding:8px 11px;border-radius:14px;background:var(--glass2);border:1px solid var(--gedge);font-size:13.5px!important;line-height:1.35}
+@media (max-width:1200px){main{grid-template-columns:minmax(0,1fr) 320px}}
+@media (max-width:980px),(max-height:600px){
+ body{height:auto;overflow:auto}
+ main{grid-template-columns:minmax(0,1fr)}
+ .figwrap{flex:none}
+ .side{overflow:visible;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="head">
+  <div class="ttl">
+   <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+   <h1>La convection et les plaques tectoniques</h1>
+  </div>
+  <nav class="tabs" aria-label="Vues de l'animation">
+   <button type="button" data-v="conv" aria-pressed="true">Pourquoi ça bouge ?</button>
+   <button type="button" data-v="coll" aria-pressed="false">Collision</button>
+   <button type="button" data-v="div" aria-pressed="false">Éloignement</button>
+   <button type="button" data-v="frot" aria-pressed="false">Frottement</button>
+  </nav>
+ </div>
+</header>
+
+<main>
+ <div class="figcol">
+  <div class="figwrap" id="figwrap"><div class="fig" id="fig"><canvas id="cv" aria-label="Animation de la convection et des plaques tectoniques"></canvas></div>
+  <p class="cap" id="cap"></p></div>
+ </div>
+
+ <div class="side">
+  <section class="pan">
+   <div class="btns"><button type="button" class="btn pri" id="play">❚❚ Pause</button><button type="button" class="btn" id="reset">↺ Recommencer</button></div>
+   <p class="lbl"><span>Chaleur du noyau</span><b id="heatV"></b></p>
+   <input type="range" id="heat" min="0" max="100" value="70" aria-label="Chaleur du noyau">
+   <div class="seg" role="group" aria-label="Vitesse de l'animation" style="margin-top:8px"><button type="button" id="sp1" aria-pressed="true">Vitesse normale</button><button type="button" id="sp3" aria-pressed="false">Rapide (×3)</button></div>
+   <label class="chk" id="cFlowL"><input type="checkbox" id="cFlow" checked>Montrer les courants de convection</label>
+  </section>
+  <section class="pan">
+   <h2 id="xTitle"></h2>
+   <ol id="xSteps"></ol>
+   <p class="ex" id="xEx"></p>
+  </section>
+
+  <section class="pan" id="meas"></section>
+
+ </div>
+</main>
+
+<script>
+{
+const WW=1000,WH=560,FS='-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';
+const $=id=>document.getElementById(id),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=t=>{t=cl(t,0,1);return t*t*(3-2*t)},PI=Math.PI;
+let seed=4242;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('fig'),figwrap=$('figwrap');
+let sc=1,dpr=1,view='conv',speed=1,heat=.7,showFlow=true,simT=0,shake=0,shx=0,shy=0;
+let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(v,d=0)=>v.toLocaleString('fr-CA',{maximumFractionDigits:d,minimumFractionDigits:d});
+
+/* ================= Moteur de particules (magma) ================= */
+function Fluid(o){
+ const f={hz:75,hr:2.4,cz:65,cr:1.7,...o,P:[]};f.CS=o.rmax+2;f.GX=Math.ceil(WW/f.CS)+1;f.GY=Math.ceil(WH/f.CS)+1;
+ f.head=new Int32Array(f.GX*f.GY);f.nxt=new Int32Array(o.N);
+ for(let i=0;i<o.N;i++){const y=o.y0+8+rnd()*(o.y1-o.y0-16);f.P.push({x:8+rnd()*(WW-16),y,vx:0,vy:0,T:cl((y-o.y0)/(o.y1-o.y0),0,1)})}
+ for(let k=0;k<500;k++)stepF(f,1/60,.7);
+ return f;
+}
+function flowAt(f,x,y,h=heat){
+ const H=f.y1-f.y0,A=f.amp*h,Y=cl((y-f.y0)/H,0,1);
+ for(const[a,b,s]of f.cells)if(x>=a&&x<=b){const L=b-a,X=(x-a)/L;return[s*A*PI/H*Math.sin(PI*X)*Math.cos(PI*Y),-s*A*PI/L*Math.cos(PI*X)*Math.sin(PI*Y)]}
+ return[0,0];
+}
+function stepF(f,dt,h=heat){
+ const P=f.P,n=P.length,{CS,GX,GY,head,nxt}=f,r0=f.rmin,dr=f.rmax-f.rmin;
+ head.fill(-1);
+ for(let i=0;i<n;i++){const p=P[i],c=cl(p.y/CS|0,0,GY-1)*GX+cl(p.x/CS|0,0,GX-1);nxt[i]=head[c];head[c]=i}
+ const damp=Math.exp(-8*dt);
+ for(let i=0;i<n;i++){
+  const p=P[i],ri=r0+dr*p.T,cx=p.x/CS|0,cy=p.y/CS|0;let fx=0,fy=0;
+  for(let gy=cy-1;gy<=cy+1;gy++){if(gy<0||gy>=GY)continue;
+   for(let gx=cx-1;gx<=cx+1;gx++){if(gx<0||gx>=GX)continue;
+    for(let j=head[gy*GX+gx];j>=0;j=nxt[j]){if(j===i)continue;const q=P[j],dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy,rr=(ri+r0+dr*q.T)/2;
+     if(d2<rr*rr&&d2>1e-6){const d=Math.sqrt(d2),k=1500*(1-d/rr)/d;fx+=dx*k;fy+=dy*k}}}}
+  const a=650*(.2+p.T),an=rnd()*6.2832;fx+=Math.cos(an)*a;fy+=Math.sin(an)*a;
+  p.vx=(p.vx+fx*dt)*damp;p.vy=(p.vy+fy*dt)*damp;
+ }
+ for(const p of P){
+  const[u,v]=flowAt(f,p.x,p.y,h);
+  p.x+=(p.vx+u)*dt;p.y+=(p.vy+v)*dt;
+  if(p.x<5){p.x=5;p.vx=Math.abs(p.vx)}if(p.x>WW-5){p.x=WW-5;p.vx=-Math.abs(p.vx)}
+  if(p.y<f.y0+5){p.y=f.y0+5;p.vy=Math.abs(p.vy)}if(p.y>f.y1-5){p.y=f.y1-5;p.vy=-Math.abs(p.vy)}
+  const db=f.y1-p.y,dt0=p.y-f.y0;
+  if(db<f.hz)p.T+=h*f.hr*(1-p.T)*(1-db/f.hz)*dt;
+  if(dt0<f.cz)p.T+=f.cr*(0-p.T)*(1-dt0/f.cz)*dt;
+  p.T+=.03*(.35*h-p.T)*dt*(h<.05?4:1);
+  p.T=cl(p.T,0,1);
+ }
+}
+const cHot=T=>{T=cl(T,0,1);const a=[178,58,38],b=[236,110,36],c=[255,222,96];const[u,v,f]=T<.5?[a,b,T*2]:[b,c,T*2-1];return`rgb(${u.map((x,i)=>Math.round(x+(v[i]-x)*f)).join(',')})`};
+
+/* ================= Outils de dessin ================= */
+const Wt=()=>ctx.setTransform(sc*dpr,0,0,sc*dpr,shx*sc*dpr,shy*sc*dpr);
+const Px=()=>ctx.setTransform(dpr,0,0,dpr,0,0);
+const big=()=>sc>.55;
+function pill(t,x,y,bg='rgba(255,255,255,.92)',fg='#2a1a12',fs=13){
+ Px();fs=Math.round(fs*cl(sc*1.15,.8,1.05));ctx.font=`600 ${fs}px ${FS}`;const w=ctx.measureText(t).width+16,h=fs+10;
+ x=cl(x,w/2+4,cv.width/dpr-w/2-4);y=cl(y,h/2+3,cv.height/dpr-h/2-3);
+ ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,h/2);ctx.fill();
+ ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1);
+}
+function arrowHead(x,y,ang,s){ctx.beginPath();ctx.moveTo(x+Math.cos(ang)*s,y+Math.sin(ang)*s);ctx.lineTo(x+Math.cos(ang+2.5)*s,y+Math.sin(ang+2.5)*s);ctx.lineTo(x+Math.cos(ang-2.5)*s,y+Math.sin(ang-2.5)*s);ctx.closePath();ctx.fill()}
+function wrap(t,maxW){const w=t.split(' '),L=[];let s='';for(const m of w){const n=s?s+' '+m:m;if(ctx.measureText(n).width>maxW&&s){L.push(s);s=m}else s=n}if(s)L.push(s);return L}
+function bubble(t,wx,wy){
+ Px();const fs=Math.round(13*cl(sc*1.15,.85,1.05));ctx.font=`600 ${fs}px ${FS}`;
+ const L=wrap(t,190*cl(sc*1.2,.8,1.1)),lh=fs+3,w=Math.max(...L.map(l=>ctx.measureText(l).width))+20,h=L.length*lh+12;
+ const ax=(wx+shx)*sc,ay=(wy+shy)*sc;let x=cl(ax-w/2,6,cv.width/dpr-w-6),y=ay-h-12;if(y<4)y=4;
+ ctx.fillStyle='rgba(255,255,255,.96)';ctx.strokeStyle='rgba(60,30,15,.35)';ctx.lineWidth=1.2;
+ ctx.beginPath();ctx.roundRect(x,y,w,h,12);ctx.fill();ctx.stroke();
+ const tx=cl(ax,x+14,x+w-14);ctx.beginPath();ctx.moveTo(tx-7,y+h-1);ctx.lineTo(ax,Math.max(ay-2,y+h+6));ctx.lineTo(tx+7,y+h-1);ctx.fill();
+ ctx.fillStyle='#2a1a12';ctx.textAlign='left';ctx.textBaseline='top';L.forEach((l,i)=>ctx.fillText(l,x+10,y+7+i*lh));
+}
+/* Petit personnage (un caillou rigolo) : y = position des pieds */
+function buddy(x,y,s,col,mood,look=0,tilt=0){
+ Wt();ctx.save();ctx.translate(x,y);ctx.rotate(tilt);ctx.scale(s,s);
+ ctx.fillStyle='#3a2418';ctx.beginPath();ctx.ellipse(-6,-1,5,2.6,0,0,7);ctx.ellipse(6,-1,5,2.6,0,0,7);ctx.fill();
+ ctx.fillStyle=col;ctx.strokeStyle='rgba(40,20,10,.55)';ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.moveTo(-13,-4);ctx.bezierCurveTo(-17,-22,-7,-31,2,-30);ctx.bezierCurveTo(13,-29,17,-18,14,-5);ctx.quadraticCurveTo(0,1,-13,-4);ctx.fill();ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.ellipse(-5,-25,5,2.5,-.4,0,7);ctx.fill();
+ const blink=((simT*1000+x*37)%3400)<130;
+ for(const ex of[-5,5]){if(blink){ctx.strokeStyle='#2a1a12';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(ex-3,-17);ctx.lineTo(ex+3,-17);ctx.stroke();continue}
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,-17,mood==='wow'?4.6:4,mood==='wow'?5.2:4.4,0,0,7);ctx.fill();
+  ctx.fillStyle='#1d120c';ctx.beginPath();ctx.arc(ex+look*1.6,-16.5,2,0,7);ctx.fill()}
+ ctx.strokeStyle='#2a1a12';ctx.fillStyle='#2a1a12';ctx.lineWidth=1.6;ctx.lineCap='round';
+ if(mood==='wow'){ctx.beginPath();ctx.ellipse(0,-8.5,2.6,3.2,0,0,7);ctx.fill()}
+ else if(mood==='worried'){ctx.beginPath();ctx.moveTo(-4,-8);ctx.quadraticCurveTo(-2,-10,0,-8);ctx.quadraticCurveTo(2,-6,4,-8);ctx.stroke()}
+ else if(mood==='sad'){ctx.beginPath();ctx.arc(0,-5,3.6,1.15*PI,1.85*PI);ctx.stroke()}
+ else{ctx.beginPath();ctx.arc(0,-10.5,3.8,.15*PI,.85*PI);ctx.stroke()}
+ ctx.restore();
+}
+function flowLoops(f,alpha){
+ Wt();const H=f.y1-f.y0;ctx.lineWidth=2.5+4*heat;ctx.strokeStyle=`rgba(255,255,255,${alpha})`;ctx.fillStyle=`rgba(255,255,255,${alpha})`;
+ for(const[a,b,s]of f.cells){const cx=(a+b)/2,cy=(f.y0+f.y1)/2,rx=(b-a)*.33,ry=H*.3;
+  ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.stroke();
+  if(heat<.03)continue;
+  for(let k=0;k<4;k++){const t=k*PI/2+PI/4+(simT*.6*heat*s)%(PI/2),x=cx+rx*Math.cos(t),y=cy+ry*Math.sin(t),ang=Math.atan2(ry*Math.cos(t)*s,-rx*Math.sin(t)*s);arrowHead(x,y,ang,8+5*heat)}}
+}
+function drawParticles(f,rad=5){Wt();for(const p of f.P){ctx.fillStyle=cHot(p.T);ctx.beginPath();ctx.arc(p.x,p.y,rad,0,7);ctx.fill()}}
+function coreBand(y){
+ Wt();const g=ctx.createLinearGradient(0,y,0,WH);g.addColorStop(0,'#ff9a2e');g.addColorStop(1,'#fff1a8');ctx.fillStyle=g;ctx.fillRect(0,y,WW,WH-y);
+ ctx.strokeStyle='rgba(255,240,170,.85)';ctx.lineWidth=2;for(let k=0;k<12;k++){const x=k*86+40,o=(simT*40*heat+k*13)%24;ctx.globalAlpha=.6*heat;ctx.beginPath();ctx.moveTo(x,y+10-o*.2);ctx.quadraticCurveTo(x+6,y-6-o*.4,x,y-16-o*.6);ctx.stroke()}ctx.globalAlpha=1;
+}
+function mantleBg(y0,y1){Wt();const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#2a0c07');g.addColorStop(1,'#5a1c0c');ctx.fillStyle=g;ctx.fillRect(0,y0,WW,y1-y0)}
+
+/* ================= Vue 1 : pourquoi ça bouge ? ================= */
+const CV={f:null,bulle:0,vy:0,nA:0,nB:0,trail:[]};
+const BOX=[{x:445,y:320,s:110,n:'A',c:'#ffe066'},{x:835,y:270,s:110,n:'B',c:'#9fd4ff'}];
+function initConv(){CV.f=Fluid({y0:58,y1:505,N:1000,cells:[[0,500,-1],[500,1000,1]],amp:11500,rmin:13,rmax:38,hz:110,hr:6,cz:140,cr:8});pickBulle(420,470);CV.nA=count(BOX[0]);CV.nB=count(BOX[1])}
+function count(b){let n=0;for(const p of CV.f.P)if(p.x>=b.x&&p.x<b.x+b.s&&p.y>=b.y&&p.y<b.y+b.s)n++;return n}
+function pickBulle(x,y){let bi=0,bd=1e9;CV.f.P.forEach((p,i)=>{const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;bi=i}});CV.bulle=bi;CV.trail=[]}
+function stepConv(dt){const p=CV.f.P[CV.bulle],y=p.y;stepF(CV.f,dt);CV.vy+=((p.y-y)/dt-CV.vy)*.05}
+function drawConv(){
+ const f=CV.f;
+ mantleBg(58,505);
+ if(showFlow)flowLoops(f,.22);
+ drawParticles(f,5.5);
+ // boîtes de comparaison
+ for(const b of BOX){Wt();ctx.setLineDash([8,6]);ctx.lineWidth=3;ctx.strokeStyle=b.c;ctx.strokeRect(b.x,b.y,b.s,b.s);ctx.setLineDash([]);
+  ctx.fillStyle=b.c;ctx.beginPath();ctx.roundRect(b.x,b.y-24,26,22,6);ctx.fill();ctx.fillStyle='#2a1a12';ctx.font=`700 15px ${FS}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n,b.x+13,b.y-12)}
+ // croûte en haut, qui s'écarte au centre
+ Wt();const off=(simT*28*heat)%60;ctx.fillStyle='#6f625a';ctx.fillRect(0,0,WW,58);
+ ctx.fillStyle='#3a1408';ctx.beginPath();ctx.moveTo(488,58);ctx.lineTo(494,20);ctx.lineTo(506,20);ctx.lineTo(512,58);ctx.fill();
+ ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=2;for(let x=0;x<WW;x+=60){const xl=500-((500-x+off)%500),xr=500+((x-500+off+1000)%500);for(const xx of[xl,xr]){if(Math.abs(xx-500)<14)continue;ctx.beginPath();ctx.moveTo(xx,6);ctx.lineTo(xx,52);ctx.stroke()}}
+ ctx.fillStyle='#8a7d72';ctx.fillRect(0,0,WW,8);
+ // particule vedette « Bulle »
+ const p=f.P[CV.bulle];CV.trail.push([p.x,p.y]);if(CV.trail.length>90)CV.trail.shift();
+ Wt();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.5;ctx.setLineDash([3,6]);ctx.beginPath();CV.trail.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ctx.setLineDash([]);
+ const wob=Math.sin(simT*30)*1.6*p.T;ctx.save();ctx.translate(p.x+wob,p.y);ctx.fillStyle=cHot(p.T);ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,13,0,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#fff';for(const ex of[-4.5,4.5]){ctx.beginPath();ctx.arc(ex,-3,3.4,0,7);ctx.fill()}ctx.fillStyle='#1d120c';for(const ex of[-4.5,4.5]){ctx.beginPath();ctx.arc(ex,-3+(CV.vy<0?-1:1),1.7,0,7);ctx.fill()}
+ ctx.strokeStyle='#1d120c';ctx.lineWidth=1.6;ctx.beginPath();if(p.T>.6){ctx.arc(0,3,3.6,.1*PI,.9*PI)}else if(p.T<.3){ctx.moveTo(-4,5);ctx.lineTo(-1.5,3.5);ctx.lineTo(1.5,5.5);ctx.lineTo(4,4)}else{ctx.moveTo(-3,5);ctx.lineTo(3,5)}ctx.stroke();ctx.restore();
+ if(p.T>.6){Wt();ctx.strokeStyle='rgba(255,240,170,.8)';ctx.lineWidth=1.5;for(let k=0;k<3;k++){const a=simT*5+k*2.1;ctx.beginPath();ctx.arc(p.x,p.y,17+3*Math.sin(simT*12+k),a,a+.7);ctx.stroke()}}
+ coreBand(505);
+ if(big()){
+  pill('Croûte terrestre (les plaques)',250*sc,30*sc,'rgba(255,255,255,.9)');pill('Croûte terrestre (les plaques)',750*sc,30*sc,'rgba(255,255,255,.9)');
+  pill('Manteau : magma',150*sc,200*sc,'rgba(40,12,6,.8)','#fff');
+  pill('Noyau : très chaud, il chauffe le magma',500*sc,535*sc,'rgba(120,40,0,.85)','#fff');
+  if(heat>.05){pill('Le magma chaud monte',600*sc,150*sc,'rgba(40,12,6,.8)','#ffe066');pill('Le magma refroidi redescend',890*sc,420*sc,'rgba(40,12,6,.8)','#9fd4ff')}
+ }
+ let t;
+ if(heat<.03)t='Plus de chaleur… je ne bouge presque plus!';
+ else if(p.y>440&&p.T<.75)t='Le noyau me réchauffe! Je m’agite…';
+ else if(p.T>.55&&CV.vy<-4)t='J’ai chaud! Je prends plus de place, je suis plus léger… je monte!';
+ else if(p.y<130)t='Brrr! Je refroidis près de la croûte…';
+ else if(p.T<.45&&CV.vy>4)t='Je me rapproche des autres, je deviens plus lourd… je redescends!';
+ else t=p.T>.5?'Je suis chaud et je bouge vite!':'Je suis froid et je bouge lentement.';
+ bubble('Bulle : '+t,p.x,p.y-16);
+}
+/* Balance : boîte A contre boîte B */
+function drawBal(){
+ const c=$('bal');if(!c)return;const g=c.getContext('2d'),r=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(!W)return;
+ if(c.width!==Math.round(W*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
+ g.setTransform(r*W/300,0,0,r*W/300,0,0);g.clearRect(0,0,300,104);g.translate(0,-6);
+ const dark=matchMedia('(prefers-color-scheme: dark)').matches,ink=dark?'#f3e9e2':'#2a1a12';
+ const ang=cl((CV.nB-CV.nA)*.018,-.32,.32);
+ g.fillStyle=ink;g.beginPath();g.moveTo(150,40);g.lineTo(138,112);g.lineTo(162,112);g.fill();g.fillRect(118,110,64,6);
+ g.save();g.translate(150,38);g.rotate(ang);g.strokeStyle=ink;g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(-110,0);g.lineTo(110,0);g.stroke();
+ const pan=(x,b,n)=>{const ca=Math.cos(-ang),sa=Math.sin(-ang);g.save();g.translate(x,0);g.rotate(-ang);g.lineWidth=1.5;g.beginPath();g.moveTo(0,0);g.lineTo(-26,30);g.moveTo(0,0);g.lineTo(26,30);g.stroke();
+  g.fillStyle=dark?'#2b1d18':'#fff';g.strokeStyle=b.c;g.lineWidth=2.5;g.setLineDash([4,3]);g.fillRect(-26,30-48,52,48);g.strokeRect(-26,30-48,52,48);g.setLineDash([]);
+  let s=7;for(let i=0;i<n;i++){s=s*16807%2147483647;const px=-22+(s%440)/10;s=s*16807%2147483647;const py=-14+(s%420)/10;g.fillStyle=b.n==='A'?'#ffb347':'#a33a1c';g.beginPath();g.arc(px,py,3,0,7);g.fill()}
+  g.fillStyle=ink;g.font=`700 12px ${FS}`;g.textAlign='center';g.fillText(b.n+' : '+n,0,44);g.restore()};
+ pan(-110,BOX[0],CV.nA);pan(110,BOX[1],CV.nB);g.restore();
+ g.fillStyle=ink;g.beginPath();g.arc(150,38,5,0,7);g.fill();
+}
+
+/* ================= Vue 2 : collision ================= */
+const SEA=140,LAND=104,OFL=178,OTH=34,MT=212,CBOT=228,XC=600,VX=XC+165;
+const SLAB=[],SLX=[];{let x=XC,y=OFL,th=0;for(let u=0;u<=700;u+=2){SLAB.push([x,y,th]);th=Math.min(u/150,1)*.62;x+=2*Math.cos(th);y+=2*Math.sin(th)}let i=0;for(let X=0;X<=500;X++){while(i<SLAB.length-1&&SLAB[i][0]<XC+X)i++;SLX.push(SLAB[i][1])}}
+const pathPt=s=>{if(s<=XC)return[s,OFL,0];const u=(s-XC)/2,i=Math.min(u|0,SLAB.length-2),f=u-i,a=SLAB[i],b=SLAB[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]]};
+const slabTop=x=>x<=XC?OFL:SLX[Math.min(500,Math.round(x-XC))];
+const CO={};
+const TREES=Array.from({length:40},(_,i)=>({m:-900+i*31+rnd()*14,k:rnd()}));
+function initColl(){CO.f=Fluid({y0:MT,y1:515,N:520,cells:[[0,XC,1],[XC,1000,-1]],amp:5000,rmin:17,rmax:27});resetColl()}
+function resetColl(){Object.assign(CO,{d:0,My:0,coll:false,cf:1,tc:0,hA:6,hH:0,blobs:[],next:1.2,erupt:0,lava:[],qT:2.5,quake:0})}
+const xF=()=>260+CO.d;
+function topL(x){return LAND+CO.cf*(OFL-LAND)*sm((x-(xF()-50))/50)-CO.hH*Math.exp(-(((x-XC)/85)**2))}
+function topR(x){let y=LAND+CO.cf*(OFL-LAND)*(1-sm((x-(XC-10))/62));
+ y-=CO.hA*.75*Math.exp(-(((x-(XC+200))/90)**2));
+ const dv=Math.abs(x-VX);y-=CO.hA*1.15*Math.max(0,1-dv/40);if(dv<6&&CO.hA>12)y+=4*(1-dv/6);
+ return y-CO.hH*Math.exp(-(((x-XC)/85)**2))}
+function stepColl(dt){
+ stepF(CO.f,dt);const k=heat/.7,v=26*heat;
+ if(CO.hH<92)CO.My+=v*dt*.2;
+ if(!CO.coll){CO.d+=v*dt;if(xF()>=XC-12){CO.d=XC-12-260;CO.coll=true}CO.hA=Math.min(42,CO.hA+v*dt*.12);
+  CO.next-=dt*k;if(CO.next<=0&&CO.d>20){CO.next=2.4+rnd();const[x,y]=pathPt(XC+250);CO.blobs.push({x,y,r:7+rnd()*4})}
+ }else{CO.cf=Math.max(0,CO.cf-dt*.8);CO.hH=Math.min(92,CO.hH+v*dt*.25);CO.hA=Math.max(28,CO.hA-v*dt*.05)}
+ CO.qT-=dt*k*(CO.coll?.6:1);if(CO.qT<=0&&heat>.03){CO.qT=3.5+rnd()*2.5;CO.quake=1;shake=6}
+ CO.quake=Math.max(0,CO.quake-dt*1.2);
+ const cy=topR(VX);
+ for(const b of CO.blobs){b.y-=42*dt;b.x+=(VX-b.x)*Math.min(1,dt*.9);if(b.y<=cy+6)b.done=true}
+ if(CO.blobs.some(b=>b.done)){CO.erupt=1.8}
+ CO.blobs=CO.blobs.filter(b=>!b.done);
+ if(CO.erupt>0){CO.erupt-=dt;for(let i=0;i<3;i++)CO.lava.push({x:VX+(rnd()-.5)*6,y:cy,vx:(rnd()-.5)*90,vy:-90-rnd()*110,l:1,sm:rnd()<.35})}
+ for(const l of CO.lava){l.x+=l.vx*dt;l.y+=l.vy*dt;if(l.sm){l.vy=-30;l.l-=dt*.45}else{l.vy+=260*dt;l.l-=dt*.9}}
+ CO.lava=CO.lava.filter(l=>l.l>0&&l.y<topR(l.x)+4);
+}
+function sky(){Wt();const g=ctx.createLinearGradient(0,0,0,SEA);g.addColorStop(0,'#7fc0ee');g.addColorStop(1,'#d9eefb');ctx.fillStyle=g;ctx.fillRect(0,0,WW,SEA);
+ ctx.fillStyle='rgba(255,255,255,.85)';for(const[x,y,s]of[[120,40,1],[430,28,.8],[860,46,1.1]]){const xx=(x+simT*6)%1100-50;ctx.beginPath();ctx.ellipse(xx,y,26*s,9*s,0,0,7);ctx.ellipse(xx+18*s,y-6*s,18*s,9*s,0,0,7);ctx.fill()}}
+function water(){Wt();const g=ctx.createLinearGradient(0,SEA,0,MT);g.addColorStop(0,'#2f8ccf');g.addColorStop(1,'#14507f');ctx.fillStyle=g;ctx.fillRect(0,SEA,WW,MT-SEA+2)}
+function landFill(){const g=ctx.createLinearGradient(0,LAND-90,0,CBOT+60);g.addColorStop(0,'#8a6a4e');g.addColorStop(.35,'#a88360');g.addColorStop(1,'#6e5340');return g}
+function grassLine(pts){ctx.strokeStyle='#5f9e48';ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()}
+function snow(pts,lim){ctx.fillStyle='#fbfdff';for(let i=1;i<pts.length;i++){const[x,y]=pts[i];if(y<lim){ctx.beginPath();ctx.arc(x,y+2,3.2,0,7);ctx.fill()}}}
+function tree(x,y,k){ctx.fillStyle='#5a3b22';ctx.fillRect(x-1.5,y-8,3,8);ctx.fillStyle=k>.5?'#2f7d3a':'#3e9447';ctx.beginPath();ctx.moveTo(x-7,y-6);ctx.lineTo(x,y-22);ctx.lineTo(x+7,y-6);ctx.fill()}
+function drawColl(){
+ sky();water();mantleBg(MT,515);
+ if(showFlow)flowLoops(CO.f,.2);
+ drawParticles(CO.f,4.5);
+ // plaque océanique (et sa partie qui s'enfonce)
+ Wt();const s0=xF()-8,s1=XC+460;
+ for(let s=s0;s<s1;s+=6){const a=pathPt(s),b=pathPt(Math.min(s+6.5,s1)),u=s-XC;
+  const al=u>300?Math.max(0,1-(u-300)/160):1;if(al<=0)break;
+  const na=[-Math.sin(a[2]),Math.cos(a[2])],nb=[-Math.sin(b[2]),Math.cos(b[2])];
+  const hot=cl((u-120)/260,0,1);ctx.globalAlpha=al;ctx.fillStyle=`rgb(${74+hot*120},${78-hot*30},${92-hot*55})`;
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(b[0]+nb[0]*OTH,b[1]+nb[1]*OTH);ctx.lineTo(a[0]+na[0]*OTH,a[1]+na[1]*OTH);ctx.fill()}
+ ctx.globalAlpha=1;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=2;
+ for(let m=-2000;m<1000;m+=36){const s=m+CO.d;if(s<s0+4||s>XC+300)continue;const[x,y,th]=pathPt(s);ctx.beginPath();ctx.moveTo(x,y+3);ctx.lineTo(x-Math.sin(th)*(OTH-3),y+Math.cos(th)*(OTH-3));ctx.stroke()}
+ // magma qui monte vers le volcan
+ for(const b of CO.blobs){const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r*2);g.addColorStop(0,'rgba(255,230,120,1)');g.addColorStop(.5,'rgba(255,120,30,.9)');g.addColorStop(1,'rgba(255,80,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r*2,0,7);ctx.fill()}
+ // continent de gauche
+ const xf=xF()+(CO.coll?4:0),PL=[];for(let x=-6;x<=xf;x+=4)PL.push([x,topL(x)]);PL.push([xf,topL(xf)]);
+ ctx.fillStyle=landFill();ctx.beginPath();ctx.moveTo(-6,CBOT+40);PL.forEach(p=>ctx.lineTo(...p));ctx.lineTo(xf,OFL+OTH);
+ for(let x=xf;x>=-6;x-=8){const root=CO.hH*.8*Math.exp(-(((x-XC)/85)**2));ctx.lineTo(x,x>xf-60?OFL+OTH+(CBOT-OFL-OTH)*(xf-x)/60+root:CBOT+root)}ctx.closePath();ctx.fill();
+ grassLine(PL.filter(([x,y])=>y<SEA-4));snow(PL,LAND-48);
+ for(const t of TREES){const x=t.m+CO.d;if(x<4||x>xf-60)continue;const y=topL(x);if(y<LAND-40)continue;tree(x,y+1,t.k)}
+ // continent de droite
+ const PR=[];for(let x=XC-12;x<=1006;x+=4)PR.push([x,topR(x)]);
+ ctx.fillStyle=landFill();ctx.beginPath();ctx.moveTo(XC-12,OFL);PR.forEach(p=>ctx.lineTo(...p));
+ for(let x=1006;x>=XC-12;x-=6){const root=CO.hH*.8*Math.exp(-(((x-XC)/85)**2));ctx.lineTo(x,CO.coll?CBOT+root:Math.min(CBOT,slabTop(x)))}ctx.closePath();ctx.fill();
+ grassLine(PR.filter(([x,y])=>y<SEA-4&&Math.abs(x-VX)>26));snow(PR,LAND-48);
+ for(const x of[880,915,950,975])tree(x,topR(x)+1,x%2);
+ // maison
+ {const x=840,y=topR(x);ctx.fillStyle='#f3e3c8';ctx.fillRect(x-9,y-12,18,12);ctx.fillStyle='#b5482a';ctx.beginPath();ctx.moveTo(x-12,y-11);ctx.lineTo(x,y-21);ctx.lineTo(x+12,y-11);ctx.fill()}
+ // cratère, lave et fumée
+ const cy=topR(VX);
+ if(CO.hA>12&&!CO.coll){ctx.fillStyle=CO.erupt>0?'#ff7a1a':'#7a3a20';ctx.beginPath();ctx.ellipse(VX,cy+1,5,2,0,0,7);ctx.fill()}
+ for(const l of CO.lava){if(l.sm){ctx.fillStyle=`rgba(90,80,80,${.5*l.l})`;ctx.beginPath();ctx.arc(l.x,l.y,9+(1-l.l)*14,0,7);ctx.fill()}else{ctx.fillStyle=`rgba(255,${120+l.l*100|0},40,${l.l})`;ctx.beginPath();ctx.arc(l.x,l.y,3,0,7);ctx.fill()}}
+ // séisme
+ if(CO.quake>0){const[x,y]=CO.coll?[XC,CBOT-10]:pathPt(XC+70);ctx.strokeStyle=`rgba(255,255,255,${CO.quake})`;ctx.lineWidth=2.5;for(let k=0;k<10;k++){const a=k*.628+simT,r1=8,r2=18+30*(1-CO.quake);ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);ctx.lineTo(x+Math.cos(a)*r2,y+Math.sin(a)*r2);ctx.stroke()}}
+ coreBand(515);
+ // personnages
+ const bx1=CO.coll?XC-160:Math.min(xf-70,XC-60),bx2=CO.coll?XC+150:XC+80,q=CO.quake>0?Math.sin(simT*45)*.25*CO.quake:0;
+ const m1=heat<.03?'sad':CO.quake>.3?'wow':'happy',m2=CO.erupt>0||CO.quake>.3?'wow':CO.coll?'happy':'worried';
+ buddy(bx1,topL(bx1)+1,1.05,'#c9a27e',m1,1,q);buddy(bx2,topR(bx2)+1,1.05,'#9db0bf',m2,-1,-q);
+ if(big()){
+  if(!CO.coll&&XC-xf>130)pill('Plaque océanique',(xf+XC)/2*sc,(OFL+17)*sc,'rgba(255,255,255,.88)');
+  pill(CO.coll?'Deux continents se poussent':'Plaque continentale',(CO.coll?600:860)*sc,(CBOT-26)*sc+(CO.coll?CO.hH*0*sc:0),'rgba(255,255,255,.88)');
+  if(!CO.coll&&CO.d>40)pill('La plaque océanique, plus lourde, s’enfonce',(XC+175)*sc,345*sc,'rgba(40,12,6,.85)','#fff');
+  if(CO.hA>14&&!CO.coll)pill('Volcan',(VX+48)*sc,(cy+2)*sc,'rgba(255,255,255,.9)','#a83a0c');
+  if(CO.coll&&CO.hH>30)pill('Hautes montagnes',(XC+175)*sc,(LAND-40)*sc,'rgba(255,255,255,.9)','#2a1a12');
+  if(CO.quake>.15)pill('Séisme!',(CO.coll?XC:XC+70)*sc,(CO.coll?262:250)*sc,'#c0201a','#fff',15);
+  pill('Manteau : magma',130*sc,490*sc,'rgba(40,12,6,.8)','#fff');
+ }
+ let t1=null,t2=null;
+ if(heat<.03)t1='Plus de chaleur du noyau… les plaques s’arrêtent!';
+ else if(CO.coll&&CO.hH>55)t1='On s’est rencontrés… et on est montés au sommet!';
+ else if(CO.coll)t1='Bang! Les deux continents se poussent : le sol se plisse!';
+ else if(XC-xf<150)t1='Attention, j’arrive! Encore un peu…';
+ else if(CO.erupt>0)t2='Ouf! Le magma sort du volcan!';
+ else if(CO.quake>.3)t2='Ça tremble!';
+ else t1='Mon continent avance d’environ 5 cm par année. Lentement, mais sûrement!';
+ if(t1)bubble(t1,bx1,topL(bx1)-34);else if(t2)bubble(t2,bx2,topR(bx2)-34);
+}
+
+/* ================= Vue 3 : éloignement ================= */
+const DV={};
+function initDiv(){DV.f=Fluid({y0:MT,y1:515,N:520,cells:[[0,500,-1],[500,1000,1]],amp:5000,rmin:17,rmax:27});resetDiv()}
+function resetDiv(){Object.assign(DV,{W:0,blobs:[],next:.6,lava:[],bub:[],erupt:0})}
+const dfac=()=>Math.min(1,DV.W/70);
+function topDL(x){const xl=500-DV.W/2;return LAND+dfac()*(OFL-LAND)*sm((x-(xl-50))/50)}
+function topDR(x){const xr=500+DV.W/2;return LAND+dfac()*(OFL-LAND)*(1-sm((x-xr)/50))}
+function topMid(x){return LAND+dfac()*(OFL-LAND)-(6+12*dfac())*Math.exp(-(((x-500)/38)**2))*Math.min(1,DV.W/10)}
+function stepDiv(dt){
+ stepF(DV.f,dt);const v=17*heat;
+ if(DV.W<760)DV.W=Math.min(760,DV.W+v*dt);
+ DV.next-=dt*heat/.7;if(DV.next<=0&&heat>.03&&DV.W<760){DV.next=1.1+rnd()*.8;DV.blobs.push({x:500+(rnd()-.5)*20,y:500,r:6+rnd()*4})}
+ const ty=topMid(500);
+ for(const b of DV.blobs){b.y-=55*dt;b.x+=(500-b.x)*dt;if(b.y<=ty+4)b.done=true}
+ for(const b of DV.blobs)if(b.done){if(ty<SEA){DV.erupt=1.2}else for(let i=0;i<7;i++)DV.bub.push({x:500+(rnd()-.5)*16,y:ty-2,r:2+rnd()*3,v:30+rnd()*30})}
+ DV.blobs=DV.blobs.filter(b=>!b.done);
+ if(DV.erupt>0){DV.erupt-=dt;for(let i=0;i<2;i++)DV.lava.push({x:500+(rnd()-.5)*8,y:ty,vx:(rnd()-.5)*70,vy:-70-rnd()*80,l:1})}
+ for(const l of DV.lava){l.x+=l.vx*dt;l.y+=l.vy*dt;l.vy+=240*dt;l.l-=dt*1.1}
+ DV.lava=DV.lava.filter(l=>l.l>0);
+ for(const b of DV.bub){b.y-=b.v*dt;b.x+=Math.sin(simT*6+b.r)*.3}
+ DV.bub=DV.bub.filter(b=>b.y>SEA+2);
+}
+function drawDiv(){
+ sky();water();mantleBg(MT,515);
+ if(showFlow)flowLoops(DV.f,.2);
+ drawParticles(DV.f,4.5);
+ Wt();
+ // magma qui monte dans la fente
+ for(const b of DV.blobs){const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r*2);g.addColorStop(0,'rgba(255,230,120,1)');g.addColorStop(.5,'rgba(255,120,30,.9)');g.addColorStop(1,'rgba(255,80,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,b.r*2,0,7);ctx.fill()}
+ const xl=500-DV.W/2,xr=500+DV.W/2;
+ // nouvelle croûte au centre (bandes : la plus jeune est la plus chaude)
+ if(DV.W>0){ctx.save();ctx.beginPath();ctx.moveTo(xl-1,MT);for(let x=xl-1;x<=xr+1;x+=4)ctx.lineTo(x,topMid(x));ctx.lineTo(xr+1,MT);ctx.closePath();ctx.clip();
+  const SP=26,h=DV.W/2;for(let r=-(SP-h%SP);r<h+SP;r+=SP){const k=Math.round((h-r)/SP);const age=cl(r/220,0,1);const c=[[255,140,50],[150,80,60],[78,80,92]];const[a,b,f]=age<.25?[c[0],c[1],age/.25]:[c[1],c[2],(age-.25)/.75];const col=a.map((v,i)=>Math.round((v+(b[i]-v)*f)*(k%2?1:.9)));ctx.fillStyle=`rgb(${col})`;ctx.fillRect(500+r,0,SP+1,MT);ctx.fillRect(500-r-SP,0,SP+1,MT)}
+  ctx.restore();ctx.fillStyle='rgba(255,170,60,.85)';ctx.beginPath();ctx.ellipse(500,topMid(500)+3,5,3,0,0,7);ctx.fill()}
+ // continents
+ const PL=[];for(let x=-6;x<=xl;x+=4)PL.push([x,topDL(x)]);PL.push([xl,topDL(xl)]);
+ ctx.fillStyle=landFill();ctx.beginPath();ctx.moveTo(-6,CBOT);PL.forEach(p=>ctx.lineTo(...p));ctx.lineTo(xl,MT);ctx.lineTo(xl-60,CBOT);ctx.closePath();ctx.fill();grassLine(PL.filter(([x,y])=>y<SEA-4));
+ const PR=[];for(let x=xr;x<=1006;x+=4)PR.push([x,topDR(x)]);
+ ctx.fillStyle=landFill();ctx.beginPath();ctx.moveTo(xr,MT);PR.forEach(p=>ctx.lineTo(...p));ctx.lineTo(1006,CBOT);ctx.lineTo(xr+60,CBOT);ctx.closePath();ctx.fill();grassLine(PR.filter(([x,y])=>y<SEA-4));
+ for(let i=0;i<14;i++){const x0=40+i*33;const xL=x0-DV.W/2,xR=1000-x0+DV.W/2;if(xL<xl-60&&xL>4)tree(xL,topDL(xL)+1,i%2);if(xR>xr+60&&xR<996)tree(xR,topDR(xR)+1,(i+1)%2)}
+ // fissures au début
+ if(DV.W<60&&DV.W>2){ctx.strokeStyle='rgba(40,15,5,.8)';ctx.lineWidth=2;for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(500+s*DV.W/2,topMid(500));ctx.lineTo(500+s*(DV.W/2+6),topMid(500)+14);ctx.lineTo(500+s*(DV.W/2+2),topMid(500)+30);ctx.stroke()}}
+ for(const l of DV.lava){ctx.fillStyle=`rgba(255,${120+l.l*100|0},40,${l.l})`;ctx.beginPath();ctx.arc(l.x,l.y,3,0,7);ctx.fill()}
+ ctx.fillStyle='rgba(220,240,255,.75)';for(const b of DV.bub){ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill()}
+ coreBand(515);
+ // personnages et distance
+ const b1=455-DV.W/2,b2=545+DV.W/2,y1=topDL(b1),y2=topDR(b2);
+ const md=heat<.03?'sad':DV.W<10?'happy':DV.W<70?'wow':DV.W<760?'worried':'happy';
+ buddy(b1,y1+1,1.05,'#c9a27e',md,1);buddy(b2,y2+1,1.05,'#9db0bf',md,-1);
+ if(DV.W>14){Wt();const yy=LAND+18;ctx.strokeStyle='rgba(42,26,18,.6)';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(b1+14,yy);ctx.lineTo(b2-14,yy);ctx.stroke();ctx.setLineDash([]);
+  pill(fmt(Math.round((b2-b1)*6.5/10)*10)+' km',500*sc,yy*sc,'rgba(255,255,255,.95)','#2a1a12')}
+ if(big()){
+  if(DV.W>160){pill('Nouvelle croûte',(500-DV.W/4)*sc,(OFL+18)*sc,'rgba(255,255,255,.88)');pill('Dorsale',500*sc,(OFL-26)*sc,'rgba(255,255,255,.88)','#a83a0c')}
+  else if(DV.W>6&&DV.W<=160)pill(DV.W<45?'Le sol se fend : une vallée (rift)':'La mer envahit la vallée',500*sc,(MT+22)*sc,'rgba(255,255,255,.9)','#a83a0c');
+  if(heat>.03)pill('Le magma monte et pousse les plaques de chaque côté',500*sc,330*sc,'rgba(40,12,6,.85)','#fff');
+  pill('Plaque',120*sc,(CBOT-28)*sc,'rgba(255,255,255,.88)');pill('Plaque',880*sc,(CBOT-28)*sc,'rgba(255,255,255,.88)');
+  pill('Manteau : magma',130*sc,490*sc,'rgba(40,12,6,.8)','#fff');
+ }
+ let t;
+ if(heat<.03)t='Plus de chaleur… tout s’arrête. Ouf, une pause!';
+ else if(DV.W<8)t='Salut voisin! On est sur le même continent.';
+ else if(DV.W<70)t='Hé! Le sol se fend entre nous!';
+ else if(DV.W<300)t='Reviens! Il y a maintenant une mer entre nous!';
+ else if(DV.W<760)t='Tu t’éloignes encore! L’océan s’élargit…';
+ else t='Un océan entier nous sépare, comme l’Atlantique!';
+ bubble(t,b1,y1-34);
+}
+
+/* ================= Vue 4 : frottement (vue du dessus) ================= */
+const FR={};
+const ROADS=[],FEAT=[[],[]];
+{let y=300;ROADS.push(y);let a=y,b=y;while(a>-3200){a-=230+rnd()*220;ROADS.push(a)}while(b<3600){b+=230+rnd()*220;ROADS.push(b)}
+ for(const side of[0,1])for(let i=0;i<900;i++){const x=side?522+rnd()*478:rnd()*478,y=-3300+rnd()*7000;if(ROADS.some(r=>Math.abs(r-y)<16))continue;FEAT[side].push({x,y,t:rnd()<.12?'h':rnd()<.3?'p':'t',k:rnd()})}}
+function resetFrot(){Object.assign(FR,{F:0,S:0,th:30,n:0,q:0,seis:new Float32Array(240),si:0})}
+const disp=dx=>FR.S+(FR.F-FR.S)*(1-Math.exp(-Math.max(0,dx)/150));
+const mapL=(x,y)=>[x,y-disp(500-x)],mapR=(x,y)=>[x,y+disp(x-500)];
+function stepFrot(dt){
+ const v=11*heat;FR.F+=v*dt;
+ if(FR.q<=0&&FR.F-FR.S>FR.th){FR.q=.8;FR.n++;FR.th=24+rnd()*16;shake=9}
+ if(FR.q>0){FR.S+=(FR.F-FR.S)*Math.min(1,dt*12);FR.q-=dt}
+ if(FR.F>2500)resetFrot();
+}
+function seisSample(){FR.seis[FR.si++%240]=(Math.random()-.5)*(2+60*Math.max(0,FR.q))}
+function drawFrot(){
+ Wt();ctx.fillStyle='#86b36a';ctx.fillRect(-20,-20,WW+40,WH+40);
+ for(const side of[0,1]){const mp=side?mapR:mapL;
+  for(const f of FEAT[side]){if(f.t!=='p')continue;const[x,y]=mp(f.x,f.y);if(y<-40||y>WH+40)continue;ctx.fillStyle=f.k>.5?'rgba(150,190,100,.55)':'rgba(110,160,80,.5)';ctx.beginPath();ctx.ellipse(x,y,30+f.k*30,18+f.k*14,f.k*3,0,7);ctx.fill()}}
+ // routes (elles se déforment près de la faille)
+ for(const side of[0,1]){const mp=side?mapR:mapL;
+  for(const r of ROADS){const pts=[];for(let i=0;i<=50;i++){const x=side?500+i*10:500-i*10;pts.push(mp(x,r))}
+   if(pts.every(p=>p[1]<-30||p[1]>WH+30))continue;
+   ctx.lineCap='butt';ctx.lineJoin='round';ctx.strokeStyle='#5d5c61';ctx.lineWidth=18;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke();
+   ctx.strokeStyle='#f2d44a';ctx.lineWidth=2;ctx.setLineDash([12,10]);ctx.stroke();ctx.setLineDash([]);
+   if(r===300){ctx.strokeStyle='#8a6a4e';ctx.lineWidth=2;for(let i=1;i<=46;i+=2){const p=pts[i],o=mp(side?500+i*10:500-i*10,r+20);ctx.fillStyle='#7a5a3e';ctx.fillRect(o[0]-1.5,o[1]-1.5,3,3)}const fp=[];for(let i=1;i<=46;i++)fp.push(mp(side?500+i*10:500-i*10,r+20));ctx.beginPath();fp.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke()}}}
+ for(const side of[0,1]){const mp=side?mapR:mapL;
+  for(const f of FEAT[side]){if(f.t==='p')continue;const[x,y]=mp(f.x,f.y);if(y<-20||y>WH+20)continue;
+   const w=FR.q>0?Math.sin(simT*50+f.k*9)*2*FR.q:0;
+   if(f.t==='t'){ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.arc(x+3,y+3,8,0,7);ctx.fill();ctx.fillStyle=f.k>.5?'#2f7d3a':'#3e9447';ctx.beginPath();ctx.arc(x+w,y,7+f.k*3,0,7);ctx.fill()}
+   else{ctx.save();ctx.translate(x+w,y);ctx.rotate(f.k*.6-.3);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(-8,-6,18,14);ctx.fillStyle=f.k>.5?'#b5482a':'#8c5a3c';ctx.fillRect(-10,-8,18,14);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(-10,-8,18,2.5);ctx.fillRect(-1.5,-8,1.5,14);ctx.restore()}}}
+ // faille
+ ctx.strokeStyle='#6e5340';ctx.lineWidth=12;ctx.beginPath();for(let y=-20;y<=WH+20;y+=8){const x=500+3*Math.sin(y*.05);y===-20?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();
+ ctx.strokeStyle=FR.q>0?`rgba(255,255,255,${.4+FR.q*.6})`:'#3d2c20';ctx.lineWidth=FR.q>0?3:2;ctx.stroke();
+ if(FR.q>0){ctx.strokeStyle=`rgba(255,250,230,${FR.q})`;ctx.lineWidth=2;for(let k=0;k<7;k++){const y=40+k*75+Math.sin(k*7)*20,s=k%2?1:-1;ctx.beginPath();ctx.moveTo(500,y);ctx.lineTo(500+s*14,y+8);ctx.lineTo(500+s*8,y+18);ctx.lineTo(500+s*22,y+26);ctx.stroke()}}
+ // flèches des plaques
+ if(showFlow){ctx.fillStyle='rgba(255,255,255,.3)';ctx.strokeStyle='rgba(255,255,255,.3)';
+  const ar=(x,dir)=>{ctx.lineWidth=26;ctx.beginPath();ctx.moveTo(x,280+dir*150);ctx.lineTo(x,280-dir*120);ctx.stroke();arrowHead(x,280-dir*160,-dir*PI/2,40)};ar(200,1);ar(800,-1)}
+ // personnages
+ const q=FR.q>0?Math.sin(simT*45)*.35*FR.q:0,[ax,ay]=mapL(462,330),[bx,by]=mapR(538,330);
+ const tens=(FR.F-FR.S)/FR.th,md=heat<.03?'sad':FR.q>0?'wow':tens>.65?'worried':'happy';
+ buddy(ax,ay,1.1,'#c9a27e',md,1,q);buddy(bx,by,1.1,'#9db0bf',md,-1,-q);
+ if(big()){pill('Plaque du Pacifique',200*sc,26*sc,'rgba(255,255,255,.92)');pill('Plaque nord-américaine',800*sc,26*sc,'rgba(255,255,255,.92)');
+  pill('Faille',500*sc,26*sc,'rgba(60,35,20,.88)','#fff');
+  if(showFlow){pill('entraînée vers le nord',200*sc,425*sc,'rgba(40,12,6,.75)','#fff');pill('entraînée vers le sud',800*sc,425*sc,'rgba(40,12,6,.75)','#fff')}
+  if(FR.q>.2)pill('Séisme!',500*sc,96*sc,'#c0201a','#fff',16)}
+ // sismographe
+ Px();const W=cv.width/dpr,H=cv.height/dpr,gw=Math.min(240,W*.3),gh=gw*.32,gx=12,gy=H-gh-12;
+ ctx.fillStyle='rgba(25,15,10,.72)';ctx.beginPath();ctx.roundRect(gx,gy,gw,gh,12);ctx.fill();
+ ctx.fillStyle='#fff';ctx.font=`600 ${Math.round(gh*.17)}px ${FS}`;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('Sismographe',gx+10,gy+6);
+ ctx.strokeStyle='#ff6b4a';ctx.lineWidth=1.5;ctx.beginPath();for(let i=0;i<240;i++){const v=FR.seis[(FR.si+i)%240],x=gx+8+i*(gw-16)/240,y=gy+gh*.6+cl(v,-gh*.38,gh*.38);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+ let t;
+ if(heat<.03)t='Plus de chaleur du noyau… plus rien ne bouge.';
+ else if(FR.q>0)t='Wouah! Ça brasse! Les plaques ont glissé d’un coup!';
+ else if(tens>.65)t='Le sol se tord de plus en plus… ça va lâcher!';
+ else if(FR.n===0)t='Regarde la route et la clôture : elles traversent la faille bien droites.';
+ else t='Notre route était droite avant… maintenant elle est décalée!';
+ bubble(t,ax,ay-36);
+}
+
+/* ================= Textes ================= */
+const TXT={
+ conv:{t:'Pourquoi le magma bouge-t-il?',s:['Le noyau chauffe le magma. Les particules chaudes s’agitent et s’éloignent les unes des autres.','Dans une même boîte, il y a donc moins de particules chaudes : ce magma est plus léger. Il monte, comme une bulle.','En haut, il refroidit : ses particules se rapprochent. Plus lourd, il redescend.','Cette boucle est un <b>courant de convection</b>. Elle entraîne les plaques de la croûte.'],ex:'',cap:'Clique sur une particule pour la suivre. Les boîtes A et B ont la même grosseur. Compte les particules : la boîte la plus chaude en contient moins, donc elle est plus légère. Modèle simplifié : le magma du manteau est en réalité une roche très chaude et pâteuse qui bouge très lentement.'},
+ coll:{t:'Collision : les plaques se rapprochent',s:['Sous la zone de rencontre, deux courants de convection redescendent.','Ils entraînent les deux plaques l’une vers l’autre.','La plaque océanique, plus lourde, glisse sous le continent : il y a des séismes et des volcans.','Quand les deux continents se rencontrent, la croûte se plisse et forme de très hautes montagnes.'],ex:'<b>Exemples :</b> les Andes (volcans), l’Himalaya (deux continents qui se poussent).',cap:'Coupe de la Terre. Les plaques avancent de 2 à 10 cm par année, à peu près la vitesse à laquelle tes ongles poussent! Ici, des millions d’années passent en quelques secondes. Les dimensions ne sont pas à l’échelle.'},
+ div:{t:'Éloignement : les plaques s’écartent',s:['Sous la zone, un courant de convection monte, puis se sépare vers la gauche et vers la droite.','Il entraîne les deux plaques dans des directions opposées : le sol se fend.','Le magma remonte dans la fente, refroidit et forme une nouvelle croûte (une dorsale).','La mer envahit la vallée : un océan naît et s’élargit.'],ex:'<b>Exemples :</b> la dorsale au milieu de l’océan Atlantique (Islande), le rift de l’Afrique de l’Est.',cap:'Coupe de la Terre. Les bandes de nouvelle croûte sont plus chaudes (orange) près de la dorsale, puis refroidissent en s’éloignant. Des millions d’années passent en quelques secondes. Les dimensions ne sont pas à l’échelle.'},
+ frot:{t:'Frottement : les plaques glissent côte à côte',s:['Deux courants de convection entraînent les plaques dans des directions opposées, côte à côte.','Les bords des plaques frottent et restent coincés : le sol se déforme et la tension monte.','D’un coup, ça lâche : les plaques glissent brusquement. C’est un séisme!'],ex:'<b>Exemple :</b> la faille de San Andreas, en Californie.',cap:'Vue du dessus. Observe la route et la clôture près de la faille : elles se courbent, puis se cassent à chaque séisme. Ici, des centaines d’années passent en quelques secondes.'}
+};
+function measHTML(){
+ if(view==='conv')return`<h2>Compare les boîtes A et B</h2><canvas id="bal" aria-label="Balance qui compare les boîtes A et B"></canvas><p class="verdict" id="mTxt"></p>`;
+ if(view==='coll')return`<h2>Mesures</h2><div class="row"><span>Temps écoulé</span><b id="m1"></b></div><div class="row"><span>Largeur de l’océan</span><b id="m2"></b></div><div class="row"><span>Plus haute montagne</span><b id="m3"></b></div>`;
+ if(view==='div')return`<h2>Mesures</h2><div class="row"><span>Temps écoulé</span><b id="m1"></b></div><div class="row"><span>Largeur du nouvel océan</span><b id="m2"></b></div>`;
+ return`<h2>Tension dans les roches</h2><div class="bar"><i id="mBar"></i></div><div class="row"><span>Séismes</span><b id="m1"></b></div><div class="row"><span>Temps écoulé</span><b id="m2"></b></div><div class="row"><span>Décalage de la route</span><b id="m3"></b></div>`;
+}
+function ui(){
+ $('heatV').textContent=heat<.03?'Éteinte':heat<.4?'Faible':heat<.8?'Normale':'Très forte';
+ if(view==='conv'){CV.nA+=(count(BOX[0])-CV.nA)*.25;CV.nB+=(count(BOX[1])-CV.nB)*.25;const a=Math.round(CV.nA),b=Math.round(CV.nB);
+  $('mTxt').innerHTML=heat<.03?`Sans chaleur, le magma refroidit partout : A (${a}) et B (${b}) se ressemblent, donc rien ne monte.`:`A (chaude) : <b>${a}</b> particules, B (froide) : <b>${b}</b>. A est plus légère : elle monte!`;
+  const s={...CV,nA:a,nB:b};const o=[CV.nA,CV.nB];CV.nA=a;CV.nB=b;drawBal();CV.nA=o[0];CV.nB=o[1]}
+ else if(view==='coll'){$('m1').textContent=fmt(CO.My)+' millions d’années';$('m2').textContent=CO.coll?'Fermé!':fmt(Math.round((XC-12-xF())*10/50)*50)+' km';
+  let mn=1e9;for(let x=XC-200;x<=1000;x+=4)mn=Math.min(mn,x<=xF()?topL(x):topR(x));$('m3').textContent='≈ '+fmt(Math.round(((LAND-mn)*100+500)/100)*100)+' m'}
+ else if(view==='div'){$('m1').textContent=fmt(DV.W*.24)+' millions d’années';$('m2').textContent=DV.W<45?'Pas encore d’océan':fmt(Math.round(DV.W*6.5/50)*50)+' km'}
+ else{$('mBar').style.width=cl((FR.F-FR.S)/FR.th*100,0,100)+'%';$('m1').textContent=FR.n;$('m2').textContent=fmt(Math.round(FR.F*5/10)*10)+' ans';$('m3').textContent=fmt(FR.S*.175,1)+' m'}
+}
+function setView(v){
+ view=v;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ const T=TXT[v];$('xTitle').textContent=T.t;$('xSteps').innerHTML=T.s.map(s=>`<li>${s}</li>`).join('');$('xEx').innerHTML=T.ex;$('xEx').hidden=!T.ex;$('cap').textContent=T.cap;
+ $('meas').innerHTML=measHTML();
+ if(v==='conv'&&!CV.f)initConv();if(v==='coll'&&!CO.f)initColl();if(v==='div'&&!DV.f)initDiv();if(v==='frot'&&FR.F===undefined)resetFrot();
+ $('cFlowL').lastChild.textContent=v==='frot'?'Montrer le sens des plaques':'Montrer les courants de convection';
+ history.replaceState(null,'','#'+v);ui();draw();
+}
+function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+ if(shake>0){shx=(Math.random()-.5)*shake;shy=(Math.random()-.5)*shake}else shx=shy=0;
+ if(view==='conv')drawConv();else if(view==='coll')drawColl();else if(view==='div')drawDiv();else drawFrot()}
+function step(dt){simT+=dt;shake=Math.max(0,shake-dt*14);
+ if(view==='conv')stepConv(dt);else if(view==='coll')stepColl(dt);else if(view==='div')stepDiv(dt);else stepFrot(dt)}
+function resize(){
+ const W=figwrap.clientWidth,H=figwrap.clientHeight,stack=matchMedia('(max-width:980px),(max-height:600px)').matches;
+ const w=stack?W:Math.min(W,(H-$('cap').offsetHeight-10)*1000/560);fig.style.width=w+'px';
+ const r=fig.getBoundingClientRect();if(!r.width)return;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);sc=r.width/WW;draw();if(view==='conv')drawBal()}
+new ResizeObserver(resize).observe(figwrap);
+
+/* ================= Contrôles ================= */
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+function syncPlay(){$('play').textContent=running?'❚❚ Pause':'▶ Lecture';$('play').setAttribute('aria-pressed',!running)}
+$('play').onclick=()=>{running=!running;syncPlay()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/^(INPUT|BUTTON|A)$/.test(e.target.tagName)){e.preventDefault();running=!running;syncPlay()}});
+$('reset').onclick=()=>{if(view==='conv'){initConv()}else if(view==='coll')resetColl();else if(view==='div')resetDiv();else resetFrot();ui();draw()};
+$('heat').oninput=e=>{heat=e.target.value/100;ui()};
+$('cFlow').onchange=e=>{showFlow=e.target.checked;draw()};
+const setSp=s=>{speed=s;$('sp1').setAttribute('aria-pressed',s===1);$('sp3').setAttribute('aria-pressed',s===3)};
+$('sp1').onclick=()=>setSp(1);$('sp3').onclick=()=>setSp(3);
+cv.addEventListener('click',e=>{if(view!=='conv')return;const r=cv.getBoundingClientRect();pickBulle((e.clientX-r.left)/sc,(e.clientY-r.top)/sc);draw()});
+
+let last=performance.now(),acc=0,fr=0;
+function frame(t){
+ const dt=Math.min(.1,(t-last)/1000);last=t;
+ if(running){acc+=dt;let k=0;while(acc>=1/60&&k<3){acc-=1/60;k++;for(let j=0;j<speed;j++)step(1/60)}
+  if(view==='frot')seisSample();
+  if(++fr%8===0)ui();
+  draw();
+ }else acc=0;
+ requestAnimationFrame(frame);
+}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TXT[h]&&h!==view)setView(h)});
+const h0=location.hash.slice(1);
+setView(TXT[h0]?h0:'conv');syncPlay();
+requestAnimationFrame(frame);
+}
+</script>
+<!-- Bouton de retour au sélectionneur d'animations (index.html) -->
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; align-items: center; gap: 6px;
+    margin: 0; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 45%); background: rgb(255 255 255 / 22%);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 12%), inset 0 1px 0 rgb(255 255 255 / 50%);
+    color: inherit; text-decoration: none; opacity: .95;
+    font: 600 13px/1.2 var(--sf);
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { background: rgb(255 255 255 / 32%); opacity: 1; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<script>
+  // Si on arrive du sélectionneur, revenir en arrière garde le niveau choisi (ex. index.html#1re).
+  document.querySelector(".retour-selecteur").addEventListener("click", function (e) {
+    try {
+      var r = document.referrer ? new URL(document.referrer) : null;
+      if (r && r.origin === location.origin && /(\/|index\.html)$/.test(r.pathname) && history.length > 1) {
+        e.preventDefault(); history.back();
+      }
+    } catch (err) {}
+  });
+</script>
+</body>
+</html>
