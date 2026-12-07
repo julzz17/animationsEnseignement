@@ -76,17 +76,24 @@
     }
     h1 {
       margin: 0;
+      padding-bottom: .08em;
       font-size: clamp(2.2rem, 5.6vw, 4.2rem);
       font-weight: 800;
-      letter-spacing: -.045em;
-      line-height: 1.03;
-      background: linear-gradient(100deg, var(--ink) 30%, hsl(var(--h1) 70% 50%) 55%, hsl(var(--h2) 70% 55%) 70%, var(--ink) 90%);
-      background-size: 250% 100%;
+      letter-spacing: -.02em;
+      line-height: 1.08;
+      /* Dégradé toujours en couleur (teintes du niveau) qui glisse lentement */
+      background: linear-gradient(100deg,
+        light-dark(hsl(var(--h1) 75% 42%), hsl(var(--h1) 85% 72%)),
+        light-dark(hsl(var(--h2) 70% 50%), hsl(var(--h2) 80% 72%)),
+        light-dark(hsl(var(--h3) 75% 40%), hsl(var(--h3) 80% 68%)),
+        light-dark(hsl(var(--h1) 75% 42%), hsl(var(--h1) 85% 72%)));
+      background-size: 200% 100%;
       -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
       color: transparent;
-      animation: reflet 9s ease-in-out infinite;
+      animation: reflet 12s linear infinite;
     }
-    @keyframes reflet { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+    @keyframes reflet { from { background-position: 0% 0; } to { background-position: 200% 0; } }
     .intro { max-width: 620px; margin: 14px 0 24px; color: var(--muted); font-size: 1.08rem; line-height: 1.6; }
 
     /* ── Verre ── */
