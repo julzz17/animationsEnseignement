@@ -95,7 +95,7 @@ svg .lbl{fill:var(--ink);font-weight:700;font-size:17px}
 svg .lbs{fill:var(--sub);font-weight:600;font-size:14px}
 svg .lead{stroke:var(--sub);stroke-width:1.5;fill:none;opacity:.7}
 svg .bub{fill:var(--bubble);stroke:var(--bubbleEdge);stroke-width:1.5}
-svg .bubt{fill:var(--ink);font-weight:700;font-size:17px}
+svg .bubt{fill:var(--ink);font-weight:600;font-size:16px}
 svg .gridl{stroke:var(--grid);stroke-width:1}
 svg .ax{fill:var(--sub);font-size:12.5px;font-weight:700}
 svg .cav{fill:var(--cav)}
@@ -132,7 +132,7 @@ svg .cav{fill:var(--cav)}
 <main class="wrap">
   <section class="card stage" id="stageCard">
     <svg id="stage" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animation du cycle"></svg>
-    <div class="card banner" id="banner"><b>Grossesse!</b>Le corps jaune continue de sécréter la progestérone et les œstrogènes jusqu'à ce que le placenta prenne le relais. L'endomètre reste épais : pas de menstruations, pas de nouveau cycle.<br><br><button class="btn" id="again">Recommencer au jour 1</button></div>
+    <div class="card banner" id="banner"><b>Début de grossesse</b>Le corps jaune continue de sécréter la progestérone et les œstrogènes jusqu'à ce que le placenta prenne le relais. L'endomètre reste épais : pas de menstruations, pas de nouveau cycle.<br><br><button class="btn" id="again">Recommencer au jour 1</button></div>
   </section>
   <aside id="panel"></aside>
 </main>
@@ -191,7 +191,7 @@ const SHORT={FOL:"FOL",OVU:"OVU",LUT:"LUT",M:"M",PRO:"PRO",SECR:"SÉCR"};
 function stepOv(d){
   if(d<6)return{n:"1",c:"var(--fol)",t:"Étape 1",l:["La sécrétion de <b>FSH</b> et de <b>LH</b> par l'hypophyse permet la croissance du follicule ovarien et la maturation d'un ovocyte."]};
   if(d<12)return{n:"2",c:"var(--fol)",t:"Étape 2",l:["Au fur et à mesure que le follicule se développe, il sécrète lui-même des <b>œstrogènes</b>.","L'augmentation du taux d'œstrogènes entraîne la <b>diminution temporaire</b> des taux de FSH et de LH."]};
-  if(d<14)return{n:"3",c:"var(--fol)",t:"Étape 3",l:["Lorsque le taux d'ŒST atteint un <b>niveau critique</b>, les taux de FSH et de LH montent en flèche, puis diminuent soudainement : c'est le <b>pic hormonal</b>.","Le follicule mature forme une bosse à la surface de l'ovaire."]};
+  if(d<14)return{n:"3",c:"var(--fol)",t:"Étape 3",l:["Lorsque le taux d'ŒST atteint un <b>niveau critique</b>, les taux de FSH et de LH montent en flèche, puis diminuent soudainement : c'est le <b>pic hormonal</b>.","Le follicule mature fait une bosse sur l'ovaire. Ça va pop."]};
   if(d<15)return{n:"OVU",c:"var(--ovu)",t:"Ovulation · 14 jours avant la fin du cycle",l:["Le pic hormonal provoque une tension sur le follicule, qui finit par se <b>rompre</b>.","L'<b>ovocyte est libéré</b> vers la trompe utérine."]};
   if(d<23)return{n:"4",c:"var(--lut)",t:"Étape 4",l:["Le follicule rompu devient une glande : le <b>corps jaune</b>.","Il sécrète la <b>progestérone</b> et un peu d'œstrogènes, ce qui fait baisser rapidement la FSH et la LH.","Ces taux très faibles empêchent la croissance d'autres follicules."]};
   return state.fec
@@ -205,7 +205,7 @@ function stepMen(d){
   return{n:"3",c:"var(--secr)",t:"Phase sécrétoire",l:["L'endomètre se prépare à recevoir l'embryon (progestérone).","Si l'ovocyte n'est pas fécondé :<br>→ le corps jaune dégénère<br>→ chute du taux de progestérone<br>→ rupture des vaisseaux sanguins de l'endomètre<br>→ <b>début des menstruations</b>"]};
 }
 function stepBoth(d){
-  if(d<5)return{n:"1",t:"Les règles… et un nouveau départ",l:["Alors que la femme vit ses règles (écoulement de sang et de tissus de l'endomètre), le corps se prépare à recevoir un nouvel ovocyte.","L'hypophyse sécrète la <b>FSH</b> et la <b>LH</b> afin de stimuler la maturation d'un follicule."]};
+  if(d<5)return{n:"1",t:"Menstruations et début d'un nouveau cycle",l:["Alors que la femme vit ses règles (écoulement de sang et de tissus de l'endomètre), le corps se prépare à recevoir un nouvel ovocyte.","L'hypophyse sécrète la <b>FSH</b> et la <b>LH</b> afin de stimuler la maturation d'un follicule."]};
   if(d<9)return{n:"2",t:"Le follicule prend le relais",l:["Le follicule commence à sécréter des <b>œstrogènes</b>, ce qui arrête temporairement la sécrétion de FSH et de LH.","C'est aussi la fin de la phase menstruelle."]};
   if(d<14)return{n:"3",t:"Le niveau critique",l:["Les œstrogènes atteignent un <b>niveau critique</b> : libération de LH (surtout) et de FSH.","Le follicule mature forme une bosse à la surface de l'ovaire.","L'endomètre se forme et s'épaissit grâce aux œstrogènes."]};
   if(d<15)return{n:"3.1",t:"Ovulation",l:["En raison du niveau critique d'œstrogènes, de LH (++) et de FSH, la paroi de l'ovaire se déchire après quelques heures et l'<b>ovocyte est expulsé</b>.","14 jours avant la fin du cycle."]};
@@ -218,7 +218,7 @@ function stepBoth(d){
 /* ---------- bulles ---------- */
 function wrap(txt,max){const w=txt.split(" "),out=[];let cur="";for(const x of w){if((cur+" "+x).trim().length>max&&cur){out.push(cur);cur=x}else cur=(cur+" "+x).trim()}if(cur)out.push(cur);return out}
 function bubble(x,y,txt,side){
-  const lines=wrap(txt,24),lh=21,w=Math.max(...lines.map(l=>l.length))*8.6+28,h=lines.length*lh+18;
+  const lines=wrap(txt,30),lh=20,w=Math.max(...lines.map(l=>l.length))*8+28,h=lines.length*lh+18;
   let bx=side==="l"?x-w-18:x+18,by=y-h-16;
   bx=clamp(bx,6,900-w-6);by=clamp(by,6,560-h-6);
   const tx=clamp(x,bx+16,bx+w-16),ty=by+h;
@@ -227,7 +227,7 @@ function bubble(x,y,txt,side){
   return s+"</g>";
 }
 /* visage : mood = dort | content | wow | triste | amour | aie | fatigue */
-function face(x,y,r,mood){
+function face(x,y,r,mood){return "";
   const e=r*.34,ey=y-r*.12,er=Math.max(1.6,r*.11),c="#3a2430";let s="";
   if(mood==="dort"||mood==="fatigue"){s+=`<path d="M${x-e-er*1.4},${ey} q${er*1.4},${er*1.3} ${er*2.8},0 M${x+e-er*1.4},${ey} q${er*1.4},${er*1.3} ${er*2.8},0" stroke="${c}" stroke-width="${er*.8}" fill="none" stroke-linecap="round"/>`}
   else if(mood==="amour"){for(const sx of[-1,1]){const hx=x+sx*e,hy=ey;s+=`<path d="M${hx},${hy+er*1.3} l${-er*1.3},${-er*1.2} a${er*.7},${er*.7} 0 0 1 ${er*1.3},${-er*.9} a${er*.7},${er*.7} 0 0 1 ${er*1.3},${er*.9}z" fill="#e0457b"/>`}}
@@ -348,24 +348,24 @@ function renderV1(){
   /* bulles */
   const q0=st.type==="fol"?[lerp(base[0],bump[0],st.bump),lerp(base[1],bump[1],st.bump)]:[655,238];
   const HY=[150,150],CJ=[655,215];
-  if(d<3){speaker=HY;txt="Allez, FSH et LH : faites mûrir un follicule!"}
-  else if(d<6){speaker=q0;txt="Zzz… je mûris tranquillement dans mon follicule."}
-  else if(d<9){speaker=q0;txt="Mon follicule grossit et fabrique des œstrogènes!"}
-  else if(d<12){speaker=HY;txt="Hum, des œstrogènes… je ralentis la FSH et la LH."}
-  else if(d<13.2){speaker=HY;txt="Niveau critique atteint! PIC HORMONAL!"}
-  else if(d<14){speaker=q0;txt="Ça pousse… je fais une bosse sur l'ovaire!"}
-  else if(d<15){speaker=ovPos?[ovPos.x,ovPos.y]:q0;txt="Wiiiii! Je suis libérée!"}
+  if(d<3){speaker=HY;txt="POV : l'hypophyse envoie FSH et LH. Un follicule entre dans son era."}
+  else if(d<6){speaker=q0;txt="Le follicule et son ovocyte : glow up en cours."}
+  else if(d<9){speaker=q0;txt="Le follicule cook : il sécrète des œstrogènes, no cap."}
+  else if(d<12){speaker=HY;txt="Œstrogènes en hausse : FSH et LH, lowkey en pause."}
+  else if(d<13.2){speaker=HY;txt="Niveau critique atteint : pic de LH. C'est highkey le moment."}
+  else if(d<14){speaker=q0;txt="Le follicule mature forme une bosse à la surface de l'ovaire."}
+  else if(d<15){speaker=ovPos?[ovPos.x,ovPos.y]:q0;txt="Ovulation : le follicule se rompt. L'ovocyte, main character, est libéré."}
   else if(!state.fec){
-    if(d<16.3){speaker=ovPos&&[ovPos.x,ovPos.y];txt="Il y a quelqu'un dans la trompe?"}
-    else if(d<18){speaker=ovPos?[ovPos.x,ovPos.y]:CJ;txt="Personne… je me dégrade."}
-    else if(d<23){speaker=CJ;txt="Je suis le corps jaune : je fabrique la progestérone!"}
-    else if(d<26){speaker=CJ;txt="Je m'épuise… je dégénère."}
-    else {speaker=HY;txt="Plus de progestérone? Je relance la FSH et la LH!"}
+    if(d<16.3){speaker=ovPos&&[ovPos.x,ovPos.y];txt="L'ovocyte entre dans la trompe utérine. Vibe check : personne?"}
+    else if(d<18){speaker=ovPos?[ovPos.x,ovPos.y]:CJ;txt="Ghosté : sans fécondation, l'ovocyte dégénère en 12 à 24 h."}
+    else if(d<23){speaker=CJ;txt="Le corps jaune carry : progestérone et un peu d'œstrogènes."}
+    else if(d<26){speaker=CJ;txt="Pas de fécondation : le corps jaune s'éteint. It's over."}
+    else {speaker=HY;txt="Progestérone en chute : l'hypophyse relance FSH et LH. New cycle unlocked."}
   } else {
-    if(d<15.3){speaker=ovPos&&[ovPos.x,ovPos.y];txt="Oh! Un spermatozoïde!"}
-    else if(d<18.4){speaker=ovPos?[ovPos.x,ovPos.y]:CJ;txt="Fécondé! Direction l'utérus!"}
-    else if(d<23){speaker=CJ;txt="Je suis le corps jaune : je fabrique la progestérone!"}
-    else {speaker=CJ;txt="Un embryon? Je reste en poste jusqu'au placenta!"}
+    if(d<15.3){speaker=ovPos&&[ovPos.x,ovPos.y];txt="Un spermatozoïde arrive dans la trompe. Le rizz est réel."}
+    else if(d<18.4){speaker=ovPos?[ovPos.x,ovPos.y]:CJ;txt="Fécondation confirmée. L'ovule fécondé part vers l'utérus."}
+    else if(d<23){speaker=CJ;txt="Le corps jaune carry : progestérone et un peu d'œstrogènes."}
+    else {speaker=CJ;txt="Le corps jaune reste en service jusqu'au placenta. Loyal, no cap."}
   }
   $("#dyn").innerHTML=s;
   $("#bub").innerHTML=speaker?bubble(speaker[0],speaker[1]-16,txt,speaker[0]>500?"l":"r"):"";
@@ -442,19 +442,19 @@ function renderV2(){
   $("#dyn").innerHTML=s;
   /* bulles */
   let sp=[450,100],txt;
-  if(d<4)txt="Aïe! Grand ménage : l'endomètre se détache et s'écoule par le vagin.";
-  else if(d<6)txt="Le ménage achève… mon endomètre est tout mince.";
-  else if(d<10)txt="Les œstrogènes arrivent : je reconstruis mon endomètre!";
-  else if(d<15)txt="Ça s'épaissit… comme un nid douillet!";
+  if(d<4)txt="L'endomètre se désagrège : sang et tissus s'écoulent par le vagin. Normal, pas un red flag.";
+  else if(d<6)txt="Fin des menstruations : endomètre très mince, reset complet.";
+  else if(d<10)txt="Les œstrogènes arrivent : l'endomètre se rebuild.";
+  else if(d<15)txt="Les cellules prolifèrent : l'endomètre s'épaissit. Glow up.";
   else if(!state.fec){
-    if(d<22)txt="La progestérone garde mon nid épais : vaisseaux sanguins et glandes!";
-    else if(d<25.5)txt="Toujours pas d'embryon?";
-    else txt="Plus de progestérone… les vaisseaux se rompent. Ça recommence!";
+    if(d<22)txt="La progestérone maintient l'endomètre : vaisseaux et glandes, full setup.";
+    else if(d<25.5)txt="Aucun embryon en vue. Le corps jaune se fait ghoster.";
+    else txt="Progestérone en chute : les vaisseaux se rompent. Le cycle restart.";
   } else {
-    if(d<18.4)txt="La progestérone garde mon nid épais : vaisseaux sanguins et glandes!";
-    else if(d<21.4){sp=emb;txt="J'arrive! Préparez le nid!"}
-    else if(d<24){sp=emb;txt="Nidation! Je m'installe dans l'endomètre."}
-    else txt="Pas de menstruations : je garde mon nid pour l'embryon!";
+    if(d<18.4)txt="La progestérone maintient l'endomètre : vaisseaux et glandes, full setup.";
+    else if(d<21.4){sp=emb;txt="L'embryon arrive dans l'utérus. Entrée de main character."}
+    else if(d<24){sp=emb;txt="Nidation : l'embryon s'implante dans l'endomètre. Slay."}
+    else txt="L'endomètre est maintenu : pas de menstruations, no cap.";
   }
   $("#bub").innerHTML=bubble(sp[0],sp[1]-20,txt,"r");
 }
