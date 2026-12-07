@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>L'axe de la Terre et les saisons</title>
-<meta name="claude:search" content="Animation interactive pour la 1re secondaire : la Terre tourne autour du Soleil avec son axe de rotation incliné de 23,5°. Vue en angle ou du dessus (l'orbite est presque un cercle), solstices et équinoxes, hauteur du Soleil à midi et durée du jour au Québec, inclinaison réglable de 0° à 90°, Terre vue de côté et comparaison des rayons à 90° et des rayons obliques qui réchauffent inégalement la surface. Défis pour les élèves. Interface Liquid Glass sur un seul écran.">
+<meta name="claude:search" content="Animation interactive pour la 1re secondaire : la Terre tourne autour du Soleil avec son axe de rotation incliné de 23,5°. Vue en angle ou du dessus (l'orbite est presque un cercle), solstices et équinoxes, hauteur du Soleil à midi et durée du jour au Québec, inclinaison réglable de 0° à 90°, Terre vue de côté et comparaison des rayons à 90° et des rayons obliques qui réchauffent inégalement la surface. Onglet « Exercices interactifs » : questions à choix de réponses et Terre à placer, avec points. Interface Liquid Glass sur un seul écran.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -38,7 +38,7 @@ transform-origin:50% 0;animation:aurora 18s ease-in-out infinite alternate}
 .inset{background:var(--well);border:1px solid light-dark(rgba(255,255,255,.5),rgba(255,255,255,.06));box-shadow:inset 0 1px 3px light-dark(rgba(20,30,60,.12),rgba(0,0,0,.4))}
 .app{max-width:1680px;margin:0 auto;padding:14px clamp(12px,1.6vw,24px);display:grid;gap:14px;grid-template-columns:minmax(250px,280px) minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 .top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-h1{font-size:26px;line-height:1.1;margin:0 auto 0 4px;font-weight:800}
+h1{font-size:26px;line-height:1.1;margin:0 0 0 4px;font-weight:800}
 h2{font-size:16px;margin:0;font-weight:700}
 .back{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px 0 10px;border-radius:99px;font-weight:700;font-size:14px;color:var(--vio);text-decoration:none}
 .back[hidden]{display:none}.back:hover{background:var(--glass2)}
@@ -70,7 +70,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 .timebar{display:flex;gap:6px;flex-wrap:wrap}
 .timebar button{min-height:40px;padding:0 14px;border-radius:99px;font-weight:700;font-size:13.5px}
 .timebar button[aria-pressed=true]{color:#fff;background:#6a32e0;border-color:transparent}
-#pause{min-width:8em}
+#pause{min-width:8em}#reset{font-size:18px;padding:0 13px}
 #pause.paused{color:#fff;background:#e0742a;border-color:transparent}
 .mini{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
 /* fenêtres sombres (espace) */
@@ -78,34 +78,71 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 .win canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #orbitWin canvas{cursor:grab;touch-action:none}#orbitWin canvas.drag{cursor:grabbing}
 .vpanel{display:flex;flex-direction:column}
-.toast{position:absolute;left:50%;top:12px;transform:translate(-50%,-8px);width:min(92%,520px);padding:11px 16px;border-radius:18px;font-size:14px;line-height:1.35;color:#fff;background:rgba(30,36,64,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.25);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:3}
-.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast b{color:#ffd76a}
-.toast button{float:right;color:#fff;font-weight:800;margin:-4px -6px 0 8px;padding:2px 8px;border-radius:99px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
 .stat{padding:8px 12px;border-radius:16px}
 .stat i{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--mut);line-height:1.2}
 .stat b{display:block;font-size:20px;font-weight:800;line-height:1.2;white-space:nowrap}
 .stat small{display:block;font-size:12px;color:var(--mut);line-height:1.2}
-.defis{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
-.defis li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;padding:7px 10px;border-radius:14px;font-size:13.5px;line-height:1.3;transition:background .3s}
-.defis .ck{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--well);color:var(--mut)}
-.defis li.done .ck{background:#34c759;color:#fff}
-.defis li.done{background:color-mix(in srgb,#34c759 14%,transparent)}
-.defis li.done span{color:var(--mut)}
-details{font-size:13px;margin-top:8px}
+details{font-size:13px;margin-top:10px}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:99px;margin-right:auto}
+.tabs button{min-height:36px;padding:0 16px;border-radius:99px;font-weight:700;font-size:14px;color:var(--mut)}
+.tabs button[aria-pressed=true]{color:#fff;background:linear-gradient(180deg,#7a4af0,#5a2bd0);box-shadow:0 4px 14px rgba(106,50,224,.45)}
+.app.exo .col,.app.exo #date,.app.exo #season,.app.exo #speed{display:none}
+.exo{grid-column:1/-1;display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,1.1fr);gap:14px}
+.exo[hidden]{display:none}
+.exlist{display:flex;flex-direction:column;gap:10px}
+.pbar{height:10px;border-radius:99px;position:relative;overflow:hidden}.pbar span{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#34c759,#7be495);border-radius:99px;transition:width .4s}
+.exnav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;overflow:auto}
+.exnav button{width:100%;display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;text-align:start;font-size:13px;line-height:1.2;border:1px solid transparent}
+.exnav button:hover{background:var(--glass2)}
+.exnav button[aria-current=true]{background:var(--glass2);border-color:var(--edge);box-shadow:0 0 0 2px #7a4af0}
+.exnav .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12.5px;background:var(--well);color:var(--mut)}
+.exnav .ok .n{background:#34c759;color:#fff}.exnav .ko .n{background:#e5484d;color:#fff}
+.exnav small{font-weight:700;color:var(--mut);font-size:11.5px;white-space:nowrap}
+.qcard{display:flex;flex-direction:column;gap:12px;overflow:auto}
+.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qnum{font-size:20px;font-weight:800;margin-right:auto}
+.tag{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--well)}
+.tag.pts{color:#ffd76a}
+.qtext{font-size:18px;font-weight:600;line-height:1.4;margin:0}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choices button{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:start;padding:10px 12px;border-radius:16px;font-size:15.5px;font-weight:600;line-height:1.3;background:var(--glass2);border:1px solid var(--edge);box-shadow:0 3px 10px var(--shadow)}
+.choices button:hover:not(:disabled){background:rgba(120,128,190,.5)}
+.choices button:disabled{cursor:default}
+.choices .l{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--well)}
+.choices button[aria-pressed=true]{box-shadow:0 0 0 2px #b89aff}.choices button[aria-pressed=true] .l{background:#7a4af0;color:#fff}
+.choices button.good{background:rgba(52,199,89,.28);box-shadow:0 0 0 2px #34c759}.choices button.good .l{background:#34c759;color:#fff}
+.choices button.bad{background:rgba(229,72,77,.25);box-shadow:0 0 0 2px #e5484d}.choices button.bad .l{background:#e5484d;color:#fff}
+.howto{padding:12px 14px;border-radius:16px;font-size:15px;color:var(--mut)}
+.qact{display:flex;flex-wrap:wrap;gap:8px}
+.qact button{min-height:44px;padding:0 20px;border-radius:99px;font-weight:800;font-size:15px;background:var(--glass2);border:1px solid var(--edge)}
+.qact button.primary{color:#fff;background:linear-gradient(180deg,#7a4af0,#5a2bd0);border-color:rgba(255,255,255,.4);box-shadow:0 6px 18px rgba(106,50,224,.45)}
+.qact button:disabled{opacity:.4;cursor:default}
+.qact button[hidden]{display:none}
+.fb{padding:12px 14px;border-radius:16px;font-size:15px;line-height:1.4}
+.fb[hidden]{display:none}
+.fb b{display:block;font-size:18px;margin-bottom:2px}
+.fb.ok{background:rgba(52,199,89,.2);border:1px solid rgba(52,199,89,.6)}.fb.ok b{color:#7be495}
+.fb.ko{background:rgba(229,72,77,.18);border:1px solid rgba(229,72,77,.6)}.fb.ko b{color:#ff8f92}
+.qvis{display:flex;flex-direction:column}
+.vslot{flex:1;display:flex;min-height:300px}.vslot>.win{flex:1}
+.exo.sum .qvis{display:none}.exo.sum .qcard{grid-column:2/-1}
+.vslot:empty::after{content:"";flex:1;border-radius:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='14' fill='%23ffc83a'/%3E%3C/svg%3E") center/120px no-repeat}
+.big{font-size:44px;font-weight:800;line-height:1.1}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 summary{cursor:pointer;font-weight:700;color:var(--vio)}
 dl{margin:6px 0 0;display:grid;gap:4px}dt{font-weight:700}dd{margin:0 0 2px;color:var(--mut)}
 .score{font-size:13px;font-weight:700;color:var(--grn)}
 @media(min-width:1100px) and (min-height:640px){
  .app{height:100vh}
+ .exo,.exo>*{min-height:0}
  .col{min-height:0}.vpanel{min-height:0;flex:1}
  .colA .grow{flex:1;min-height:0;overflow:auto}
 }
-@media(min-width:1100px) and (max-width:1420px){h1{font-size:21px}.top .pill{padding:8px 12px;font-size:13px}.timebar button{padding:0 11px;font-size:13px}.stat b{font-size:17px}}
+@media(min-width:1100px) and (max-width:1420px){h1{font-size:21px}.tabs button{padding:0 12px;font-size:13px}.top .pill{padding:8px 12px;font-size:13px}.timebar button{padding:0 11px;font-size:13px}.stat b{font-size:17px}}
 @media(min-width:1100px) and (max-height:820px){.panel{padding:11px 14px}.lbl{margin:7px 0 5px}.hint{display:none}.stat{padding:6px 10px}.stat b{font-size:17px}}
-@media(max-width:1099px){.app{grid-template-columns:minmax(250px,290px) minmax(0,1fr)}.colC{grid-column:1/-1;flex-direction:row}.colC>.panel{flex:1}.win{min-height:320px}#orbitWin{min-height:460px}}
-@media(max-width:700px){.app{grid-template-columns:1fr}.top{order:-2}.colB{order:-1}.colC{flex-direction:column}h1{font-size:22px;width:100%}.win{min-height:300px}}
+@media(max-width:1099px){.exo{grid-template-columns:230px minmax(0,1fr)}.qvis{grid-column:1/-1}.vslot{min-height:420px}.app{grid-template-columns:minmax(250px,290px) minmax(0,1fr)}.colC{grid-column:1/-1;flex-direction:row}.colC>.panel{flex:1}.win{min-height:320px}#orbitWin{min-height:460px}}
+@media(max-width:700px){.app{grid-template-columns:1fr}.exo{grid-template-columns:1fr}.top{order:-2}.colB{order:-1}.colC{flex-direction:column}h1{font-size:22px;width:100%}.win{min-height:300px}}
 </style>
 </head>
 <body>
@@ -113,12 +150,11 @@ dl{margin:6px 0 0;display:grid;gap:4px}dt{font-weight:700}dd{margin:0 0 2px;colo
 <header class="top">
   <a id="retour" class="back raised retour-selecteur" href="../index.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Toutes les animations</a>
   <h1>L'axe de la Terre et les saisons</h1>
-  <div class="pill raised" id="date">21 juin</div>
-  <div class="pill" id="season">Été</div>
+  <nav class="tabs raised" id="tabs" aria-label="Écrans"><button aria-pressed="true" data-tab="sim">Simulation</button><button aria-pressed="false" data-tab="exo">Exercices interactifs</button></nav>
   <div class="timebar" id="speed">
     <button id="pause" aria-pressed="false" title="Barre d’espace">❚❚ Pause</button>
     <button data-s="1" aria-pressed="true">×1</button><button data-s="3" aria-pressed="false">×3</button><button data-s="10" aria-pressed="false">×10</button>
-    <button id="reset">Réinitialiser</button>
+    <button id="reset" title="Réinitialiser" aria-label="Réinitialiser">↺</button>
   </div>
 </header>
 
@@ -141,10 +177,6 @@ dl{margin:6px 0 0;display:grid;gap:4px}dt{font-weight:700}dd{margin:0 0 2px;colo
       <button data-d="354">Solstice<small>21 décembre</small></button>
     </div>
     <p class="hint">Tu peux aussi glisser la Terre sur son orbite.</p>
-  </section>
-  <section class="panel raised grow" aria-labelledby="hDef">
-    <div class="bhead"><h2 id="hDef">Défis</h2><span class="score" id="score">0 / 4</span></div>
-    <ol class="defis" id="defis"></ol>
     <details>
       <summary>Mots clés</summary>
       <dl>
@@ -160,10 +192,9 @@ dl{margin:6px 0 0;display:grid;gap:4px}dt{font-weight:700}dd{margin:0 0 2px;colo
 
 <div class="col colB">
   <section class="panel raised vpanel" aria-labelledby="hOrb">
-    <div class="bhead"><h2 id="hOrb">La Terre autour du Soleil</h2><span class="hint" style="margin:0">Tailles et distances pas à l'échelle</span></div>
+    <div class="bhead"><h2 id="hOrb">La Terre autour du Soleil</h2><div class="pill inset" id="date" style="padding:5px 12px;font-size:13px">21 juin</div><div class="pill" id="season" style="padding:5px 12px;font-size:13px">Été</div></div>
     <div class="win" id="orbitWin">
       <canvas id="orbit" aria-label="Orbite de la Terre autour du Soleil. Glisser pour déplacer la Terre."></canvas>
-      <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>
     <div class="stats">
       <div class="stat inset"><i>Hauteur du Soleil à midi au Québec</i><b id="sH">66,7°</b></div>
@@ -176,17 +207,28 @@ dl{margin:6px 0 0;display:grid;gap:4px}dt{font-weight:700}dd{margin:0 0 2px;colo
 <div class="col colC">
   <section class="panel raised vpanel" aria-labelledby="hSide">
     <div class="bhead"><h2 id="hSide">La Terre vue de côté, à midi</h2></div>
-    <div class="win"><canvas id="side" aria-label="La Terre vue de côté avec les rayons du Soleil"></canvas></div>
+    <div class="win" id="sideWin"><canvas id="side" aria-label="La Terre vue de côté avec les rayons du Soleil"></canvas></div>
   </section>
   <section class="panel raised vpanel" aria-labelledby="hRay">
     <div class="bhead"><h2 id="hRay">Rayons à 90° ou en angle</h2>
       <div class="seg inset" id="rayMode" style="padding:3px;border-radius:14px"><button aria-pressed="true" data-m="qc" style="min-height:30px;font-size:12.5px">Québec à midi</button><button aria-pressed="false" data-m="libre" style="min-height:30px;font-size:12.5px">Angle libre</button></div>
     </div>
-    <div class="win" style="background:linear-gradient(#bfe3ff,#eaf6ff)"><canvas id="rays" aria-label="Comparaison de rayons à 90 degrés et de rayons obliques"></canvas></div>
+    <div class="win" id="raysWin" style="background:linear-gradient(#bfe3ff,#eaf6ff)"><canvas id="rays" aria-label="Comparaison de rayons à 90 degrés et de rayons obliques"></canvas></div>
     <div class="range" id="rayRange" hidden style="margin-top:8px"><input type="range" id="rayAng" min="5" max="90" step="1" value="30" disabled aria-label="Angle des rayons"><output id="rayAngv" for="rayAng">30°</output></div>
   </section>
 </div>
+<section class="exo" id="exo" hidden aria-label="Exercices interactifs">
+  <aside class="panel raised exlist">
+    <div class="bhead" style="margin:0"><h2>Exercices</h2><span class="score" id="pts">0 / 16 points</span></div>
+    <div class="pbar inset"><span id="pbar" style="width:0"></span></div>
+    <ol class="exnav" id="exNav"></ol>
+    <button class="mini" id="exReset" style="align-self:flex-start">Recommencer les exercices</button>
+  </aside>
+  <section class="panel raised qcard" id="qCard" aria-live="polite"></section>
+  <section class="panel raised qvis"><div class="bhead"><h2 id="qVisT">Illustration</h2></div><div class="vslot" id="qVis"></div></section>
+</section>
 </div>
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -280,11 +322,11 @@ function drawOrbit(){
     x.textAlign='center';
     if(Math.abs(dx)<=.3){ly=Y+(dy>0?rE*1.25+16:-rE*1.25-20)}else{ly=Y+rE*1.15+30}
     const l2=dateTxt(d)+' · début de l’'+sea,hw=Math.max(x.measureText(lab).width,x.measureText(l2).width)/2+6;lx=Math.max(hw,Math.min(w-hw,lx));
-    x.fillStyle='rgba(230,236,255,.92)';x.fillText(lab,lx,ly);x.fillStyle='rgba(200,210,240,.7)';x.fillText(l2,lx,ly+14);
+    if(!s.exo){x.fillStyle='rgba(230,236,255,.92)';x.fillText(lab,lx,ly);x.fillStyle='rgba(200,210,240,.7)';x.fillText(l2,lx,ly+14)}
   }
   // périhélie et aphélie (vue du dessus)
   const topMix=Math.max(0,(s.alpha/DEG-55)/35);
-  if(topMix>0){x.globalAlpha=topMix;
+  if(topMix>0&&!s.exo){x.globalAlpha=topMix;
     for(const[th,t1,t2]of[[thP,'Plus proche : 147 M km','≈ 3 janvier'],[thP+Math.PI,'Plus loin : 152 M km','≈ 4 juillet']]){
       const r=rAU(th),[X,Y]=proj(r*Math.cos(th),r*Math.sin(th),0),[sx,sy]=proj(0,0,0);
       x.setLineDash([4,5]);x.strokeStyle='rgba(255,215,106,.6)';x.lineWidth=1.2;x.beginPath();x.moveTo(sx,sy);x.lineTo(X,Y);x.stroke();x.setLineDash([]);
@@ -299,9 +341,9 @@ function drawOrbit(){
   const qr=ex+rr+80<w;x.textAlign=qr?'left':'right';x.font='700 12px Figtree,sans-serif';x.fillStyle='#ffd23f';x.fillText('● Québec',qr?ex+rr+8:ex-rr-8,ey-rr*.6);
   // note
   x.font='600 12.5px Figtree,sans-serif';x.fillStyle='rgba(225,232,255,.85)';x.textAlign='center';
+  x.textAlign='left';x.font='600 11.5px Figtree,sans-serif';x.fillStyle='rgba(200,210,240,.6)';x.fillText('Tailles et distances pas à l’échelle',12,20);x.textAlign='center';x.font='600 12.5px Figtree,sans-serif';x.fillStyle='rgba(225,232,255,.85)';
   const nt=s.view==='top'?['Vue du dessus : l’orbite est presque un cercle parfait.','La distance Terre-Soleil ne varie que de 3 %.']:['Vue en angle : l’orbite paraît très allongée,','mais c’est seulement un effet de perspective.'];
   x.fillText(nt[0],w/2,h-28);x.fillText(nt[1],w/2,h-12);
-  confettiDraw(x);
 }
 
 /* ---------- Terre vue de côté ---------- */
@@ -350,7 +392,7 @@ function drawSide(){
     // arc entre le rayon (vers la gauche) et le sol
     const a0=Math.PI,a1=Math.atan2(-t[1],-t[0]);let A0=Math.min(a0,a1),A1=Math.max(a0,a1);if(A1-A0>Math.PI){[A0,A1]=[A1,A0+2*Math.PI]}
     x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.arc(q[0],q[1],R*.22,A0,A1);x.stroke();
-    x.font='800 13px Figtree,sans-serif';x.fillStyle='#ffd23f';x.textAlign='right';x.fillText(fmt(hq)+'°',q[0]-R*.25,q[1]-(t[1]<-.3?R*.1:-R*.05)+(t[1]<0?-4:12));
+    x.font='800 13px Figtree,sans-serif';x.fillStyle='#ffd23f';x.textAlign='right';x.fillText(s.exo?'? °':fmt(hq)+'°',q[0]-R*.25,q[1]-(t[1]<-.3?R*.1:-R*.05)+(t[1]<0?-4:12));
   }else{x.font='700 12px Figtree,sans-serif';x.fillStyle='#ffd23f';x.textAlign='right';x.fillText('Nuit polaire au Québec',q[0]-10,q[1]+4)}
   x.font='700 13px Figtree,sans-serif';x.fillStyle='#ffd76a';x.textAlign='left';x.fillText('Soleil →',10,22);
   x.font='600 11.5px Figtree,sans-serif';x.fillStyle='rgba(225,232,255,.8)';x.fillText(dateTxt(s.d),10,38);
@@ -369,7 +411,7 @@ function scene(x,X0,W,H,ang,title,sub){
   x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=1;for(let gx=cx-cell*12;gx<=cx+cell*12;gx+=cell){if(gx<X0+6||gx>X0+W-6)continue;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx,gy+12);x.stroke()}
   if(ang<=0){x.fillStyle='#1d2433';x.font='700 13px Figtree,sans-serif';x.fillText('Le Soleil ne se lève pas',cx,gy-30);return}
   const a=ang*DEG,len=beam/Math.sin(a),f=Math.sin(a);
-  x.font='800 12.5px Figtree,sans-serif';x.fillStyle=f>.85?'#b8323c':f>.5?'#a35a00':'#255a86';x.fillText(f>.85?'Chauffe beaucoup':f>.5?'Chauffe moyennement':'Chauffe peu',X0+W/2,52);
+  if(!s.exo){x.font='800 12.5px Figtree,sans-serif';x.fillStyle=f>.85?'#b8323c':f>.5?'#a35a00':'#255a86';x.fillText(f>.85?'Chauffe beaucoup':f>.5?'Chauffe moyennement':'Chauffe peu',X0+W/2,52)}
   // zone éclairée
   const hc=heatCol(f);x.fillStyle=`rgba(${hc},.9)`;x.fillRect(cx-len/2,gy,len,10);
   
@@ -385,14 +427,14 @@ function scene(x,X0,W,H,ang,title,sub){
   x.font='800 13px Figtree,sans-serif';x.fillStyle='#1d2433';x.textAlign='right';
   x.fillText(fmt(ang,ang>=10?0:1)+'°',cx-len/2-6+(ang>80?50:0),gy-8+(ang>80?-26:0));
   // thermomètre
-  const tx=X0+W-18,th=gy-24,tt=66;x.fillStyle='rgba(255,255,255,.8)';x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=1;rr(x,tx-6,tt,12,th-tt,6);x.fill();x.stroke();
+  if(!s.exo){const tx=X0+W-18,th=gy-24,tt=66;x.fillStyle='rgba(255,255,255,.8)';x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=1;rr(x,tx-6,tt,12,th-tt,6);x.fill();x.stroke();
   x.beginPath();x.arc(tx,th+6,10,0,7);x.fillStyle=`rgb(${heatCol(f)})`;x.fill();x.stroke();
-  const fh=(th-tt-4)*(.1+.9*f);x.fillRect(tx-3,th-fh,6,fh+4);
+  const fh=(th-tt-4)*(.1+.9*f);x.fillRect(tx-3,th-fh,6,fh+4)}
   x.textAlign='center';x.font='600 11.5px Figtree,sans-serif';
   const cases=len/cell;
   x.fillStyle='#fff';x.fillText(`Lumière étalée sur ${fmt(cases,cases<9.95?1:0)} cases`,X0+W/2,H-24);
   x.font='800 12px Figtree,sans-serif';x.fillStyle=f>.85?'#ffd0c8':f>.5?'#ffe2a8':'#cfe6ff';
-  x.fillText(`${Math.round(f*100)} % d’énergie par case`,X0+W/2,H-9);
+  if(!s.exo)x.fillText(`${Math.round(f*100)} % d’énergie par case`,X0+W/2,H-9);
 }
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function drawRays(){
@@ -403,26 +445,11 @@ function drawRays(){
   scene(x,w/2,w/2,h,a,s.rayMode==='qc'?'Au Québec, à midi':'Rayons en angle',s.rayMode==='qc'?dateTxt(s.d):'angle choisi');
 }
 
-/* ---------- Défis ---------- */
 const near=(d,t,tol)=>{const k=Math.abs(((d-t)%YEAR+YEAR*1.5)%YEAR-YEAR/2);return k<=tol};
-const DEFIS=[
-  {t:'Place la Terre au début de l’été au Québec.',ok:()=>s.tilt>=10&&near(s.d,171,6),
-   m:'<b>Bravo !</b> Le pôle Nord penche vers le Soleil. Au Québec, le Soleil monte haut à midi et les rayons arrivent presque droits : le sol chauffe beaucoup et le jour dure environ 15 h 30.'},
-  {t:'Trouve le moment où les rayons frappent le Québec le plus en angle à midi.',ok:()=>s.tilt>=10&&near(s.d,354,6),
-   m:'<b>Exact !</b> Au solstice de décembre, le pôle Nord penche à l’opposé du Soleil. Les rayons obliques s’étalent sur une grande surface : chaque case reçoit moins d’énergie. C’est l’hiver !'},
-  {t:'Mets l’axe droit (0°). Y a-t-il encore des saisons au Québec ?',ok:()=>s.tilt<0.5,
-   m:'<b>Plus de saisons !</b> Sans inclinaison, le Soleil monte toujours à la même hauteur à midi et le jour dure 12 h toute l’année. Fais avancer le temps pour le vérifier.'},
-  {t:'Du dessus, place la Terre au point le plus proche du Soleil. Quelle saison est-ce au Québec ?',ok:()=>s.view==='top'&&near(s.d,2,8),
-   m:'<b>Surprise !</b> La Terre est la plus proche du Soleil au début de janvier, en plein hiver au Québec. Ce n’est donc pas la distance qui cause les saisons, mais l’inclinaison de l’axe.'}
-];
-const done=new Set();
-function renderDefis(){$('defis').innerHTML=DEFIS.map((d,i)=>`<li class="${done.has(i)?'done':''}"><span class="ck">${done.has(i)?'✓':i+1}</span><span>${d.t}</span></li>`).join('');$('score').textContent=done.size+' / '+DEFIS.length}
-function checkDefis(){DEFIS.forEach((d,i)=>{if(!done.has(i)&&d.ok()){done.add(i);renderDefis();toast(d.m);confetti()}})}
-let toastT;
-function toast(html){const t=$('toast');t.innerHTML='<button aria-label="Fermer">×</button>'+html;t.classList.add('show');t.querySelector('button').onclick=()=>t.classList.remove('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),11000)}
 let conf=[];
-function confetti(){if(RM)return;const o=cv.orbit;const cols=['#ffd23f','#ff6b6b','#6ee7a8','#8cc2ec','#d98bff'];for(let i=0;i<90;i++)conf.push({x:o.w/2,y:o.h*.35,vx:(Math.random()-.5)*9,vy:-Math.random()*7-2,c:cols[i%5],r:Math.random()*6.28,l:90+Math.random()*40})}
-function confettiDraw(x){conf=conf.filter(p=>p.l>0);for(const p of conf){p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.vx*=.99;p.r+=.2;p.l--;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.min(1,p.l/30);x.fillRect(-4,-2,8,4);x.restore()}}
+const fx=$('fx'),fxx=fx.getContext('2d');
+function confetti(){if(RM)return;const o={w:innerWidth,h:innerHeight};const cols=['#ffd23f','#ff6b6b','#6ee7a8','#8cc2ec','#d98bff'];for(let i=0;i<90;i++)conf.push({x:o.w/2,y:o.h*.35,vx:(Math.random()-.5)*9,vy:-Math.random()*7-2,c:cols[i%5],r:Math.random()*6.28,l:90+Math.random()*40})}
+function confettiDraw(){const x=fxx,p0=devicePixelRatio||1;if(fx.width!==innerWidth*p0){fx.width=innerWidth*p0;fx.height=innerHeight*p0}x.setTransform(p0,0,0,p0,0,0);x.clearRect(0,0,innerWidth,innerHeight);conf=conf.filter(p=>p.l>0);for(const p of conf){p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.vx*=.99;p.r+=.2;p.l--;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.min(1,p.l/30);x.fillRect(-4,-2,8,4);x.restore()}}
 
 /* ---------- Mise à jour ---------- */
 function updateUI(){
@@ -431,14 +458,14 @@ function updateUI(){
   const hq=noonH();$('sH').textContent=hq>0?fmt(hq)+'°':'sous l’horizon';
   const dl=dayLen(),hh=Math.floor(dl+1e-9),mm=Math.round((dl-hh)*60);$('sD').textContent=dl>=24?'24 h (Soleil de minuit)':dl<=0?'0 h (nuit polaire)':(mm===60?hh+1+' h 00':hh+' h '+String(mm).padStart(2,'0'));
   $('sR').textContent=fmt(AU*rAU(theta(s.d)))+' M km';
-  checkDefis();
 }
 function draw(){drawOrbit();drawSide();drawRays()}
 let last=performance.now();
 function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;
-  if(!s.paused&&!s.drag){s.d=(s.d+dt*5*s.speed)%YEAR;s.spin-=dt*1.6}
+  if(s.goto!=null){const df=((s.goto-s.d)%YEAR+YEAR*1.5)%YEAR-YEAR/2;if(Math.abs(df)<.4){s.d=s.goto;s.goto=null}else s.d=(s.d+df*Math.min(1,dt*3)+YEAR)%YEAR}
+  else if(!s.paused&&!s.drag&&!s.exo){s.d=(s.d+dt*5*s.speed)%YEAR;s.spin-=dt*1.6}
   const target=(s.view==='top'?90:24)*DEG;s.alpha+=(target-s.alpha)*Math.min(1,dt*(RM?60:5));
-  updateUI();draw();requestAnimationFrame(loop)}
+  updateUI();draw();confettiDraw();requestAnimationFrame(loop)}
 
 /* ---------- Contrôles ---------- */
 function press(seg,btn){seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn))}
@@ -452,11 +479,11 @@ $('rayAng').addEventListener('input',ev=>{s.rayFree=+ev.target.value;$('rayAngv'
 function setPause(p){s.paused=p;$('pause').textContent=p?'▶ Reprendre':'❚❚ Pause';$('pause').classList.toggle('paused',p);$('pause').setAttribute('aria-pressed',p)}
 $('pause').addEventListener('click',()=>setPause(!s.paused));
 $('speed').addEventListener('click',ev=>{const b=ev.target.closest('button[data-s]');if(!b)return;s.speed=+b.dataset.s;$('speed').querySelectorAll('button[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-$('reset').addEventListener('click',()=>{s.d=99;setTilt(23.5);press($('viewSeg'),$('viewSeg').children[0]);s.view='angle';s.speed=1;$('speed').querySelectorAll('button[data-s]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='1'));setPause(false);done.clear();renderDefis();$('toast').classList.remove('show')});
+$('reset').addEventListener('click',()=>{s.d=99;setTilt(23.5);press($('viewSeg'),$('viewSeg').children[0]);s.view='angle';s.speed=1;$('speed').querySelectorAll('button[data-s]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='1'));setPause(false)});
 document.addEventListener('keydown',ev=>{if(ev.code==='Space'&&ev.target.tagName!=='INPUT'&&ev.target.tagName!=='BUTTON'){ev.preventDefault();setPause(!s.paused)}});
 // glisser la Terre
 const oc=$('orbit');
-function pick(ev){const r=oc.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top,sa=Math.sin(s.alpha);const X=(mx-O.cx)/O.k,Y=(O.cy-my)/O.k/Math.max(sa,.05);s.d=dayOf(Math.atan2(Y,X))}
+function pick(ev){if(s.lock)return;const r=oc.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top,sa=Math.sin(s.alpha);const X=(mx-O.cx)/O.k,Y=(O.cy-my)/O.k/Math.max(sa,.05);s.d=dayOf(Math.atan2(Y,X))}
 oc.addEventListener('pointerdown',ev=>{s.drag=true;oc.classList.add('drag');oc.setPointerCapture(ev.pointerId);pick(ev)});
 oc.addEventListener('pointermove',ev=>{if(s.drag)pick(ev)});
 const endDrag=()=>{s.drag=false;oc.classList.remove('drag')};oc.addEventListener('pointerup',endDrag);oc.addEventListener('pointercancel',endDrag);
@@ -464,7 +491,104 @@ const endDrag=()=>{s.drag=false;oc.classList.remove('drag')};oc.addEventListener
 try{if(window.self!==window.top)$('retour').hidden=true}catch(e){$('retour').hidden=true}
 $('retour').addEventListener('click',ev=>{try{const r=new URL(document.referrer);if(r.origin===location.origin&&/\/(index\.html)?$/.test(r.pathname)&&history.length>1){ev.preventDefault();history.back()}}catch(e){}});
 
-renderDefis();updateUI();requestAnimationFrame(loop);
+/* ---------- Exercices interactifs ---------- */
+const EX=[
+ {type:'qcm',pts:1,vis:'orbit',d:99,court:'Inclinaison de l’axe',
+  q:'De combien de degrés l’axe de rotation de la Terre est-il incliné ?',ch:['0°','23,5°','45°','90°'],a:1,
+  ex:'L’axe de la Terre penche de 23,5°. Il pointe toujours dans la même direction pendant que la Terre tourne autour du Soleil.'},
+ {type:'place',pts:2,vis:'orbit',start:300,target:171,tol:10,court:'Placer : début de l’été',
+  q:'Place la Terre à la position où commence l’été au Québec (solstice de juin).',
+  ex:'Au solstice de juin, le pôle Nord penche vers le Soleil. Au Québec, le Soleil monte haut à midi et le jour dure environ 15 h 40.'},
+ {type:'qcm',pts:1,vis:'side',d:171,court:'Le pôle Nord en juin',
+  q:'Au solstice de juin, vers où penche le pôle Nord ?',ch:['Vers le Soleil','À l’opposé du Soleil','Ni vers le Soleil, ni à l’opposé'],a:0,
+  ex:'En juin, l’hémisphère Nord penche vers le Soleil : il reçoit des rayons plus directs et c’est l’été au Québec.'},
+ {type:'place',pts:2,vis:'orbit',start:200,target:354,tol:10,court:'Placer : rayons les plus en angle',
+  q:'Place la Terre à la position où, à midi, les rayons du Soleil frappent le Québec le plus en angle.',
+  ex:'C’est au solstice de décembre : le pôle Nord penche à l’opposé du Soleil. Les rayons obliques s’étalent et réchauffent moins. C’est l’hiver !'},
+ {type:'qcm',pts:1,vis:'side',d:354,court:'Angle des rayons en hiver',
+  q:'Au solstice de décembre, avec quel angle les rayons du Soleil frappent-ils le sol du Québec à midi ?',ch:['À 90° (droit)','Environ 67°','Environ 20° (très en angle)'],a:2,
+  ex:'En décembre, le Soleil reste bas : à midi, ses rayons arrivent à environ 20° seulement. En juin, c’est environ 67°.'},
+ {type:'qcm',pts:1,vis:'rays',ray:30,court:'Quel sol chauffe le plus ?',
+  q:'Les deux faisceaux transportent la même quantité de lumière. Quel sol se réchauffe le plus ?',ch:['Celui éclairé à 90°','Celui éclairé à 30°','Les deux se réchauffent autant'],a:0,
+  ex:'À 90°, la lumière est concentrée sur une petite surface (2 cases). À 30°, elle s’étale sur 4 cases : chaque case reçoit deux fois moins d’énergie.'},
+ {type:'qcm',pts:1,vis:'rays',ray:20,court:'Pourquoi en angle chauffe moins ?',
+  q:'Pourquoi une surface éclairée en angle se réchauffe-t-elle moins ?',ch:['Parce que le Soleil est plus loin','Parce que la même lumière s’étale sur une plus grande surface','Parce que les rayons en angle sont plus froids'],a:1,
+  ex:'La lumière est la même, mais elle est répartie sur une plus grande surface. Chaque mètre carré reçoit donc moins d’énergie.'},
+ {type:'place',pts:2,vis:'orbit',start:120,target:264,tol:10,court:'Placer : équinoxe de septembre',
+  q:'Place la Terre à l’équinoxe de septembre, quand le jour et la nuit durent 12 h partout sur la Terre.',
+  ex:'À l’équinoxe, l’axe ne penche ni vers le Soleil, ni à l’opposé : les deux hémisphères sont éclairés également.'},
+ {type:'place',pts:2,vis:'orbit',view:'top',start:150,target:2,tol:10,court:'Placer : le plus proche du Soleil',
+  q:'Vue du dessus : place la Terre au point de son orbite le plus proche du Soleil.',
+  ex:'La Terre est la plus proche du Soleil vers le 3 janvier (147 millions de km). Mais attention, la différence avec le point le plus loin n’est que de 3 % !'},
+ {type:'qcm',pts:1,vis:'orbit',view:'top',d:2,court:'La distance et les saisons',
+  q:'Quand la Terre est la plus proche du Soleil (début janvier), quelle saison est-ce au Québec ?',ch:['L’été','L’hiver','Le printemps'],a:1,
+  ex:'C’est l’hiver ! La distance Terre-Soleil ne cause donc pas les saisons : c’est l’inclinaison de l’axe.'},
+ {type:'qcm',pts:1,vis:'side',d:354,court:'Durée du jour en hiver',
+  q:'Au solstice de décembre, combien de temps dure la journée au Québec, environ ?',ch:['8 h 20','12 h','15 h 40'],a:0,
+  ex:'Environ 8 h 20 : c’est la journée la plus courte de l’année. En juin, elle dure environ 15 h 40.'},
+ {type:'qcm',pts:1,vis:'orbit',d:99,tilt:0,court:'Sans inclinaison',
+  q:'Si l’axe de la Terre était droit (0°), comme ici, que se passerait-il au Québec ?',ch:['Il ferait chaud toute l’année','Il n’y aurait plus de saisons','L’hiver durerait toute l’année'],a:1,
+  ex:'Sans inclinaison, le Soleil monterait toujours à la même hauteur à midi et le jour durerait 12 h toute l’année : plus de saisons.'}
+];
+const TOTAL=EX.reduce((a,e)=>a+e.pts,0);
+let st=EX.map(()=>({done:false,ok:false,sel:null})),cur=0,summary=false,simSave=null;
+const VIS={orbit:['orbitWin','La Terre autour du Soleil'],side:['sideWin','La Terre vue de côté, à midi'],rays:['raysWin','Rayons à 90° ou en angle']};
+const home={};for(const k in VIS){const el=$(VIS[k][0]);home[k]={el,parent:el.parentNode,next:el.nextSibling}}
+function showVis(k){for(const h of Object.values(home))h.parent.insertBefore(h.el,h.next);$('qVis').innerHTML='';if(k){$('qVis').append(home[k].el);$('qVisT').textContent=VIS[k][1]}else $('qVisT').textContent=''}
+function setupEx(i){
+  cur=i;summary=false;$('exo').classList.remove('sum');const e=EX[i],r=st[i];s.goto=null;
+  setTilt(e.tilt??23.5);s.view=e.view||'angle';
+  s.d=e.type==='place'?(r.done?e.target:e.start):e.d??99;
+  s.rayMode=e.ray?'libre':'qc';s.rayFree=e.ray||30;
+  s.lock=!(e.type==='place'&&!r.done);
+  showVis(e.vis);renderEx();
+}
+const pts=()=>st.reduce((a,r,i)=>a+(r.ok?EX[i].pts:0),0);
+function renderNav(){
+  $('exNav').innerHTML=EX.map((e,i)=>`<li><button data-i="${i}" class="${st[i].done?(st[i].ok?'ok':'ko'):''}" aria-current="${!summary&&i===cur}"><span class="n">${st[i].done?(st[i].ok?'✓':'✗'):i+1}</span><span>${e.court}</span><small>${st[i].done?(st[i].ok?'+'+e.pts:'0')+' / '+e.pts:e.pts+' pt'+(e.pts>1?'s':'')}</small></button></li>`).join('');
+  $('pts').textContent=pts()+' / '+TOTAL+' points';$('pbar').style.width=(st.filter(r=>r.done).length/EX.length*100)+'%';
+}
+function renderEx(){
+  renderNav();const e=EX[cur],r=st[cur],L='ABCD';
+  let body;
+  if(e.type==='qcm')body=`<div class="choices" role="group" aria-label="Choix de réponses">${e.ch.map((c,j)=>{const cls=r.done?(j===e.a?'good':j===r.sel?'bad':''):'';return `<button data-j="${j}" class="${cls}" aria-pressed="${r.sel===j}" ${r.done?'disabled':''}><span class="l">${L[j]}</span><span>${c}</span></button>`}).join('')}</div>`;
+  else body=`<div class="howto inset">${r.done?'La Terre est maintenant à la bonne position.':'Glisse la Terre sur son orbite (à droite), puis clique sur « Vérifier ». Les noms des positions sont cachés : à toi de trouver !'}</div>`;
+  const last=cur===EX.length-1;
+  $('qCard').innerHTML=`<div class="qhead"><span class="qnum">Exercice ${cur+1} <span style="color:var(--mut);font-weight:600;font-size:15px">sur ${EX.length}</span></span><span class="tag">${e.type==='qcm'?'Choix de réponses':'Place la Terre'}</span><span class="tag pts">${e.pts} point${e.pts>1?'s':''}</span></div>
+  <p class="qtext">${e.q}</p>${body}
+  <div class="qact"><button class="primary" id="qCheck" ${r.done||(e.type==='qcm'&&r.sel==null)?'disabled':''} ${r.done?'hidden':''}>Vérifier</button>
+  <button id="qNext" ${r.done?'class="primary"':''}>${last?'Voir mon résultat':'Exercice suivant →'}</button></div>
+  <div class="fb ${r.ok?'ok':'ko'}" ${r.done?'':'hidden'}><b>${r.ok?'✓ Bonne réponse ! +'+e.pts+' point'+(e.pts>1?'s':''):'✗ Pas tout à fait… 0 point'}</b>${r.ok?'':(e.type==='qcm'?'La bonne réponse est '+L[e.a]+'. ':'Regarde où la Terre aurait dû être. ')}${e.ex}</div>`;
+}
+function renderSummary(){
+  summary=true;$('exo').classList.add('sum');renderNav();showVis(null);const p=pts();
+  const msg=p===TOTAL?'Parfait ! Tu maîtrises les saisons. 🌍':p>=TOTAL*.75?'Très bien ! Revois les exercices en rouge.':p>=TOTAL*.5?'Pas mal ! Retourne à la simulation pour revoir les notions.':'Continue ! Explore la simulation puis recommence.';
+  $('qCard').innerHTML=`<div class="qhead"><span class="qnum">Ton résultat</span></div><div class="big">${p} / ${TOTAL} points</div><p class="qtext">${msg}</p><p class="hint" style="display:block">${st.filter(r=>r.ok).length} bonne(s) réponse(s) sur ${EX.length} exercices.</p><div class="qact"><button class="primary" id="qRestart">Recommencer les exercices</button><button id="qSim">Retour à la simulation</button></div>`;
+  if(p>=TOTAL*.75)confetti();
+}
+$('qCard').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const e=EX[cur],r=st[cur];
+  if(b.id==='qRestart'){restartEx();return}if(b.id==='qSim'){setTab('sim');return}
+  if(b.dataset.j!=null&&!r.done){r.sel=+b.dataset.j;renderEx();return}
+  if(b.id==='qCheck'&&!r.done){
+    r.done=true;r.ok=e.type==='qcm'?r.sel===e.a:near(s.d,e.target,e.tol);
+    if(e.type==='place'){s.lock=true;if(!r.ok)setTimeout(()=>{if(cur===EX.indexOf(e))s.goto=e.target},700)}
+    if(r.ok)confetti();renderEx();return}
+  if(b.id==='qNext'){if(cur===EX.length-1)renderSummary();else setupEx(cur+1)}
+});
+$('exNav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setupEx(+b.dataset.i)});
+function restartEx(){st=EX.map(()=>({done:false,ok:false,sel:null}));setupEx(0)}
+$('exReset').addEventListener('click',restartEx);
+function setTab(tab){
+  const exo=tab==='exo';if(exo===!!s.exo)return;
+  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+  document.querySelector('.app').classList.toggle('exo',exo);$('exo').hidden=!exo;
+  if(exo){simSave={d:s.d,tilt:s.tilt,view:s.view,rayMode:s.rayMode,rayFree:s.rayFree};s.exo=true;summary?renderSummary():setupEx(cur)}
+  else{s.exo=false;s.lock=false;s.goto=null;showVis(null);const v=simSave;s.d=v.d;setTilt(v.tilt);s.view=v.view;s.rayMode=v.rayMode;s.rayFree=v.rayFree}
+}
+$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setTab(b.dataset.tab)});
+
+updateUI();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
