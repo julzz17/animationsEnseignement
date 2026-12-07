@@ -174,8 +174,8 @@ button.go:disabled{opacity:.45;cursor:default}
 .qopts button{text-align:start;border-radius:14px;padding:8px 12px;font-weight:600;line-height:1.3;height:auto}
 .qopts button.ok{background:#3a8541;color:#fff}.qopts button.bad{background:#c4361f;color:#fff}
 .two{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:99px;background:#f2a12a;color:#1c1300;font-size:12.5px;font-weight:800}
-.qopts .box{display:inline-block;width:16px;height:16px;border-radius:5px;border:2px solid currentColor;margin-right:8px;vertical-align:-3px;opacity:.7}
-.qopts button[aria-pressed=true]{background:var(--ink);color:var(--bgc)}.qopts button[aria-pressed=true] .box{background:var(--bgc);opacity:1}
+.qopts .box{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;border:2px solid currentColor;margin-right:8px;vertical-align:-4px;opacity:.7;font:normal 900 13px/1 system-ui,sans-serif}
+.qopts button[aria-pressed=true]{background:var(--ink);color:var(--bgc)}.qopts button[aria-pressed=true] .box{background:var(--bgc);color:var(--ink);border-color:var(--bgc);opacity:1}.qopts button[aria-pressed=true] .box::after{content:"✓"}
 .qfb{margin:8px 0 0;font-size:14px;font-weight:600}
 .qfb.ok{color:var(--grn)}.qfb.bad{color:var(--warn)}
 .qnext{margin-top:8px;float:right}
@@ -757,7 +757,7 @@ $('stepAgain').addEventListener('click',()=>{if(lsc){startSc(lsc);lstep=0;showSt
 
 /* Exercice */
 SC.push({id:'sprint',quiz:true,t:"Sprint",steps:[
- {k:0,do:()=>{freeze();setAct(3)},run:4,f:['P','T'],x:"Il court un sprint : ses muscles produisent beaucoup de CO₂ et de chaleur."},
+ {k:0,do:()=>{freeze();setAct(3)},run:2,f:['P','T'],x:"Il court un sprint : ses muscles produisent beaucoup de CO₂ et de chaleur."},
  {k:1,run:0,f:['P','pH','T'],x:"Le CO₂ augmente dans le sang (le pH diminue) et la température corporelle augmente."},
  {k:2,do:unfreeze,run:2,f:['Veff','vaso','sw','oStem','oBrain'],x:"Le tronc cérébral augmente la fréquence et l'amplitude respiratoires. L'hypothalamus dilate les vaisseaux de la peau et déclenche la sudation."},
  {k:3,run:4,f:['Veff','vaso','sw','breath'],x:"Le CO₂ est évacué par les poumons et la chaleur s'échappe par la peau et la sueur."},
