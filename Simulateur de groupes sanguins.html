@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur de groupes sanguins</title>
+<meta name="claude:search" content="Simulateur interactif de groupes sanguins pour élèves du secondaire. L'élève choisit les antigènes A, B et Rh de deux globules rouges, voit le groupe sanguin et les anticorps du plasma, puis simule une transfusion et observe l'agglutination dans une goutte et à la loupe. Un second mode propose une série de huit échantillons mystères à identifier avec des sérums anti-A, anti-B et anti-Rh. Style bleu ardoise avec globules rouges et anticorps en Y colorés.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+/* VOICE: labo de classe, clair et amical, pour la 1re secondaire
+   IDEA: la diapo de l'enseignant qui prend vie : cartes grises sur ardoise, lame de verre, loupe
+   PICTURE: gros globules rouges avec antigènes colorés; goutte sur lame + loupe microscopique
+   COLOUR and TYPE: ardoise #3e5272, gris #5b5b5b, A bleu, B jaune, Rh turquoise; DM Serif Display + Archivo étendu
+   LAYOUT: onglets; donneur / transfuser / receveur puis bande de résultat; quiz : sérums + lame + loupe + réponses */
+:root{color-scheme:dark;--bg:#3e5272;--deep:#33455f;--card:#5b5b5b;--ink:#fff;--mut:#dce3ee;--A:#86a8e7;--B:#f7df78;--Rh:#5fc4b5;--ok:#93e6b4;--bad:#ffa094}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.wide{font-family:Archivo,system-ui,sans-serif;font-weight:900;font-stretch:125%}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.mv{transition:transform 1.8s cubic-bezier(.45,0,.2,1)}
+.pl{transition:fill 1.6s}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.pop{animation:pop .8s ease-out both;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<radialGradient id="gc" cx="50%" cy="50%" r="50%"><stop offset="55%" stop-color="#a3303f"/><stop offset="82%" stop-color="#c94a4f"/><stop offset="100%" stop-color="#d86459"/></radialGradient>
+<radialGradient id="gk" cx="38%" cy="35%" r="75%"><stop offset="0" stop-color="#b8505a"/><stop offset="1" stop-color="#86233a"/></radialGradient>
+</defs></svg>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}
+h1{font:400 clamp(36px,5vw,52px)/1.05 "DM Serif Display",Georgia,serif}
+.sub{margin-top:8px;color:var(--mut);max-width:62ch}
+.tabs{display:flex;gap:4px;background:var(--deep);padding:5px;border-radius:999px}
+.tab{border:0;background:none;padding:10px 18px;border-radius:999px;min-height:44px;font-weight:700}
+.tab[aria-selected=true]{background:#fff;color:#2f405a}
+.legend{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:22px;font-size:14px;color:var(--mut)}
+.legend div{display:flex;align-items:center;gap:6px}
+.legend svg{height:28px;width:auto}
+.legend .ag-i{width:16px;height:16px}
+</style>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Groupes sanguins</h1>
+    <p class="sub">Choisis les antigènes des globules, transfuse et observe s’il y a agglutination. Ou joue au technicien de laboratoire et identifie des échantillons mystères.</p>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Mode">
+    <button class="tab" role="tab" data-v="transfusion" aria-selected="true">Transfusion</button>
+    <button class="tab" role="tab" data-v="devine" aria-selected="false">Quel est ce groupe ?</button>
+  </nav>
+</header>
+<div class="legend" id="legend"></div>
+</div>
+
+<style>
+.duo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:20px;align-items:stretch}
+.mid{align-self:center}
+.side{background:var(--card);border-radius:30px;padding:20px 20px 22px;text-align:center}
+.role{font-weight:700;color:var(--mut);font-size:15px}
+.gl{font-size:clamp(42px,6vw,58px);line-height:1;margin:6px 0 0}
+.gl sup,.ch sup{font-size:.6em;vertical-align:.55em;margin-left:.04em}
+.cardsvg{width:100%;max-width:330px;height:auto;display:block;margin:0 auto}
+.tg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ag{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 15px 6px 11px;border-radius:999px;border:2px solid rgba(255,255,255,.4);background:transparent;font-weight:700;font-size:15px}
+.ag svg{width:18px;height:18px}
+.ag[aria-pressed=true]{background:#fff;color:#333;border-color:#fff}
+.side .pl-t{margin-top:14px;font-size:15px}
+.sens{margin-top:4px;font-size:14px;color:var(--mut)}
+.mid{text-align:center;max-width:200px;justify-self:center}
+.go{background:#fff;color:#2f405a;border:0;border-radius:999px;padding:12px 24px;min-height:50px;font-weight:800;font-size:17px;display:inline-flex;gap:8px;align-items:center}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:13px;color:var(--mut);margin-top:10px}
+.res{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr) minmax(0,1.1fr);gap:28px;align-items:center;margin-top:26px;background:var(--deep);border-radius:30px;padding:26px}
+figure{margin:0;text-align:center}
+figcaption{font-size:14px;color:var(--mut);margin-top:10px}
+.glass{background:linear-gradient(160deg,#eef6fa,#cddfe9);border-radius:12px;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 10px 22px rgba(0,0,0,.28)}
+.lame svg{width:100%;height:auto;display:block}
+.loupe{width:min(100%,290px);aspect-ratio:1;margin:0 auto;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 40% 35%,#2f415d,#1b2638);border:11px solid #cfd4db;box-shadow:0 0 0 3px #8b929c,0 12px 26px rgba(0,0,0,.35)}
+.loupe svg{width:100%;height:100%;display:block}
+.verdict h3{font:800 25px/1.15 Archivo,sans-serif;margin-bottom:8px}
+.verdict p+p{margin-top:10px}
+.verdict .note{background:rgba(95,196,181,.16);border-radius:14px;padding:12px 14px}
+.verdict .idle{color:var(--mut)}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}.mid{max-width:none}.res{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap" id="v-transfusion" style="padding-top:0">
+  <div class="duo">
+    <article class="side" id="don"></article>
+    <div class="mid">
+      <button class="go" id="go">Transfuser <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M0 8h18M12 2l7 6-7 6" fill="none" stroke="currentColor" stroke-width="3"/></svg></button>
+      <p class="hint">Les globules du donneur entrent dans le sang du receveur. On regarde si les anticorps du receveur s’y accrochent.</p>
+    </div>
+    <article class="side" id="rec"></article>
+  </div>
+  <section class="res" aria-live="polite">
+    <figure class="lame"><div class="glass"><svg id="t-drop" viewBox="0 0 300 184" role="img" aria-label="Goutte de sang sur une lame"></svg></div><figcaption>Goutte sur la lame</figcaption></figure>
+    <figure><div class="loupe"><svg id="t-micro" viewBox="0 0 400 400" role="img" aria-label="Vue à la loupe"></svg></div><figcaption id="t-cap">À la loupe</figcaption></figure>
+    <div class="verdict" id="t-msg"></div>
+  </section>
+</main>
+
+<style>
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;justify-content:space-between}
+.qhead h2{font:400 clamp(28px,4vw,38px)/1.1 "DM Serif Display",Georgia,serif}
+.prog{display:flex;align-items:center;gap:16px;font-weight:700}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.22)}
+.dots i.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #fff}
+.dots i.y{background:var(--ok)}.dots i.n{background:var(--bad)}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:26px;margin-top:18px;align-items:center}
+.qgrid.solo{grid-template-columns:minmax(0,1fr)}
+.bench{background:var(--card);border-radius:30px;padding:22px}
+.step{font-weight:700;margin-bottom:12px}
+.sera{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ser{background:none;border:2px solid transparent;border-radius:18px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:15px;min-width:100px}
+.ser svg{width:42px;height:64px}
+.ser[aria-pressed=true]{border-color:#fff;background:rgba(255,255,255,.12)}
+.ser:disabled{opacity:.5;cursor:default}
+.wells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 12px 8px;margin-top:16px}
+.well{background:none;border:0;padding:4px 0 0;position:relative;display:flex;flex-direction:column;align-items:center;color:#2f405a;border-radius:14px}
+.well svg{width:100%;max-width:124px;height:auto;display:block}
+.well.f{background:rgba(62,82,114,.12)}
+.wl{font-size:13px;font-weight:700;min-height:2.8em;line-height:1.3;padding:2px 4px}
+.wn{font-size:12px;opacity:.75}
+.fx{position:absolute;top:0;left:50%;width:14px;height:18px;margin-left:-7px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:fall .45s ease-in forwards}
+@keyframes fall{from{transform:translateY(-46px)}to{transform:translateY(50px);opacity:.2}}
+.warn{font-size:14px;color:var(--mut);margin-top:12px;text-align:center}
+.answer{margin-top:26px;background:var(--deep);border-radius:30px;padding:24px}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:660px}
+.ch{background:var(--card);border:3px solid transparent;border-radius:18px;min-height:62px;font-size:clamp(20px,3vw,28px);line-height:1}
+.ch[aria-pressed=true]{border-color:#fff}
+.ch.right{border-color:var(--ok)}.ch.wrong{border-color:var(--bad)}
+.ch:disabled{cursor:default}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:16px}
+.need{font-size:14px;color:var(--mut)}
+#q-fb{margin-top:20px;max-width:760px}
+#q-fb ul{margin:10px 0 16px;padding-left:20px}
+#q-fb li+li{margin-top:4px}
+.big{font:400 clamp(56px,10vw,96px)/1 "DM Serif Display",Georgia,serif}
+.recap{list-style:none;padding:0;margin:20px 0 24px;display:grid;gap:8px;max-width:620px}
+.recap li{display:grid;grid-template-columns:8.5em 4.5em minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 16px}
+.recap b{font-size:22px}
+@media(max-width:760px){.qgrid{grid-template-columns:minmax(0,1fr)}.choices{gap:7px}.recap li{grid-template-columns:minmax(0,1fr) auto}.recap li span:last-child{grid-column:1/-1}}
+</style>
+<main class="wrap" id="v-devine" style="padding-top:0" hidden>
+  <div id="q-main">
+    <div class="qhead"><h2 id="q-title">Échantillon 1 sur 8</h2><div class="prog"><div class="dots" id="q-dots"></div><span id="q-score">Score : 0</span></div></div>
+    <div class="qgrid">
+      <div class="bench">
+        <p class="step">1. Choisis un sérum, puis clique sur un puits pour y déposer une goutte.</p>
+        <div class="sera" id="q-sera"></div>
+        <div class="glass wells" id="q-wells"></div>
+        <p class="warn">Attention : une goutte déposée ne peut pas être retirée.</p>
+      </div>
+      <figure id="q-fig" hidden><div class="loupe"><svg id="q-micro" viewBox="0 0 400 400" role="img" aria-label="Vue à la loupe du puits"></svg></div><figcaption id="q-cap">À la loupe</figcaption></figure>
+    </div>
+    <div class="answer">
+      <p class="step">2. Quel est ce groupe sanguin ?</p>
+      <div class="choices" id="q-choices"></div>
+      <div class="act"><button class="go" id="q-ok" disabled>Valider ma réponse</button><span class="need" id="q-need"></span></div>
+      <div id="q-fb" class="verdict" aria-live="polite"></div>
+    </div>
+  </div>
+  <div id="q-end" hidden></div>
+</main>
+
+<script>
+{
+const COL={A:'#86a8e7',B:'#f7df78',Rh:'#5fc4b5'},TYPES=['A','B','Rh'];
+const GROUPS=[[0,0,1],[1,0,1],[0,1,1],[1,1,1],[0,0,0],[1,0,0],[0,1,0],[1,1,0]].map(([A,B,Rh])=>({A,B,Rh}));
+const $=s=>document.querySelector(s);
+const abo=g=>g.A&&g.B?'AB':g.A?'A':g.B?'B':'O';
+const name=g=>abo(g)+(g.Rh?'+':'−');
+const cc=c=>c==='O'?'#fff':COL[c];
+const lab=g=>abo(g).split('').map(c=>`<span style="color:${cc(c)}">${c}</span>`).join('')+`<sup style="color:${g.Rh?COL.Rh:'#fff'}">${g.Rh?'+':'−'}</sup>`;
+const labT=g=>abo(g).split('').map(c=>`<tspan fill="${cc(c)}">${c}</tspan>`).join('')+`<tspan fill="${g.Rh?COL.Rh:'#fff'}" font-size="16" dy="-9">${g.Rh?'+':'−'}</tspan>`;
+const liste=a=>a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a[0];
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* Formes : antigènes et anticorps, comme dans la diapo */
+const AG={A:'<circle cx="47" r="4.8" fill="#86a8e7"/>',B:'<polygon points="43,-5.5 43,5.5 52.5,0" fill="#f7df78"/>',Rh:'<rect x="43" y="-3.3" width="9.5" height="6.6" fill="#5fc4b5"/>'};
+function cell(g,r){const ts=TYPES.filter(t=>g[t]),per=[0,8,5,4][ts.length],n=per*ts.length;let s='';
+  for(let i=0;i<n;i++)s+=`<g transform="rotate(${(i*360/n+15).toFixed(1)})">${AG[ts[i%ts.length]]}</g>`;
+  return `<g transform="scale(${r/40})">${s}<circle r="40" fill="url(#gc)"/><circle r="24" fill="url(#gk)"/></g>`}
+const ARM={A:'-5,0 5,0 5,-20 0,-14 -5,-20',B:'-5,0 5,0 9.5,-21 0,-12 -9.5,-21'};
+function ab(t){
+  if(t==='Rh')return `<g fill="${COL.Rh}" transform="translate(0,26)"><rect x="-5" y="-4" width="10" height="28"/><rect x="-20" y="-10" width="40" height="9"/><rect x="-20" y="-28" width="9" height="20"/><rect x="11" y="-28" width="9" height="20"/><rect x="-11" y="-28" width="3" height="5"/><rect x="8" y="-28" width="3" height="5"/></g>`;
+  return `<g fill="${COL[t]}" transform="translate(0,15)"><rect x="-5" y="-3" width="10" height="29"/><polygon points="${ARM[t]}" transform="rotate(-36)"/><polygon points="${ARM[t]}" transform="rotate(36)"/></g>`}
+const agIcon=t=>`<svg class="ag-i" viewBox="-8 -8 16 16" aria-hidden="true">${{A:'<circle r="5.5" fill="#86a8e7"/>',B:'<polygon points="-5,-6 -5,6 6.5,0" fill="#f7df78"/>',Rh:'<rect x="-6" y="-3.8" width="12" height="7.6" fill="#5fc4b5"/>'}[t]}</svg>`;
+const abIcon=t=>`<svg viewBox="-24 -4 48 58" aria-hidden="true">${ab(t)}</svg>`;
+const bottle=t=>`<svg viewBox="0 0 60 92" aria-hidden="true"><rect x="22" y="2" width="16" height="15" rx="5" fill="#2a2a2a"/><rect x="25" y="16" width="10" height="11" fill="#d9dde3"/><path d="M14 28h32a8 8 0 0 1 8 8v46a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V36a8 8 0 0 1 8-8z" fill="rgba(255,255,255,.16)" stroke="${COL[t]}" stroke-width="2.5"/><path d="M8 60h44v22a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="${COL[t]}" opacity=".85"/><g transform="translate(30,31) scale(.52)">${ab(t)}</g></svg>`;
+
+$('#legend').innerHTML=TYPES.map(t=>`<div>${agIcon(t)} Antigène ${t}</div><div style="margin-right:14px">${abIcon(t)} Anticorps anti-${t}</div>`).join('');
+
+/* Animation : on lit data-b et on y déplace l'élément */
+function later(svg,fn,ms=450){svg.getBoundingClientRect();setTimeout(()=>{svg.querySelectorAll('[data-b]').forEach(e=>e.style.transform=e.dataset.b);fn&&fn()},ms)}
+
+/* Goutte vue à l'œil nu : homogène ou granuleuse */
+function drop(svg,from,to,seed,big){
+  const R=rng(seed),cx=big?150:60,cy=big?92:60,rx=big?122:48,ry=big?68:46,n=big?180:90,k=big?14:6,sp=big?10:6.5;
+  const pt=f=>{const a=R()*6.2832,d=Math.sqrt(R())*f;return[cx+Math.cos(a)*d*rx,cy+Math.sin(a)*d*ry]};
+  const C=[];for(let i=0;i<k;i++)C.push(pt(.76));
+  const P=[];for(let i=0;i<n;i++){const u=pt(.93),c=C[i%k],a=R()*6.2832,d=Math.sqrt(R())*sp;P.push([u,[c[0]+Math.cos(a)*d,c[1]+Math.sin(a)*d]])}
+  const tr=p=>`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`;
+  const bg=a=>a?'#efc4b6':'#c3424c';
+  svg.innerHTML=`<ellipse class="pl" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" style="fill:${bg(from)}"/>`+
+    P.map(p=>`<circle class="mv" r="${big?2.9:2.6}" fill="#7a1d2c" style="transform:${tr(from?p[1]:p[0])}" data-b="${tr(to?p[1]:p[0])}"/>`).join('');
+  if(to!==from)later(svg,()=>svg.querySelector('.pl').style.fill=bg(to));
+}
+
+/* Vue à la loupe : globules dispersés, ou en amas reliés par les anticorps */
+const CLU=(()=>{const D=78,h=D*.866;
+  const P=[...[[0,0],[D,0],[D/2,h],[-D/2,h],[D/2,-h]].map(([x,y])=>[x+118,y+150]),...[[0,0],[D,0],[-D/2,h],[D/2,h]].map(([x,y])=>[x+232,y+268])],BR=[];
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const d=Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]);
+    if(Math.abs(d-D)<1)BR.push([(P[i][0]+P[j][0])/2,(P[i][1]+P[j][1])/2,Math.round(Math.atan2(P[j][1]-P[i][1],P[j][0]-P[i][0])*180/Math.PI)])}
+  return{P,BR}})();
+function micro(svg,g,abs,react,seed,fresh){
+  const R=rng(seed+7),agg=react.length>0,S=[];
+  for(const y of[96,200,304])for(const x of[96,200,304])S.push([x+(R()-.5)*26,y+(R()-.5)*26]);
+  const busy=agg?S.concat(CLU.P):S;
+  const free=()=>{for(let k=0;k<300;k++){const a=R()*6.2832,d=Math.sqrt(R())*165,x=200+Math.cos(a)*d,y=200+Math.sin(a)*d;
+    if(busy.every(c=>Math.hypot(c[0]-x,c[1]-y)>46))return[x,y,Math.round(R()*360)]}return[200+(R()-.5)*300,200+(R()-.5)*300,0]};
+  const tf=(p,s)=>`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) rotate(${p[2]||0}deg) scale(${s})`;
+  let h='';
+  S.forEach((p,i)=>{h+=`<g class="mv" style="transform:${tf(p,1)}" data-b="${tf(agg?CLU.P[i]:p,1)}">${cell(g,26)}</g>`});
+  const A=t=>t===fresh?`<g class="pop">${ab(t)}</g>`:ab(t);
+  abs.forEach(t=>{if(react.includes(t))return;for(let k=0;k<5;k++)h+=`<g class="mv" style="transform:${tf(free(),.75)}">${A(t)}</g>`});
+  if(agg)CLU.BR.forEach((b,i)=>{h+=`<g class="mv" style="transform:${tf(free(),.75)}" data-b="${tf(b,.75)}">${A(react[i%react.length])}</g>`});
+  svg.innerHTML=h;
+  if(agg)later(svg,null,fresh?1400:450);
+}
+
+/* ---------- Mode transfusion ---------- */
+const T={don:{A:1,B:0,Rh:1},rec:{A:0,B:0,Rh:1},sens:0,n:1};
+const anti=(g,s)=>TYPES.filter(t=>t==='Rh'?!g.Rh&&s:!g[t]);
+function cardSVG(g,abs,pop){
+  const pos=[[[226,66]],[[210,92],[260,44]],[[208,88],[260,22],[260,118]]][abs.length-1]||[];
+  return `<svg class="cardsvg" viewBox="0 0 300 200" role="img" aria-label="Globule rouge ${name(g)}${abs.length?' et anticorps '+abs.map(t=>'anti-'+t).join(', '):''}">
+  <g transform="translate(${abs.length?92:150},100)">${cell(g,62)}<text class="wide" text-anchor="middle" y="9" font-size="25">${labT(g)}</text></g>
+  ${abs.map((t,i)=>`<g transform="translate(${pos[i][0]},${pos[i][1]}) scale(1.25)"><g class="${t===pop?'pop':''}">${ab(t)}</g></g>`).join('')}</svg>`}
+function side(w,pop){
+  const g=T[w],abs=anti(g,w==='rec'&&T.sens);
+  $('#'+w).innerHTML=`<div class="role">${w==='don'?'Donneur':'Receveur'}</div><div class="gl wide">${lab(g)}</div>${cardSVG(g,abs,pop)}
+  <div class="tg">${TYPES.map(t=>`<button class="ag" data-w="${w}" data-t="${t}" aria-pressed="${!!g[t]}">${agIcon(t)}Antigène ${t}</button>`).join('')}</div>
+  <p class="pl-t">Anticorps dans le plasma : <b>${abs.length?abs.map(t=>'anti-'+t).join(', '):'aucun'}</b></p>
+  ${!g.Rh?`<p class="sens">${w==='rec'&&T.sens?'A déjà reçu du sang Rh+ : fabrique des anti-Rh.':'Jamais en contact avec l’antigène Rh : pas d’anti-Rh.'}</p>`:''}`}
+function idle(){
+  T.n++;drop($('#t-drop'),0,0,T.n,1);micro($('#t-micro'),T.don,[],[],T.n);
+  $('#t-cap').textContent='À la loupe : globules du donneur';
+  $('#t-msg').innerHTML=`<h3>Prêt à transfuser</h3><p class="idle">Donneur <b>${name(T.don)}</b> vers receveur <b>${name(T.rec)}</b>. Prédis le résultat, puis clique sur Transfuser.</p>`}
+function transfuse(){
+  const d=T.don,r=T.rec,abs=anti(r,T.sens),react=abs.filter(t=>d[t]),ags=TYPES.filter(t=>d[t]);
+  T.n++;const n=T.n;drop($('#t-drop'),0,react.length>0,n,1);micro($('#t-micro'),d,abs,react,n);
+  $('#t-cap').textContent='À la loupe : globules du donneur + anticorps du receveur';
+  let h;
+  if(d.Rh&&!r.Rh&&!T.sens){
+    /* Premier contact Rh+ → Rh− : incompatible, les anti-Rh apparaissent puis agglutinent */
+    h=`<h3 class="bad">Transfusion incompatible</h3><p>${react.length?`Les anticorps ${react.map(t=>'<b>anti-'+t+'</b>').join(' et ')} du receveur font déjà agglutiner les globules du donneur. `:'Au début, rien ne semble se passer : le receveur n’a pas encore d’anticorps anti-Rh. '}Mais les globules du donneur portent l’antigène <b>Rh</b>, que le corps du receveur (Rh−) ne possède pas. Son système immunitaire le reconnaît comme étranger et se met à fabriquer des anticorps <b>anti-Rh</b>.</p>`;
+    setTimeout(()=>{if(T.n!==n)return;T.sens=1;side('rec','Rh');
+      const abs2=anti(r,1),react2=abs2.filter(t=>d[t]);
+      drop($('#t-drop'),react.length>0,true,n,1);micro($('#t-micro'),d,abs2,react2,n,'Rh');
+      $('#t-cap').textContent='À la loupe : quelques semaines plus tard';
+      $('#t-msg').insertAdjacentHTML('beforeend',`<p class="note"><b>Quelques semaines plus tard :</b> les anticorps anti-Rh sont apparus dans le sang du receveur. Ils s’accrochent aux antigènes Rh des globules reçus, qui s’agglutinent. C’est pourquoi une personne Rh− doit recevoir du sang Rh−.</p>`)},3200);
+  }else if(react.length){
+    h=`<h3 class="bad">Agglutination !</h3><p>${react.map(t=>`Les anticorps <b>anti-${t}</b> du receveur s’accrochent aux antigènes <b>${t}</b> des globules du donneur.`).join(' ')} Les globules se collent en amas : cette transfusion serait dangereuse.</p>`;
+    if(react.includes('Rh'))h+=`<p class="note">Le receveur avait déjà rencontré l’antigène Rh. Son corps a gardé des anticorps anti-Rh : c’est pourquoi on donne du sang Rh− aux personnes Rh−.</p>`;
+  }else{
+    h=`<h3 class="ok">Pas d’agglutination</h3><p>${ags.length?`Le receveur n’a aucun anticorps contre ${ags.length>1?'les antigènes':'l’antigène'} ${liste(ags)} du donneur.`:'Les globules du donneur ne portent aucun antigène : les anticorps du receveur ne peuvent s’y accrocher.'} Les globules restent séparés : transfusion compatible.</p>`}
+  $('#t-msg').innerHTML=h}
+
+/* ---------- Mode « Quel est ce groupe ? » ---------- */
+const Q={list:[],i:0,score:0,res:[],wells:[[],[],[]],sel:null,choice:null,done:0,focus:0,salt:1};
+const cur=()=>GROUPS[Q.list[Q.i]];
+const uniq=w=>[...new Set(w)];
+const wAgg=i=>Q.wells[i].some(t=>cur()[t]);
+const wSeed=i=>Q.salt+Q.i*31+i*7;
+$('#q-sera').innerHTML=TYPES.map(t=>`<button class="ser" data-s="${t}" aria-pressed="false">${bottle(t)}Sérum anti-${t}</button>`).join('');
+$('#q-wells').innerHTML=[0,1,2].map(i=>`<button class="well" data-well="${i}"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><span class="wn">Puits ${i+1}</span><span class="wl"></span></button>`).join('');
+function newSeries(){Q.list=[];let p=-1;for(let i=0;i<8;i++){let k;do{k=Math.floor(Math.random()*8)}while(k===p);Q.list.push(k);p=k}
+  Q.i=0;Q.score=0;Q.res=[];Q.salt=Math.floor(Math.random()*1e6);$('#q-end').hidden=true;$('#q-main').hidden=false;start()}
+function start(){Q.wells=[[],[],[]];Q.sel=null;Q.choice=null;Q.done=0;Q.focus=0;
+  $('#q-title').textContent=`Échantillon ${Q.i+1} sur 8`;
+  $('#q-dots').innerHTML=Q.list.map((_,i)=>`<i class="${i<Q.res.length?(Q.res[i].ok?'y':'n'):''} ${i===Q.i?'cur':''}"></i>`).join('');
+  $('#q-score').textContent=`Score : ${Q.score}`;
+  [0,1,2].forEach(i=>drawWell(i));sera();choices();okState();$('#q-fb').innerHTML='';showLoupe(0)}
+function sera(){document.querySelectorAll('.ser').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.s===Q.sel);b.disabled=!!Q.done})}
+function choices(){const k=Q.list[Q.i];
+  $('#q-choices').innerHTML=GROUPS.map((g,j)=>`<button class="ch wide ${Q.done&&j===k?'right':''} ${Q.done&&j===Q.choice&&j!==k?'wrong':''}" data-c="${j}" aria-pressed="${Q.choice===j}" aria-label="Groupe ${name(g)}" ${Q.done?'disabled':''}>${lab(g)}</button>`).join('')}
+function drawWell(i,prev){const w=document.querySelector(`[data-well="${i}"]`),a=wAgg(i),u=uniq(Q.wells[i]);
+  drop(w.querySelector('svg'),prev===undefined?a:prev,a,wSeed(i),0);
+  w.querySelector('.wl').textContent=u.length?u.map(t=>'anti-'+t).join(' + '):'aucun sérum';
+  w.setAttribute('aria-label',`Puits ${i+1}, ${u.length?u.map(t=>'anti-'+t).join(' et '):'aucun sérum'}`)}
+function showLoupe(i){Q.focus=i;const u=uniq(Q.wells[i]),fig=$('#q-fig');
+  fig.hidden=!Q.done;$('.qgrid').classList.toggle('solo',!Q.done);
+  document.querySelectorAll('.well').forEach(w=>w.classList.toggle('f',Q.done&&+w.dataset.well===i));
+  if(!Q.done)return;
+  micro($('#q-micro'),cur(),u,u.filter(t=>cur()[t]),wSeed(i));
+  $('#q-cap').textContent=`Vérification à la loupe : puits ${i+1} (${u.length?u.map(t=>'anti-'+t).join(' + '):'aucun sérum'})`}
+function okState(){const none=Q.wells.every(w=>!w.length);
+  $('#q-ok').disabled=Q.done||Q.choice===null||none;$('#q-ok').hidden=!!Q.done;
+  $('#q-need').textContent=Q.done?'':none?'Dépose au moins une goutte de sérum avant de répondre.':Q.choice===null?'Choisis un groupe sanguin.':''}
+function explain(g){const L=[],k={};
+  Q.wells.forEach(w=>{const s=uniq(w);if(!s.length)return;const r=s.some(t=>g[t]);
+    if(s.length===1){const t=s[0];k[t]=1;L.push(`Avec l’anti-${t} : ${r?`agglutination, donc les globules portent l’antigène ${t}.`:`pas d’agglutination, donc pas d’antigène ${t}.`}`)}
+    else{const nm=s.map(t=>'anti-'+t).join(' + ');
+      if(r)L.push(`Le puits « ${nm} » a agglutiné, mais on ne peut pas savoir lequel des sérums a réagi.`);
+      else{s.forEach(t=>k[t]=1);L.push(`Le puits « ${nm} » n’a pas agglutiné : aucun de ces antigènes n’est présent.`)}}});
+  TYPES.forEach(t=>{if(!k[t])L.push(`Tes gouttes ne permettaient pas de savoir si l’antigène ${t} était présent${t==='Rh'?' (signe + ou −)':''}.`)});
+  const p=TYPES.filter(t=>g[t]);
+  L.push(p.length?`Les globules portent ${p.length>1?'les antigènes':'l’antigène'} ${liste(p)} : c’est le groupe ${name(g)}.`:`Les globules ne portent aucun antigène A, B ni Rh : c’est le groupe ${name(g)}.`);
+  return L}
+function validate(){const g=cur(),ok=Q.choice===Q.list[Q.i];if(ok)Q.score++;
+  Q.res.push({k:Q.list[Q.i],c:Q.choice,ok});Q.done=1;Q.sel=null;sera();choices();okState();
+  $('#q-score').textContent=`Score : ${Q.score}`;
+  $('#q-fb').innerHTML=`<h3 class="${ok?'ok':'bad'}">${ok?'Bonne réponse !':'Ce n’est pas '+name(GROUPS[Q.choice])+'.'}</h3><p>C’est le groupe <b>${name(g)}</b>.</p><ul>${explain(g).map(l=>`<li>${l}</li>`).join('')}</ul><button class="go" id="q-next">${Q.i<7?'Échantillon suivant':'Voir mon résultat'}</button>`;
+  const lp=Q.wells.findIndex(w=>w.some(t=>g[t]));showLoupe(lp<0?Q.wells.findIndex(w=>w.length):lp);
+  $('#q-next').focus({preventScroll:true})}
+function end(){$('#q-main').hidden=true;const e=$('#q-end');e.hidden=false;
+  const m=Q.score===8?'Parfait ! Tu sais lire les tests de groupe sanguin.':Q.score>=6?'Très bien ! Revois les échantillons ratés.':Q.score>=4?'Pas mal. Relis la légende des antigènes et des anticorps, puis réessaie.':'Continue de t’exercer : teste chaque sérum dans son propre puits.';
+  e.innerHTML=`<h2 class="big">${Q.score} / 8</h2><p style="margin-top:10px;font-size:18px">${m}</p><ol class="recap">${Q.res.map((r,i)=>`<li><span>Échantillon ${i+1}</span><b class="wide">${lab(GROUPS[r.k])}</b><span class="${r.ok?'ok':'bad'}">${r.ok?'✓ Réussi':'✗ Ta réponse : '+name(GROUPS[r.c])}</span></li>`).join('')}</ol><button class="go" id="q-new">Nouvelle série</button>`}
+
+/* ---------- Navigation et clics ---------- */
+function route(){const q=location.hash==='#devine';$('#v-transfusion').hidden=q;$('#v-devine').hidden=!q;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===(q?'devine':'transfusion')))}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v){if(location.hash!=='#'+b.dataset.v)location.hash=b.dataset.v;route();return}
+  if(b.dataset.w){const w=b.dataset.w;T[w][b.dataset.t]^=1;if(w==='rec')T.sens=0;side(w);idle();return}
+  if(b.id==='go')return transfuse();
+  if(b.dataset.s){if(Q.done)return;Q.sel=Q.sel===b.dataset.s?null:b.dataset.s;sera();return}
+  if(b.dataset.well){const i=+b.dataset.well;
+    if(Q.sel&&!Q.done){const prev=wAgg(i),t=Q.sel;Q.wells[i].push(t);okState();
+      const fx=document.createElement('span');fx.className='fx';fx.style.background=COL[t];b.appendChild(fx);
+      setTimeout(()=>{fx.remove();drawWell(i,prev);showLoupe(i)},430)}
+    else showLoupe(i);return}
+  if(b.dataset.c&&!Q.done){Q.choice=+b.dataset.c;choices();okState();return}
+  if(b.id==='q-ok')return validate();
+  if(b.id==='q-next'){Q.i++;if(Q.i>=8)end();else{start();window.scrollTo({top:$('#v-devine').offsetTop-10,behavior:'smooth'})}return}
+  if(b.id==='q-new')return newSeries();
+});
+window.addEventListener('hashchange',route);
+side('don');side('rec');idle();newSeries();route();
+}
+</script>
+</body>
+</html>
