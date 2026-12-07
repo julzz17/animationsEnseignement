@@ -204,9 +204,9 @@
       Chaque niveau contient des thèmes (ou chapitres), et chaque thème contient ses animations.
       - titre : le nom affiché sur la carte
       - description : (facultatif) petite ligne sous le titre
-      - fichier : le nom exact du fichier .html dans le dépôt
+      - fichier : le chemin du fichier .html dans le dépôt, rangé dans le dossier de son niveau (ex. "3e secondaire/Mon animation.html")
       - icone : un symbole affiché si l'aperçu est absent
-      L'aperçu est l'image apercus/<même nom que le fichier>.webp. Pour une nouvelle animation,
+      L'aperçu est l'image apercus/<même chemin que le fichier>.webp (ex. apercus/3e secondaire/Mon animation.webp). Pour une nouvelle animation,
       lance « python3 outils/generer-apercus.py » (ou demande-le à Claude).
       Un niveau sans animation peut rester avec "themes: []" : il affichera un message.
     */
@@ -218,7 +218,7 @@
           {
             nom: "L’atmosphère",
             animations: [
-              { titre: "Masses d’air en mouvement", description: "Le vent", fichier: "Masses d'air en mouvement.html", icone: "〰" }
+              { titre: "Masses d’air en mouvement", description: "Le vent", fichier: "2e secondaire/Masses d'air en mouvement.html", icone: "〰" }
             ]
           }
         ]
@@ -230,26 +230,26 @@
           {
             nom: "Le système circulatoire",
             animations: [
-              { titre: "Circulations sanguines", fichier: "Circulations sanguines.html", icone: "♡" },
-              { titre: "Groupes sanguins", fichier: "Simulateur de groupes sanguins.html", icone: "A" }
+              { titre: "Circulations sanguines", fichier: "3e secondaire/Circulations sanguines.html", icone: "♡" },
+              { titre: "Groupes sanguins", fichier: "3e secondaire/Simulateur de groupes sanguins.html", icone: "A" }
             ]
           },
           {
             nom: "Le système respiratoire",
             animations: [
-              { titre: "Respiration et particules", fichier: "Respiration et particules.html", icone: "✳" }
+              { titre: "Respiration et particules", fichier: "3e secondaire/Respiration et particules.html", icone: "✳" }
             ]
           },
           {
             nom: "Le système lymphatique",
             animations: [
-              { titre: "Plasma, liquide interstitiel et lymphe", fichier: "Plasma, liquide interstitiel et lymphe.html", icone: "◌" }
+              { titre: "Plasma, liquide interstitiel et lymphe", fichier: "3e secondaire/Plasma, liquide interstitiel et lymphe.html", icone: "◌" }
             ]
           },
           {
             nom: "L’homéostasie",
             animations: [
-              { titre: "Simulateur d’homéostasie", fichier: "Simulateur d'homéostasie.html", icone: "⚖" }
+              { titre: "Simulateur d’homéostasie", fichier: "3e secondaire/Simulateur d'homéostasie.html", icone: "⚖" }
             ]
           }
         ]
@@ -261,7 +261,7 @@
           {
             nom: "L’hydrosphère",
             animations: [
-              { titre: "La boucle thermohaline", fichier: "La boucle thermohaline.html", icone: "≈" }
+              { titre: "La boucle thermohaline", fichier: "4e secondaire/La boucle thermohaline.html", icone: "≈" }
             ]
           }
         ]
