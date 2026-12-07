@@ -153,6 +153,34 @@
     .level-btn[aria-pressed="true"] { color: #fff; background: transparent; }
     .level-btn:focus-visible { outline: 3px solid hsl(var(--h1) 80% 70%); outline-offset: 2px; }
 
+    /* ── Menu « À propos » d'un niveau ── */
+    .apropos { margin-top: 14px; max-width: 760px; border-radius: 22px; animation: apparait .5s cubic-bezier(.2, .9, .3, 1.2) both; }
+    .apropos summary {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 16px;
+      list-style: none; cursor: pointer;
+      font-size: .95rem; font-weight: 600; color: var(--ink);
+      border-radius: 22px;
+    }
+    .apropos summary::-webkit-details-marker { display: none; }
+    .apropos summary::before {
+      content: "i";
+      display: grid; place-items: center; flex: none;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: linear-gradient(180deg, hsl(var(--h1) 75% 52%), hsl(var(--h1) 75% 40%));
+      color: #fff; font-size: .8rem; font-weight: 800; font-style: italic; font-family: Georgia, serif;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+    }
+    .apropos summary::after { content: "›"; margin-left: auto; font-size: 1.3rem; line-height: 1; color: var(--muted); transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+    .apropos[open] summary::after { transform: rotate(90deg); }
+    .apropos summary:hover { background: light-dark(rgba(255,255,255,.35), rgba(255,255,255,.06)); }
+    .apropos summary:focus-visible { outline: 3px solid hsl(var(--h1) 80% 70%); outline-offset: 2px; }
+    .apropos-corps { padding: 2px 20px 16px 48px; color: var(--muted); font-size: .95rem; line-height: 1.6; }
+    .apropos[open] .apropos-corps { animation: deroule .4s ease both; }
+    @keyframes deroule { from { opacity: 0; transform: translateY(-6px); } }
+    .apropos-corps p { margin: 0 0 10px; }
+    .apropos-corps a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+
     /* ── Thèmes : plusieurs par ligne selon la largeur de l'écran ── */
     /* Grille de colonnes d'au moins 300 px : autant de thèmes par ligne que l'écran le permet.
        Un thème de 2 animations occupe 2 colonnes (3 colonnes pour 3 animations et plus) quand il y a la place. */
@@ -321,6 +349,7 @@
       <h1>Animations pédagogiques</h1>
       <p class="intro">Choisissez un niveau, puis une animation pour explorer les phénomènes scientifiques de façon visuelle et interactive.</p>
       <div class="levels verre" role="group" aria-label="Niveau scolaire" id="levels"><span class="pastille" id="pastille" aria-hidden="true"></span></div>
+      <div id="apropos"></div>
     </header>
 
     <div class="content" id="content" aria-live="polite"></div>
@@ -378,6 +407,16 @@
       {
         id: "3e",
         nom: "3e secondaire",
+        // Petit menu facultatif affiché sous le sélecteur de niveau (titre + paragraphes; un lien peut être ajouté)
+        apropos: {
+          titre: "À propos de la nouvelle nomenclature anatomique",
+          paragraphes: [
+            "Les noms des structures du corps humain utilisés dans ces animations suivent la Terminologia Anatomica (TA), la nomenclature anatomique internationale officielle établie par la Fédération internationale des associations d’anatomistes (IFAA).",
+            "Elle vise à ce que tout le monde, partout, utilise un seul nom précis pour chaque structure. Les noms de personnes (éponymes) sont remplacés par des noms qui décrivent la forme, la position ou la fonction de la structure : c’est plus facile à comprendre et à retenir. Par exemple, la trompe de Fallope devient la trompe utérine, la trompe d’Eustache devient la trompe auditive, l’omoplate devient la scapula et la rotule devient la patella.",
+            "Les élèves apprennent ainsi les mêmes termes que ceux employés aujourd’hui dans les ouvrages scientifiques et en santé. Certains manuels ou documents plus anciens utilisent encore les anciens noms, d’où ce rappel."
+          ],
+          lien: { texte: "Consulter la Terminologia Anatomica en français (IFAA)", url: "https://ifaa.unifr.ch/Public/TNAEntryPage/prop/ViewTA98FR.html" }
+        },
         themes: [
           {
             nom: "Le système circulatoire",
@@ -439,6 +478,7 @@
     const levelsEl = document.getElementById("levels");
     const pastille = document.getElementById("pastille");
     const contentEl = document.getElementById("content");
+    const aproposEl = document.getElementById("apropos");
     let selection = null;
 
     function el(tag, attrs = {}, ...children) {
@@ -509,6 +549,20 @@
 
       contentEl.replaceChildren();
       const niveau = NIVEAUX.find(n => n.id === selection);
+
+      aproposEl.replaceChildren();
+      if (niveau && niveau.apropos) {
+        const a = niveau.apropos;
+        aproposEl.append(
+          el("details", { class: "apropos verre" },
+            el("summary", {}, a.titre),
+            el("div", { class: "apropos-corps" },
+              ...(a.paragraphes || []).map(t => el("p", {}, t)),
+              a.lien ? el("p", {}, el("a", { href: a.lien.url, target: "_blank", rel: "noopener" }, a.lien.texte + " ↗")) : null
+            )
+          )
+        );
+      }
 
       if (!niveau) {
         contentEl.append(
