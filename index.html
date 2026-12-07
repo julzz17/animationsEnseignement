@@ -13,7 +13,6 @@
       --surface: #ffffff;
       --line: #e4eaf3;
       --accent: #315ee8;
-      --accent-dark: #2348bd;
     }
 
     * { box-sizing: border-box; }
@@ -51,6 +50,16 @@
       color: var(--muted);
       font-size: 1.08rem;
       line-height: 1.65;
+    }
+
+    .level {
+      margin-top: 34px;
+    }
+
+    .level h2 {
+      margin: 0 0 14px;
+      font-size: 1.25rem;
+      letter-spacing: -.02em;
     }
 
     .pages {
@@ -98,10 +107,11 @@
 
     .card-bottom { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
     .card-title { margin: 20px 0 0; font-size: 1.12rem; font-weight: 700; }
-    .arrow { color: var(--accent); font-size: 1.3rem; transition: transform 160ms ease; }
+    .description { display: block; margin-top: 7px; color: var(--muted); font-size: .92rem; font-weight: 400; }
+    .arrow { flex: none; color: var(--accent); font-size: 1.3rem; transition: transform 160ms ease; }
     .page-link:hover .arrow { transform: translateX(4px); }
 
-    footer { margin-top: 30px; color: var(--muted); font-size: .9rem; }
+    footer { margin-top: 36px; color: var(--muted); font-size: .9rem; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -114,22 +124,41 @@
     <h1>Animations pédagogiques</h1>
     <p class="intro">Choisissez une animation pour explorer les phénomènes scientifiques de façon visuelle et interactive.</p>
 
-    <nav class="pages" aria-label="Animations disponibles">
-      <a class="page-link" href="Circulations%20sanguines.html">
-        <span class="icon" aria-hidden="true">♡</span>
-        <span class="card-bottom"><span class="card-title">Circulations sanguines</span><span class="arrow" aria-hidden="true">→</span></span>
-      </a>
-      <a class="page-link" href="Masses%20d%27air%20en%20mouvement.html">
-        <span class="icon" aria-hidden="true">〰</span>
-        <span class="card-bottom"><span class="card-title">Masses d’air en mouvement</span><span class="arrow" aria-hidden="true">→</span></span>
-      </a>
-      <a class="page-link" href="Respiration%20et%20particules.html">
-        <span class="icon" aria-hidden="true">✳</span>
-        <span class="card-bottom"><span class="card-title">Respiration et particules</span><span class="arrow" aria-hidden="true">→</span></span>
-      </a>
-    </nav>
+    <!-- Ajoutez ou retirez des liens dans les sections ci-dessous. -->
+    <section class="level">
+      <h2>2e secondaire</h2>
+      <nav class="pages" aria-label="Animations de 2e secondaire">
+        <a class="page-link" href="Masses%20d%27air%20en%20mouvement.html">
+          <span class="icon" aria-hidden="true">〰</span>
+          <span class="card-bottom">
+            <span class="card-title">Masses d’air en mouvement<span class="description">Le vent</span></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </span>
+        </a>
+      </nav>
+    </section>
 
-    <footer>Trois animations à découvrir</footer>
+    <section class="level">
+      <h2>3e secondaire</h2>
+      <nav class="pages" aria-label="Animations de 3e secondaire">
+        <a class="page-link" href="Circulations%20sanguines.html">
+          <span class="icon" aria-hidden="true">♡</span>
+          <span class="card-bottom"><span class="card-title">Circulations sanguines</span><span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+        <a class="page-link" href="Respiration%20et%20particules.html">
+          <span class="icon" aria-hidden="true">✳</span>
+          <span class="card-bottom"><span class="card-title">Respiration et particules</span><span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </nav>
+    </section>
+
+    <!-- Sections réservées aux niveaux encore sans animation :
+         1re secondaire
+         4e secondaire
+         5e secondaire
+    -->
+
+    <footer>3 animations à découvrir</footer>
   </main>
 </body>
 </html>
