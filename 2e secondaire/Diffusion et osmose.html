@@ -217,9 +217,8 @@ body.mode-scn .graph{display:none}
       <div class="pan glass" id="paneSim">
         <h2>① Que laisse passer la membrane ?</h2>
         <div class="memb" role="group" aria-label="Ce que la membrane laisse passer">
-          <button type="button" data-m="eau" aria-pressed="true"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M20 1v32" stroke="#6b4fd8" stroke-width="3" stroke-dasharray="4 3"/><circle cx="8" cy="9" r="3.2" fill="#2f8cff"/><path d="M13 9h14" stroke="#2f8cff" stroke-width="2.4" stroke-linecap="round"/><path d="M24 5.5l4 3.5-4 3.5" stroke="#2f8cff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="25" r="5.5" fill="#e8457a"/><path d="M15 25h3" stroke="#e8457a" stroke-width="2.4" stroke-linecap="round"/><path d="M19 21l-4 8M15 21l4 8" stroke="#c43a6c" stroke-width="2" stroke-linecap="round" transform="translate(4 0)"/></svg><span><b>L'eau seulement</b><small>Le soluté est bloqué</small></span><span class="nomphe o">OSMOSE</span></button>
+          <button type="button" data-m="eau" aria-pressed="false"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M20 1v32" stroke="#6b4fd8" stroke-width="3" stroke-dasharray="4 3"/><circle cx="8" cy="9" r="3.2" fill="#2f8cff"/><path d="M13 9h14" stroke="#2f8cff" stroke-width="2.4" stroke-linecap="round"/><path d="M24 5.5l4 3.5-4 3.5" stroke="#2f8cff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="25" r="5.5" fill="#e8457a"/><path d="M15 25h3" stroke="#e8457a" stroke-width="2.4" stroke-linecap="round"/><path d="M19 21l-4 8M15 21l4 8" stroke="#c43a6c" stroke-width="2" stroke-linecap="round" transform="translate(4 0)"/></svg><span><b>L'eau seulement</b><small>Le soluté est bloqué</small></span><span class="nomphe o">OSMOSE</span></button>
           <button type="button" data-m="solute" aria-pressed="false"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M20 1v32" stroke="#6b4fd8" stroke-width="3" stroke-dasharray="4 3"/><circle cx="8" cy="9" r="3.2" fill="#2f8cff"/><path d="M13 9h4" stroke="#2f8cff" stroke-width="2.4" stroke-linecap="round"/><path d="M19 5l-4 8M15 5l4 8" stroke="#c43a6c" stroke-width="2" stroke-linecap="round" transform="translate(4 0)"/><circle cx="8" cy="25" r="5.5" fill="#e8457a"/><path d="M15 25h12" stroke="#e8457a" stroke-width="2.4" stroke-linecap="round"/><path d="M24 21.5l4 3.5-4 3.5" stroke="#e8457a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Le soluté seulement</b><small>L'eau est bloquée</small></span><span class="nomphe d">DIFFUSION</span></button>
-          <button type="button" data-m="deux" aria-pressed="false"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M20 1v32" stroke="#6b4fd8" stroke-width="3" stroke-dasharray="4 3"/><circle cx="8" cy="9" r="3.2" fill="#2f8cff"/><path d="M13 9h14" stroke="#2f8cff" stroke-width="2.4" stroke-linecap="round"/><path d="M24 5.5l4 3.5-4 3.5" stroke="#2f8cff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="25" r="5.5" fill="#e8457a"/><path d="M15 25h12" stroke="#e8457a" stroke-width="2.4" stroke-linecap="round"/><path d="M24 21.5l4 3.5-4 3.5" stroke="#e8457a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>L'eau et le soluté</b><small>Les deux traversent</small></span><span class="nomphe od">LES DEUX</span></button>
         </div>
         <h2 style="margin-top:14px">② Concentration de chaque milieu</h2>
         <label class="rng"><span class="ligne"><span>Concentration du milieu <span style="color:var(--A)">A</span></span><output id="oA">20 g/L</output></span>
@@ -263,14 +262,16 @@ const conc = (s, w) => w > 0 ? s * G_PAR_SOL / (w * ML_PAR_EAU / 1000) : 0;
 const nbSol = c => Math.round(c * (EAU0 * ML_PAR_EAU / 1000) / G_PAR_SOL);
 
 let parts = [];            // {x,y,vx,vy,type:'e'|'s',cote:0|1}
-let membrane = "eau";      // 'eau' | 'solute' | 'deux'
+let membrane = null;       // null (pas encore choisie) | 'eau' | 'solute'
 let enPause = false, vitesse = 1, voirEau = true;
 let niv = [0, 0];          // hauteur de liquide affichée (px), lissée
 let affC = [0, 0], affW = [EAU0, EAU0];
 let chocs = [];            // effets « bong » sur la membrane
 let hist = [], tHist = 0, tSim = 0;
 let passe = { eau: [0, 0], sol: [0, 0] };   // passages nets récents
-let scenario = null;
+let scenario = null, fracAff = 0.5, deco = [], signe0 = 0;
+const inverse = d => signe0 !== 0 && Math.sign(d) === -signe0;
+const eauMin = () => scenario ? 28 : EAU_MIN;
 let solCouleur = "#e8457a", solNom = "soluté";
 let W = 0, H = 0, dpr = 1;
 
@@ -280,43 +281,36 @@ let noms = NOMS0.slice();
 /* ---------- Scénarios ---------- */
 const SCN = [
   { id: "tissus", icone: "🫀", type: "d", titre: "Tissus du corps",
-    noms: ["Sang du capillaire", "Cellules du tissu"], sol: "oxygène", couleur: "#d62839",
-    cA: 80, cB: 10, m: "solute", dessin: "cellule",
+    noms: ["Sang du capillaire", "Cellule du tissu"], sol: "oxygène", couleur: "#d62839",
+    cA: 80, cB: 10, m: "solute", dessin: "cellule", paroi: "paroi du capillaire",
     situation: "Le sang qui arrive dans un capillaire est riche en oxygène. Les cellules du tissu (un muscle, par exemple) utilisent sans arrêt leur oxygène.",
     question: "Dans quel sens l'oxygène va-t-il se déplacer ?",
     choix: ["Du sang vers les cellules", "Des cellules vers le sang", "Il ne bouge pas : la paroi le bloque"], bon: 0,
     explication: "L'oxygène est plus concentré dans le sang que dans les cellules. Il <b>diffuse</b> donc du sang vers les cellules, à travers la paroi très mince du capillaire. Le dioxyde de carbone, produit par les cellules, fait le chemin inverse." },
-  { id: "jujube1", icone: "🍬", type: "od", titre: "Jujube dans l'eau distillée",
+  { id: "jujube1", icone: "🍬", type: "o", titre: "Jujube dans l'eau distillée",
     noms: ["Eau distillée", "Jujube"], sol: "sucre", couleur: "#e8457a",
-    cA: 0, cB: 70, m: "deux", dessin: "jujube",
+    cA: 0, cB: 70, m: "eau", dessin: "jujube", paroi: "surface du jujube",
     situation: "On dépose un jujube dans un verre d'eau distillée (de l'eau pure, sans rien de dissous) pendant une nuit.",
     question: "Que va-t-il arriver au jujube ?",
     choix: ["Il va gonfler", "Il va rapetisser", "Il ne changera pas"], bon: 0,
-    explication: "Le jujube est beaucoup plus concentré en sucre que l'eau distillée. L'eau entre dans le jujube par <b>osmose</b> : il gonfle ! En même temps, un peu de sucre sort lentement du jujube par <b>diffusion</b> : l'eau du verre devient légèrement sucrée." },
-  { id: "jujube2", icone: "🍯", type: "od", titre: "Jujube dans l'eau très sucrée",
-    noms: ["Eau très sucrée", "Jujube"], sol: "sucre", couleur: "#e8457a",
-    cA: 100, cB: 70, m: "deux", dessin: "jujube",
-    situation: "Cette fois, on dépose le jujube dans de l'eau très sucrée, encore plus concentrée en sucre que le jujube lui-même.",
-    question: "Que va-t-il arriver au jujube ?",
-    choix: ["Il va gonfler autant que dans l'eau distillée", "Il va rapetisser un peu", "Il va se dissoudre complètement"], bon: 1,
-    explication: "Maintenant, c'est l'eau sucrée qui est la plus concentrée. L'eau sort du jujube par <b>osmose</b> : il rapetisse un peu. Le sucre, lui, entre lentement dans le jujube par <b>diffusion</b>, jusqu'à ce que les concentrations soient égales." },
+    explication: "Le jujube est beaucoup plus concentré en sucre que l'eau distillée. L'eau entre dans le jujube par <b>osmose</b> : il gonfle ! Il peut doubler de volume en une nuit." },
   { id: "fraises", icone: "🍓", type: "o", titre: "Fraises saupoudrées de sucre",
-    noms: ["Sirop autour de la fraise", "Cellules de la fraise"], sol: "sucre", couleur: "#e8457a",
-    cA: 100, cB: 30, m: "eau", dessin: "fraise",
+    noms: ["Sirop", "Cellule de la fraise"], sol: "sucre", couleur: "#e8457a",
+    cA: 100, cB: 30, m: "eau", dessin: "fraise", paroi: "paroi et membrane de la cellule",
     situation: "On saupoudre du sucre sur des fraises coupées. Le sucre se dissout dans le peu de jus à la surface et forme un sirop très concentré.",
     question: "Après 30 minutes, il y a du jus au fond du bol. D'où vient-il ?",
     choix: ["L'eau est sortie des cellules de la fraise", "Le sucre a fondu et s'est changé en jus", "Les fraises ont absorbé le sucre et rejeté de l'air"], bon: 0,
     explication: "Le sirop autour des fraises est plus concentré que l'intérieur des cellules. L'eau sort donc des cellules par <b>osmose</b> et va diluer le sirop : les fraises « rendent leur jus » et deviennent plus molles." },
   { id: "branchies", icone: "🐟", type: "d", titre: "Branchies d'un poisson",
-    noms: ["Eau autour des branchies", "Sang du poisson"], sol: "oxygène", couleur: "#d62839",
-    cA: 60, cB: 10, m: "solute", dessin: "poisson",
+    noms: ["Eau de la rivière", "Sang (branchie)"], sol: "oxygène", couleur: "#d62839",
+    cA: 60, cB: 10, m: "solute", dessin: "poisson", paroi: "paroi de la branchie (très mince)",
     situation: "L'eau d'une rivière contient de l'oxygène dissous. Le sang qui arrive aux branchies du poisson en contient très peu, car son corps l'a utilisé.",
     question: "Comment le poisson récupère-t-il l'oxygène ?",
     choix: ["L'oxygène diffuse de l'eau vers le sang", "Le poisson avale l'eau et la garde dans son sang", "L'oxygène diffuse du sang vers l'eau"], bon: 0,
     explication: "L'oxygène est plus concentré dans l'eau que dans le sang des branchies. Il <b>diffuse</b> donc à travers les fines lamelles des branchies, de l'eau vers le sang. C'est pourquoi un poisson manque d'air dans une eau pauvre en oxygène." },
   { id: "legumes", icone: "🥕", type: "o", titre: "Laitue ou carotte molle",
-    noms: ["Eau froide", "Cellules de la carotte"], sol: "sels et sucres", couleur: "#f08a24",
-    cA: 0, cB: 40, m: "eau", dessin: "carotte",
+    noms: ["Eau froide", "Cellule de la carotte"], sol: "sels et sucres", couleur: "#f08a24",
+    cA: 0, cB: 40, m: "eau", dessin: "carotte", paroi: "paroi et membrane de la cellule",
     situation: "Une carotte (ou une feuille de laitue) oubliée dans le frigo est devenue toute molle. On la laisse tremper une heure dans un bol d'eau froide.",
     question: "Que va-t-il se passer ?",
     choix: ["L'eau entre dans les cellules : elle redevient croquante", "L'eau sort des cellules : elle ramollit encore plus", "Les sucres de la carotte sortent et rien d'autre ne change"], bon: 0,
@@ -326,7 +320,8 @@ const SCN = [
 /* ---------- Géométrie ---------- */
 function geo() {
   const x0 = W * 0.045, x1 = W * 0.955, y1 = H * 0.9, y0 = Math.max(H * 0.25, 96);
-  return { x0, x1, y0, y1, mid: (x0 + x1) / 2, ih: y1 - y0, demi: 4 };
+  const mid = scenario ? x0 + (x1 - x0) * fracAff : (x0 + x1) / 2;
+  return { x0, x1, y0, y1, mid, ih: y1 - y0, demi: 4 };
 }
 const hauteurPour = w => w / (2 * EAU0) * 0.9 * geo().ih;
 const echelle = () => Math.max(0.65, Math.min(1.25, Math.min(W / 900, H / 520)));
@@ -340,7 +335,7 @@ function compte() {
 function nouvelle(type, cote) {
   const g = geo(), r = rayon(type);
   const xa = cote ? g.mid + g.demi + r : g.x0 + r, xb = cote ? g.x1 - r : g.mid - g.demi - r;
-  const h = hauteurPour(EAU0);
+  const h = scenario ? g.ih : hauteurPour(EAU0);
   const ang = Math.random() * Math.PI * 2, v = vit(type) * (0.7 + Math.random() * 0.6);
   return { x: xa + Math.random() * (xb - xa), y: g.y1 - r - Math.random() * (h - 2 * r), vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, type, cote };
 }
@@ -355,6 +350,7 @@ function reinitialiser() {
     const n = nbSol(cote ? cB : cA);
     for (let i = 0; i < n; i++) parts.push(nouvelle("s", cote));
   }
+  fracAff = 0.5; signe0 = Math.sign(cB - cA);
   niv = [hauteurPour(EAU0), hauteurPour(EAU0)];
   affW = [EAU0, EAU0]; affC = [cA, cB];
   hist = []; tHist = 0; tSim = 0; chocs = [];
@@ -371,9 +367,9 @@ function probaEau(s, w) {          // plus le milieu est concentré, moins l'eau
 }
 function etape(dt) {
   const g = geo(), { w, s } = compte();
-  const top = [g.y1 - niv[0], g.y1 - niv[1]];
-  const eauPasse = membrane !== "solute", solPasse = membrane !== "eau";
-  const pSol = membrane === "deux" ? 0.07 : 0.55;
+  const top = scenario ? [g.y0, g.y0] : [g.y1 - niv[0], g.y1 - niv[1]];
+  const eauPasse = membrane === "eau", solPasse = membrane === "solute";
+  const pSol = 0.55;
   for (const p of parts) {
     const r = rayon(p.type), v = vit(p.type);
     // mouvement brownien : petite rotation aléatoire de la vitesse
@@ -394,13 +390,15 @@ function etape(dt) {
     // membrane
     const limite = p.cote === 0 ? g.mid - g.demi - r : g.mid + g.demi + r;
     const versM = p.cote === 0 ? p.x > limite : p.x < limite;
-    if (versM) {
+    const versLaMembrane = p.cote === 0 ? p.vx > 0 : p.vx < 0;
+    if (versM && !versLaMembrane) p.x = limite;     // la paroi a bougé : on repousse la particule
+    else if (versM) {
       const autre = 1 - p.cote;
       const peut = p.type === "e" ? eauPasse : solPasse;
       const mouille = p.y > top[autre] + r;            // il faut du liquide de l'autre côté
       let proba = 0;
       if (peut && mouille) {
-        if (p.type === "e") proba = w[p.cote] > EAU_MIN ? probaEau(s[p.cote], w[p.cote]) : 0;
+        if (p.type === "e") proba = w[p.cote] > eauMin() ? probaEau(s[p.cote], w[p.cote]) : 0;
         else proba = pSol;
       }
       if (Math.random() < proba) {
@@ -416,6 +414,9 @@ function etape(dt) {
   }
   for (const b of chocs) b.t += dt;
   chocs = chocs.filter(b => b.t < 0.45).slice(-30);
+  // en scénario, la paroi se déplace selon le volume d'eau de chaque côté
+  const cible = scenario ? Math.max(0.17, Math.min(0.83, w[0] / (w[0] + w[1]))) : 0.5;
+  fracAff += (cible - fracAff) * Math.min(1, dt * 1.2);
   // niveaux de liquide lissés
   for (const c of [0, 1]) niv[c] += (hauteurPour(w[c]) - niv[c]) * Math.min(1, dt * 1.6);
   // mesures lissées
@@ -438,6 +439,7 @@ function dessiner() {
   const g = geo(), sc = echelle();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
+  if (scenario) dessinerScene(g, sc); else {
   // ombre du bécher
   ctx.save(); ctx.shadowColor = "rgba(30,60,120,.18)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
   rrect(g.x0 - 8, g.y0 - 10, g.x1 - g.x0 + 16, g.ih + 18, [6, 6, 26, 26]); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fill(); ctx.restore();
@@ -465,6 +467,7 @@ function dessiner() {
     const y = g.y1 - hauteurPour(EAU0 * 0.5 * i);
     ctx.fillRect(g.x0, y, 10, 1.5); ctx.fillRect(g.x1 - 10, y, 10, 1.5);
   }
+  }
   // particules
   for (const p of parts) {
     if (p.type === "e") {
@@ -482,13 +485,15 @@ function dessiner() {
     ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1; ctx.stroke();
   }
   // membrane
-  const pores = membrane === "eau" ? 3 : membrane === "solute" ? 11 : 9;
+  if (scenario) paroiScene(g, sc); else {
+  const pores = membrane === "eau" ? 3 : membrane === "solute" ? 11 : 0;
   const pas = 18 * sc;
   ctx.fillStyle = "#6b4fd8";
   for (let y = g.y0; y < g.y1; y += pas) {
     rrect(g.mid - g.demi, y + pores / 2, g.demi * 2, Math.max(2, pas - pores), 3); ctx.fill();
   }
   ctx.fillStyle = "rgba(107,79,216,.13)"; ctx.fillRect(g.mid - g.demi - 3, g.y0, g.demi * 2 + 6, g.ih);
+  }
   // chocs « bong »
   for (const b of chocs) {
     const k = b.t / 0.45, rr = (8 + 16 * k) * sc;
@@ -496,22 +501,24 @@ function dessiner() {
     ctx.beginPath(); ctx.arc(b.x, b.y, rr, b.cote ? -1.2 : Math.PI - 1.2 + 0, b.cote ? 1.2 : Math.PI + 1.2); ctx.stroke();
   }
   // contour du bécher
+  if (scenario) { ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3; rrect(g.x0, g.y0, g.x1 - g.x0, g.ih, 22); ctx.stroke(); ctx.strokeStyle = "rgba(60,90,140,.3)"; ctx.lineWidth = 1.2; ctx.stroke(); } else {
   ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(g.x0, g.y0 - 10); ctx.lineTo(g.x0, g.y1 - 20); ctx.quadraticCurveTo(g.x0, g.y1, g.x0 + 20, g.y1);
   ctx.lineTo(g.x1 - 20, g.y1); ctx.quadraticCurveTo(g.x1, g.y1, g.x1, g.y1 - 20); ctx.lineTo(g.x1, g.y0 - 10); ctx.stroke();
-  ctx.strokeStyle = "rgba(60,90,140,.35)"; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.strokeStyle = "rgba(60,90,140,.35)"; ctx.lineWidth = 1.2; ctx.stroke(); }
   // étiquettes de membrane et des milieux
   ctx.textAlign = "center"; ctx.textBaseline = "bottom";
   ctx.font = `600 ${12.5 * sc}px ${POLICE}`; ctx.fillStyle = "#6b4fd8";
-  ctx.fillText("membrane : laisse passer " + (membrane === "eau" ? "l'eau seulement" : membrane === "solute" ? "le " + solNom + " seulement" : "l'eau et le " + solNom), g.mid, g.y0 - 14);
+  if (scenario) { ctx.fillStyle = "#8a2b4a"; ctx.fillText(scenario.paroi, g.mid, g.y0 - 8); ctx.font = `500 ${11 * sc}px ${POLICE}`; ctx.fillStyle = "rgba(30,50,80,.55)"; ctx.textAlign = "right"; ctx.fillText("vue très agrandie 🔍", g.x1 - 4, g.y0 - 8); } else
+  ctx.fillText(membrane ? "membrane : laisse passer " + (membrane === "eau" ? "l'eau seulement" : "le " + solNom + " seulement") : "membrane : que laisse-t-elle passer ? 🤔", g.mid, g.y0 - 14);
   for (const c of [0, 1]) {
     const cx = c ? (g.mid + g.x1) / 2 : (g.x0 + g.mid) / 2;
     const txt = (c ? "B · " : "A · ") + noms[c];
-    ctx.font = `700 ${14 * sc}px ${POLICE}`;
+    ctx.textAlign = "center"; ctx.font = `700 ${14 * sc}px ${POLICE}`;
     const tw = ctx.measureText(txt).width + 22, th = 26 * sc, y = g.y1 - 12 * sc - th;
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,.12)"; ctx.shadowBlur = 8;
     rrect(cx - tw / 2, y, tw, th, th / 2); ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.fill(); ctx.restore();
-    ctx.fillStyle = c ? "#b3570c" : "#3f3fc8"; ctx.textBaseline = "middle";
+    ctx.fillStyle = c ? "#b3570c" : "#3f3fc8"; ctx.textBaseline = "middle"; ctx.textAlign = "center";
     ctx.fillText(txt, cx, y + th / 2 + 1);
   }
   fleches(g, sc);
@@ -531,19 +538,133 @@ function fleche(x, y, dir, coul, txt, sc) {
   ctx.fillStyle = coul; ctx.fillText(txt, x, y - e * 1.4); ctx.restore();
 }
 function fleches(g, sc) {
+  if (scenario && !reponseDonnee) return;           // pas d'indice avant la prédiction
   const d = affC[1] - affC[0];
-  if (Math.abs(d) < (eqVerrou ? 1e9 : 4)) return;
-  const yBas = g.y1 - Math.min(niv[0], niv[1]);
+  if (Math.abs(d) < (eqVerrou ? 1e9 : 4) || inverse(d)) return;
+  const yBas = scenario ? g.y0 : g.y1 - Math.min(niv[0], niv[1]);
   const milieuY = Math.min(g.y1 - 60 * sc, (yBas + g.y1) / 2 + 10 * sc);
-  const yEau = membrane === "deux" ? milieuY - 26 * sc : milieuY, ySol = milieuY + 26 * sc;
+  const yEau = milieuY;
   const t = (performance.now() / 600) % 1, osc = Math.sin(t * Math.PI * 2) * 4 * sc;
-  if (membrane !== "solute" && Math.min(affW[0], affW[1]) > EAU_MIN + 1) {
+  if (membrane === "eau" && Math.min(affW[0], affW[1]) > eauMin() + 1) {
     const dir = d > 0 ? 1 : -1;     // l'eau va vers le plus concentré
     fleche(g.mid + dir * osc, yEau, dir, "#1f6fe0", "eau", sc);
   }
-  if (membrane !== "eau") {
+  if (membrane === "solute") {
     const dir = d > 0 ? -1 : 1;     // le soluté va vers le moins concentré
-    fleche(g.mid + dir * osc, membrane === "deux" ? ySol : yEau, dir, solCouleur, solNom, sc);
+    fleche(g.mid + dir * osc, yEau, dir, solCouleur, solNom, sc);
+  }
+}
+
+
+/* ---------- Scènes réalistes des scénarios ---------- */
+function fond(x, w, y, h, coul) { ctx.fillStyle = coul; ctx.fillRect(x, y, w, h); }
+function globule(x, y, R, a, alpha) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalAlpha = alpha;
+  ctx.fillStyle = "#d8323f"; ctx.beginPath(); ctx.ellipse(0, 0, R, R * 0.42, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#b51f2c"; ctx.beginPath(); ctx.ellipse(0, 0, R * 0.5, R * 0.18, 0, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function noyau(x, y, R) {
+  ctx.fillStyle = "rgba(140,80,190,.28)"; ctx.strokeStyle = "rgba(120,60,170,.55)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "rgba(110,50,160,.45)"; ctx.beginPath(); ctx.arc(x + R * .2, y - R * .15, R * .3, 0, 7); ctx.fill();
+  ctx.font = `600 ${Math.max(10, R * .22)}px ${POLICE}`; ctx.fillStyle = "rgba(90,40,130,.75)"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("noyau", x, y + R * .45);
+}
+function paroiDroite(g, sc, coul) {     // paroi cellulaire du côté droit de la cellule (cellule végétale)
+  ctx.fillStyle = coul; ctx.fillRect(g.x1 - 9 * sc, g.y0, 9 * sc, g.ih);
+}
+function dessinerScene(g, sc) {
+  const t = performance.now() / 1000, d = scenario.dessin;
+  const xa = g.x0, wa = g.mid - g.x0, xb = g.mid, wb = g.x1 - g.mid, y = g.y0, h = g.ih;
+  ctx.save(); ctx.shadowColor = "rgba(30,60,120,.18)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+  rrect(g.x0, g.y0, g.x1 - g.x0, g.ih, 22); ctx.fillStyle = "#fff"; ctx.fill(); ctx.restore();
+  ctx.save(); rrect(g.x0, g.y0, g.x1 - g.x0, g.ih, 22); ctx.clip();
+  if (d === "cellule" || d === "poisson") {
+    const sang = d === "cellule" ? [xa, wa] : [xb, wb];
+    if (d === "cellule") { fond(xa, wa, y, h, "#fbd9d2"); fond(xb, wb, y, h, "#fdf1e2"); }
+    else {
+      fond(xa, wa, y, h, "#d6f0ee"); fond(xb, wb, y, h, "#fbd9d2");
+      // bulles et courant dans la rivière
+      ctx.strokeStyle = "rgba(40,130,140,.35)"; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 10; i++) { const q = deco[i]; const by = y + h - ((q.fy * h + t * 22 * sc * (0.6 + q.k)) % h); ctx.beginPath(); ctx.arc(xa + q.fx * wa, by, (3 + 5 * q.k) * sc, 0, 7); ctx.stroke(); }
+      ctx.strokeStyle = "rgba(40,130,140,.18)"; ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) { const yy = y + h * (0.15 + i * 0.22); ctx.beginPath(); for (let x = xa; x <= xa + wa; x += 8) ctx.lineTo(x, yy + Math.sin(x / 30 + t * 1.5 + i) * 4); ctx.stroke(); }
+    }
+    // globules rouges qui défilent dans le vaisseau sanguin
+    for (let i = 0; i < 9; i++) {
+      const q = deco[i + 10], gy = y + ((q.fy * (h + 60) + t * 28 * sc) % (h + 60)) - 30;
+      globule(sang[0] + 20 * sc + q.fx * (sang[1] - 40 * sc), gy, 22 * sc, q.a, 0.42);
+    }
+    if (d === "cellule") {
+      noyau(xb + wb * 0.66, y + h * 0.42, Math.min(wb, h) * 0.2);
+      // mitochondries
+      for (const [fx, fy, a] of [[0.3, 0.22, .4], [0.35, 0.75, -.3], [0.85, 0.82, .9]]) {
+        ctx.save(); ctx.translate(xb + wb * fx, y + h * fy); ctx.rotate(a);
+        ctx.fillStyle = "rgba(240,150,90,.45)"; ctx.strokeStyle = "rgba(200,100,50,.6)"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(0, 0, 26 * sc, 11 * sc, 0, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); for (let k = -18; k <= 18; k += 6) ctx.lineTo(k * sc, (k / 6 % 2 ? 5 : -5) * sc); ctx.stroke();
+        ctx.restore();
+      }
+      // membrane de la cellule, juste derrière la paroi du capillaire
+      ctx.strokeStyle = "rgba(200,120,80,.55)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(xb + 14 * sc, y); ctx.lineTo(xb + 14 * sc, y + h); ctx.stroke();
+    }
+  } else if (d === "jujube") {
+    fond(xa, wa, y, h, "#e9f5ff");
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 3;
+    for (let i = 0; i < 5; i++) { const q = deco[i]; ctx.beginPath(); ctx.moveTo(xa + q.fx * wa * .8, y + q.fy * h); ctx.lineTo(xa + q.fx * wa * .8 + 26 * sc, y + q.fy * h - 10 * sc); ctx.stroke(); }
+    fond(xb, wb, y, h, "#f9b9cb");
+    // réseau de gélatine
+    ctx.strokeStyle = "rgba(200,40,90,.22)"; ctx.lineWidth = 1.5;
+    for (let i = 0; i < 40; i++) {
+      const a = deco[i], x0 = xb + a.fx * wb, y0 = y + a.fy * h, L = 40 * sc;
+      ctx.beginPath(); ctx.moveTo(x0, y0);
+      ctx.bezierCurveTo(x0 + Math.cos(a.a) * L * .5 + 10 * sc, y0 + Math.sin(a.a) * L * .5 - 12 * sc, x0 + Math.cos(a.a) * L * .7 - 10 * sc, y0 + Math.sin(a.a) * L * .7 + 12 * sc, x0 + Math.cos(a.a) * L, y0 + Math.sin(a.a) * L);
+      ctx.stroke();
+    }
+    const lum = ctx.createLinearGradient(xb, 0, xb + wb, 0);
+    lum.addColorStop(0, "rgba(255,255,255,.35)"); lum.addColorStop(.3, "rgba(255,255,255,0)");
+    ctx.fillStyle = lum; ctx.fillRect(xb, y, wb, h);
+  } else if (d === "fraise" || d === "carotte") {
+    const fra = d === "fraise";
+    if (fra) {
+      fond(xa, wa, y, h, "#fbe7c2");
+      for (let i = 0; i < 12; i++) {       // cristaux de sucre pas encore dissous
+        const q = deco[i]; ctx.save(); ctx.translate(xa + 10 * sc + q.fx * (wa - 20 * sc), y + 8 * sc + q.k * 24 * sc); ctx.rotate(q.a);
+        ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.strokeStyle = "rgba(190,150,90,.5)"; ctx.fillRect(-5 * sc, -5 * sc, 10 * sc, 10 * sc); ctx.strokeRect(-5 * sc, -5 * sc, 10 * sc, 10 * sc); ctx.restore();
+      }
+    } else {
+      fond(xa, wa, y, h, "#e1f0ff");
+      // glaçon
+      ctx.save(); ctx.translate(xa + Math.min(70 * sc, wa * .4), y + 46 * sc); ctx.rotate(.25 + Math.sin(t) * .04);
+      ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.strokeStyle = "rgba(120,170,230,.8)"; ctx.lineWidth = 2;
+      rrect(-26 * sc, -22 * sc, 52 * sc, 44 * sc, 8 * sc); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    fond(xb, wb, y, h, fra ? "#fbc4c4" : "#ffd9b0");
+    // vacuole (grande poche d'eau de la cellule végétale)
+    ctx.fillStyle = fra ? "rgba(255,235,240,.6)" : "rgba(255,245,230,.6)"; ctx.strokeStyle = fra ? "rgba(200,60,80,.3)" : "rgba(220,120,40,.3)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(xb + wb * 0.45, y + h * 0.55, wb * 0.28, h * 0.3, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.font = `600 ${11 * sc}px ${POLICE}`; ctx.fillStyle = fra ? "rgba(170,50,70,.7)" : "rgba(180,90,20,.7)"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("vacuole", xb + wb * 0.45, y + h * 0.55 - h * 0.22);
+    noyau(xb + wb * 0.8, y + h * 0.25, Math.min(wb, h) * 0.13);
+    if (!fra) { ctx.fillStyle = "rgba(240,120,20,.55)"; for (let i = 0; i < 8; i++) { const q = deco[i + 20]; ctx.beginPath(); ctx.ellipse(xb + wb * (0.1 + q.fx * .8), y + h * (0.1 + q.fy * .8), 7 * sc, 4 * sc, q.a, 0, 7); ctx.fill(); } }
+    paroiDroite(g, sc, fra ? "rgba(170,40,60,.55)" : "rgba(190,100,30,.55)");
+  }
+  ctx.restore();
+}
+function paroiScene(g, sc) {
+  const d = scenario.dessin, x = g.mid;
+  const coul = { cellule: "#e58a98", poisson: "#e58a98", jujube: "#d8336a", fraise: "#b8323f", carotte: "#c9671c" }[d];
+  const ep = (d === "poisson" ? 6 : d === "cellule" ? 12 : 10) * sc;
+  ctx.fillStyle = coul;
+  ctx.fillRect(x - ep / 2, g.y0, ep, g.ih);
+  // petits pores
+  ctx.fillStyle = "rgba(255,255,255,.75)";
+  const pas = 22 * sc, haut = (membrane === "eau" ? 3 : 7) * sc;
+  for (let y = g.y0 + pas / 2; y < g.y1; y += pas) ctx.fillRect(x - ep / 2, y, ep, haut);
+  if (d === "cellule" || d === "poisson") {     // noyaux des cellules de la paroi
+    ctx.fillStyle = "rgba(150,40,80,.5)";
+    for (let y = g.y0 + pas * 2; y < g.y1; y += pas * 5) { ctx.beginPath(); ctx.ellipse(x, y, ep * .32, pas * .7, 0, 0, 7); ctx.fill(); }
   }
 }
 
@@ -590,11 +711,12 @@ function majMesures() {
   const d = affC[1] - affC[0], ad = Math.abs(d);
   const plus = d > 0 ? "B" : "A", moins = d > 0 ? "A" : "B";
   let html;
-  if (s[0] + s[1] === 0) html = `<span class="tag" style="background:#6a7a8f">AUCUN SOLUTÉ</span><strong>De l'eau pure des deux côtés.</strong>Ajoute du soluté avec les curseurs.`;
-  else if (ad < (eqVerrou ? 1e9 : 4)) html = `<span class="tag" style="background:var(--ok)">ÉQUILIBRE</span><strong>Même concentration des deux côtés.</strong>Les particules traversent encore, autant dans un sens que dans l'autre. Les nombres varient un peu : c'est le hasard des collisions.`;
+  if (!membrane) html = `<span class="tag" style="background:#6b4fd8">ÉTAPE ①</span><strong>Choisis ce que la membrane laisse passer.</strong>L'animation démarrera ensuite.`;
+  else if (scenario && !reponseDonnee) html = `<span class="tag" style="background:#6b4fd8">TA PRÉDICTION</span><strong>Que va-t-il se passer ?</strong>Choisis ta réponse à droite : l'animation démarrera ensuite.`;
+  else if (s[0] + s[1] === 0) html = `<span class="tag" style="background:#6a7a8f">AUCUN SOLUTÉ</span><strong>De l'eau pure des deux côtés.</strong>Ajoute du soluté avec les curseurs.`;
+  else if (ad < (eqVerrou ? 1e9 : 4) || inverse(d)) html = `<span class="tag" style="background:var(--ok)">ÉQUILIBRE</span><strong>Même concentration des deux côtés.</strong>Les particules traversent encore, autant dans un sens que dans l'autre. Les nombres varient un peu : c'est le hasard des collisions.`;
   else if (membrane === "eau") html = `<span class="tag" style="background:#1f6fe0">OSMOSE</span><strong>L'eau passe de ${moins} vers ${plus}.</strong>L'eau va vers le milieu le plus concentré en soluté. Le soluté, lui, est bloqué.`;
-  else if (membrane === "solute") html = `<span class="tag" style="background:#c43a6c">DIFFUSION</span><strong>Le ${solNom} passe de ${plus} vers ${moins}.</strong>Le soluté va du milieu le plus concentré vers le moins concentré.`;
-  else html = `<span class="tag" style="background:#6b4fd8">OSMOSE + DIFFUSION</span><strong>L'eau va vers ${plus}, le ${solNom} vers ${moins}.</strong>L'eau traverse vite, le soluté plus lentement.`;
+  else html = `<span class="tag" style="background:#c43a6c">DIFFUSION</span><strong>Le ${solNom} passe de ${plus} vers ${moins}.</strong>Le soluté va du milieu le plus concentré vers le moins concentré.`;
   if (html !== dernierVerdict) { $("#verdict").innerHTML = html; dernierVerdict = html; }
 }
 
@@ -612,13 +734,13 @@ function parler(txt, h = "joie") {
   humeur(h);
 }
 function parlerDebut() {
+  if (!membrane) return parler("Avant de commencer : <b>que laisse passer la membrane ?</b> Choisis à droite, étape ①.", "joie");
   const cA = +$("#cA").value, cB = +$("#cB").value;
   const plus = cB > cA ? "B" : "A", moins = cB > cA ? "A" : "B";
   if (cA === 0 && cB === 0) return parler("De l'eau pure des deux côtés… Pas de soluté, pas d'aventure ! Monte un curseur.", "zen");
   if (cA === cB) return parler("Même concentration des deux côtés. Il ne se passera pas grand-chose… Change un curseur pour voir !", "zen");
   if (membrane === "eau") return parler(`Il y a plus de ${solNom} dissous en <b>${plus}</b>. Nous, les molécules d'eau, on file vers <b>${plus}</b> pour le diluer !`);
-  if (membrane === "solute") return parler(`Le ${solNom} est entassé en <b>${plus}</b>. Il va se répandre vers <b>${moins}</b>, là où il y a plus de place !`);
-  parler(`Tout le monde peut passer ! L'eau file vite vers <b>${plus}</b>, le ${solNom} se déplace lentement vers <b>${moins}</b>.`);
+  parler(`Le ${solNom} est entassé en <b>${plus}</b>. Il va se répandre vers <b>${moins}</b>, là où il y a plus de place !`);
 }
 const BONGS = ["<b>Bong !</b> Le {s} est trop gros pour passer la membrane.", "Oups ! La membrane bloque le {s}. Seule l'eau passe.", "<b>Toc toc !</b> Désolé {s}, ce passage est réservé à l'eau."];
 const BONGS_EAU = ["<b>Bong !</b> Ici, c'est le soluté qui passe… pas l'eau !"];
@@ -631,7 +753,7 @@ function bong() {
 }
 function surveiller() {
   const { w, s } = compte();
-  const d = Math.abs(affC[1] - affC[0]);
+  const d = inverse(affC[1] - affC[0]) ? 0 : Math.abs(affC[1] - affC[0]);
   if (s[0] + s[1] > 0 && d < 4 && tSim > 2) {
     if (equilibreDepuis === null) equilibreDepuis = tSim;
     if (!finAnnoncee && tSim - equilibreDepuis > 1.2) {
@@ -642,8 +764,12 @@ function surveiller() {
     }
   } else if (d > 8 && !eqVerrou) equilibreDepuis = null;
   // un côté a presque perdu toute son eau
-  if (!finAnnoncee && membrane === "eau" && Math.min(w[0], w[1]) <= EAU_MIN + 1 && tSim > 3) {
+  if (!finAnnoncee && membrane === "eau" && Math.min(w[0], w[1]) <= eauMin() + 1 && tSim > 3) {
     finAnnoncee = true;
+    if (scenario) {
+      parler(`Wow ! Regarde comme ${w[1] > w[0] ? "le milieu B a gonflé" : "le milieu B a rapetissé"} ! L'eau est allée vers le côté le plus concentré.`, "surpris");
+      montrerExplication(); return;
+    }
     const vide = w[0] < w[1] ? "A" : "B";
     parler(`Il ne reste presque plus d'eau en <b>${vide}</b> ! Comme il n'y a pas de soluté en ${vide}, l'eau ne peut jamais l'égaler.`, "surpris");
     if (scenario) montrerExplication();
@@ -769,7 +895,11 @@ function majPause() {
   b.innerHTML = enPause ? "▶ Lecture" : "❚❚ Pause";
   b.classList.toggle("joue", enPause);
 }
-$("#play").onclick = () => { enPause = !enPause; majPause(); };
+$("#play").onclick = () => {
+  if (!membrane) { parler("Pas si vite ! Choisis d'abord <b>ce que la membrane laisse passer</b> (étape ①).", "surpris"); document.querySelector(".memb").animate([{ transform: "scale(1)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 400, iterations: 2 }); return; }
+  if (scenario && !reponseDonnee) { parler("Fais d'abord ta <b>prédiction</b> à droite !", "surpris"); return; }
+  enPause = !enPause; majPause();
+};
 $("#reset").onclick = () => { reinitialiser(); if (scenario) preparerScenario(scenario); };
 document.querySelectorAll(".vit button").forEach(b => b.onclick = () => {
   vitesse = +b.dataset.v;
@@ -790,7 +920,7 @@ function choisirMembrane(m, sansReset) {
   document.querySelectorAll(".memb button").forEach(x => x.setAttribute("aria-pressed", x.dataset.m === m));
   if (!sansReset) { equilibreDepuis = null; finAnnoncee = false; eqVerrou = false; parlerDebut(); majMesures(); }
 }
-document.querySelectorAll(".memb button").forEach(b => b.onclick = () => { quitterScenario(); choisirMembrane(b.dataset.m, true); reinitialiser(); });
+document.querySelectorAll(".memb button").forEach(b => b.onclick = () => { quitterScenario(); choisirMembrane(b.dataset.m, true); reinitialiser(); enPause = false; majPause(); });
 $("#voirEau").onchange = e => { voirEau = e.target.checked; };
 function appliquerLegende() {
   $("#legSol").style.background = solCouleur; $("#legSolNom").textContent = solNom;
@@ -802,7 +932,10 @@ function onglet(scn) {
   $("#paneSim").hidden = scn; $("#paneScn").hidden = !scn; document.body.classList.toggle("mode-scn", scn);
   if (scn && !scenario) preparerScenario(SCN[0]);
 }
-$("#tSim").onclick = () => onglet(false);
+$("#tSim").onclick = () => {
+  if (scenario) { quitterScenario(); membrane = null; document.querySelectorAll(".memb button").forEach(x => x.setAttribute("aria-pressed", "false")); reinitialiser(); enPause = true; majPause(); }
+  onglet(false);
+};
 $("#tScn").onclick = () => onglet(true);
 
 /* ---------- Scénarios : prédiction puis observation ---------- */
@@ -818,6 +951,7 @@ for (const s of SCN) {
 }
 function preparerScenario(s) {
   scenario = s; explicationMontree = false; reponseDonnee = false;
+  deco = Array.from({ length: 40 }, () => ({ fx: Math.random(), fy: Math.random(), a: Math.random() * Math.PI, k: Math.random() }));
   document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.id === s.id));
   noms = s.noms.slice(); solNom = s.sol; solCouleur = s.couleur; appliquerLegende();
   $("#cA").value = s.cA; $("#cB").value = s.cB; majSorties();
@@ -858,7 +992,7 @@ function montrerExplication() {
 }
 
 /* ---------- Départ ---------- */
-redim(); majSorties(); appliquerLegende(); reinitialiser(); majPause();
+redim(); majSorties(); appliquerLegende(); enPause = true; reinitialiser(); majPause();
 requestAnimationFrame(boucle);
 })();
 </script>
