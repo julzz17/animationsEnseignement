@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Animation interactive d'un lit capillaire en coupe : le plasma sort du capillaire sanguin du haut, devient du liquide interstitiel entre les cellules, puis entre dans un capillaire lymphatique placé au milieu des cellules pour devenir de la lymphe, ou revient dans le capillaire sanguin du bas. On peut suivre une goutte, changer la vitesse et bloquer le drainage lymphatique pour voir un œdème. Comprend un tableau comparatif des trois liquides et un petit questionnaire, pour la science au secondaire.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, learning: clair, chaleureux, pour élèves du secondaire
    IDEA une planche d'atlas d'anatomie vivante : un lit capillaire en coupe
    PICTURE grand canevas : capillaire sanguin, cellules du tissu, capillaire lymphatique; chaque goutte change de couleur selon son nom
    STYLE liquid glass : panneaux de verre dépoli translucides sur un fond lumineux rose, cyan et vert; tubes et cellules vitreux avec reflets
    COLOUR rouge sang; trois encres pour les liquides : ambre (plasma), cyan (interstitiel), vert (lymphe)
-   TYPE Lexend + Atkinson Hyperlegible
+   TYPE SF Pro (Apple) ou Inter en repli
    LAYOUT titre en haut, scène pleine largeur, puis récit + commandes côte à côte; sur téléphone : titre, scène, commandes */
 :root{color-scheme:light dark;
 --bg:light-dark(rgba(255,255,255,.88),rgba(24,20,32,.88));--glass:light-dark(rgba(255,255,255,.42),rgba(40,36,54,.46));--glass2:light-dark(rgba(255,255,255,.62),rgba(64,58,84,.52));--edge:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.16));--shadow:light-dark(rgba(70,40,90,.16),rgba(0,0,0,.45));--well:light-dark(rgba(40,20,60,.08),rgba(0,0,0,.28));--ink:light-dark(#21182a,#f3eef6);--muted:light-dark(#5d5266,#b9aec3);
@@ -28,8 +28,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 html{background:light-dark(#efe6f2,#120f19)}
-body{min-height:100vh;background:radial-gradient(42vw 42vw at 6% 10%,light-dark(#ffc4cf,#5a1f33) 0,transparent 70%),radial-gradient(45vw 40vw at 94% 6%,light-dark(#b9e6f6,#163e52) 0,transparent 70%),radial-gradient(50vw 45vw at 75% 70%,light-dark(#c4efd4,#173f2c) 0,transparent 70%),radial-gradient(45vw 45vw at 15% 85%,light-dark(#ffdfae,#4a3419) 0,transparent 70%),light-dark(#f3ecf6,#15121c);background-attachment:fixed;color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Lexend,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+body{min-height:100vh;background:radial-gradient(42vw 42vw at 6% 10%,light-dark(#ffc4cf,#5a1f33) 0,transparent 70%),radial-gradient(45vw 40vw at 94% 6%,light-dark(#b9e6f6,#163e52) 0,transparent 70%),radial-gradient(50vw 45vw at 75% 70%,light-dark(#c4efd4,#173f2c) 0,transparent 70%),radial-gradient(45vw 45vw at 15% 85%,light-dark(#ffdfae,#4a3419) 0,transparent 70%),light-dark(#f3ecf6,#15121c);background-attachment:fixed;color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
 h1{font-size:clamp(30px,4.6vw,48px);font-weight:700}
 h2{font-size:clamp(24px,3vw,32px);font-weight:600;margin-bottom:14px}
 h3{font-size:20px;font-weight:600}
@@ -45,14 +45,14 @@ header p{color:var(--muted);font-size:18px;max-width:52ch}
 .dash{max-width:1240px;margin:16px auto 0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
 .box{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--edge);box-shadow:0 12px 32px var(--shadow),inset 0 1px 0 var(--edge);border-radius:24px;padding:18px 20px}
 #story{min-height:7.5em;display:flex;flex-direction:column;gap:8px}
-#storyTag{align-self:flex-start;font:600 14px Lexend,sans-serif;padding:4px 12px;border-radius:99px;color:#fff;background:var(--muted);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+#storyTag{align-self:flex-start;font:600 14px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;padding:4px 12px;border-radius:99px;color:#fff;background:var(--muted);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 #storyTxt{font-size:18px}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:auto;padding-top:10px;font-size:15px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:7px}
 .dot{width:13px;height:13px;border-radius:50%;display:inline-block;flex:none}
 .ctl{display:grid;gap:14px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
-button{font:600 15px Lexend,sans-serif;min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid var(--edge);background:var(--glass2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px var(--shadow),inset 0 1px 0 var(--edge);color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
+button{font:600 15px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid var(--edge);background:var(--glass2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px var(--shadow),inset 0 1px 0 var(--edge);color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
 button:hover{transform:translateY(-1px);box-shadow:0 8px 20px var(--shadow),inset 0 1px 0 var(--edge)}
 button:focus-visible,input:focus-visible+.sw{outline:3px solid var(--inter);outline-offset:2px}
 button.go{background:linear-gradient(180deg,#ef4a62,#b80f2a);border-color:rgba(255,255,255,.55);color:#fff;box-shadow:0 6px 18px rgba(200,16,46,.4),inset 0 1px 0 rgba(255,255,255,.55)}
@@ -78,7 +78,7 @@ input[type=range]{flex:1;accent-color:var(--blood);height:44px}
 .lede{font-size:19px;max-width:62ch;margin-bottom:20px}
 .route{display:grid;gap:14px}
 .path{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.path b{font:600 14px Lexend,sans-serif;color:var(--muted);width:100%}
+.path b{font:600 14px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;color:var(--muted);width:100%}
 .st{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge);font-size:15px}
 .ar{color:var(--muted)}
 .quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -312,7 +312,8 @@ function step(dt){
 }
 
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
-function label(s,x,y,al,c,bg){ctx.font='600 14px Lexend, sans-serif';ctx.textAlign=al;ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle=bg||C.bg;ctx.strokeText(s,x,y);ctx.fillStyle=c;ctx.fillText(s,x,y)}
+const FONT='-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';
+function label(s,x,y,al,c){ctx.font='600 14px '+FONT;ctx.textAlign=al;ctx.textBaseline='middle';ctx.fillStyle=c;ctx.fillText(s,x,y)}
 function uPath(){const g=G;ctx.beginPath();ctx.moveTo(-10,g.yt);ctx.lineTo(g.xr,g.yt);ctx.arc(g.xr,g.yt+g.rc,g.rc,-HP,0);ctx.lineTo(g.xr+g.rc,g.yb-g.rc);ctx.arc(g.xr,g.yb-g.rc,g.rc,0,HP);ctx.lineTo(-10,g.yb)}
 function draw(){
   const g=G;ctx.clearRect(0,0,W,H);
