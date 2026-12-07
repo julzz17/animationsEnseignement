@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les cycles ovarien et menstruel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Les cycles ovarien et menstruel : 3e secondaire, chapitre 9.2 (le système reproducteur féminin).
+   Trois écrans : cycle ovarien, cycle menstruel, puis les deux cycles ensemble.
+   Couleurs reprises du diaporama : FSH pêche, LH lilas, ŒST moutarde, PROG sauge;
+   phases FOL/PRO sauge, OVU magenta, LUT/SÉCR prune, M rouge. Style Liquid Glass. */
+:root{color-scheme:light dark;
+--ink:light-dark(#1f1b29,#eeebf4);--sub:light-dark(#5e5870,#b6b0c6);
+--glass:light-dark(rgba(255,255,255,.48),rgba(36,32,48,.55));--glass2:light-dark(rgba(255,255,255,.7),rgba(64,58,84,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(90,40,80,.14),rgba(0,0,0,.45));
+--bubble:light-dark(rgba(255,255,255,.95),rgba(48,42,64,.96));--bubbleEdge:light-dark(rgba(120,80,120,.25),rgba(255,255,255,.2));
+--grid:light-dark(rgba(60,40,80,.09),rgba(255,255,255,.08));--cav:light-dark(#fff4f3,#3a2a33);
+--fsh:#eaa287;--lh:#a88aa9;--oes:#c99a35;--prog:#7c9f87;
+--fol:#86a592;--ovu:#c2479b;--lut:#8a3a6f;--m:#c8323e;--pro:#86a592;--secr:#8a3a6f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#ffc9cf,#5a1f2c) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#e3d0f3,#33204e) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 82%,light-dark(#f7d5e3,#3e1f3c) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#d9ecdf,#173a2e) 0,transparent 70%) fixed,light-dark(#f4eff4,#13111a);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between;padding:14px 22px 8px}
+h1{font-size:clamp(22px,2.5vw,34px);line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:800}
+.top p{margin:4px 0 0;color:var(--sub);font-size:15px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--gedge);border-radius:999px;padding:4px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 8px 24px var(--gshadow),inset 0 1px 0 var(--gedge)}
+.seg button{border:0;background:transparent;border-radius:999px;padding:0 16px;min-height:42px;font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#d4568f,#a83272);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.seg button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;margin-right:7px;font-size:13px;background:rgba(128,128,128,.18)}
+.seg button[aria-pressed=true] .n{background:rgba(255,255,255,.28)}
+.seg.fec button[aria-pressed=true]{background:linear-gradient(180deg,#8fb39c,#5f8a6f)}
+.fecl{font-weight:700;font-size:14px;color:var(--sub);margin-right:-4px}
+.btn{min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+#play{min-width:132px;background:linear-gradient(180deg,#ffc24d,#eb9a10);color:#2a1800;border-color:rgba(255,255,255,.6)}
+#play.paused{background:linear-gradient(180deg,#5fbf7e,#2f8f52);color:#fff}
+.spd{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+input[type=range]{accent-color:#c2479b;width:100px}
+button:focus-visible,input:focus-visible,.tl:focus-visible{outline:3px solid #c2479b;outline-offset:2px}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:6px 22px 8px}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden;padding:6px}
+.stage svg{width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden}
+aside .card{padding:14px 16px}
+.phase{display:flex;gap:12px;align-items:center}
+.badge{flex:none;border-radius:16px;padding:8px 12px;color:#fff;font-weight:800;text-align:center;line-height:1.1;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px var(--gshadow);min-width:118px}
+.badge small{display:block;font-size:10px;letter-spacing:.12em;opacity:.85;font-weight:700}
+.badge b{font-size:15px;letter-spacing:.02em}
+.daybox{display:flex;flex-direction:column;gap:2px}
+.daybox .d{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.daybox .s{font-size:13px;color:var(--sub);font-weight:600}
+.step h2{margin:0 0 6px;font-size:17px;letter-spacing:-.02em;display:flex;gap:8px;align-items:center}
+.step h2 .num{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:13px;color:#fff;font-size:13px}
+.step ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.42}
+.step li{margin:3px 0}
+.step li b{font-weight:700}
+.gauges{display:flex;justify-content:space-around;gap:8px;align-items:flex-end}
+.g{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.g .arr{height:22px;font-weight:800;font-size:18px;line-height:22px}
+.g .bar{position:relative;width:36px;height:clamp(70px,15vh,150px);border-radius:18px;background:rgba(120,110,130,.22);overflow:hidden;box-shadow:inset 0 2px 6px rgba(0,0,0,.12)}
+.g .fill{position:absolute;left:0;right:0;bottom:0;border-radius:18px;transition:height .12s linear}
+.g .crit{position:absolute;left:-2px;right:-2px;height:3px;background:#d92f4b}
+.g .lab{font-weight:800;font-size:13px}
+.g.off{opacity:.28}
+.gt{font-size:12.5px;color:var(--sub);font-weight:600;text-align:center;margin-top:6px}
+.dots{display:flex;justify-content:space-around;gap:6px}
+.dot{display:flex;flex-direction:column;align-items:center;gap:3px}
+.dot i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:#fff;font-style:normal;font-weight:800;font-size:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 10px var(--gshadow);transition:transform .2s}
+.dot span{font-weight:800;font-size:18px;height:22px}
+.two{display:flex;gap:10px}
+.two .badge{flex:1;min-width:0}
+footer{padding:0 22px 14px}
+.tl{position:relative;padding:8px 12px 8px;cursor:pointer;user-select:none;touch-action:none}
+.tl .row{display:grid;grid-template-columns:repeat(28,1fr);gap:0;margin-top:4px}
+.tl .days span{text-align:center;font-size:12px;font-weight:700;color:var(--sub)}
+.tl .days span.on{color:var(--ink)}
+.tl .band{height:24px;border-radius:12px;color:#fff;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;margin:0 1px;letter-spacing:.03em;white-space:nowrap;overflow:hidden}
+.tl .rl{position:absolute;left:-2px;font-size:11px}
+.tl .cur{position:absolute;top:2px;bottom:2px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink);pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.5)}
+.tl .cur::before{content:"";position:absolute;top:-6px;left:-6px;width:16px;height:16px;border-radius:50%;background:var(--ink)}
+.tl .fert{position:relative;height:16px;margin-top:3px}
+.tl .fert div{position:absolute;top:0;height:16px;border-radius:8px;background:repeating-linear-gradient(45deg,rgba(194,71,155,.25) 0 6px,rgba(194,71,155,.12) 6px 12px);border:1px solid rgba(194,71,155,.6);font-size:11px;font-weight:800;color:#a8327f;display:flex;align-items:center;justify-content:center}
+svg text{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;stroke:none}
+svg .lbl{fill:var(--ink);font-weight:700;font-size:17px}
+svg .lbs{fill:var(--sub);font-weight:600;font-size:14px}
+svg .lead{stroke:var(--sub);stroke-width:1.5;fill:none;opacity:.7}
+svg .bub{fill:var(--bubble);stroke:var(--bubbleEdge);stroke-width:1.5}
+svg .bubt{fill:var(--ink);font-weight:700;font-size:17px}
+svg .gridl{stroke:var(--grid);stroke-width:1}
+svg .ax{fill:var(--sub);font-size:12.5px;font-weight:700}
+svg .cav{fill:var(--cav)}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:560px;padding:22px 26px;text-align:center;font-size:18px;font-weight:600;display:none;z-index:2}
+.banner b{display:block;font-size:26px;margin-bottom:6px;font-weight:800}
+.banner.show{display:block}
+@media (max-height:800px){.top{padding-top:8px}.top p{display:none}.retour-selecteur{margin-bottom:6px!important}.g .bar{height:56px}.dot i{width:42px;height:42px;font-size:11px}.step ul{font-size:13.5px}aside{gap:8px}aside .card{padding:10px 14px}.gt{display:none}}
+@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:62vh}}
+@media (prefers-reduced-motion:reduce){.g .fill{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>Les cycles ovarien et menstruel</h1>
+    <p>Deux cycles coordonnés et simultanés d'environ 28 jours, régulés par des hormones.</p>
+  </div>
+  <div class="ctrl">
+    <div class="seg" role="group" aria-label="Écran">
+      <button data-v="1" aria-pressed="true"><span class="n">1</span>Cycle ovarien</button>
+      <button data-v="2" aria-pressed="false"><span class="n">2</span>Cycle menstruel</button>
+      <button data-v="3" aria-pressed="false"><span class="n">3</span>Les deux cycles</button>
+    </div>
+    <button class="btn" id="play">❚❚ Pause</button>
+    <label class="spd" for="spd">Vitesse <input type="range" id="spd" min="0.25" max="3" step="0.25" value="1"></label>
+    <span class="fecl">Fécondation&nbsp;:</span>
+    <div class="seg fec" role="group" aria-label="L'ovocyte est-il fécondé?">
+      <button data-f="0" aria-pressed="true">Non</button>
+      <button data-f="1" aria-pressed="false">Oui</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card stage" id="stageCard">
+    <svg id="stage" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animation du cycle"></svg>
+    <div class="card banner" id="banner"><b>Grossesse!</b>Le corps jaune continue de sécréter la progestérone et les œstrogènes jusqu'à ce que le placenta prenne le relais. L'endomètre reste épais : pas de menstruations, pas de nouveau cycle.<br><br><button class="btn" id="again">Recommencer au jour 1</button></div>
+  </section>
+  <aside id="panel"></aside>
+</main>
+<footer>
+  <div class="card tl" id="tl" tabindex="0" role="slider" aria-label="Jour du cycle" aria-valuemin="1" aria-valuemax="28" aria-valuenow="1"></div>
+</footer>
+
+<script>
+"use strict";
+/* ---------- outils ---------- */
+const $=s=>document.querySelector(s);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const sm=t=>{t=clamp(t);return t*t*(3-2*t)};
+const pr=(a,b,d)=>clamp((d-a)/(b-a));
+const mix=(c1,c2,t)=>{const a=parseInt(c1.slice(1),16),b=parseInt(c2.slice(1),16);const r=Math.round(lerp(a>>16,b>>16,t)),g=Math.round(lerp(a>>8&255,b>>8&255,t)),bl=Math.round(lerp(a&255,b&255,t));return"#"+((1<<24)+(r<<16)+(g<<8)+bl).toString(16).slice(1)};
+
+/* interpolation monotone (pas de dépassement) */
+function mono(pts){
+  const n=pts.length,x=pts.map(p=>p[0]),y=pts.map(p=>p[1]),dl=[],m=new Array(n);
+  for(let k=0;k<n-1;k++)dl[k]=(y[k+1]-y[k])/(x[k+1]-x[k]);
+  m[0]=dl[0];m[n-1]=dl[n-2];
+  for(let k=1;k<n-1;k++)m[k]=dl[k-1]*dl[k]<=0?0:(dl[k-1]+dl[k])/2;
+  for(let k=0;k<n-1;k++){if(dl[k]===0){m[k]=m[k+1]=0;continue}const a=m[k]/dl[k],b=m[k+1]/dl[k],s=a*a+b*b;if(s>9){const t=3/Math.sqrt(s);m[k]=t*a*dl[k];m[k+1]=t*b*dl[k]}}
+  return d=>{d=clamp(d,x[0],x[n-1]);let k=0;while(k<n-2&&d>x[k+1])k++;const h=x[k+1]-x[k],t=(d-x[k])/h,t2=t*t,t3=t2*t;
+    return(2*t3-3*t2+1)*y[k]+(t3-2*t2+t)*h*m[k]+(-2*t3+3*t2)*y[k+1]+(t3-t2)*h*m[k+1]};
+}
+/* Courbes hormonales (0 à 1), inspirées du graphique du manuel. Jour 29 = jour 1 du cycle suivant. */
+const BASE={
+  FSH:[[1,.38],[4,.46],[8,.32],[11,.29],[12.8,.42],[13.6,.68],[14.6,.34],[16,.2],[19,.15],[22,.14],[25,.17],[28,.34],[29,.38]],
+  LH:[[1,.25],[8,.24],[11.5,.3],[12.8,.58],[13.5,1],[14.3,.55],[15.5,.22],[19,.16],[22,.14],[26,.18],[29,.25]],
+  OES:[[1,.12],[4,.14],[7,.3],[10,.6],[12.5,.93],[13.6,.7],[15,.4],[17,.45],[19,.54],[21,.58],[25,.35],[28,.12],[29,.12]],
+  PROG:[[1,.04],[13,.04],[14.5,.08],[17,.4],[19,.75],[21,.9],[23,.85],[26,.35],[28,.05],[29,.04]],
+  E:[[1,.72],[2,.5],[3.5,.25],[5,.14],[6,.15],[10,.38],[14,.55],[18,.74],[21,.86],[24,.9],[26.5,.86],[28,.8],[29,.72]]
+};
+const FEC={FSH:[[22,.12],[29,.1]],LH:[[22,.12],[29,.1]],OES:[[21,.58],[25,.68],[29,.75]],PROG:[[21,.9],[24,.95],[29,.97]],E:[[21,.86],[24,.93],[29,.97]]};
+const F={},Ff={};
+for(const k in BASE){F[k]=mono(BASE[k]);const cut=FEC[k][0][0];Ff[k]=mono(BASE[k].filter(p=>p[0]<cut).concat(FEC[k]))}
+const H=(k,d)=>(state.fec?Ff:F)[k](d);
+const CRIT=.78;
+
+/* ---------- état ---------- */
+const state={view:1,d:1,playing:true,speed:1,fec:false,last:0};
+const SEC_PER_DAY=1.15;
+const svg=$("#stage"),panel=$("#panel"),tl=$("#tl");
+const NS="http://www.w3.org/2000/svg";
+
+/* phases */
+const phOv=d=>d<14?"FOL":d<15?"OVU":"LUT";
+const phMen=(d,v)=>d<6?"M":d<15?(v===3&&d>=14?"OVU":"PRO"):"SECR";
+const PH={FOL:["PHASE","FOLLICULAIRE","var(--fol)"],OVU:["PHASE","OVULATOIRE","var(--ovu)"],LUT:["PHASE","LUTÉALE","var(--lut)"],
+  M:["PHASE","MENSTRUELLE","var(--m)"],PRO:["PHASE","PROLIFÉRATIVE","var(--pro)"],SECR:["PHASE","SÉCRÉTOIRE","var(--secr)"]};
+const SHORT={FOL:"FOL",OVU:"OVU",LUT:"LUT",M:"M",PRO:"PRO",SECR:"SÉCR"};
+
+/* ---------- textes (repris du diaporama) ---------- */
+function stepOv(d){
+  if(d<6)return{n:"1",c:"var(--fol)",t:"Étape 1",l:["La sécrétion de <b>FSH</b> et de <b>LH</b> par l'hypophyse permet la croissance du follicule ovarien et la maturation d'un ovocyte."]};
+  if(d<12)return{n:"2",c:"var(--fol)",t:"Étape 2",l:["Au fur et à mesure que le follicule se développe, il sécrète lui-même des <b>œstrogènes</b>.","L'augmentation du taux d'œstrogènes entraîne la <b>diminution temporaire</b> des taux de FSH et de LH."]};
+  if(d<14)return{n:"3",c:"var(--fol)",t:"Étape 3",l:["Lorsque le taux d'ŒST atteint un <b>niveau critique</b>, les taux de FSH et de LH montent en flèche, puis diminuent soudainement : c'est le <b>pic hormonal</b>.","Le follicule mature forme une bosse à la surface de l'ovaire."]};
+  if(d<15)return{n:"OVU",c:"var(--ovu)",t:"Ovulation · 14 jours avant la fin du cycle",l:["Le pic hormonal provoque une tension sur le follicule, qui finit par se <b>rompre</b>.","L'<b>ovocyte est libéré</b> vers la trompe utérine."]};
+  if(d<23)return{n:"4",c:"var(--lut)",t:"Étape 4",l:["Le follicule rompu devient une glande : le <b>corps jaune</b>.","Il sécrète la <b>progestérone</b> et un peu d'œstrogènes, ce qui fait baisser rapidement la FSH et la LH.","Ces taux très faibles empêchent la croissance d'autres follicules."]};
+  return state.fec
+   ?{n:"5",c:"var(--lut)",t:"Étape 5 · ovocyte fécondé",l:["L'ovocyte est fécondé : le <b>corps jaune demeure</b> jusqu'à ce que le placenta puisse sécréter les hormones à sa place.","La progestérone reste haute : FSH et LH restent basses, aucun nouveau follicule ne mûrit."]}
+   :{n:"5",c:"var(--lut)",t:"Étape 5 · pas de fécondation",l:["Le <b>corps jaune dégénère</b> : il cesse de produire la PROG et l'ŒST.","L'hypophyse sécrète à nouveau la <b>FSH</b> et la <b>LH</b> : un nouveau cycle recommence."]};
+}
+function stepMen(d){
+  if(d<6)return{n:"1",c:"var(--m)",t:"Phase menstruelle",l:["Débute lorsque les taux d'<b>œstrogènes</b> et de <b>progestérone</b> sont au plus bas.","Le sang et les tissus provenant de la détérioration de l'<b>endomètre</b> s'écoulent par le vagin.","Se termine lorsque le follicule se met à sécréter plus d'œstrogènes."]};
+  if(d<15)return{n:"2",c:"var(--pro)",t:"Phase proliférative",l:["Alors que le follicule et son ovocyte se développent dans l'ovaire, l'<b>endomètre se forme et s'épaissit</b> (ses cellules prolifèrent) grâce aux <b>œstrogènes</b>."]};
+  if(state.fec)return{n:"3",c:"var(--secr)",t:"Phase sécrétoire · fécondation",l:["L'endomètre se prépare à recevoir l'<b>embryon</b> : il est épais, riche en vaisseaux sanguins et en glandes.","L'embryon s'y implante (<b>nidation</b>). La progestérone du corps jaune maintient l'endomètre : <b>pas de menstruations</b>."]};
+  return{n:"3",c:"var(--secr)",t:"Phase sécrétoire",l:["L'endomètre se prépare à recevoir l'embryon (progestérone).","Si l'ovocyte n'est pas fécondé :<br>→ le corps jaune dégénère<br>→ chute du taux de progestérone<br>→ rupture des vaisseaux sanguins de l'endomètre<br>→ <b>début des menstruations</b>"]};
+}
+function stepBoth(d){
+  if(d<5)return{n:"1",t:"Les règles… et un nouveau départ",l:["Alors que la femme vit ses règles (écoulement de sang et de tissus de l'endomètre), le corps se prépare à recevoir un nouvel ovocyte.","L'hypophyse sécrète la <b>FSH</b> et la <b>LH</b> afin de stimuler la maturation d'un follicule."]};
+  if(d<9)return{n:"2",t:"Le follicule prend le relais",l:["Le follicule commence à sécréter des <b>œstrogènes</b>, ce qui arrête temporairement la sécrétion de FSH et de LH.","C'est aussi la fin de la phase menstruelle."]};
+  if(d<14)return{n:"3",t:"Le niveau critique",l:["Les œstrogènes atteignent un <b>niveau critique</b> : libération de LH (surtout) et de FSH.","Le follicule mature forme une bosse à la surface de l'ovaire.","L'endomètre se forme et s'épaissit grâce aux œstrogènes."]};
+  if(d<15)return{n:"3.1",t:"Ovulation",l:["En raison du niveau critique d'œstrogènes, de LH (++) et de FSH, la paroi de l'ovaire se déchire après quelques heures et l'<b>ovocyte est expulsé</b>.","14 jours avant la fin du cycle."]};
+  if(d<23)return{n:"4",t:"Le corps jaune",l:["Le follicule devient le <b>corps jaune</b> et sécrète la <b>progestérone</b>, qui fait chuter la FSH et la LH.","Les œstrogènes diminuent mais restent présents : l'endomètre continue de s'épaissir."]};
+  return state.fec
+   ?{n:"5",t:"Si l'ovocyte est fécondé",l:["Le corps jaune demeure et continue de sécréter la progestérone et les œstrogènes.","FSH et LH restent basses, l'endomètre reste épais : <b>pas de menstruations</b>."]}
+   :{n:"5",t:"Si l'ovocyte n'est pas fécondé",l:["Le corps jaune dégénère : plus de progestérone. L'hypophyse recommence à produire la FSH et la LH.","Sans hormones pour le maintenir, l'<b>endomètre est détruit</b> : un nouveau cycle recommence."]};
+}
+
+/* ---------- bulles ---------- */
+function wrap(txt,max){const w=txt.split(" "),out=[];let cur="";for(const x of w){if((cur+" "+x).trim().length>max&&cur){out.push(cur);cur=x}else cur=(cur+" "+x).trim()}if(cur)out.push(cur);return out}
+function bubble(x,y,txt,side){
+  const lines=wrap(txt,24),lh=21,w=Math.max(...lines.map(l=>l.length))*8.6+28,h=lines.length*lh+18;
+  let bx=side==="l"?x-w-18:x+18,by=y-h-16;
+  bx=clamp(bx,6,900-w-6);by=clamp(by,6,560-h-6);
+  const tx=clamp(x,bx+16,bx+w-16),ty=by+h;
+  let s=`<g class="bubg"><path class="bub" d="M${bx+14},${by}h${w-28}a14,14 0 0 1 14,14v${h-28}a14,14 0 0 1 -14,14H${Math.min(tx+10,bx+w-14)}L${x},${y}L${Math.max(tx-10,bx+14)},${ty}H${bx+14}a14,14 0 0 1 -14,-14v${-(h-28)}a14,14 0 0 1 14,-14z"/>`;
+  lines.forEach((l,i)=>s+=`<text class="bubt" x="${bx+14}" y="${by+26+i*lh}">${l}</text>`);
+  return s+"</g>";
+}
+/* visage : mood = dort | content | wow | triste | amour | aie | fatigue */
+function face(x,y,r,mood){
+  const e=r*.34,ey=y-r*.12,er=Math.max(1.6,r*.11),c="#3a2430";let s="";
+  if(mood==="dort"||mood==="fatigue"){s+=`<path d="M${x-e-er*1.4},${ey} q${er*1.4},${er*1.3} ${er*2.8},0 M${x+e-er*1.4},${ey} q${er*1.4},${er*1.3} ${er*2.8},0" stroke="${c}" stroke-width="${er*.8}" fill="none" stroke-linecap="round"/>`}
+  else if(mood==="amour"){for(const sx of[-1,1]){const hx=x+sx*e,hy=ey;s+=`<path d="M${hx},${hy+er*1.3} l${-er*1.3},${-er*1.2} a${er*.7},${er*.7} 0 0 1 ${er*1.3},${-er*.9} a${er*.7},${er*.7} 0 0 1 ${er*1.3},${er*.9}z" fill="#e0457b"/>`}}
+  else if(mood==="aie"){s+=`<path d="M${x-e-er},${ey-er} l${er*2},${er} l${-er*2},${er} M${x+e+er},${ey-er} l${-er*2},${er} l${er*2},${er}" stroke="${c}" stroke-width="${er*.7}" fill="none" stroke-linecap="round"/>`}
+  else{const big=mood==="wow"?1.45:1;s+=`<circle cx="${x-e}" cy="${ey}" r="${er*big}" fill="${c}"/><circle cx="${x+e}" cy="${ey}" r="${er*big}" fill="${c}"/>`;
+    if(mood!=="triste")s+=`<circle cx="${x-e+er*.35}" cy="${ey-er*.35}" r="${er*.35*big}" fill="#fff"/><circle cx="${x+e+er*.35}" cy="${ey-er*.35}" r="${er*.35*big}" fill="#fff"/>`}
+  const my=y+r*.3;
+  if(mood==="wow")s+=`<ellipse cx="${x}" cy="${my+r*.04}" rx="${r*.13}" ry="${r*.17}" fill="${c}"/>`;
+  else if(mood==="triste"||mood==="fatigue"||mood==="aie")s+=`<path d="M${x-r*.22},${my+r*.12} q${r*.22},${-r*.2} ${r*.44},0" stroke="${c}" stroke-width="${er*.7}" fill="none" stroke-linecap="round"/>`;
+  else if(mood!=="dort")s+=`<path d="M${x-r*.24},${my-r*.04} q${r*.24},${r*.26} ${r*.48},0" stroke="${c}" stroke-width="${er*.7}" fill="none" stroke-linecap="round"/>`;
+  else s+=`<circle cx="${x}" cy="${my}" r="${r*.07}" fill="${c}"/>`;
+  if(mood!=="triste"&&mood!=="fatigue")s+=`<circle cx="${x-r*.55}" cy="${my-r*.05}" r="${r*.13}" fill="#f28ca0" opacity=".55"/><circle cx="${x+r*.55}" cy="${my-r*.05}" r="${r*.13}" fill="#f28ca0" opacity=".55"/>`;
+  return s;
+}
+
+/* ---------- dessins communs ---------- */
+function lobed(cx,cy,r,col,k=9,amp=.08,rot=0){let p="";for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,rr=r*(1+amp*Math.sin(k*a+rot));p+=(i?"L":"M")+(cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)}return`<path d="${p}Z" fill="${col}"/>`}
+/* état du follicule dominant / corps jaune pour un jour donné, dessiné à l'échelle k autour de (cx,cy) */
+function folState(d){
+  if(d<14.15){const g=sm(pr(1,13,d));return{type:"fol",g,R:9+39*g,bump:sm(pr(12,14,d)),burst:pr(13.95,14.15,d)}}
+  const cj=sm(pr(14.2,18,d)),deg=state.fec?0:sm(pr(23,28.6,d));
+  return{type:"cj",cj,deg,R:(14+30*cj)*(1-.45*deg)};
+}
+function drawFollicle(cx,cy,R,g,k,withOvo,mood){
+  let s=`<circle cx="${cx}" cy="${cy}" r="${(R+4)*k}" fill="#f2b2a2" opacity=".85"/><circle cx="${cx}" cy="${cy}" r="${R*k}" fill="#f8cbbf" stroke="#e48a83" stroke-width="${2.6*k}" stroke-dasharray="${2*k} ${3*k}"/>`;
+  const an=pr(.25,1,g);
+  if(an>0)s+=`<circle cx="${cx+R*.12*k}" cy="${cy-R*.1*k}" r="${R*.7*an*k}" fill="#fff1e8" opacity=".95"/>`;
+  const or=(5+8*g),ox=cx-R*.33*k*an,oy=cy+R*.3*k*an;
+  if(withOvo!==false){
+    if(an>0)s+=`<circle cx="${ox}" cy="${oy}" r="${(or+5)*k}" fill="#f8cbbf" stroke="#e48a83" stroke-width="${2*k}" stroke-dasharray="${2*k} ${2.5*k}"/>`;
+    s+=ovocyte(ox,oy,or*k,mood);
+  }
+  return s;
+}
+function ovocyte(x,y,r,mood,op=1,fert){
+  let s=`<g opacity="${op}"><circle cx="${x}" cy="${y}" r="${r*1.35}" fill="#fde6c6" opacity=".7"/><circle cx="${x}" cy="${y}" r="${r}" fill="${fert?"#ffe3ef":"#fff6e0"}" stroke="${fert?"#e0457b":"#e2ad6f"}" stroke-width="${Math.max(1,r*.12)}"/>`;
+  if(mood&&r>=9)s+=face(x,y,r,mood);else s+=`<circle cx="${x+r*.2}" cy="${y-r*.1}" r="${r*.32}" fill="#e8b97c"/>`;
+  return s+"</g>";
+}
+function drawCJ(cx,cy,st,k,mood){
+  const col=mix("#f0ad32","#ece3d6",st.deg);let s=lobed(cx,cy,st.R*k,mix("#e59a22","#ddd3c4",st.deg),9,.1,.4)+lobed(cx,cy,st.R*.82*k,col,7,.08,1.1);
+  if(st.cj<1)s+=`<circle cx="${cx}" cy="${cy}" r="${st.R*.35*k*(1-st.cj*.7)}" fill="#c94b4b" opacity="${.9*(1-st.cj)}"/>`;
+  if(mood&&st.R*k>14)s+=face(cx,cy+st.R*.05*k,st.R*.62*k,mood);
+  return s;
+}
+
+/* ---------- particules hormonales ---------- */
+let parts=[],drops=[];
+const pathCache={};
+function samplePath(id,dstr){if(!pathCache[id]){const p=document.createElementNS(NS,"path");p.setAttribute("d",dstr);pathCache[id]={p,L:p.getTotalLength()}}return pathCache[id]}
+function ptAt(id,s){const c=pathCache[id];const q=c.p.getPointAtLength(clamp(s)*c.L);return q}
+const HCOL={FSH:"var(--fsh)",LH:"var(--lh)",OES:"var(--oes)",PROG:"var(--prog)"};
+
+/* ---------- Écran 1 : cycle ovarien ---------- */
+const V1={
+  vessel:"M150,170 C160,260 200,330 250,380 C285,415 320,420 360,400",
+  tube:"M672,212 C690,198 702,188 714,174 C738,148 762,128 800,113 C840,99 870,93 925,88",
+  cohort:[[420,305],[520,385],[380,380],[560,300]],
+  prim:[[300,330],[340,290],[440,250],[470,420],[400,440],[560,430],[610,380],[500,250],[330,400],[455,355],[600,330],[385,250]],
+  old:[[505,320],[355,335]],
+};
+samplePath("v1",V1.vessel);samplePath("t1",V1.tube);
+function staticV1(){
+  return `<defs><radialGradient id="ovg" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fbeee2"/><stop offset="1" stop-color="#ecc9b2"/></radialGradient>
+  <linearGradient id="tubg" x1="0" x2="1"><stop offset="0" stop-color="#e7848c"/><stop offset="1" stop-color="#d2606d"/></linearGradient></defs>
+  <path d="${V1.vessel}" stroke="#e8a3a9" stroke-width="20" fill="none" stroke-linecap="round" opacity=".55"/>
+  <path d="${V1.vessel}" stroke="#d65b66" stroke-width="3" fill="none" stroke-dasharray="1 9" stroke-linecap="round" opacity=".6"/>
+  <text class="lbs" x="232" y="300" transform="rotate(58 232 300)">vaisseau sanguin</text>
+  <g><path d="M70,95 C60,40 140,20 190,40 C240,30 270,75 250,110 C262,140 220,160 190,150 C170,170 120,165 105,145 C70,150 55,120 70,95Z" fill="#f4c2cc" stroke="#e3a2b0" stroke-width="2"/>
+  <path d="M95,80 q25,-20 45,0 q20,-18 40,2 M110,120 q25,10 50,-5 q20,10 45,-5 M180,60 q15,15 40,10" stroke="#e3a2b0" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M152,150 q-4,12 -2,18" stroke="#d98a9c" stroke-width="5" fill="none"/><circle cx="150" cy="172" r="11" fill="#c2479b"/>
+  <text class="lbl" x="166" y="192">Hypophyse</text><text class="lbs" x="40" y="200">Cerveau</text></g>
+  <path d="M250,360 C200,380 120,390 20,380" stroke="#ebd2bf" stroke-width="26" fill="none" stroke-linecap="round" opacity=".8"/>
+  <path d="${V1.tube}" stroke="url(#tubg)" stroke-width="30" fill="none" stroke-linecap="round"/>
+  <path d="${V1.tube}" stroke="#f6c3c7" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <g fill="#e07a85">${[[-28,10],[-34,-8],[-22,-26],[-6,-36],[14,-38]].map(([dx,dy])=>`<path d="M714,174 q${dx*.5},${dy*.5-4} ${dx},${dy}" stroke="#e07a85" stroke-width="9" stroke-linecap="round" fill="none"/>`).join("")}</g>
+  <ellipse cx="470" cy="330" rx="250" ry="150" fill="url(#ovg)" stroke="#d9a78c" stroke-width="3"/>
+  ${V1.old.map(([x,y])=>lobed(x,y,13,"#eee5da",7,.12)).join("")}
+  ${V1.prim.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${5+(i%3)}" fill="#f8cbbf" stroke="#e48a83" stroke-width="1.5" stroke-dasharray="1.5 2"/><circle cx="${x}" cy="${y}" r="${2+(i%2)}" fill="#fff6e0"/>`).join("")}
+  <text class="lbl" x="330" y="520">Ovaire</text><path class="lead" d="M362,505 L380,470"/>
+  <text class="lbl" x="800" y="160">Trompe utérine</text><text class="lbs" x="800" y="178">vers l'utérus →</text>
+  <g id="dyn"></g><g id="pts"></g><g id="bub"></g>`;
+}
+function renderV1(){
+  const d=state.d,st=folState(d);let s="";
+  /* follicules de la cohorte : grossissent puis régressent (un seul devient dominant) */
+  const co=sm(pr(1,6,d))*(1-sm(pr(6.5,11,d)));
+  V1.cohort.forEach(([x,y])=>{if(co>.02)s+=drawFollicle(x,y,6+12*co,co*.6,1,true,null)});
+  const base=[622,262],bump=[662,230];
+  let mood=null,speaker=null,txt="";
+  if(st.type==="fol"){
+    const cx=lerp(base[0],bump[0],st.bump),cy=lerp(base[1],bump[1],st.bump);
+    const md=d<5.5?"dort":d<12?"content":"wow";
+    if(st.burst>0){
+      s+=drawFollicle(cx,cy,st.R*(1-.15*st.burst),st.g,1,false);
+      for(let i=0;i<10;i++){const a=-1.2+i*.25,r1=st.R*.6,r2=st.R*(1+st.burst*.9);s+=`<line x1="${cx+r1*Math.cos(a)}" y1="${cy+r1*Math.sin(a)}" x2="${cx+r2*Math.cos(a)}" y2="${cy+r2*Math.sin(a)}" stroke="#f3a8b2" stroke-width="3" stroke-linecap="round" opacity="${1-st.burst*.5}"/>`}
+      const q=ptAt("t1",0);s+=ovocyte(lerp(cx,q.x,st.burst),lerp(cy,q.y,st.burst),13,"wow");
+    } else s+=drawFollicle(cx,cy,st.R,st.g,1,true,st.R>20?md:null);
+    s+=`<text class="lbl" x="${cx+st.R*.6+12}" y="${cy+st.R+34}">${d<12?"Follicule":"Follicule mature"}</text><path class="lead" d="M${cx+st.R*.6+30},${cy+st.R+18} L${cx+st.R*.6},${cy+st.R*.75}"/>`;
+  } else {
+    const cx=655,cy=238,cm=st.deg>.75?"fatigue":st.deg>.3?"triste":"content";
+    s+=drawCJ(cx,cy,st,1,cm);
+    s+=`<text class="lbl" x="${cx+20}" y="${cy+st.R+40}">${st.deg>.8?"Corps jaune dégénéré":"Corps jaune"}</text><path class="lead" d="M${cx+38},${cy+st.R+24} L${cx+st.R*.5},${cy+st.R*.8}"/>`;
+  }
+  /* ovocyte libéré dans la trompe */
+  let ovPos=null;
+  if(d>=14.15){
+    const sp=pr(14.15,18.6,d),q=ptAt("t1",sp);
+    let op=1,md="wow",fert=false;
+    if(!state.fec){op=1-pr(16.3,17.6,d);md=d<15.4?"content":"triste"}
+    else{fert=d>=15.3;md=fert?"amour":d>14.7?"wow":"content";op=1-pr(18.2,18.6,d)}
+    if(op>0.01){s+=ovocyte(q.x,q.y,13,md,op,fert);ovPos=q}
+    if(state.fec&&d>14.6&&d<15.6){ /* spermatozoïde qui remonte la trompe */
+      const qs=ptAt("t1",lerp(1,pr(14.15,18.6,15.3),sm(pr(14.6,15.3,d)))),wig=Math.sin(d*60)*6;
+      s+=`<g transform="translate(${qs.x+16},${qs.y-4}) rotate(-20)"><ellipse cx="0" cy="0" rx="7" ry="5" fill="#9fc3e6"/><path d="M7,0 q8,${wig} 16,0 t16,0" stroke="#7aa6d1" stroke-width="2.5" fill="none"/></g>`;
+    }
+  }
+  /* bulles */
+  const q0=st.type==="fol"?[lerp(base[0],bump[0],st.bump),lerp(base[1],bump[1],st.bump)]:[655,238];
+  const HY=[150,150],CJ=[655,215];
+  if(d<3){speaker=HY;txt="Allez, FSH et LH : faites mûrir un follicule!"}
+  else if(d<6){speaker=q0;txt="Zzz… je mûris tranquillement dans mon follicule."}
+  else if(d<9){speaker=q0;txt="Mon follicule grossit et fabrique des œstrogènes!"}
+  else if(d<12){speaker=HY;txt="Hum, des œstrogènes… je ralentis la FSH et la LH."}
+  else if(d<13.2){speaker=HY;txt="Niveau critique atteint! PIC HORMONAL!"}
+  else if(d<14){speaker=q0;txt="Ça pousse… je fais une bosse sur l'ovaire!"}
+  else if(d<15){speaker=ovPos?[ovPos.x,ovPos.y]:q0;txt="Wiiiii! Je suis libérée!"}
+  else if(!state.fec){
+    if(d<16.3){speaker=ovPos&&[ovPos.x,ovPos.y];txt="Il y a quelqu'un dans la trompe?"}
+    else if(d<18){speaker=ovPos?[ovPos.x,ovPos.y]:CJ;txt="Personne… je me dégrade."}
+    else if(d<23){speaker=CJ;txt="Je suis le corps jaune : je fabrique la progestérone!"}
+    else if(d<26){speaker=CJ;txt="Je m'épuise… je dégénère."}
+    else {speaker=HY;txt="Plus de progestérone? Je relance la FSH et la LH!"}
+  } else {
+    if(d<15.3){speaker=ovPos&&[ovPos.x,ovPos.y];txt="Oh! Un spermatozoïde!"}
+    else if(d<18.4){speaker=ovPos?[ovPos.x,ovPos.y]:CJ;txt="Fécondé! Direction l'utérus!"}
+    else if(d<23){speaker=CJ;txt="Je suis le corps jaune : je fabrique la progestérone!"}
+    else {speaker=CJ;txt="Un embryon? Je reste en poste jusqu'au placenta!"}
+  }
+  $("#dyn").innerHTML=s;
+  $("#bub").innerHTML=speaker?bubble(speaker[0],speaker[1]-16,txt,speaker[0]>500?"l":"r"):"";
+}
+/* particules de l'écran 1 : FSH/LH descendent de l'hypophyse; ŒST/PROG remontent de l'ovaire */
+function partsV1(dt){
+  const d=state.d;
+  for(const k of["FSH","LH","OES","PROG"]){const rate=H(k,d)**1.6*7;if(Math.random()<rate*dt)parts.push({k,s:0,dir:k==="FSH"||k==="LH"?1:-1,off:(Math.random()-.5)*12})}
+  let s="";parts=parts.filter(p=>(p.s+=dt*.32)<1);
+  for(const p of parts){const q=ptAt("v1",p.dir>0?p.s:1-p.s);s+=`<circle cx="${q.x+p.off}" cy="${q.y}" r="6.5" fill="${HCOL[p.k]}" stroke="rgba(0,0,0,.15)"/>`}
+  $("#pts").innerHTML=s;
+}
+
+/* ---------- Écran 2 : cycle menstruel ---------- */
+const V2={
+  wall:[[335,168],[450,152],[565,168],[588,205],[548,278],[484,350],[459,392],[441,392],[416,350],[352,278],[312,205]],
+  c:[450,240],
+  outer:"M300,128 C370,80 530,80 600,128 C660,165 655,240 612,295 C578,338 525,368 506,400 L506,436 C506,446 394,446 394,436 L394,400 C375,368 322,338 288,295 C245,240 240,165 300,128Z",
+  vag:"M398,436 C398,470 392,520 384,556 L516,556 C508,520 502,470 502,436 Z",
+  tubeL:"M300,140 C250,120 200,150 168,200 C155,222 150,238 146,252",
+  tubeR:"M600,140 C650,120 700,150 732,200 C745,222 750,238 754,252",
+  hormL:"M190,300 C240,330 290,300 330,260",hormR:"M710,300 C660,330 610,300 570,260",
+};
+samplePath("hl",V2.hormL);samplePath("hr",V2.hormR);samplePath("tr",V2.tubeR.replace(/^M600,140/,"M600,140"));
+/* contour de la paroi lissé (Catmull-Rom) */
+function smoothPts(pts,n=10){const out=[],N=pts.length;for(let i=0;i<N;i++){const p0=pts[(i-1+N)%N],p1=pts[i],p2=pts[(i+1)%N],p3=pts[(i+2)%N];for(let j=0;j<n;j++){const t=j/n,t2=t*t,t3=t2*t;out.push([.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)])}}return out}
+const WALL=smoothPts(V2.wall);
+const poly=pts=>"M"+pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join("L")+"Z";
+function staticV2(){
+  return `<defs><linearGradient id="myo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e38a92"/><stop offset="1" stop-color="#cf6a77"/></linearGradient>
+  <radialGradient id="ovg2" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fbeee2"/><stop offset="1" stop-color="#ecc9b2"/></radialGradient></defs>
+  ${[V2.tubeL,V2.tubeR].map(t=>`<path d="${t}" stroke="#dc727e" stroke-width="20" fill="none" stroke-linecap="round"/><path d="${t}" stroke="#f6c3c7" stroke-width="7" fill="none" stroke-linecap="round"/>`).join("")}
+  <ellipse cx="128" cy="300" rx="62" ry="38" fill="url(#ovg2)" stroke="#d9a78c" stroke-width="2.5"/>
+  <ellipse cx="772" cy="300" rx="62" ry="38" fill="url(#ovg2)" stroke="#d9a78c" stroke-width="2.5"/>
+  <path d="${V2.outer}" fill="url(#myo)" stroke="#c45866" stroke-width="2.5"/>
+  <path d="${V2.vag}" fill="#eaa2aa" stroke="#c45866" stroke-width="2.5"/>
+  <path d="M446,392 L446,436 C446,470 440,520 432,556 L468,556 C460,520 454,470 454,436 L454,392Z" class="cav"/>
+  <g id="dyn"></g><g id="pts"></g>
+  <text class="lbl" x="18" y="372">Ovaire</text><path class="lead" d="M70,360 L100,330"/>
+  <text class="lbl" x="36" y="130">Trompe utérine</text><path class="lead" d="M120,138 L190,165"/>
+  <text class="lbl" x="660" y="420">Myomètre</text><text class="lbs" x="660" y="438">(muscle de l'utérus)</text><path class="lead" d="M658,412 L590,330"/>
+  <text class="lbl" x="560" y="490">Col de l'utérus</text><path class="lead" d="M558,484 L508,428"/>
+  <text class="lbl" x="560" y="540">Vagin</text><path class="lead" d="M558,535 L512,520"/>
+  <text class="lbl" x="18" y="470">Endomètre</text><path class="lead" id="endolead" d="M108,464 L330,225"/>
+  <g id="bub"></g>`;
+}
+function renderV2(){
+  const d=state.d,E=H("E",d),T=6+46*E,men=d<6,secr=pr(15,22,d),rup=state.fec?0:pr(25.5,28.9,d);
+  const c=V2.c;let s="";
+  /* paroi de la cavité, décalée vers le centre selon l'épaisseur */
+  const cav=WALL.map(([x,y],i)=>{const dx=c[0]-x,dy=c[1]-y,L=Math.hypot(dx,dy),t=Math.min(T,L*.86)/L;let nx=x+dx*t,ny=y+dy*t;
+    const rag=(men?(1-pr(4,6,d)):0)+rup*.7;if(rag>0){const n=Math.sin(i*1.7+d*.3)*Math.sin(i*.73)*7*rag;nx+=dx/L*n;ny+=dy/L*n}return[nx,ny]});
+  const endoCol=men?mix("#c23a48","#f2a8b2",pr(2,6,d)):mix("#f2a8b2","#e9909e",secr);
+  s+=`<path d="${poly(WALL)}" fill="${mix(endoCol,"#c23a48",rup*.6)}"/>`;
+  /* vaisseaux : droits en phase proliférative, spiralés en phase sécrétoire */
+  const vis=men?0:clamp(pr(6,11,d)+0);
+  if(vis>0)for(let i=4;i<WALL.length;i+=7){const[x,y]=WALL[i],[cx2,cy2]=cav[i],len=Math.hypot(cx2-x,cy2-y)*.9,ang=Math.atan2(cy2-y,cx2-x);
+    let p=`M${x},${y}`;for(let j=1;j<=14;j++){const t=j/14,w=Math.sin(t*Math.PI*4)*4*secr;p+=`L${(x+Math.cos(ang)*len*t-Math.sin(ang)*w).toFixed(1)},${(y+Math.sin(ang)*len*t+Math.cos(ang)*w).toFixed(1)}`}
+    s+=`<path d="${p}" stroke="${rup>.3&&(i%2)?"#9b1d2c":"#b8303f"}" stroke-width="2.4" fill="none" opacity="${vis*(1-rup*.6)}" stroke-dasharray="${rup>.3&&(i%2)?"6 5":"none"}"/>`}
+  if(secr>0)for(let i=8;i<WALL.length;i+=9){const[x,y]=WALL[i],[cx2,cy2]=cav[i];const mx=lerp(x,cx2,.55),my=lerp(y,cy2,.55),a=Math.atan2(cy2-y,cx2-x)*180/Math.PI;
+    s+=`<ellipse cx="${mx}" cy="${my}" rx="${Math.hypot(cx2-x,cy2-y)*.28}" ry="3.2" transform="rotate(${a} ${mx} ${my})" fill="#fff0f2" stroke="#d47787" stroke-width="1.2" opacity="${secr}"/>`}
+  s+=`<path class="cav" d="${poly(cav)}"/>`;
+  if(rup>0)s+=`<path d="${poly(cav)}" fill="#c23a48" opacity="${rup*.35}"/>`;
+  /* ovaire droit : petit follicule ou corps jaune */
+  const st=folState(d);
+  if(st.type==="fol"&&st.burst<1)s+=drawFollicle(790,288,st.R*.42,st.g,1,true,null);else if(st.type==="cj")s+=drawCJ(790,288,st,.42,null);
+  /* visage de l'utérus */
+  const mood=men?(d<4?"aie":"content"):rup>.15?"triste":state.fec&&d>21?"amour":d<15?"content":"content";
+  s+=face(450,112,34,mood);
+  /* embryon si fécondation */
+  let emb=null;
+  if(state.fec&&d>=18.4){const t=sm(pr(18.4,21.4,d));let x,y;if(t<.55){const q=ptAt("tr",1-t/.55);x=q.x;y=q.y}else{const u=(t-.55)/.45;x=lerp(600,cav[2][0]+8,u);y=lerp(140,cav[2][1]+6,u)}
+    emb=[x,y];s+=`<circle cx="${x}" cy="${y}" r="15" fill="#ffe3ef" stroke="#e0457b" stroke-width="2"/>`+[0,1,2,3,4,5].map(i=>`<circle cx="${x+7*Math.cos(i)}" cy="${y+7*Math.sin(i)}" r="4" fill="#f7c2d6"/>`).join("")+face(x,y,15,"amour")}
+  $("#dyn").innerHTML=s;
+  /* bulles */
+  let sp=[450,100],txt;
+  if(d<4)txt="Aïe! Grand ménage : l'endomètre se détache et s'écoule par le vagin.";
+  else if(d<6)txt="Le ménage achève… mon endomètre est tout mince.";
+  else if(d<10)txt="Les œstrogènes arrivent : je reconstruis mon endomètre!";
+  else if(d<15)txt="Ça s'épaissit… comme un nid douillet!";
+  else if(!state.fec){
+    if(d<22)txt="La progestérone garde mon nid épais : vaisseaux sanguins et glandes!";
+    else if(d<25.5)txt="Toujours pas d'embryon?";
+    else txt="Plus de progestérone… les vaisseaux se rompent. Ça recommence!";
+  } else {
+    if(d<18.4)txt="La progestérone garde mon nid épais : vaisseaux sanguins et glandes!";
+    else if(d<21.4){sp=emb;txt="J'arrive! Préparez le nid!"}
+    else if(d<24){sp=emb;txt="Nidation! Je m'installe dans l'endomètre."}
+    else txt="Pas de menstruations : je garde mon nid pour l'embryon!";
+  }
+  $("#bub").innerHTML=bubble(sp[0],sp[1]-20,txt,"r");
+}
+function partsV2(dt){
+  const d=state.d;let s="";
+  for(const k of["OES","PROG"]){const rate=H(k,d)**1.5*6;for(const side of["hl","hr"])if(Math.random()<rate*dt*.5)parts.push({k,id:side,s:0})}
+  parts=parts.filter(p=>(p.s+=dt*.45)<1);
+  for(const p of parts){const q=ptAt(p.id,p.s);s+=`<circle cx="${q.x}" cy="${q.y}" r="6" fill="${HCOL[p.k]}" stroke="rgba(0,0,0,.15)" opacity="${1-p.s*.6}"/>`}
+  /* écoulement menstruel */
+  const flow=d<6?(1-pr(2.5,6,d)):0;
+  if(flow>0&&Math.random()<flow*dt*14)drops.push({x:450+(Math.random()-.5)*30,y:280+Math.random()*60,v:40+Math.random()*30,r:3+Math.random()*4});
+  drops=drops.filter(p=>{p.y+=p.v*dt;p.x+=(450-p.x)*dt*1.5;return p.y<575});
+  for(const p of drops)s+=`<path d="M${p.x},${p.y-p.r*1.8} q${p.r},${p.r*1.5} 0,${p.r*2.6} q${-p.r},${-p.r*1.1} 0,${-p.r*2.6}z" fill="#b8202f"/>`;
+  $("#pts").innerHTML=s;
+}
+
+/* ---------- Écran 3 : les deux cycles ensemble ---------- */
+const X0=86,X1=880,xd=d=>X0+(d-1)/28*(X1-X0);
+const G={top:26,bot:236},O={y:300},EN={top:372,bot:520};
+const yH=v=>G.bot-v*(G.bot-G.top-14);
+function curve(fn,a=1,b=29,st=.1){let p="";for(let d=a;d<=b+1e-9;d+=st)p+=(p?"L":"M")+xd(d).toFixed(1)+","+yH(fn(d)).toFixed(1);return p}
+function staticV3(){
+  let s=`<defs><clipPath id="clipT"><rect id="clipR" x="0" y="0" width="${X0}" height="560"/></clipPath></defs>`;
+  for(let d=1;d<=29;d++)s+=`<line class="gridl" x1="${xd(d)}" x2="${xd(d)}" y1="${G.top}" y2="${EN.bot}"/>`;
+  for(let d=1;d<=28;d++)s+=`<text class="ax" x="${xd(d+.5)}" y="${G.bot+18}" text-anchor="middle">${d}</text>`;
+  s+=`<text class="lbl" x="${X0-10}" y="${G.top+10}" text-anchor="end">Hormones</text>
+    <text class="lbl" x="${X0-10}" y="${O.y-26}" text-anchor="end">Ovaire</text>
+    <text class="lbl" x="${X0-10}" y="${EN.top+10}" text-anchor="end">Endomètre</text>
+    <line x1="${X0}" x2="${X1}" y1="${G.bot}" y2="${G.bot}" stroke="var(--sub)" stroke-width="1.5" opacity=".5"/>
+    <line x1="${X0}" x2="${X1}" y1="${EN.bot}" y2="${EN.bot}" stroke="var(--sub)" stroke-width="1.5" opacity=".5"/>
+    <line x1="${xd(14.5)}" x2="${xd(14.5)}" y1="${G.top-8}" y2="${EN.bot}" stroke="var(--ovu)" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="${xd(14.5)+6}" y="${G.top}" fill="var(--ovu)" font-weight="800" font-size="13">Ovulation</text>
+    <line x1="${X0}" x2="${X1}" y1="${yH(CRIT)}" y2="${yH(CRIT)}" stroke="var(--oes)" stroke-width="1.5" stroke-dasharray="3 5" opacity=".9"/>
+    <text x="${X0+4}" y="${yH(CRIT)-5}" fill="var(--oes)" font-weight="800" font-size="12">niveau critique des œstrogènes</text>`;
+  s+=`<g id="faint" opacity=".22"></g><g id="bold" clip-path="url(#clipT)"></g><g id="labs"></g><g id="ovs"></g><g id="dyn"></g>
+    <line id="cur3" x1="0" x2="0" y1="${G.top-8}" y2="${EN.bot+6}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><g id="bub"></g>`;
+  return s;
+}
+function buildCurves(){
+  const k=state.fec?Ff:F;
+  const endo=(()=>{let p=`M${xd(1)},${EN.bot}`;for(let d=1;d<=29.001;d+=.1)p+=`L${xd(d).toFixed(1)},${(EN.bot-k.E(d)*(EN.bot-EN.top)).toFixed(1)}`;return p+`L${xd(29)},${EN.bot}Z`})();
+  const hc=[["FSH","var(--fsh)"],["LH","var(--lh)"],["OES","var(--oes)"],["PROG","var(--prog)"]].map(([n,c])=>`<path d="${curve(k[n])}" stroke="${c}" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
+  const blood=[1.4,2.2,3,3.8,4.6].map((d,i)=>`<path d="M${xd(d)},${EN.bot-k.E(d)*(EN.bot-EN.top)+4} q6,10 0,16 q-6,-6 0,-16z" fill="#b8202f"/>`).join("");
+  const lab=`<text x="${xd(13.6)+8}" y="${yH(1)+6}" fill="var(--lh)" font-weight="800" font-size="15">LH</text>
+    <text x="${xd(13.7)+10}" y="${yH(.66)+14}" fill="var(--fsh)" font-weight="800" font-size="15">FSH</text>
+    <text x="${xd(9.2)}" y="${yH(.6)-10}" fill="var(--oes)" font-weight="800" font-size="15" text-anchor="end">Œstrogènes</text>
+    <text x="${xd(21)}" y="${yH(state.fec?.95:.9)-10}" fill="var(--prog)" font-weight="800" font-size="15" text-anchor="middle">Progestérone</text>`;
+  const all=`<path d="${endo}" fill="#ef9eab"/>${blood}${hc}`;
+  $("#faint").innerHTML=all;$("#bold").innerHTML=all;$("#labs").innerHTML=lab;
+  /* vignettes du follicule à quelques jours clés */
+  const keys=[2,6,10,13,14.08,16,20,24,27.5];
+  $("#ovs").innerHTML=keys.map(dd=>{const st=folState(dd),x=xd(dd),y=O.y;let g=`<g data-d="${dd}">`;
+    if(st.type==="fol")g+=st.burst>0?`<circle cx="${x}" cy="${y}" r="16" fill="#f8cbbf" stroke="#e48a83" stroke-dasharray="2 3" stroke-width="2"/>`+ovocyte(x+16,y-14,6,null):drawFollicle(x,y,st.R,st.g,.42,true,null);
+    else g+=drawCJ(x,y,st,.62,null);return g+"</g>"}).join("")+
+    `<text class="lbs" x="${xd(4)}" y="${O.y+46}" text-anchor="middle">follicule en développement</text><text class="lbs" x="${xd(14.5)}" y="${O.y+46}" text-anchor="middle">ovocyte libéré</text><text class="lbs" x="${xd(22)}" y="${O.y+46}" text-anchor="middle">${state.fec?"le corps jaune demeure":"le corps jaune se résorbe"}</text>`;
+}
+function renderV3(){
+  const d=state.d,x=xd(d);
+  $("#clipR").setAttribute("width",x);
+  $("#cur3").setAttribute("x1",x);$("#cur3").setAttribute("x2",x);
+  for(const g of document.querySelectorAll("#ovs g[data-d]")){const dd=+g.dataset.d;g.setAttribute("opacity",dd<=d+.3?1:.3)}
+  let s="";for(const[k,c]of[["FSH","var(--fsh)"],["LH","var(--lh)"],["OES","var(--oes)"],["PROG","var(--prog)"]])s+=`<circle cx="${x}" cy="${yH(H(k,d))}" r="7" fill="${c}" stroke="var(--ink)" stroke-width="2"/>`;
+  const E=H("E",d);s+=`<circle cx="${x}" cy="${EN.bot-E*(EN.bot-EN.top)}" r="7" fill="#e06d80" stroke="var(--ink)" stroke-width="2"/>`;
+  $("#dyn").innerHTML=s;
+}
+
+/* ---------- panneau de droite ---------- */
+function arrow(k,d){const a=H(k,Math.max(1,d-.35)),b=H(k,Math.min(28.99,d+.35)),v=b-a;return v>.2?"⇈":v>.03?"↑":v<-.2?"⇊":v<-.03?"↓":"="}
+const HN={FSH:"FSH",LH:"LH",OES:"ŒST",PROG:"PROG"};
+function gaugesHTML(keys,dim=[]){return`<div class="gauges">${keys.map(k=>`<div class="g${dim.includes(k)?" off":""}"><span class="arr" id="a${k}"></span><div class="bar"><div class="fill" id="f${k}" style="background:${HCOL[k]}"></div>${k==="OES"?`<div class="crit" style="bottom:${CRIT*100}%" title="niveau critique"></div>`:""}</div><span class="lab">${HN[k]}</span></div>`).join("")}</div>`}
+function buildPanel(){
+  const v=state.view;
+  if(v===1)panel.innerHTML=`<div class="card phase"><div class="badge" id="bdg"></div><div class="daybox"><span class="d" id="dd"></span><span class="s" id="ds"></span></div></div>
+    <div class="card step" id="step"></div>
+    <div class="card">${gaugesHTML(["FSH","LH","OES","PROG"])}<div class="gt">Sécrétion des hormones · trait rouge : niveau critique des œstrogènes</div></div>`;
+  else if(v===2)panel.innerHTML=`<div class="card phase"><div class="badge" id="bdg"></div><div class="daybox"><span class="d" id="dd"></span><span class="s" id="ds"></span></div></div>
+    <div class="card step" id="step"></div>
+    <div class="card"><div class="gauges">${gaugesHTML(["OES","PROG"]).replace(/^<div class="gauges">|<\/div>$/g,"")}
+      <div class="g"><span class="arr" id="aE"></span><div class="bar"><div class="fill" id="fE" style="background:linear-gradient(#f2a8b2,#d9707e)"></div></div><span class="lab">Endomètre</span></div></div>
+      <div class="gt">Les hormones de l'ovaire agissent sur l'endomètre · épaisseur ≈ <b id="mm"></b> mm</div></div>`;
+  else panel.innerHTML=`<div class="card"><div class="two"><div class="badge" id="bdgO"></div><div class="badge" id="bdgM"></div></div><div class="daybox" style="flex-direction:row;gap:10px;align-items:baseline;margin-top:10px"><span class="d" id="dd"></span><span class="s" id="ds"></span></div></div>
+    <div class="card step" id="step"></div>
+    <div class="card"><div class="dots">${["FSH","LH","OES","PROG"].map(k=>`<div class="dot"><i id="c${k}" style="background:${HCOL[k]}">${HN[k]}</i><span id="a${k}"></span></div>`).join("")}</div><div class="gt">Hormones : ↑ hausse · ↓ baisse · ⇈ forte hausse · = stable</div></div>`;
+  lastStep="";
+}
+let lastStep="";
+function badge(el,ph,pre){const p=PH[ph];el.style.background=p[2];el.innerHTML=`<small>${pre||p[0]}</small><b>${p[1]}</b>`}
+function renderPanel(){
+  const d=state.d,day=Math.floor(d),v=state.view;
+  $("#dd").textContent="Jour "+day;
+  $("#ds").textContent=v===1?(d<14?`Ovulation dans ${14-day} jour${14-day>1?"s":""}`:d<15?"Aujourd'hui!":"Après l'ovulation"):v===2?(day<6?"Règles":"Pas de règles"):"sur environ 28";
+  let st;
+  if(v===1){badge($("#bdg"),phOv(d),"CYCLE OVARIEN");st=stepOv(d)}
+  else if(v===2){badge($("#bdg"),phMen(d,2),"CYCLE MENSTRUEL");st=stepMen(d)}
+  else{const o=phOv(d),m=phMen(d,3);const bo=$("#bdgO"),bm=$("#bdgM");bo.style.background=PH[o][2];bo.innerHTML=`<small>CYCLE OVARIEN</small><b>${SHORT[o]}</b>`;bm.style.background=PH[m][2];bm.innerHTML=`<small>CYCLE MENSTRUEL</small><b>${SHORT[m]}</b>`;st=stepBoth(d);st.c="#a83272"}
+  const key=v+st.n+st.t+state.fec;
+  if(key!==lastStep){lastStep=key;$("#step").innerHTML=`<h2><span class="num" style="background:${st.c}">${st.n}</span>${st.t}</h2><ul>${st.l.map(x=>`<li>${x}</li>`).join("")}</ul>`}
+  const ks=v===2?["OES","PROG"]:["FSH","LH","OES","PROG"];
+  for(const k of ks){const a=$("#a"+k);if(a)a.textContent=arrow(k,d);const f=$("#f"+k);if(f)f.style.height=(H(k,d)*100).toFixed(1)+"%";const c=$("#c"+k);if(c)c.style.transform=`scale(${.72+H(k,d)*.45})`}
+  if(v===2){const E=H("E",d);$("#fE").style.height=(E*100)+"%";$("#mm").textContent=(E*8).toFixed(1).replace(".",",");const a=H("E",Math.min(28.99,d+.35))-H("E",Math.max(1,d-.35));$("#aE").textContent=a>.03?"↑":a<-.03?"↓":"="}
+}
+
+/* ---------- ligne du temps ---------- */
+function buildTL(){
+  const v=state.view;
+  const band=(a,b,ph,lab)=>`<div class="band" style="grid-column:${a}/${b+1};background:${PH[ph][2]}">${lab}</div>`;
+  let h=`<div class="row days">${Array.from({length:28},(_,i)=>`<span>${i+1}</span>`).join("")}</div>`;
+  if(v!==2)h+=`<div class="row">${band(1,13,"FOL","Phase folliculaire")}${band(14,14,"OVU","OVU")}${band(15,28,"LUT","Phase lutéale")}</div>`;
+  if(v!==1)h+=`<div class="row">${band(1,5,"M","Menstruelle")}${v===3?band(6,13,"PRO","Proliférative")+band(14,14,"OVU","OVU"):band(6,14,"PRO","Proliférative")}${band(15,28,"SECR","Sécrétoire")}</div>`;
+  if(v===3)h+=`<div class="fert"><div style="left:${10/28*100}%;width:${5/28*100}%">Période de fertilité</div></div>`;
+  h+=`<div class="cur" id="cur"></div>`;
+  tl.innerHTML=h;
+}
+function renderTL(){
+  const inner=tl.clientWidth-24;$("#cur").style.left=(12+(state.d-1)/28*inner)+"px";
+  const day=Math.floor(state.d);tl.setAttribute("aria-valuenow",day);
+  tl.querySelectorAll(".days span").forEach((s,i)=>s.classList.toggle("on",i+1===day));
+}
+function scrub(e){const r=tl.getBoundingClientRect();const t=clamp((e.clientX-r.left-12)/(r.width-24));setDay(1+t*27.99)}
+let drag=false;
+tl.addEventListener("pointerdown",e=>{drag=true;tl.setPointerCapture(e.pointerId);scrub(e)});
+tl.addEventListener("pointermove",e=>{if(drag)scrub(e)});
+tl.addEventListener("pointerup",()=>drag=false);
+tl.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){setDay(Math.min(28.5,Math.floor(state.d)+1.5));e.preventDefault()}if(e.key==="ArrowLeft"){setDay(Math.max(1,Math.floor(state.d)-.5));e.preventDefault()}});
+
+/* ---------- boucle ---------- */
+function setDay(d){state.d=d;$("#banner").classList.remove("show");parts=[];drops=[];draw(0)}
+function setView(v){state.view=v;parts=[];drops=[];
+  document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===v));
+  svg.innerHTML=v===1?staticV1():v===2?staticV2():staticV3();
+  if(v===3)buildCurves();
+  buildPanel();buildTL();draw(0);
+}
+function draw(dt){
+  if(state.view===1){renderV1();partsV1(dt)}else if(state.view===2){renderV2();partsV2(dt)}else renderV3();
+  renderPanel();renderTL();
+}
+function setPlay(p){state.playing=p;const b=$("#play");b.textContent=p?"❚❚ Pause":"▶ Lecture";b.classList.toggle("paused",!p)}
+function frame(t){
+  const dt=Math.min(.05,(t-(state.last||t))/1000);state.last=t;
+  if(state.playing){
+    state.d+=dt*state.speed/SEC_PER_DAY;
+    if(state.d>=29){if(state.fec){state.d=28.99;setPlay(false);$("#banner").classList.add("show")}else state.d-=28}
+    draw(dt*state.speed);
+  }
+  requestAnimationFrame(frame);
+}
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>setView(+b.dataset.v));
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{state.fec=b.dataset.f==="1";document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#banner").classList.remove("show");if(state.view===3)buildCurves();lastStep="";draw(0)});
+$("#play").onclick=()=>{if(!state.playing&&state.d>=28.98)setDay(1);setPlay(!state.playing)};
+$("#again").onclick=()=>{setDay(1);setPlay(true)};
+$("#spd").oninput=e=>state.speed=+e.target.value;
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target.tagName!=="BUTTON"&&e.target.tagName!=="INPUT"){e.preventDefault();$("#play").click()}});
+addEventListener("resize",()=>renderTL());
+setView(1);requestAnimationFrame(frame);
+</script>
+
+<!-- Bouton de retour au sélectionneur d'animations (index.html) -->
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  .retour-selecteur:focus-visible { outline: 3px solid #93aaff; outline-offset: 2px; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<script>
+  // Si on arrive du sélectionneur, revenir en arrière garde le niveau choisi (ex. index.html#3e).
+  document.querySelector(".retour-selecteur").addEventListener("click", function (e) {
+    try {
+      var r = document.referrer ? new URL(document.referrer) : null;
+      if (r && r.origin === location.origin && /(\/|index\.html)$/.test(r.pathname) && history.length > 1) {
+        e.preventDefault(); history.back();
+      }
+    } catch (err) {}
+  });
+</script>
+</body>
+</html>
