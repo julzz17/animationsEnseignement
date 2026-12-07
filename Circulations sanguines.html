@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circulations sanguines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, clear and calm for a 3e secondaire class
+   IDEA the class chart of the two circulations, made to beat and flow
+   PICTURE full circuit model: lungs, heart, upper and lower body, blood moving; zoom into an alveolus or a tissue
+   COLOUR white ground, oxygenated red and deoxygenated blue from the chart, amber for O2 molecules
+   TYPE Nunito throughout, rounded like the chart
+   LAYOUT title and controls on top; model left, steps panel right; stacked under 980px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10151c);--ink:light-dark(#18202a,#e8edf2);--sub:light-dark(#525d6b,#aab3be);--line:light-dark(#e4dfdc,#2a333e);--soft:light-dark(#f7f3f1,#171e27);--red:#d0495b;--blue:#2f6fae;--redT:light-dark(#efb2ba,#7a3843);--blueT:light-dark(#a8c5e2,#2e4d6e);--amber:#f0a81c;--heart:light-dark(#fcefee,#22191e);--chR:light-dark(#e4eef8,#1a2a3b);--chL:light-dark(#fbe6e9,#391f26)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.top{padding:20px max(3vw,16px) 14px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);max-width:1500px;margin:0 auto}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:900;text-wrap:balance}
+.top p{margin:6px 0 0;color:var(--sub)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:24px;padding:3px;background:var(--soft)}
+.seg button{border:0;background:transparent;border-radius:999px;padding:0 15px;min-height:40px;font:800 15px Nunito,sans-serif;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button[data-m=pulm][aria-pressed=true]{background:var(--blue);color:#fff}
+.seg button[data-m=sys][aria-pressed=true]{background:var(--red);color:#fff}
+.btn{min-height:44px;border:1.5px solid var(--line);border-radius:999px;padding:0 16px;background:var(--bg);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer}
+.btn:hover,.seg button:hover{filter:brightness(.96)}
+.btn[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#1d1400}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.spd{display:flex;gap:8px;align-items:center;font-weight:800;font-size:15px}
+input[type=range]{accent-color:var(--red);width:110px;height:32px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;padding:16px max(3vw,16px) 32px;max-width:1500px;margin:0 auto;align-items:start}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto;border-radius:18px}
+.fig{position:relative;min-width:700px;aspect-ratio:1100/720}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.det{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .45s;border-radius:18px;overflow:hidden}
+.det.show{opacity:1;pointer-events:auto}
+.det canvas{width:100%;height:100%;display:block}
+.det .btn{position:absolute;left:12px;top:12px}
+.hint{color:var(--sub);font-size:15px;margin:8px 0 0}
+.card{background:var(--soft);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:21px;line-height:1.15;margin:0 0 2px;font-weight:900}
+.card .s{color:var(--sub);font-size:14.5px;margin:0 0 10px}
+.leg{display:grid;gap:8px;font-weight:800;font-size:15px}
+.leg span{display:flex;gap:10px;align-items:center}
+.sw{width:34px;height:14px;border-radius:7px;flex:none}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps button{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:left;border:2px solid transparent;background:var(--bg);border-radius:12px;padding:8px 10px;font:inherit;color:inherit;cursor:pointer}
+.steps .num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;font-size:14px}
+.steps b{display:block;font-size:15.5px;line-height:1.3;padding-top:3px}
+.steps .t{display:block;font-size:14px;color:var(--sub);line-height:1.4;margin-top:2px}
+.steps li.now button{border-color:var(--amber)}
+.steps li.on button{border-color:var(--ink)}
+#dL{margin:10px 0 0;padding-left:18px;display:grid;gap:8px;font-size:15px}
+.kpi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.kpi b{display:block;font-size:34px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;color:var(--sub);line-height:1.3;display:block;margin-top:4px}
+.def{font-size:15px;border-left:0}
+#model text{font-family:Nunito,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+#model .lab{font-size:16px;font-weight:800}
+#model .ttl{font-size:17px;font-weight:900}
+#model .sm{font-size:13px;font-weight:700;font-style:italic;fill:var(--sub)}
+#model .ves{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#model .big{stroke-width:14}
+#model .mid{stroke-width:7}
+#model .cap{stroke-width:4.5}
+#model .hid{stroke:none;fill:none}
+#model .ves.r{stroke:var(--redT)}
+#model .ves.b{stroke:var(--blueT)}
+#model .bed{fill:var(--soft);stroke:var(--line);stroke-width:1.5;cursor:zoom-in;transition:fill .2s}
+#model .bed:hover{fill:color-mix(in srgb,var(--amber) 20%,var(--soft))}
+#model .hc{fill:var(--heart)}
+#model .ch{stroke-width:3}
+#model .chR{fill:var(--chR);stroke:var(--blue)}
+#model .chL{fill:var(--chL);stroke:var(--red)}
+#model .thick{stroke-width:6.5}
+#pts,#tr,#trl{pointer-events:none}
+#model .pulm,#model .sys,#model .part{transition:opacity .35s}
+#model.m-pulm .sys{opacity:.12}
+#model.m-sys .pulm{opacity:.12}
+#model.focus .part:not(.on){opacity:.13}
+#trl text{fill:var(--bg);stroke:none;font-size:15px;font-weight:800}
+#trl rect{fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){.det{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Les deux circulations sanguines</h1>
+    <p>Modèle du trajet du sang : du cœur aux poumons, puis du cœur au reste du corps.</p>
+  </div>
+  <div class="ctrl">
+    <div class="seg" role="group" aria-label="Circulation à mettre en évidence">
+      <button data-m="both" aria-pressed="true">Les deux</button>
+      <button data-m="pulm" aria-pressed="false">Pulmonaire</button>
+      <button data-m="sys" aria-pressed="false">Systémique</button>
+    </div>
+    <button class="btn" id="trace" aria-pressed="false">Suivre une goutte</button>
+    <button class="btn" id="zA">Zoom : alvéoles</button>
+    <button class="btn" id="zT">Zoom : tissus</button>
+    <button class="btn" id="play">Pause</button>
+    <label class="spd" for="spd">Vitesse <input type="range" id="spd" min="0.25" max="2" step="0.25" value="1"></label>
+  </div>
+</header>
+<main class="wrap">
+  <section>
+    <div class="scroll">
+      <div class="fig" id="fig">
+        <svg id="model" viewBox="0 0 1100 720" role="img" aria-label="Modèle de la circulation pulmonaire et de la circulation systémique"></svg>
+        <div class="det" id="det"><canvas id="cv"></canvas><button class="btn" id="back">← Retour au modèle</button></div>
+      </div>
+    </div>
+    <p class="hint">Clique sur les poumons ou sur une zone du corps pour zoomer et observer la diffusion des gaz.</p>
+  </section>
+  <aside>
+    <div id="mPanel">
+      <div class="card leg">
+        <span><i class="sw" style="background:var(--red)"></i>Sang oxygéné (riche en O₂)</span>
+        <span><i class="sw" style="background:var(--blue)"></i>Sang désoxygéné (pauvre en O₂)</span>
+        <span style="font-weight:700;color:var(--sub);font-size:14px">Clique sur une étape pour la repérer dans le modèle.</span>
+      </div>
+      <div id="lists"></div>
+    </div>
+    <div id="dPanel" hidden>
+      <div class="card">
+        <h2 id="dT"></h2>
+        <p id="dI" style="margin:6px 0 0;font-size:15px"></p>
+        <ul id="dL"></ul>
+      </div>
+      <div class="card kpi">
+        <div><b id="k1">0</b><span id="k1l"></span></div>
+        <div><b id="k2">0</b><span id="k2l"></span></div>
+      </div>
+      <div class="card leg">
+        <span><svg width="34" height="16" viewBox="0 0 34 16"><circle cx="13" cy="8" r="6" fill="#f0a81c" stroke="#b77b00"/><circle cx="21" cy="8" r="6" fill="#f0a81c" stroke="#b77b00"/></svg>Molécule d’O₂</span>
+        <span><svg width="34" height="16" viewBox="0 0 34 16"><circle cx="8" cy="8" r="5" fill="#9aa4b0"/><circle cx="26" cy="8" r="5" fill="#9aa4b0"/><circle cx="17" cy="8" r="6" fill="#59636f"/></svg>Molécule de CO₂</span>
+        <span><svg width="34" height="16" viewBox="0 0 34 16"><ellipse cx="17" cy="8" rx="15" ry="7" fill="#d0495b"/></svg>Globule rouge chargé d’O₂</span>
+        <span><svg width="34" height="16" viewBox="0 0 34 16"><ellipse cx="17" cy="8" rx="15" ry="7" fill="#2f6fae"/></svg>Globule rouge pauvre en O₂</span>
+      </div>
+      <div class="card def"><b>Diffusion</b> : déplacement des particules d’un milieu où elles sont plus concentrées vers un milieu où elles sont moins concentrées.</div>
+      <button class="btn" id="back2">← Retour au modèle</button>
+    </div>
+  </aside>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const svg=$('#model'),NS='http://www.w3.org/2000/svg';
+const RED=[208,73,91],BLUE=[47,111,174];
+const mix=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')';
+const RC=mix(RED,RED,0),BC=mix(BLUE,BLUE,0);
+const rand=(a,b)=>a+Math.random()*(b-a);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function rp(pts,r=18){
+  let d='M'+pts[0][0]+' '+pts[0][1];
+  for(let i=1;i<pts.length-1;i++){
+    const [x0,y0]=pts[i-1],[x1,y1]=pts[i],[x2,y2]=pts[i+1];
+    const d1=Math.hypot(x1-x0,y1-y0),d2=Math.hypot(x2-x1,y2-y1),q=Math.min(r,d1/2,d2/2);
+    d+=' L'+(x1+(x0-x1)/d1*q)+' '+(y1+(y0-y1)/d1*q)+' Q'+x1+' '+y1+' '+(x1+(x2-x1)/d2*q)+' '+(y1+(y2-y1)/d2*q);
+  }
+  const l=pts[pts.length-1];
+  return d+' L'+l[0]+' '+l[1];
+}
+function wav(x0,x1,y,a,n){
+  let d='M'+x0+' '+y;const st=(x1-x0)/n;
+  for(let i=0;i<n;i++){const xa=x0+st*i;d+=' Q'+(xa+st/2)+' '+(y+(i%2?-a:a))+' '+(xa+st)+' '+y;}
+  return d;
+}
+
+/* ---------- vaisseaux (segments) ---------- */
+const segs={};
+const S=(key,o)=>(segs[key]=Object.assign({key},o));
+S('hR',{part:'hR',d:rp([[472,362],[476,470]]),ox:'b',lab:'Atrium droit → ventricule droit',st:['s6','p1'],c:'heart',sp:.7,w:'hid'});
+S('hL',{part:'hL',d:rp([[628,362],[624,470]]),ox:'r',lab:'Atrium gauche → ventricule gauche',st:['p6','s1'],c:'heart',sp:.7,w:'hid'});
+S('pa',{part:'pa',d:rp([[476,470],[530,436],[550,405],[550,262],[360,262],[360,184],[380,184]]),ox:'b',lab:'Tronc et artères pulmonaires',st:'p2',c:'pulm',sp:1.3,w:'big',pul:1});
+[166,184,202].forEach((y,k)=>{
+  S('pArt'+k,{part:'pArt',d:rp([[380,184],[408,y],[440,y]],12),ox:'b',lab:'Artérioles',st:'p3',c:'pulm',sp:.9,w:'mid'});
+  S('pCap'+k,{part:'pCap',d:wav(440,680,y,k%2?4:-4,8),ox:'b2r',lab:'Capillaires pulmonaires',st:'p4',c:'pulm',sp:.42,w:'cap',g:'gP'});
+  S('pVen'+k,{part:'pVen',d:rp([[680,y],[712,184],[740,184]],12),ox:'r',lab:'Veinules',st:'p5',c:'pulm',sp:.75,w:'mid'});
+});
+S('pv',{part:'pv',d:rp([[740,184],[770,184],[770,290],[650,290],[650,330],[628,362]]),ox:'r',lab:'Veines pulmonaires',st:'p5',c:'pulm',sp:.95,w:'big'});
+S('ao',{part:'ao',d:rp([[624,470],[700,470],[900,470]]),ox:'r',lab:'Aorte',st:'s2',c:'sys',sp:1.4,w:'big',pul:1});
+S('artU',{part:'art',d:rp([[900,470],[900,70],[800,70]]),ox:'r',lab:'Artères vers le haut du corps',st:'s2',c:'sys',sp:1.3,w:'big',pul:1});
+S('artL',{part:'art',d:rp([[900,470],[900,640],[800,640]]),ox:'r',lab:'Artères vers le bas du corps',st:'s2',c:'sys',sp:1.3,w:'big',pul:1});
+const BEDS=[{id:'U',yc:70,lanes:[54,70,86]},{id:'L',yc:640,lanes:[622,640,658]}];
+BEDS.forEach(b=>b.lanes.forEach((y,k)=>{
+  S('sArt'+b.id+k,{part:'sArt',d:rp([[800,b.yc],[772,y],[750,y]],12),ox:'r',lab:'Artérioles',st:'s3',c:'sys',sp:.9,w:'mid'});
+  S('sCap'+b.id+k,{part:'sCap',d:wav(750,370,y,k%2?4:-4,10),ox:'r2b',lab:'Capillaires du corps',st:'s4',c:'sys',sp:.42,w:'cap',g:'gS'});
+  S('sVen'+b.id+k,{part:'sVen',d:rp([[370,y],[348,b.yc],[320,b.yc]],12),ox:'b',lab:'Veinules',st:'s5',c:'sys',sp:.75,w:'mid'});
+}));
+S('vcs',{part:'vc',d:rp([[320,70],[260,70],[260,295],[440,295],[458,330],[472,362]]),ox:'b',lab:'Veine cave supérieure',st:'s5',c:'sys',sp:.95,w:'big'});
+S('vci',{part:'vc',d:rp([[320,640],[220,640],[220,380],[440,380],[472,362]]),ox:'b',lab:'Veine cave inférieure',st:'s5',c:'sys',sp:.95,w:'big'});
+
+/* ---------- dessin du modèle ---------- */
+const order=['hid','cap','mid','big'];
+const ves=order.map(w=>Object.values(segs).filter(s=>s.w===w).map(s=>
+  '<path id="v-'+s.key+'" class="ves '+s.w+' '+(s.g?'':s.ox)+' '+s.c+' part" data-part="'+s.part+'" d="'+s.d+'"'+(s.g?' stroke="url(#'+s.g+')"':'')+'/>').join('')).join('');
+const T=(x,y,s,cls,anc='middle')=>'<text x="'+x+'" y="'+y+'" class="'+cls+'" text-anchor="'+anc+'">'+s+'</text>';
+svg.innerHTML=
+'<defs><linearGradient id="gP" gradientUnits="userSpaceOnUse" x1="440" y1="0" x2="680" y2="0"><stop offset="0" style="stop-color:var(--blueT)"/><stop offset="1" style="stop-color:var(--redT)"/></linearGradient>'+
+'<linearGradient id="gS" gradientUnits="userSpaceOnUse" x1="750" y1="0" x2="370" y2="0"><stop offset="0" style="stop-color:var(--redT)"/><stop offset="1" style="stop-color:var(--blueT)"/></linearGradient></defs>'+
+'<rect class="bed sys part" data-part="bedU" data-z="tisU" x="330" y="36" width="460" height="68" rx="18"/>'+
+'<rect class="bed pulm part" data-part="bedP" data-z="alv" x="380" y="140" width="360" height="88" rx="20"/>'+
+'<rect class="bed sys part" data-part="bedL" data-z="tisL" x="330" y="604" width="460" height="72" rx="18"/>'+
+'<rect class="hc" x="398" y="308" width="304" height="229" rx="34"/>'+ves+
+'<g id="atr"><rect class="ch chR sys part" data-part="AD" x="410" y="320" width="125" height="85" rx="16"/><rect class="ch chL pulm part" data-part="AG" x="565" y="320" width="125" height="85" rx="16"/></g>'+
+'<g id="vent"><rect class="ch chR pulm part" data-part="VD" x="410" y="413" width="133" height="112" rx="18"/><rect class="ch chL thick sys part" data-part="VG" x="557" y="413" width="133" height="112" rx="18"/></g>'+
+'<g id="pts"></g><g id="tr" style="display:none"><circle r="13" fill="none" stroke="#f0a81c" stroke-width="4"/><circle id="trc" r="7.5" stroke="#fff" stroke-width="2"/></g>'+
+'<g id="trl" style="display:none"><rect rx="8" height="26"/><text x="10" y="18"></text></g>'+
+'<g class="sys">'+T(472,353,'Atrium','lab')+T(472,371,'droit','lab')+T(624,481,'Ventricule','lab')+T(624,499,'gauche','lab')+
+T(250,170,'Veine cave','lab','end')+T(250,188,'supérieure','lab','end')+T(210,510,'Veine cave','lab','end')+T(210,528,'inférieure','lab','end')+
+T(800,455,'Aorte','lab')+T(914,272,'Artères','lab','start')+T(914,560,'Artères','lab','start')+
+T(560,26,'Haut du corps (tête, bras)','ttl')+T(560,706,'Bas du corps (organes, jambes)','ttl')+
+T(782,100,'artérioles','sm','end')+T(560,100,'capillaires','sm')+T(338,100,'veinules','sm','start')+
+T(782,672,'artérioles','sm','end')+T(560,672,'capillaires','sm')+T(338,672,'veinules','sm','start')+'</g>'+
+'<g class="pulm">'+T(476,481,'Ventricule','lab')+T(476,499,'droit','lab')+T(628,353,'Atrium','lab')+T(628,371,'gauche','lab')+
+T(460,250,'Artères pulmonaires','lab')+T(784,232,'Veines','lab','start')+T(784,250,'pulmonaires','lab','start')+
+T(560,130,'Poumons','ttl')+T(388,222,'artérioles','sm','start')+T(560,222,'capillaires pulmonaires','sm')+T(732,222,'veinules','sm','end')+'</g>'+
+T(550,563,'Cœur','ttl');
+
+/* échantillonnage des chemins */
+for(const k in segs){
+  const s=segs[k],el=document.getElementById('v-'+k),L=el.getTotalLength();
+  s.len=L;s.pts=[];
+  for(let l=0;l<=L;l+=2){const p=el.getPointAtLength(l);s.pts.push(p.x,p.y);}
+}
+const R=(keys,c)=>{const r={segs:keys.map(k=>segs[k]),c,cum:[0]};r.segs.forEach((s,i)=>r.cum.push(r.cum[i]+s.len));r.len=r.cum[r.cum.length-1];return r;};
+const hR=R(['hR'],'heart'),hL=R(['hL'],'heart');
+const P=[0,1,2].map(k=>R(['pa','pArt'+k,'pCap'+k,'pVen'+k,'pv'],'pulm'));
+const U=[0,1,2].map(k=>R(['ao','artU','sArtU'+k,'sCapU'+k,'sVenU'+k,'vcs'],'sys'));
+const L=[0,1,2].map(k=>R(['ao','artL','sArtL'+k,'sCapL'+k,'sVenL'+k,'vci'],'sys'));
+function pos(r,s){
+  let i=0;while(i<r.segs.length-1&&s>=r.cum[i+1])i++;
+  const sg=r.segs[i],l=s-r.cum[i],j=Math.min(sg.pts.length/2-1,Math.max(0,Math.floor(l/2)))*2;
+  return {x:sg.pts[j],y:sg.pts[j+1],sg,f:Math.min(1,Math.max(0,l/sg.len))};
+}
+function colOf(sg,f){
+  f=Math.round(f*20)/20;
+  if(sg.ox==='r')return RC;if(sg.ox==='b')return BC;
+  return sg.ox==='b2r'?mix(BLUE,RED,f):mix(RED,BLUE,f);
+}
+const ptsG=$('#pts'),parts=[];
+[hR,hL,...P,...U,...L].forEach(r=>{
+  const n=Math.max(4,Math.round(r.len/(r.c==='heart'?28:24)));
+  for(let i=0;i<n;i++){
+    const el=document.createElementNS(NS,'circle');
+    el.setAttribute('r','4.3');el.setAttribute('class',r.c);ptsG.appendChild(el);
+    parts.push({r,s:(i+Math.random()*.8)/n*r.len,el,f:''});
+  }
+});
+
+/* ---------- étapes ---------- */
+const STEPS={
+ pulm:{name:'Circulation pulmonaire',sub:'Cœur → poumons → cœur',items:[
+  {id:'p1',n:'Ventricule droit',t:'Se contracte et pousse le sang désoxygéné vers les poumons.',parts:['VD'],c:'b'},
+  {id:'p2',n:'Tronc et artères pulmonaires',t:'Amènent le sang aux poumons. Ce sont des artères, mais elles transportent du sang pauvre en O₂.',parts:['pa'],c:'b'},
+  {id:'p3',n:'Artérioles',t:'Les artères se ramifient en vaisseaux de plus en plus petits.',parts:['pArt'],c:'b'},
+  {id:'p4',n:'Capillaires pulmonaires',t:'Autour des alvéoles, le sang gagne de l’O₂ et perd du CO₂ par diffusion.',parts:['pCap','bedP'],c:'g'},
+  {id:'p5',n:'Veinules et veines pulmonaires',t:'Ramènent le sang oxygéné vers le cœur.',parts:['pVen','pv'],c:'r'},
+  {id:'p6',n:'Atrium gauche',t:'Reçoit le sang oxygéné, qui passe ensuite dans le ventricule gauche.',parts:['AG'],c:'r'}]},
+ sys:{name:'Circulation systémique',sub:'Cœur → reste du corps → cœur',items:[
+  {id:'s1',n:'Ventricule gauche',t:'Sa paroi est la plus épaisse : il pousse le sang oxygéné dans tout le corps.',parts:['VG'],c:'r'},
+  {id:'s2',n:'Aorte et artères principales',t:'L’aorte, la plus grosse artère, se divise vers le haut et le bas du corps.',parts:['ao','art'],c:'r'},
+  {id:'s3',n:'Réseau d’artères et artérioles',t:'Les artères se ramifient jusqu’aux organes.',parts:['sArt'],c:'r'},
+  {id:'s4',n:'Capillaires du corps',t:'Le sang donne de l’O₂ aux cellules et récupère leur CO₂ par diffusion.',parts:['sCap','bedU','bedL'],c:'g2'},
+  {id:'s5',n:'Veinules et veines caves',t:'Veine cave supérieure : haut du corps. Veine cave inférieure : bas du corps.',parts:['sVen','vc'],c:'b'},
+  {id:'s6',n:'Atrium droit',t:'Reçoit le sang désoxygéné, qui passe ensuite dans le ventricule droit.',parts:['AD'],c:'b'}]}};
+const BADGE={b:'var(--blue)',r:'var(--red)',g:'linear-gradient(135deg,var(--blue),var(--red))',g2:'linear-gradient(135deg,var(--red),var(--blue))'};
+const ALL={};Object.values(STEPS).forEach(c=>c.items.forEach(it=>ALL[it.id]=it));
+let mode='both',focusId=null,nowId=null;
+function renderLists(){
+  const ks=mode==='both'?['pulm','sys']:[mode];
+  $('#lists').innerHTML=ks.map(k=>{const c=STEPS[k];return '<div class="card"><h2>'+c.name+'</h2><p class="s">'+c.sub+'</p><ol class="steps">'+
+    c.items.map((it,i)=>'<li id="li-'+it.id+'"><button data-id="'+it.id+'"><span class="num" style="background:'+BADGE[it.c]+'">'+(i+1)+'</span><span><b>'+it.n+'</b>'+(mode==='both'?'':'<span class="t">'+it.t+'</span>')+'</span></button></li>').join('')+'</ol></div>';}).join('');
+  markLists();
+}
+function markLists(){
+  document.querySelectorAll('.steps li').forEach(li=>{const id=li.id.slice(3);li.classList.toggle('on',id===focusId);li.classList.toggle('now',id===nowId);});
+}
+function applyFocus(){
+  const on=focusId?ALL[focusId].parts:[];
+  svg.classList.toggle('focus',!!focusId);
+  svg.querySelectorAll('.part').forEach(e=>e.classList.toggle('on',on.includes(e.dataset.part)));
+  markLists();
+}
+$('#lists').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;focusId=focusId===b.dataset.id?null:b.dataset.id;applyFocus();});
+function setMode(m){
+  mode=m;focusId=null;
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  svg.classList.toggle('m-pulm',m==='pulm');svg.classList.toggle('m-sys',m==='sys');
+  renderLists();applyFocus();
+}
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(zoom)closeZoom();setMode(b.dataset.m);});
+
+/* ---------- suivre une goutte ---------- */
+const seq=[];for(let i=0;i<6;i++)seq.push(hR,P[i%3],hL,(i%2?U:L)[(i+1)%3]);
+let tracing=false;const tr={i:0,s:0,lab:''};
+const trG=$('#tr'),trC=$('#trc'),trL=$('#trl'),trT=trL.querySelector('text'),trR=trL.querySelector('rect');
+$('#trace').addEventListener('click',()=>{
+  tracing=!tracing;$('#trace').setAttribute('aria-pressed',tracing);
+  trG.style.display=trL.style.display=tracing?'':'none';
+  if(tracing){tr.i=0;tr.s=0;tr.lab='';}else{nowId=null;markLists();}
+});
+
+/* ---------- lecture / vitesse ---------- */
+let run=!reduce,speed=1;
+const playB=$('#play');playB.textContent=run?'Pause':'Lecture';
+playB.addEventListener('click',()=>{run=!run;playB.textContent=run?'Pause':'Lecture';});
+$('#spd').addEventListener('input',e=>speed=+e.target.value);
+
+/* ---------- zoom ---------- */
+const FULL=[0,0,1100,720],ZT={alv:[350,47,420,275],tisL:[300,470,520,340],tisU:[300,-100,520,340]};
+let vb=FULL.slice(),anim=null,zoom=null;
+const det=$('#det');
+function animVB(to,ms,done){anim={from:vb.slice(),to,t0:performance.now(),ms:reduce?1:ms,done};}
+function openZoom(z){
+  const kind=z==='alv'?'alv':'tis';
+  if(zoom){setScene(kind);zoom=z;return;}
+  zoom=z;setScene(kind);
+  animVB(ZT[z],850,()=>{if(zoom)det.classList.add('show');});
+}
+function closeZoom(){
+  if(!zoom)return;zoom=null;det.classList.remove('show');
+  $('#mPanel').hidden=false;$('#dPanel').hidden=true;
+  animVB(FULL,750);
+}
+svg.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b)openZoom(b.dataset.z);});
+$('#zA').addEventListener('click',()=>openZoom('alv'));
+$('#zT').addEventListener('click',()=>openZoom('tisL'));
+$('#back').addEventListener('click',closeZoom);$('#back2').addEventListener('click',closeZoom);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom();});
+
+/* ---------- scènes agrandies (canvas) ---------- */
+const cv=$('#cv'),g=cv.getContext('2d');let sc=1,PAL=null,SC=null;
+const roC=new ResizeObserver(()=>{const dpr=devicePixelRatio||1;cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);sc=cv.width/1100;});
+roC.observe(cv);
+function isDark(){const c=(getComputedStyle(document.body).backgroundColor.match(/\d+/g)||[255,255,255]).map(Number);return c[0]+c[1]+c[2]<384;}
+function pal(){return isDark()?
+  {tis:'#1b171c',air:'#14273a',aw:'#b3606c',pl:'#2d2517',cw:'#9e5160',cell:'#35262a',cs:'#7d5148',nuc:'#6f5b94',tx:'#eef2f6',sub:'#b3bcc6',halo:'rgba(16,21,28,.9)'}:
+  {tis:'#fbefe9',air:'#e6f2fb',aw:'#e6a0a9',pl:'#fdf1dc',cw:'#d98692',cell:'#f8dfd5',cs:'#dba596',nuc:'#a58bc4',tx:'#18202a',sub:'#4f5a67',halo:'rgba(255,255,255,.92)'};}
+const DTXT={
+ alv:{t:'Zoom : une alvéole pulmonaire',i:'Dans les poumons, chaque alvéole est entourée de capillaires. L’air et le sang ne sont séparés que par deux parois très minces.',
+  l:['<b>O₂</b> : plus concentré dans l’air de l’alvéole que dans le sang. Il diffuse vers le sang et se fixe aux globules rouges.','<b>CO₂</b> : plus concentré dans le sang. Il diffuse vers l’alvéole, puis il est expiré.','Le sang repart oxygéné par les veines pulmonaires vers l’atrium gauche.'],
+  k1:'O₂ captés par les globules rouges',k2:'CO₂ libérés dans l’alvéole'},
+ tis:{t:'Zoom : les tissus du corps',i:'Dans les organes, les capillaires passent tout près des cellules. Leur paroi très mince laisse passer les gaz.',
+  l:['<b>O₂</b> : plus concentré dans le sang que dans les cellules, qui l’utilisent pour la respiration cellulaire. Il diffuse vers les cellules.','<b>CO₂</b> : produit par les cellules, donc plus concentré chez elles. Il diffuse vers le sang.','Le sang repart désoxygéné par les veinules et les veines caves vers l’atrium droit.'],
+  k1:'O₂ livrés aux cellules',k2:'CO₂ récupérés par le sang'}};
+const CELLS=[];for(let i=0;i<5;i++){CELLS.push({x:40+i*206,y:30,w:190,h:232,top:1});CELLS.push({x:40+i*206,y:468,w:190,h:222,top:0});}
+const inAlv=(x,y)=>(y<386&&((x-550)/370)**2+((y-395)/290)**2<1)||(x>514&&x<586&&y<125);
+function randAlv(){for(;;){const x=rand(200,900),y=rand(120,384);if(inAlv(x,y))return [x,y];}}
+function setScene(kind){
+  PAL=pal();
+  const s={kind,rbc:[],mol:[],tA:0,tB:0,tC:0,cA:0,cB:0};
+  const y0=kind==='alv'?[440,500]:[336,394];
+  for(let x=-40;x<1150;x+=75)s.rbc.push({x,y:rand(...y0),load:kind==='alv'?0:4,res:0});
+  if(kind==='alv')for(let i=0;i<40;i++){const p=randAlv();s.mol.push({t:'O2',x:p[0],y:p[1],vx:0,vy:0,st:'w',a:1});}
+  SC=s;for(let i=0;i<360;i++)step(1/30);s.cA=s.cB=0;
+  const d=DTXT[kind];$('#dT').textContent=d.t;$('#dI').textContent=d.i;$('#dL').innerHTML=d.l.map(x=>'<li>'+x+'</li>').join('');
+  $('#k1l').textContent=d.k1;$('#k2l').textContent=d.k2;$('#mPanel').hidden=true;$('#dPanel').hidden=false;
+}
+function wander(o,dt,bias){
+  o.vx=o.vx*(1-2*dt)+rand(-1,1)*500*dt+(bias?(550-o.x)*.25*dt:0);
+  o.vy=o.vy*(1-2*dt)+rand(-1,1)*500*dt-(bias?55*dt:0);
+  const v=Math.hypot(o.vx,o.vy),m=bias?75:55;if(v>m){o.vx*=m/v;o.vy*=m/v;}
+  const nx=o.x+o.vx*dt,ny=o.y+o.vy*dt;
+  if(inAlv(nx,ny)||(bias&&ny<0)){o.x=nx;o.y=ny;}else{o.vx*=-1;o.vy*=-1;}
+}
+function toward(o,tx,ty,v,dt){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<=v*dt){o.x=tx;o.y=ty;return true;}o.x+=dx/d*v*dt;o.y+=dy/d*v*dt;return false;}
+function step(dt){
+  const s=SC,FL=70,alv=s.kind==='alv';
+  for(const r of s.rbc){r.x+=FL*dt;if(r.x>1150){r.x-=1200;r.load=alv?0:4;r.res=0;r.y=alv?rand(440,500):rand(336,394);}}
+  s.tA+=dt;s.tB+=dt;s.tC+=dt;
+  if(alv){
+    const free=s.mol.filter(o=>o.t==='O2'&&(o.st==='w'||o.st==='in')).length;
+    if(s.tC>.07&&free<50){s.tC=0;if(Math.random()<.3)s.mol.push({t:'O2',x:rand(528,572),y:-8,vx:0,vy:0,st:'in',a:1});else{const q=randAlv();s.mol.push({t:'O2',x:q[0],y:q[1],vx:0,vy:0,st:'w',a:0});}}
+    if(s.tA>.11){s.tA=0;
+      const c=s.mol.filter(o=>o.t==='O2'&&o.st==='w'&&o.y>200&&o.x>240&&o.x<860);
+      if(c.length){const o=c[Math.floor(Math.random()*c.length)];let best=null;
+        for(const r of s.rbc)if(r.load+r.res<4&&r.x>o.x-30&&r.x<o.x+200&&r.x<850&&(!best||Math.abs(r.x-o.x)<Math.abs(best.x-o.x)))best=r;
+        if(best){best.res++;o.st='c';o.tg=best;}}}
+    if(s.tB>.3){s.tB=0;s.mol.push({t:'CO2',x:-10,y:rand(432,508),st:'r',th:rand(250,760),a:1});}
+  }else{
+    if(s.tA>.2){s.tA=0;const c=s.rbc.filter(r=>r.load>0&&r.x>160&&r.x<900);
+      if(c.length){const r=c[Math.floor(Math.random()*c.length)];r.load--;
+        const top=Math.random()<.5,cs=CELLS.filter(q=>q.top==top).sort((a,b)=>Math.abs(a.x+95-r.x-60)-Math.abs(b.x+95-r.x-60))[0];
+        s.mol.push({t:'O2',x:r.x,y:r.y,st:'x',tx:rand(cs.x+25,cs.x+cs.w-25),ty:rand(cs.y+25,cs.y+cs.h-25),a:1});}}
+    if(s.tB>.24){s.tB=0;const q=CELLS[Math.floor(Math.random()*CELLS.length)],x=rand(q.x+25,q.x+q.w-25);
+      s.mol.push({t:'CO2',x,y:rand(q.y+25,q.y+q.h-25),st:'g',tx:x+rand(-10,60),ty:q.top?rand(328,350):rand(380,402),a:0,age:0});}
+  }
+  for(const o of s.mol){
+    if(o.st==='in'){o.y+=55*dt;o.x+=rand(-20,20)*dt;if(o.y>130)o.st='w';}
+    else if(o.st==='w'){wander(o,dt,false);if(o.a<1)o.a=Math.min(1,o.a+dt*2);}
+    else if(o.st==='c'){o.y+=130*dt;if(o.y>=436)o.st='h';}
+    else if(o.st==='h'){const t=o.tg;if(t.x<o.x-250){o.dead=1;t.res=Math.max(0,t.res-1);continue;}
+      if(toward(o,t.x,t.y,150+FL,dt)){o.dead=1;t.res=Math.max(0,t.res-1);t.load=Math.min(4,t.load+1);s.cA++;}}
+    else if(o.st==='r'){o.x+=FL*dt;o.y=Math.min(alv?512:404,Math.max(alv?428:326,o.y+rand(-30,30)*dt));
+      if(alv&&o.x>o.th)o.st='u';if(o.x>1115)o.dead=1;}
+    else if(o.st==='u'){o.y-=70*dt;if(o.y<380){o.st='o';o.vx=0;o.vy=-30;s.cB++;}}
+    else if(o.st==='o'){wander(o,dt,true);if(o.y<-8)o.dead=1;}
+    else if(o.st==='x'){if(toward(o,o.tx,o.ty,85,dt)){o.st='k';o.life=.6;s.cA++;}}
+    else if(o.st==='k'){o.life-=dt;o.a=Math.max(0,o.life/.6);if(o.life<=0)o.dead=1;}
+    else if(o.st==='g'){o.age+=dt;o.a=Math.min(1,o.age/.4);if(o.age>.5&&toward(o,o.tx,o.ty,65,dt)){o.st='r';s.cB++;}}
+  }
+  s.mol=s.mol.filter(o=>!o.dead);
+}
+function mo2(x,y,k=1){g.fillStyle='#f0a81c';g.strokeStyle='#b77b00';g.lineWidth=1.2;for(const d of [-3.6,3.6]){g.beginPath();g.arc(x+d*k,y,5.2*k,0,7);g.fill();g.stroke();}}
+function mco2(x,y){g.fillStyle='#9aa4b0';for(const d of [-7.5,7.5]){g.beginPath();g.arc(x+d,y,4.3,0,7);g.fill();}g.fillStyle='#59636f';g.beginPath();g.arc(x,y,5.4,0,7);g.fill();}
+function rbc(r){g.fillStyle=mix(BLUE,RED,r.load/4);g.beginPath();g.ellipse(r.x,r.y,15,9.5,0,0,7);g.fill();g.fillStyle='rgba(0,0,0,.17)';g.beginPath();g.ellipse(r.x,r.y,7,3.6,0,0,7);g.fill();
+  for(let j=0;j<r.load;j++){g.fillStyle='#f0a81c';g.beginPath();g.arc(r.x-9+j*6,r.y-12.5,2.8,0,7);g.fill();}}
+function txt(s,x,y,al='left',sz=19,wt=800,col){g.font=wt+' '+sz+'px Nunito, sans-serif';g.textAlign=al;g.lineJoin='round';g.lineWidth=6;g.strokeStyle=PAL.halo;g.strokeText(s,x,y);g.fillStyle=col||PAL.tx;g.fillText(s,x,y);}
+function arrow(x1,y1,x2,y2,c){const a=Math.atan2(y2-y1,x2-x1);g.strokeStyle=g.fillStyle=c;g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-9*Math.cos(a),y2-9*Math.sin(a));g.stroke();
+  g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-16*Math.cos(a-.5),y2-16*Math.sin(a-.5));g.lineTo(x2-16*Math.cos(a+.5),y2-16*Math.sin(a+.5));g.closePath();g.fill();}
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function drawMols(){for(const o of SC.mol){g.globalAlpha=o.a;o.t==='O2'?mo2(o.x,o.y):mco2(o.x,o.y);}g.globalAlpha=1;}
+function draw(){
+  const s=SC,p=PAL;g.setTransform(sc,0,0,sc,0,0);g.fillStyle=p.tis;g.fillRect(0,0,1100,720);
+  if(s.kind==='alv'){
+    g.fillStyle=p.air;g.beginPath();g.ellipse(550,395,380,300,0,Math.PI,2*Math.PI);g.closePath();g.fill();g.fillRect(505,-5,90,110);
+    g.strokeStyle=p.aw;g.lineWidth=9;g.lineCap='round';
+    g.beginPath();g.ellipse(550,395,380,300,0,Math.PI,4.594);g.stroke();g.beginPath();g.ellipse(550,395,380,300,0,4.831,2*Math.PI);g.stroke();
+    g.beginPath();g.moveTo(505,-5);g.lineTo(505,97);g.moveTo(595,-5);g.lineTo(595,97);g.stroke();
+    g.fillStyle=p.aw;g.fillRect(170,391,760,9);
+    g.fillStyle=p.cw;g.fillRect(0,410,1100,9);g.fillRect(0,521,1100,9);g.fillStyle=p.pl;g.fillRect(0,419,1100,102);
+    s.rbc.forEach(rbc);drawMols();
+    txt('Alvéole',300,292,'left',26,900);txt('air inspiré, riche en O₂',300,318,'left',18,700,p.sub);
+    txt('Bronchiole : air inspiré ↓ et expiré ↑',612,40,'left',18);
+    txt('Parois',944,376,'left',17);txt('très minces',944,396,'left',17);
+    txt('Arrive de l’artériole : sang pauvre en O₂',24,560,'left',18);txt('Repart vers la veinule : sang riche en O₂',1076,560,'right',18);
+    txt('Capillaire sanguin (le sang circule vers la droite)',550,598,'center',19,900);
+    arrow(230,640,230,692,'#e09400');txt('O₂ : de l’alvéole vers le sang',256,674,'left',20,900);
+    arrow(620,692,620,640,'#59636f');txt('CO₂ : du sang vers l’alvéole',646,674,'left',20,900);
+  }else{
+    for(const q of CELLS){rr(q.x,q.y,q.w,q.h,34);g.fillStyle=p.cell;g.fill();g.strokeStyle=p.cs;g.lineWidth=3;g.stroke();
+      g.fillStyle=p.nuc;g.beginPath();g.ellipse(q.x+q.w/2,q.y+q.h/2+(q.top?20:-20),30,22,0,0,7);g.fill();}
+    g.fillStyle=p.cw;g.fillRect(0,306,1100,10);g.fillRect(0,414,1100,10);g.fillStyle=p.pl;g.fillRect(0,316,1100,98);
+    s.rbc.forEach(rbc);drawMols();
+    txt('Cellule',341,64,'center',19,900);txt('noyau',341,186,'center',15,700,p.sub);
+    txt('Arrive de l’artériole : sang riche en O₂',30,292,'left',18);txt('Repart vers la veinule : sang riche en CO₂',1070,292,'right',18);
+    txt('Capillaire sanguin (le sang circule vers la droite)',550,452,'center',19,900);
+    txt('Cellules du corps : elles utilisent l’O₂ et produisent du CO₂',550,712,'center',18,800);
+  }
+  $('#k1').textContent=s.cA;$('#k2').textContent=s.cB;
+}
+
+/* ---------- boucle ---------- */
+let last=performance.now(),Tm=0,palT=0;
+const vent=$('#vent'),atr=$('#atr');
+function bump(p,a,b){return p>a&&p<b?Math.sin(Math.PI*(p-a)/(b-a)):0;}
+function frame(now){
+  const rdt=Math.min(.05,(now-last)/1000);last=now;const dt=run?rdt*speed:0;Tm+=dt;
+  if(anim){const k=Math.min(1,(now-anim.t0)/anim.ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+    vb=anim.from.map((v,i)=>v+(anim.to[i]-v)*e);svg.setAttribute('viewBox',vb.join(' '));
+    if(k>=1){const d=anim.done;anim=null;if(d)d();}}
+  const ph=(Tm%1.1)/1.1,vs=bump(ph,.12,.45),as=bump(ph,0,.12),pf=.45+1.4*vs;
+  const showDet=det.classList.contains('show');
+  if(!showDet||anim){
+    vent.setAttribute('transform','translate(550 470) scale('+(1-.045*vs).toFixed(4)+') translate(-550 -470)');
+    atr.setAttribute('transform','translate(550 362) scale('+(1-.04*as).toFixed(4)+') translate(-550 -362)');
+    for(const p of parts){
+      const r=p.r,q0=pos(r,p.s);
+      p.s+=80*q0.sg.sp*(q0.sg.pul?pf:1)*dt;if(p.s>=r.len)p.s-=r.len;
+      const q=pos(r,p.s),c=colOf(q.sg,q.f);
+      p.el.setAttribute('cx',q.x.toFixed(1));p.el.setAttribute('cy',q.y.toFixed(1));
+      if(c!==p.f){p.f=c;p.el.setAttribute('fill',c);}
+      p.el.setAttribute('opacity',Math.min(1,p.s/10,(r.len-p.s)/10).toFixed(2));
+    }
+    if(tracing){
+      let r=seq[tr.i];const q0=pos(r,tr.s);
+      tr.s+=80*q0.sg.sp*(q0.sg.pul?pf:1)*dt;
+      if(tr.s>=r.len){tr.s-=r.len;tr.i=(tr.i+1)%seq.length;r=seq[tr.i];}
+      const q=pos(r,tr.s);trG.setAttribute('transform','translate('+q.x+' '+q.y+')');trC.setAttribute('fill',colOf(q.sg,q.f));
+      if(q.sg.lab!==tr.lab){tr.lab=q.sg.lab;trT.textContent=tr.lab;trR.setAttribute('width',trT.getComputedTextLength()+20);}
+      const w=+trR.getAttribute('width');let lx=q.x+16,ly=q.y-40;if(lx+w>1095)lx=q.x-16-w;if(ly<2)ly=q.y+16;
+      trL.setAttribute('transform','translate('+lx+' '+ly+')');
+      const id=Array.isArray(q.sg.st)?(q.f<.45?q.sg.st[0]:q.sg.st[1]):q.sg.st;
+      if(id!==nowId){nowId=id;markLists();}
+    }
+  }
+  if(SC&&(showDet||zoom)){if(dt)step(dt);if((palT+=rdt)>1){palT=0;PAL=pal();}draw();}
+  requestAnimationFrame(frame);
+}
+setMode('both');
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
