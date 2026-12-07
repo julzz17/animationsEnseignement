@@ -172,6 +172,9 @@ button.go:disabled{opacity:.45;cursor:default}
 .qopts{display:flex;flex-direction:column;gap:6px}
 .qopts button{text-align:start;border-radius:14px;padding:8px 12px;font-weight:600;line-height:1.3;height:auto}
 .qopts button.ok{background:#3a8541;color:#fff}.qopts button.bad{background:#c4361f;color:#fff}
+.two{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:99px;background:#f2a12a;color:#1c1300;font-size:12.5px;font-weight:800}
+.qopts .box{display:inline-block;width:16px;height:16px;border-radius:5px;border:2px solid currentColor;margin-right:8px;vertical-align:-3px;opacity:.7}
+.qopts button[aria-pressed=true]{background:var(--vio);color:#fff}.qopts button[aria-pressed=true] .box{background:#fff;opacity:1}
 .qfb{margin:8px 0 0;font-size:14px;font-weight:600}
 .qfb.ok{color:var(--grn)}.qfb.bad{color:var(--warn)}
 .qnext{margin-top:8px;float:right}
@@ -190,7 +193,7 @@ svg .org.hl{opacity:1;filter:drop-shadow(0 0 7px #f2a12a) drop-shadow(0 0 3px #f
 <header class="top">
   <a id="retour" class="back raised retour-selecteur" href="../index.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Toutes les animations</a>
   <h1>Simulateur d'homéostasie</h1>
-  <div class="modes inset" id="modes" role="tablist"><button data-m="libre" aria-pressed="true">Libre</button><button data-m="learn" aria-pressed="false">Apprentissage</button><button data-m="quiz" aria-pressed="false">Évaluation</button></div>
+  <div class="modes inset" id="modes" role="tablist"><button data-m="libre" aria-pressed="true">Libre</button><button data-m="learn" aria-pressed="false">Apprentissage</button><button data-m="quiz" aria-pressed="false">Exercice</button></div>
   <div class="pill raised ok" id="status">Homéostasie maintenue</div>
   <div class="pill inset" id="clock">Temps simulé : 0 min</div>
   <div class="timebar" id="speed">
@@ -233,7 +236,7 @@ svg .org.hl{opacity:1;filter:drop-shadow(0 0 7px #f2a12a) drop-shadow(0 0 3px #f
     </div>
   </section>
   <section class="panel raised" id="quiz" hidden aria-labelledby="hQuiz">
-    <div class="bhead"><h2 id="hQuiz">Évaluation</h2><span class="mini inset" id="score">Score : 0 / 0</span></div>
+    <div class="bhead"><h2 id="hQuiz">Exercice</h2><span class="mini inset" id="score">Score : 0 / 0</span></div>
     <div id="quizBody"></div>
   </section>
   <section class="panel raised grow" aria-labelledby="hLog">
@@ -652,7 +655,7 @@ addLog("Départ : le corps est au repos, à 22 °C, en homéostasie.",5);
 let last=performance.now();
 setInterval(()=>{const now=performance.now(),dt=Math.min(.25,(now-last)/1000);last=now;if(paused)return;tick(dt*speed);render()},100);
 render();
-/* ---------- Modes Apprentissage et Évaluation ---------- */
+/* ---------- Modes Apprentissage et Exercice ---------- */
 let mode='libre', queue=[], runUntil=null, curStepDone=null;
 const freeze=()=>{s.reg=false}, unfreeze=()=>{s.reg=true};
 const setText=v=>{s.Text=v;$('text').value=v;$('textv').textContent=v+' °C'};
@@ -751,66 +754,87 @@ $('stepNext').addEventListener('click',()=>{
 });
 $('stepAgain').addEventListener('click',()=>{if(lsc){startSc(lsc);lstep=0;showStep(true)}});
 
-/* Évaluation */
+/* Exercice */
+SC.push({id:'sprint',quiz:true,t:"Sprint",steps:[
+ {k:0,do:()=>{freeze();setAct(3)},run:4,f:['P','T'],x:"Il court un sprint : ses muscles produisent beaucoup de CO₂ et de chaleur."},
+ {k:1,run:0,f:['P','pH','T'],x:"Le CO₂ augmente dans le sang (le pH diminue) et la température corporelle augmente."},
+ {k:2,do:unfreeze,run:2,f:['Veff','vaso','sw','oStem','oBrain'],x:"Le tronc cérébral augmente la fréquence et l'amplitude respiratoires. L'hypothalamus dilate les vaisseaux de la peau et déclenche la sudation."},
+ {k:3,run:4,f:['Veff','vaso','sw','breath'],x:"Le CO₂ est évacué par les poumons et la chaleur s'échappe par la peau et la sueur."},
+ {k:4,run:4,f:['P','pH','T'],x:"Le pH et la température reviennent vers la normale."},
+ {k:5,do:()=>{setAct(0)},run:15,f:['P','pH','T'],x:"Il arrête de courir : la respiration et la température redeviennent normales. L'homéostasie est maintenue."}]});
 const Q={
  eau:{intro:"L'individu boit 1 L d'eau d'un coup.",q:[
-  ["Que se produit-il dans son plasma ?","Le volume d'eau augmente et les minéraux sont plus dilués.",["Le volume d'eau diminue et les minéraux sont plus concentrés.","Le CO₂ augmente et le pH diminue.","Rien ne change."]],
-  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Hypophyse : ne plus libérer l'ADH.",["Hypophyse : libérer beaucoup d'ADH.","Surrénales : libérer beaucoup d'aldostérone.","Tronc cérébral : accélérer la respiration."]],
-  ["Quel effet ta commande produit-elle ?","Plus d'eau perdue dans l'urine (abondante et pâle), pas de soif.",["Moins d'urine, plus foncée, et plus de soif.","Des frissons.","Une respiration plus rapide."]]]},
+  ["Que se produit-il dans son plasma ?","Le volume d'eau augmente et les minéraux sont plus dilués.",["Le volume d'eau augmente et les minéraux sont plus concentrés.","Le volume d'eau diminue et les minéraux sont plus dilués.","La quantité de minéraux augmente et le volume d'eau reste stable."]],
+  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Hypophyse : ne plus libérer l'ADH.",["Hypophyse : libérer davantage d'ADH.","Surrénales : libérer davantage d'aldostérone.","Hypophyse : libérer l'ADH · Surrénales : moins d'aldostérone."]],
+  ["Quel effet ta commande produit-elle ?","Les néphrons réabsorbent moins d'eau : urine abondante et pâle.",["Les néphrons réabsorbent plus d'eau : urine peu abondante et foncée.","Les néphrons réabsorbent plus de minéraux : urine abondante et pâle.","Les néphrons réabsorbent moins d'eau : urine peu abondante et foncée."]]]},
  sel:{intro:"L'individu mange un gros sac de croustilles très salées.",q:[
-  ["Que se produit-il dans son plasma ?","La concentration des minéraux augmente.",["La concentration des minéraux diminue.","La température du plasma augmente.","Le pH sanguin augmente."]],
-  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Hypophyse : libérer l'ADH · Surrénales : moins d'aldostérone.",["Hypophyse : ne plus libérer l'ADH.","Surrénales : libérer beaucoup d'aldostérone.","Hypothalamus : déclencher des frissons."]],
-  ["Quel effet ta commande produit-elle ?","Moins d'eau perdue dans l'urine, soif, et surplus de minéraux éliminé dans l'urine.",["Urine abondante et pâle, aucune soif.","Plus de minéraux réabsorbés par les néphrons.","Une sudation abondante."]]]},
+  ["Que se produit-il dans son plasma ?","La concentration des minéraux augmente.",["La concentration des minéraux diminue.","Le volume d'eau augmente et les minéraux sont plus dilués.","Le volume d'eau et la quantité de minéraux diminuent."]],
+  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Hypophyse : libérer l'ADH · Surrénales : moins d'aldostérone.",["Hypophyse : libérer l'ADH · Surrénales : plus d'aldostérone.","Hypophyse : ne plus libérer l'ADH · Surrénales : moins d'aldostérone.","Hypophyse : ne plus libérer l'ADH · Surrénales : plus d'aldostérone."]],
+  ["Quel effet ta commande produit-elle ?","Moins d'eau perdue dans l'urine, soif, et surplus de minéraux éliminé dans l'urine.",["Moins d'eau perdue dans l'urine, soif, et plus de minéraux réabsorbés.","Plus d'eau perdue dans l'urine, pas de soif, et surplus de minéraux éliminé.","Plus d'eau perdue dans l'urine, soif, et plus de minéraux réabsorbés."]]]},
  hemo:{intro:"L'individu se blesse et perd beaucoup de sang.",q:[
-  ["Que se produit-il dans son plasma ?","Le volume d'eau et la quantité de minéraux diminuent.",["Le volume d'eau augmente.","Seul le CO₂ augmente.","La température du plasma diminue."]],
-  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Hypophyse : libérer l'ADH · Surrénales : libérer l'aldostérone.",["Hypophyse : ne plus libérer l'ADH · Surrénales : arrêter l'aldostérone.","Tronc cérébral : ralentir la respiration.","Hypothalamus : déclencher la sudation."]],
-  ["Quel effet ta commande produit-elle ?","Moins d'eau perdue dans l'urine, plus de minéraux réabsorbés par les néphrons, et soif.",["Une urine plus abondante.","Plus de minéraux éliminés dans l'urine.","La dilatation des vaisseaux de la peau."]]]},
- effort:{intro:"L'individu court un sprint intense.",q:[
-  ["Que se produit-il dans son sang ?","Le CO₂ augmente et le pH diminue.",["Le CO₂ diminue et le pH augmente.","Les minéraux sont plus dilués.","Rien ne change."]],
-  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Tronc cérébral : augmenter la fréquence et l'amplitude respiratoires.",["Tronc cérébral : diminuer la fréquence et l'amplitude respiratoires.","Hypophyse : libérer l'ADH.","Hypothalamus : déclencher des frissons."]],
-  ["Quel effet ta commande produit-elle ?","Le CO₂ est évacué par les poumons et le pH revient à la normale.",["Le CO₂ s'accumule encore plus.","L'urine devient plus foncée.","La température descend sous la normale."]]]},
+  ["Que se produit-il dans son plasma ?","Le volume d'eau et la quantité de minéraux diminuent.",["Le volume d'eau diminue, mais la quantité de minéraux augmente.","Seule la quantité de minéraux diminue.","Le volume d'eau augmente et les minéraux sont plus dilués."]],
+  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Hypophyse : libérer l'ADH · Surrénales : libérer l'aldostérone.",["Hypophyse : libérer l'ADH · Surrénales : moins d'aldostérone.","Hypophyse : ne plus libérer l'ADH · Surrénales : libérer l'aldostérone.","Hypophyse : ne plus libérer l'ADH · Surrénales : moins d'aldostérone."]],
+  ["Quel effet ta commande produit-elle ?","Moins d'eau perdue dans l'urine, plus de minéraux réabsorbés par les néphrons, et soif.",["Moins d'eau perdue dans l'urine, plus de minéraux éliminés, et soif.","Plus d'eau perdue dans l'urine, plus de minéraux réabsorbés, et soif.","Moins d'eau perdue dans l'urine, plus de minéraux réabsorbés, sans soif."]]]},
+ sprint:{intro:"L'individu court un sprint de toutes ses forces.",q:[
+  ["Que se produit-il dans son corps ?",["Le CO₂ augmente dans le sang et le pH diminue.","La température corporelle augmente."],["Le CO₂ diminue dans le sang et le pH augmente.","La température corporelle diminue.","Les minéraux du plasma sont plus dilués."]],
+  ["Tu es aux commandes du corps. Quelles commandes envoies-tu ?",["Tronc cérébral : augmenter la fréquence et l'amplitude respiratoires.","Hypothalamus : dilater les vaisseaux de la peau et déclencher la sudation."],["Tronc cérébral : diminuer la fréquence et l'amplitude respiratoires.","Hypothalamus : contracter les vaisseaux de la peau et déclencher des frissons.","Hypophyse : ne plus libérer l'ADH."]],
+  ["Quels effets tes commandes produisent-elles ?",["Le CO₂ est évacué par les poumons : le pH revient vers la normale.","La chaleur s'échappe par la peau et la sueur : la température redescend."],["Le CO₂ se réaccumule dans le sang.","La chaleur est conservée dans le corps.","L'urine devient plus abondante et plus pâle."]]]},
  hyper:{intro:"Très stressé, l'individu fait une crise d'hyperventilation.",q:[
-  ["Que se produit-il dans son sang ?","Le CO₂ diminue et le pH augmente.",["Le CO₂ augmente et le pH diminue.","Le volume d'eau du plasma augmente.","La température augmente."]],
-  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Tronc cérébral : diminuer la fréquence et l'amplitude respiratoires.",["Tronc cérébral : accélérer encore la respiration.","Hypophyse : libérer l'ADH.","Surrénales : libérer l'aldostérone."]],
-  ["Quel effet ta commande produit-elle ?","Le CO₂ se réaccumule dans le sang et le pH revient à la normale.",["Le CO₂ diminue encore plus.","Plus d'urine est produite.","Il commence à transpirer."]]]},
+  ["Que se produit-il dans son sang ?","Le CO₂ diminue et le pH augmente.",["Le CO₂ augmente et le pH diminue.","Le CO₂ diminue et le pH diminue.","Le CO₂ augmente et le pH augmente."]],
+  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Tronc cérébral : diminuer la fréquence et l'amplitude respiratoires.",["Tronc cérébral : augmenter la fréquence et l'amplitude respiratoires.","Hypothalamus : diminuer la fréquence et l'amplitude respiratoires.","Hypophyse : libérer l'ADH pour ralentir la respiration."]],
+  ["Quel effet ta commande produit-elle ?","Le CO₂ se réaccumule dans le sang et le pH redescend vers la normale.",["Le CO₂ est évacué davantage et le pH redescend vers la normale.","Le CO₂ se réaccumule dans le sang et le pH monte encore.","Le CO₂ est évacué davantage et le pH monte encore."]]]},
  froid:{intro:"L'individu attend l'autobus à -15 °C, sans manteau.",q:[
-  ["Que se produit-il dans son corps ?","Sa température corporelle diminue.",["Sa température corporelle augmente.","Le CO₂ augmente dans le sang.","Les minéraux du plasma sont plus concentrés."]],
-  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Hypothalamus : contracter les vaisseaux de la peau et déclencher des frissons.",["Hypothalamus : dilater les vaisseaux de la peau et faire transpirer.","Hypophyse : ne plus libérer l'ADH.","Tronc cérébral : accélérer la respiration."]],
-  ["Quel effet ta commande produit-elle ?","La chaleur est conservée et produite : la température remonte.",["La chaleur s'échappe davantage.","L'urine devient plus foncée.","Le pH sanguin diminue."]]]}
+  ["Que se produit-il dans son corps ?","Sa température corporelle diminue.",["Sa température corporelle augmente pour compenser le froid.","Sa température corporelle reste stable, seule la peau refroidit.","Le CO₂ augmente parce qu'il respire de l'air froid."]],
+  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Hypothalamus : contracter les vaisseaux de la peau et déclencher des frissons.",["Hypothalamus : dilater les vaisseaux de la peau et déclencher des frissons.","Hypothalamus : contracter les vaisseaux de la peau et déclencher la sudation.","Tronc cérébral : contracter les vaisseaux de la peau et déclencher des frissons."]],
+  ["Quel effet ta commande produit-elle ?","Moins de chaleur s'échappe par la peau et les muscles en produisent : la température remonte.",["Plus de chaleur s'échappe par la peau et les muscles en produisent : la température remonte.","Moins de chaleur s'échappe par la peau et la sueur refroidit le corps.","Les muscles se relâchent pour garder la chaleur : la température remonte."]]]}
 };
 const STAGE=[[0,1],[2],[3,4,5]];
 let qz=null;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function newQuiz(){qz={order:shuffle(Object.keys(Q)),si:0,qi:0,score:0,total:0,tries:0,hist:[]};startQuizSc()}
-function startQuizSc(){const id=qz.order[qz.si];startSc(SC.find(x=>x.id===id));qz.qi=0;renderQ()}
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function newQuiz(){qz={order:shuffle(Object.keys(Q)),si:0,qi:0,score:0,total:0};startQuizSc()}
+function startQuizSc(){const id=qz.order[qz.si];startSc(SC.find(x=>x.id===id));qz.qi=0;qz.sel=[];renderQ()}
 function renderQ(fb){
- const id=qz.order[qz.si],d=Q[id],q=d.q[qz.qi];
+ const id=qz.order[qz.si],d=Q[id],q=d.q[qz.qi],multi=Array.isArray(q[1]),good=multi?q[1]:[q[1]];
  $('score').textContent=`Score : ${qz.score} / ${qz.total}`;
- const opts=qz.opts||(qz.opts=shuffle([q[1],...q[2]]));
+ const opts=qz.opts||(qz.opts=shuffle([...good,...q[2]]));
  $('quizBody').innerHTML=`<div class="stepn">Situation ${qz.si+1} sur ${qz.order.length} · question ${qz.qi+1} sur 3</div>
-  <div class="qintro inset">${d.intro}</div><p class="qq">${q[0]}</p>
-  <div class="qopts">${opts.map((o,i)=>`<button data-o="${i}"${qz.locked?' disabled':''} class="${qz.locked&&o===q[1]?'ok':''}${qz.wrong&&qz.wrong.includes(o)?'bad':''}">${o}</button>`).join('')}</div>
+  <div class="qintro inset">${esc(d.intro)}</div><p class="qq">${esc(q[0])}${multi?' <span class="two">Choisis 2 réponses.</span>':''}</p>
+  <div class="qopts">${opts.map((o,i)=>`<button data-o="${i}"${qz.locked?' disabled':''} aria-pressed="${(qz.sel||[]).includes(o)}" class="${qz.locked&&good.includes(o)?'ok':''}${qz.wrong&&qz.wrong.includes(o)?'bad':''}">${multi?'<i class="box"></i>':''}${esc(o)}</button>`).join('')}</div>
+  ${multi&&!qz.locked?`<button class="qnext go" id="qValid"${(qz.sel||[]).length===2?'':' disabled'}>Valider mes 2 réponses</button>`:''}
   ${fb?`<p class="qfb ${fb[0]}">${fb[1]}</p>`:''}`;
 }
+function answer(chosen){
+ const id=qz.order[qz.si],q=Q[id].q[qz.qi],good=Array.isArray(q[1])?q[1]:[q[1]];
+ const ok=chosen.length===good.length&&chosen.every(o=>good.includes(o));
+ if(ok){if(!qz.wrong)qz.score++;qz.total++;qz.locked=true;qz.sel=[];
+  const sc=SC.find(x=>x.id===id),steps=STAGE[qz.qi].map(i=>sc.steps[i]);
+  renderQ(['ok',"Bonne commande ! Observe le corps…"]);for(const st of steps)addLog(st.x,st.k===4?1:st.k);
+  play(steps,()=>{renderQ(['ok',"Bonne commande !"]);$('quizBody').insertAdjacentHTML('beforeend',`<button class="qnext go" id="qNext">${qz.qi<2?'Question suivante':qz.si<qz.order.length-1?'Situation suivante':'Voir mon résultat'}</button>`)});
+ }else{
+  const bad=chosen.filter(o=>!good.includes(o)),half=good.length>1&&bad.length<chosen.length;
+  qz.wrong=(qz.wrong||[]).concat(bad);qz.sel=chosen.filter(o=>good.includes(o));
+  $('fig').classList.remove('shake');void $('fig').getBoundingClientRect();$('fig').classList.add('shake');
+  $('say').textContent='« Aïe… je ne me sens pas mieux ! »';
+  renderQ(['bad',half?"Une seule de tes deux réponses est bonne. Trouve l'autre !":"Ce n'est pas la bonne réponse : le corps ne retrouverait pas son équilibre. Réessaie !"]);
+ }
+}
 $('quizBody').addEventListener('click',ev=>{
- const b=ev.target.closest('[data-o]');if(b&&!qz.locked&&runUntil==null&&!queue.length){
+ const b=ev.target.closest('[data-o]');
+ if(b&&!qz.locked&&runUntil==null&&!queue.length){
   const id=qz.order[qz.si],q=Q[id].q[qz.qi],o=qz.opts[+b.dataset.o];
-  if(o===q[1]){if(!qz.wrong)qz.score++;qz.total++;qz.locked=true;
-   const sc=SC.find(x=>x.id===id);renderQ(['ok',"Bonne commande ! Observe le corps…"]);
-   play(STAGE[qz.qi].map(i=>sc.steps[i]),()=>{renderQ(['ok',"Bonne commande !"]);$('quizBody').insertAdjacentHTML('beforeend',`<button class="qnext go" id="qNext">${qz.qi<2?'Question suivante':qz.si<qz.order.length-1?'Situation suivante':'Voir mon résultat'}</button>`)});
-   for(const st of STAGE[qz.qi].map(i=>sc.steps[i]))addLog(st.x,st.k===4?1:st.k);
-  }else{qz.wrong=(qz.wrong||[]).concat(o);$('fig').classList.remove('shake');void $('fig').getBoundingClientRect();$('fig').classList.add('shake');
-   $('say').textContent='« Aïe… je ne me sens pas mieux ! »';
-   renderQ(['bad',"Ce n'est pas la bonne réponse : le corps ne retrouverait pas son équilibre. Réessaie !"])}
-  return}
+  if(Array.isArray(q[1])){if(qz.wrong&&qz.wrong.includes(o))return;qz.sel=qz.sel||[];
+   if(qz.sel.includes(o))qz.sel=qz.sel.filter(x=>x!==o);else if(qz.sel.length<2)qz.sel.push(o);renderQ();return}
+  if(qz.wrong&&qz.wrong.includes(o))return;answer([o]);return}
+ if(ev.target.id==='qValid'&&qz.sel&&qz.sel.length===2){answer(qz.sel.slice());return}
  if(ev.target.id==='qNext'){
-  qz.locked=false;qz.wrong=null;qz.opts=null;
+  qz.locked=false;qz.wrong=null;qz.opts=null;qz.sel=[];
   if(qz.qi<2){qz.qi++;renderQ();return}
   if(qz.si<qz.order.length-1){qz.si++;startQuizSc();return}
   focusOn(null);
   const pct=Math.round(qz.score/qz.total*100);
   $('score').textContent=`Score : ${qz.score} / ${qz.total}`;
-  $('quizBody').innerHTML=`<div class="qintro inset" style="color:var(--grn)">Résultat : ${qz.score} / ${qz.total} (${pct} %)</div><p class="qq">${pct>=85?"Bravo ! Tu maintiens l'homéostasie comme un pro.":pct>=60?"Bon travail ! Revois les scénarios où tu as hésité en mode Apprentissage.":"Revois les scénarios en mode Apprentissage, puis réessaie."}</p><p class="note">Seules les bonnes réponses du premier coup comptent.</p><button class="qnext go" id="qAgain">Recommencer l'évaluation</button>`;
+  $('quizBody').innerHTML=`<div class="qintro inset" style="color:var(--grn)">Résultat : ${qz.score} / ${qz.total} (${pct} %)</div><p class="qq">${pct>=85?"Bravo ! Tu maintiens l'homéostasie comme un pro.":pct>=60?"Bon travail ! Revois les scénarios où tu as hésité en mode Apprentissage.":"Revois les scénarios en mode Apprentissage, puis réessaie."}</p><p class="note">Seules les bonnes réponses du premier coup comptent.</p><button class="qnext go" id="qAgain">Recommencer l'exercice</button>`;
  }
  if(ev.target.id==='qAgain')newQuiz();
 });
