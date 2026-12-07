@@ -34,6 +34,7 @@ background:radial-gradient(40vw 40vw at 8% 12%,light-dark(#9fd3ff,#1d3f6e) 0,tra
 h1{font-size:26px;line-height:1.1;margin:0 auto 0 4px;font-weight:800}
 h2{font-size:17px;margin:0;font-weight:700}
 .back{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px 0 10px;border-radius:99px;font-weight:700;font-size:14px;color:var(--vio);text-decoration:none}
+.back[hidden]{display:none}
 .back:hover{background:var(--glass2)}
 .pill{padding:9px 16px;border-radius:999px;font-weight:700;white-space:nowrap;font-size:14px}
 .pill.ok{color:var(--grn)}.pill.bad{color:var(--warn)}
@@ -552,6 +553,7 @@ function togglePause(){paused=!paused;const b=$('pause');b.setAttribute('aria-pr
 document.addEventListener('keydown',ev=>{if(ev.code==='Space'&&ev.target.tagName!=='INPUT'){ev.preventDefault();if(!ev.repeat)togglePause()}});
 document.addEventListener('keyup',ev=>{if(ev.code==='Space'&&ev.target.tagName!=='INPUT')ev.preventDefault()});
 
+try{if(window.self!==window.top)$('retour').hidden=true}catch(e){$('retour').hidden=true}
 $('retour').addEventListener('click',ev=>{try{const r=new URL(document.referrer);if(r.origin===location.origin&&/\/(index\.html)?$/.test(r.pathname)&&history.length>1){ev.preventDefault();history.back()}}catch(e){}});
 
 /* ---------- Contrôles ---------- */
