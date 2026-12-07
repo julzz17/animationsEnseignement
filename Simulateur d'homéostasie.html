@@ -68,6 +68,14 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 @keyframes breathe{50%{transform:scale(1.07,1.1)}}
 #fig.shiver{animation:shiver .12s linear infinite}
 @keyframes shiver{25%{transform:translateX(-1.2px)}75%{transform:translateX(1.2px)}}
+.talk{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:4px}
+.bubble{position:relative;padding:12px 18px;border-radius:18px;font-weight:700;font-size:17px;text-align:center;max-width:100%;min-height:50px;display:grid;place-items:center}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-9px;width:18px;height:18px;background:var(--bg);transform:translateX(-50%) rotate(45deg);box-shadow:5px 5px 8px var(--lo)}
+.bubble.alert{color:var(--warn)}
+.give{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.give button{min-height:44px;padding:8px 16px;border-radius:14px;font-weight:700;font-size:14px;color:#2f7fc9;box-shadow:4px 4px 9px var(--lo),-4px -4px 9px var(--hi)}
+.give button:active{box-shadow:inset 3px 3px 7px var(--lo),inset -3px -3px 7px var(--hi)}
+.give button[hidden]{display:none}
 .gauges{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}.gauge{grid-column:span 2}.gauge:nth-child(4){grid-column:2/span 2}
 .gauge{padding:14px 10px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 .gname{font-size:13px;font-weight:700;line-height:1.25;min-height:2.5em;color:var(--mut)}
@@ -144,7 +152,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
     </div>
     <div class="lbl">Réglages</div>
     <div class="tog"><span id="lReg">Mécanismes de régulation actifs</span><button class="sw inset" id="reg" role="switch" aria-checked="true" aria-labelledby="lReg"></button></div>
-    <div class="tog"><span id="lDrink">Boit et mange quand il a soif</span><button class="sw inset" id="drink" role="switch" aria-checked="true" aria-labelledby="lDrink"></button></div>
+    <div class="tog"><span id="lDrink">Boit tout seul quand il a soif</span><button class="sw inset" id="drink" role="switch" aria-checked="false" aria-labelledby="lDrink"></button></div>
     <div class="lbl">Temps</div>
     <div class="timebar" id="speed">
       <button id="pause" aria-pressed="false">Pause</button>
@@ -155,6 +163,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 
   <section class="panel raised body" aria-labelledby="hBody">
     <h2 id="hBody">Le corps</h2>
+    <div class="talk"><div class="bubble raised" id="say" aria-live="polite">Je me sens bien.</div>
+      <div class="give"><button id="giveW" hidden>Lui donner de l'eau</button><button id="giveR" hidden>Lui donner une boisson réhydratante</button></div></div>
     <svg viewBox="0 0 340 440" role="img" aria-label="Silhouette du corps humain : les organes qui agissent s'allument">
       <defs><linearGradient id="ambg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="amb1" stop-color="#f3c76b" stop-opacity="0"/><stop offset="1" stop-color="#f3c76b" stop-opacity="0"/></linearGradient></defs>
       <rect x="0" y="0" width="340" height="440" rx="18" fill="url(#ambg)"/>
@@ -226,7 +236,7 @@ function newState(){return{
   t:0,W:100,S:100,P:40,T:37,G:5,
   ADH:.3,ALD:.3,V:1,ins:.25,glu:.25,sw:0,vaso:1,shiv:0,thirst:0,urine:.06,
   Veff:1,qW:0,qS:0,qG:0,qLossW:0,qLossS:0,hyper:0,
-  e:0,Text:22,reg:true,autoDrink:true,drinkCd:0
+  e:0,Text:22,reg:true,autoDrink:false,drinkCd:0
 };}
 const derived=s=>({Na:140*s.S/s.W,pH:7.40-0.009*(s.P-40)});
 function step(s,dt,ev){
@@ -278,6 +288,7 @@ const ACTIONS={
   diarrhee:s=>{s.qLossW+=8;s.qLossS+=8},
   hemorragie:s=>{s.W-=12;s.S-=12},
   hyper:s=>{s.hyper=6},
+  rehydr:s=>{s.qW+=4;s.qS+=3},
   sucre:s=>{s.qG+=6}
 };
 {
@@ -433,9 +444,29 @@ function render(){
  const bad=G.filter(g=>v[g.k]>g.hi||v[g.k]<g.lo);
  $('status').textContent=bad.length?`Déséquilibre : ${bad.length} variable${bad.length>1?'s':''}`:'Homéostasie maintenue';
  $('status').className='pill raised '+(bad.length?'bad':'ok');
+ say();
  $('clock').textContent='Temps simulé : '+tstr(s.t);
  renderLoops(v);
 }
+
+/* ---------- Ce que ressent le personnage ---------- */
+let lastSay='';
+function say(){
+ const f=[];
+ if(s.hyper>0||s.P<33)f.push("J'ai la tête qui tourne et des picotements dans les doigts…");
+ if(s.W<94)f.push("Je me sens faible, j'ai des étourdissements…");
+ if(s.thirst>.4)f.push(s.thirst>.75?"J'ai très soif !":"J'ai soif !");
+ if(s.T>37.6)f.push("J'ai chaud !");
+ if(s.shiv>.2||s.T<36.6)f.push("Brrr… J'ai froid, je grelotte !");
+ if(s.Veff>1.6&&s.hyper<=0)f.push("Je suis essoufflé !");
+ if(s.sw>.5)f.push("Je transpire beaucoup.");
+ if(s.urine>.12)f.push("Je dois aller aux toilettes !");
+ const t=f.length?f.slice(0,2).join(' '):s.e>=1?"Je bouge, je me sens bien !":"Je me sens bien.";
+ if(t!==lastSay){lastSay=t;$('say').textContent='« '+t+' »';$('say').classList.toggle('alert',f.length>0)}
+ $('giveW').hidden=!(s.thirst>.3);$('giveR').hidden=!(s.thirst>.3&&s.ALD>.5);
+}
+$('giveW').addEventListener('click',()=>{ACTIONS.boire(s);addLog("Tu lui donnes de l'eau : le volume d'eau dans le plasma augmente.",1);lastStim.Wlo=null;render()});
+$('giveR').addEventListener('click',()=>{ACTIONS.rehydr(s);addLog("Tu lui donnes une boisson réhydratante : il récupère de l'eau et des minéraux.",1);render()});
 
 /* ---------- Contrôles ---------- */
 $('act').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;s.e=+b.dataset.e;
