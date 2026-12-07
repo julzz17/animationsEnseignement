@@ -152,7 +152,7 @@ input[type=range]{flex:1;accent-color:var(--blood);height:44px}
       <dl>
         <dt>Où?</dt><dd>Dans les vaisseaux lymphatiques et les ganglions.</dd>
         <dt>C'est quoi?</dt><dd>Le surplus de liquide interstitiel qui n'est pas rentré dans le sang. Les capillaires lymphatiques le récupèrent.</dd>
-        <dt>À retenir</dt><dd>Elle contient des globules blancs, passe par les ganglions, puis retourne dans le sang par des veines près du cœur.</dd>
+        <dt>À retenir</dt><dd>Elle contient des globules blancs, passe par les ganglions, puis retourne dans le sang par les veines subclavières.</dd>
       </dl>
     </article>
   </div>
@@ -175,7 +175,7 @@ input[type=range]{flex:1;accent-color:var(--blood);height:44px}
       <span class="st"><i class="dot" style="background:var(--lymph)"></i>Capillaire lymphatique</span><span class="ar">→</span>
       <span class="st"><i class="dot" style="background:var(--lymph)"></i>Vaisseaux lymphatiques</span><span class="ar">→</span>
       <span class="st"><i class="dot" style="background:var(--lymph)"></i>Ganglions</span><span class="ar">→</span>
-      <span class="st"><i class="dot" style="background:var(--plasma)"></i>Veine près du cœur</span><span class="ar">→</span>
+      <span class="st"><i class="dot" style="background:var(--plasma)"></i>Veines subclavières</span><span class="ar">→</span>
       <span class="st"><i class="dot" style="background:var(--blood)"></i>Cœur</span>
     </div>
   </div>
@@ -349,7 +349,7 @@ const ST={
  inter:['Liquide interstitiel','inter',"J'ai traversé la paroi mince du capillaire. Je baigne maintenant les cellules : je suis du liquide interstitiel. Les globules rouges et les grosses protéines, trop gros, sont restés dans le sang."],
  back:['Plasma','plasma',"Je suis passée à côté du capillaire lymphatique et je suis rentrée dans le capillaire sanguin du bas, du côté veineux. Je suis redevenue du plasma et je repars vers le cœur par les veines."],
  lymph:['Lymphe','lymph',"Je suis entrée dans un capillaire lymphatique par ses petites ouvertures. Je suis maintenant de la lymphe, avec des globules blancs. Je vais passer par des ganglions."],
- home:['Plasma','plasma',"La lymphe se vide dans une veine près du cœur. Me revoilà dans le sang : je suis redevenue du plasma. Le tour est complet!"],
+ home:['Plasma','plasma',"La lymphe se vide dans les veines subclavières, sous les clavicules. Me revoilà dans le sang : je suis redevenue du plasma. Le tour est complet!"],
  stuck:['Liquide interstitiel','inter',"Le drainage lymphatique est bloqué. Je ne peux pas entrer dans le capillaire lymphatique : je reste coincée entre les cellules. Le liquide s'accumule et le tissu enfle : c'est un œdème."]
 };
 function setStory(k){const s=ST[k];tag.textContent=s[0];tag.style.background=`var(--${s[1]})`;txt.textContent=s[2]}
