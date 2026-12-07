@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diffusion et osmose</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Diffusion et osmose : 2e secondaire, L'univers vivant (la cellule)
+   Liquid Glass : panneaux de verre translucide sur fond lumineux ; police SF Pro (Apple) ou Inter */
+:root{color-scheme:light;
+  --sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;
+  --ink:#122238;--mut:#4d5f75;--edge:rgba(16,50,90,.13);
+  --glass:rgba(255,255,255,.5);--gedge:rgba(255,255,255,.9);--gshadow:rgba(30,50,100,.14);
+  --eau:#2f8cff;--sol:#e8457a;--A:#5a5cf0;--B:#e2791d;--ok:#14915a;--yel:#ffcf33}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+html{background:#eef3f9}
+body{font:15px/1.45 var(--sf);color:var(--ink);letter-spacing:-.005em;
+  background:radial-gradient(40vw 40vw at 4% 8%,#c9dcff 0,transparent 70%),radial-gradient(42vw 40vw at 96% 4%,#ffd6e4 0,transparent 70%),radial-gradient(48vw 44vw at 74% 80%,#d3f3ff 0,transparent 70%),radial-gradient(44vw 44vw at 10% 92%,#ffe8c8 0,transparent 70%) fixed,#eef3f9}
+h1,h2,h3{letter-spacing:-.022em;margin:0}
+button{font-family:var(--sf)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding:12px max(2vw,12px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;padding:12px 20px;border-radius:26px;color:#fff;
+  background:linear-gradient(135deg,rgba(84,70,230,.86),rgba(214,62,124,.82));-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  border:1px solid rgba(255,255,255,.35);box-shadow:0 14px 36px rgba(90,60,200,.25),inset 0 1px 0 rgba(255,255,255,.4)}
+.titre{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top .retour-selecteur{margin:0!important}
+h1{font-size:clamp(22px,2.6vw,32px);font-weight:700;line-height:1.05}
+.top p{margin:2px 0 0;font-size:14px;color:#f1e9ff}
+.tabs{display:flex;gap:4px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.22);padding:4px;border-radius:99px;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+.tabs button{font-size:15px;font-weight:600;color:#fff;background:none;border:0;border-radius:99px;padding:8px 18px;min-height:40px;cursor:pointer;transition:background .2s}
+.tabs button[aria-pressed=true]{background:rgba(255,255,255,.94);color:#3b2c9e;box-shadow:0 4px 14px rgba(0,0,0,.18),inset 0 1px 0 #fff}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;min-height:0}
+.gauche{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;min-height:0}
+.fig{position:relative;border-radius:26px;overflow:hidden;min-height:260px;
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(232,242,255,.5));border:1px solid var(--gedge);
+  box-shadow:0 14px 36px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.6)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 10px 28px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.7);border-radius:22px}
+
+/* Mascotte */
+.haut{position:absolute;left:14px;right:12px;top:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
+.haut>*{pointer-events:auto}
+.mascotte{display:flex;align-items:flex-start;gap:8px;flex:1;max-width:620px;pointer-events:none!important}
+.mascotte svg{width:54px;height:64px;flex:none;filter:drop-shadow(0 6px 10px rgba(30,90,200,.3));animation:rebond 1.6s ease-in-out infinite;transform-origin:50% 100%}
+.mascotte.surpris svg{animation:saut .5s ease-out 2}
+.mascotte.zen svg{animation:flotte 3s ease-in-out infinite}
+@keyframes rebond{0%,100%{transform:translateY(0) scale(1,1)}45%{transform:translateY(-5px) scale(.97,1.03)}55%{transform:translateY(-5px) scale(.97,1.03)}90%{transform:translateY(0) scale(1.05,.95)}}
+@keyframes saut{0%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(-6deg)}100%{transform:translateY(0)}}
+@keyframes flotte{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+.bulle{position:relative;margin-top:4px;padding:9px 13px;border-radius:16px;font-size:14.5px;line-height:1.35;font-weight:500;
+  background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 18px rgba(30,50,100,.16);transition:opacity .25s}
+.bulle::before{content:"";position:absolute;left:-7px;top:16px;border:7px solid transparent;border-left:0;border-right-color:rgba(255,255,255,.9)}
+.bulle b{color:#3b2c9e}
+.bulle.cache{opacity:0}
+
+.ctrl{display:flex;gap:8px;align-items:center;flex:none}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;min-height:44px;padding:8px 16px;border-radius:99px;cursor:pointer;color:var(--ink);
+  background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 16px rgba(30,50,100,.16),inset 0 1px 0 #fff}
+.pill:hover{background:rgba(255,255,255,.9)}
+.pill.pause{background:linear-gradient(135deg,#5a4cf0,#d93e7c);color:#fff;border-color:rgba(255,255,255,.5);font-size:16px;padding:8px 20px}
+.pill.pause.joue{background:linear-gradient(135deg,#17a86b,#0c8a8a)}
+.vit{display:flex;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 16px rgba(30,50,100,.12)}
+.vit button{border:0;background:none;font-size:14px;font-weight:600;min-height:44px;padding:0 11px;cursor:pointer;color:var(--ink)}
+.vit button[aria-pressed=true]{background:rgba(90,76,240,.9);color:#fff}
+
+/* Mesures sous la figure */
+.mesures{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:12px}
+.milieu{padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.milieu>:not(.icone){grid-column:1}
+.milieu h3{font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lettre{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;color:#fff;font-size:13px;font-weight:800;flex:none}
+.milieu .c{font-size:26px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.15}
+.milieu .c small{font-size:14px;font-weight:600;color:var(--mut)}
+.milieu .det{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.barre{grid-column:1/2;height:9px;border-radius:5px;background:rgba(16,50,90,.1);overflow:hidden;margin:3px 0}
+.barre i{display:block;height:100%;width:0;border-radius:5px;transition:width .3s}
+.icone{grid-row:1/5;grid-column:2;width:70px;height:70px}
+.verdict{padding:10px 14px;font-size:14.5px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.verdict strong{font-size:16px}
+.verdict .tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:700;color:#fff;width:fit-content;letter-spacing:.02em}
+
+/* Panneau de droite */
+.side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding:2px;margin:-2px}
+.pan{padding:14px 16px}
+.pan h2{font-size:17px;font-weight:700;margin:0 0 8px}
+.rng{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px}
+.rng .ligne{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rng output{font-variant-numeric:tabular-nums;font-weight:700}
+input[type=range]{width:100%;height:30px;margin:0;cursor:pointer}
+#cA{accent-color:var(--A)}#cB{accent-color:var(--B)}
+.aide{font-size:12.5px;color:var(--mut);margin:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:rgba(16,50,90,.07);margin:6px 0 4px}
+.seg button{border:0;background:none;border-radius:12px;padding:6px 4px;min-height:52px;cursor:pointer;color:var(--ink);font-size:13px;font-weight:600;line-height:1.2}
+.seg button small{display:block;font-weight:500;font-size:11.5px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 3px 10px rgba(30,50,100,.15)}
+.seg button[aria-pressed=true] small{color:inherit}
+.chk{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer;margin-top:6px}
+.chk input{width:18px;height:18px;accent-color:var(--eau);margin:0}
+.legende{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.legende span{display:inline-flex;align-items:center;gap:6px}
+.legende i{display:inline-block;border-radius:50%}
+.graph{padding:10px 14px 8px}
+.graph h2{font-size:14px;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
+.graph h2 span{font-weight:500;color:var(--mut);font-size:12.5px}
+#gr{width:100%;height:110px;display:block}
+
+/* Scénarios */
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;border:1px solid var(--edge);background:rgba(255,255,255,.55);border-radius:14px;padding:5px 4px;min-height:44px;cursor:pointer;font-size:11.5px;font-weight:600;line-height:1.2;color:var(--ink)}
+.chip em{font-style:normal;font-size:19px;flex:none;line-height:1.1}
+.scn small{display:inline-block;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.scn .o{color:#2f6fe0}.scn .d{color:#c43a6c}
+.chip[aria-pressed=true]{background:#fff;border-color:rgba(90,76,240,.55);box-shadow:0 0 0 2px rgba(90,76,240,.35)}
+.scn h3{font-size:16px;margin:10px 0 3px}
+body.mode-scn .graph{display:none}
+.scn p{margin:0 0 6px;font-size:14px}
+.q{font-weight:700;margin-top:8px!important}
+.choix{display:grid;gap:6px}
+.choix button{text-align:left;border:1px solid var(--edge);background:rgba(255,255,255,.7);border-radius:12px;padding:6px 11px;min-height:38px;cursor:pointer;font-size:14px;color:var(--ink)}
+.choix button:hover:not(:disabled){background:#fff;border-color:rgba(90,76,240,.5)}
+.choix button.bon{background:#dff6ea;border-color:#14915a}
+.choix button.mauvais{background:#fde4ea;border-color:#c43a6c}
+.choix button:disabled{cursor:default}
+.retro{margin-top:8px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.75);border:1px solid var(--edge);font-size:14px}
+.retro b.bravo{color:var(--ok)}.retro b.oups{color:#c43a6c}
+
+@media (max-width:980px){
+  .app{height:auto}
+  .main{grid-template-columns:minmax(0,1fr)}
+  .gauche{grid-template-rows:auto auto}
+  .fig{height:62vh}
+  .side{overflow:visible}
+}
+@media (max-width:1180px){.haut{flex-direction:column-reverse;align-items:stretch}.ctrl{align-self:flex-end}}
+@media (max-width:640px){.mesures{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="titre">
+      <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+      <div>
+        <h1>Diffusion et osmose</h1>
+        <p>Qui traverse la membrane : l'eau ou le soluté ?</p>
+      </div>
+    </div>
+    <div class="tabs" role="group" aria-label="Mode">
+      <button type="button" id="tSim" aria-pressed="true">Simulateur</button>
+      <button type="button" id="tScn" aria-pressed="false">Scénarios</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="gauche">
+      <div class="fig" id="fig">
+        <canvas id="cv" aria-label="Deux milieux séparés par une membrane. Les petites billes bleues sont des molécules d'eau, les grosses billes colorées sont des particules de soluté."></canvas>
+        <div class="haut">
+        <div class="mascotte" id="masc">
+          <svg viewBox="0 0 54 64" aria-hidden="true">
+            <defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#2f7ff0"/></linearGradient></defs>
+            <path d="M27 2 C27 2 4 30 4 42 a23 21 0 0 0 46 0 C50 30 27 2 27 2Z" fill="url(#gd)" stroke="#fff" stroke-width="2"/>
+            <ellipse cx="18" cy="26" rx="4" ry="6" fill="#fff" opacity=".55"/>
+            <g id="yeux"><circle cx="19" cy="40" r="3.4" fill="#10233a"/><circle cx="35" cy="40" r="3.4" fill="#10233a"/><circle cx="20" cy="39" r="1.1" fill="#fff"/><circle cx="36" cy="39" r="1.1" fill="#fff"/></g>
+            <path id="yeuxZen" d="M15 40 q4 -4 8 0 M31 40 q4 -4 8 0" stroke="#10233a" stroke-width="2.4" fill="none" stroke-linecap="round" style="display:none"/>
+            <path id="bouche" d="M21 49 q6 6 12 0" stroke="#10233a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <ellipse cx="13" cy="47" rx="3.4" ry="2" fill="#ff8fb0" opacity=".7"/><ellipse cx="41" cy="47" rx="3.4" ry="2" fill="#ff8fb0" opacity=".7"/>
+          </svg>
+          <div class="bulle" id="bulle" role="status" aria-live="polite"></div>
+        </div>
+        <div class="ctrl">
+          <div class="vit" role="group" aria-label="Vitesse">
+            <button type="button" data-v="1" aria-pressed="true">×1</button>
+            <button type="button" data-v="2" aria-pressed="false">×2</button>
+            <button type="button" data-v="4" aria-pressed="false">×4</button>
+          </div>
+          <button type="button" class="pill" id="reset" title="Recommencer">↺ Recommencer</button>
+          <button type="button" class="pill pause" id="play">❚❚ Pause</button>
+        </div>
+        </div>
+      </div>
+
+      <div class="mesures">
+        <div class="milieu glass" id="mA">
+          <h3><span class="lettre" style="background:var(--A)">A</span><span class="nom">Milieu A</span></h3>
+          <div class="c"><span class="cv">0</span> <small>g/L</small></div>
+          <div class="barre"><i style="background:var(--A)"></i></div>
+          <div class="det"></div>
+          <canvas class="icone" width="140" height="140" hidden></canvas>
+        </div>
+        <div class="verdict glass" id="verdict"></div>
+        <div class="milieu glass" id="mB">
+          <h3><span class="lettre" style="background:var(--B)">B</span><span class="nom">Milieu B</span></h3>
+          <div class="c"><span class="cv">0</span> <small>g/L</small></div>
+          <div class="barre"><i style="background:var(--B)"></i></div>
+          <div class="det"></div>
+          <canvas class="icone" width="140" height="140" hidden></canvas>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="pan glass" id="paneSim">
+        <h2>Les deux milieux</h2>
+        <label class="rng"><span class="ligne"><span>Concentration du milieu <span style="color:var(--A)">A</span></span><output id="oA">20 g/L</output></span>
+          <input type="range" id="cA" min="0" max="100" step="5" value="20"></label>
+        <label class="rng"><span class="ligne"><span>Concentration du milieu <span style="color:var(--B)">B</span></span><output id="oB">80 g/L</output></span>
+          <input type="range" id="cB" min="0" max="100" step="5" value="80"></label>
+        <h2 style="margin-top:12px">La membrane laisse passer…</h2>
+        <div class="seg" role="group" aria-label="Perméabilité de la membrane">
+          <button type="button" data-m="eau" aria-pressed="true">l'eau<small>osmose</small></button>
+          <button type="button" data-m="solute" aria-pressed="false">le soluté<small>diffusion</small></button>
+          <button type="button" data-m="deux" aria-pressed="false">les deux<small>osmose + diffusion</small></button>
+        </div>
+        <label class="chk"><input type="checkbox" id="voirEau" checked> Montrer les molécules d'eau</label>
+        <div class="legende">
+          <span><i style="width:8px;height:8px;background:var(--eau)"></i>eau (solvant)</span>
+          <span><i id="legSol" style="width:14px;height:14px;background:var(--sol)"></i><span id="legSolNom">soluté</span></span>
+        </div>
+      </div>
+
+      <div class="pan glass scn" id="paneScn" hidden>
+        <h2>Ça se passe pour vrai !</h2>
+        <div class="chips" id="chips"></div>
+        <div id="scnCorps"></div>
+      </div>
+
+      <div class="glass graph">
+        <h2>Concentrations dans le temps <span>g/L</span></h2>
+        <canvas id="gr"></canvas>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const cv = $("#cv"), ctx = cv.getContext("2d");
+const gr = $("#gr"), gx = gr.getContext("2d");
+
+/* ---------- Modèle ----------
+   Chaque côté commence avec EAU0 molécules d'eau (300 mL).
+   1 particule de soluté = 0,75 g ; 1 molécule d'eau dessinée = 3,75 mL.
+   Concentration (g/L) = soluté × 1,5 / volume (L).                 */
+const EAU0 = 80, ML_PAR_EAU = 300 / EAU0, G_PAR_SOL = 0.75, EAU_MIN = 6;
+const conc = (s, w) => w > 0 ? s * G_PAR_SOL / (w * ML_PAR_EAU / 1000) : 0;
+const nbSol = c => Math.round(c * (EAU0 * ML_PAR_EAU / 1000) / G_PAR_SOL);
+
+let parts = [];            // {x,y,vx,vy,type:'e'|'s',cote:0|1}
+let membrane = "eau";      // 'eau' | 'solute' | 'deux'
+let enPause = false, vitesse = 1, voirEau = true;
+let niv = [0, 0];          // hauteur de liquide affichée (px), lissée
+let affC = [0, 0], affW = [EAU0, EAU0];
+let chocs = [];            // effets « bong » sur la membrane
+let hist = [], tHist = 0, tSim = 0;
+let passe = { eau: [0, 0], sol: [0, 0] };   // passages nets récents
+let scenario = null;
+let solCouleur = "#e8457a", solNom = "soluté";
+let W = 0, H = 0, dpr = 1;
+
+const NOMS0 = ["Milieu A", "Milieu B"];
+let noms = NOMS0.slice();
+
+/* ---------- Scénarios ---------- */
+const SCN = [
+  { id: "tissus", icone: "🫀", type: "d", titre: "Tissus du corps",
+    noms: ["Sang du capillaire", "Cellules du tissu"], sol: "oxygène", couleur: "#d62839",
+    cA: 80, cB: 10, m: "solute", dessin: "cellule",
+    situation: "Le sang qui arrive dans un capillaire est riche en oxygène. Les cellules du tissu (un muscle, par exemple) utilisent sans arrêt leur oxygène.",
+    question: "Dans quel sens l'oxygène va-t-il se déplacer ?",
+    choix: ["Du sang vers les cellules", "Des cellules vers le sang", "Il ne bouge pas : la paroi le bloque"], bon: 0,
+    explication: "L'oxygène est plus concentré dans le sang que dans les cellules. Il <b>diffuse</b> donc du sang vers les cellules, à travers la paroi très mince du capillaire. Le dioxyde de carbone, produit par les cellules, fait le chemin inverse." },
+  { id: "jujube1", icone: "🍬", type: "od", titre: "Jujube dans l'eau distillée",
+    noms: ["Eau distillée", "Jujube"], sol: "sucre", couleur: "#e8457a",
+    cA: 0, cB: 70, m: "deux", dessin: "jujube",
+    situation: "On dépose un jujube dans un verre d'eau distillée (de l'eau pure, sans rien de dissous) pendant une nuit.",
+    question: "Que va-t-il arriver au jujube ?",
+    choix: ["Il va gonfler", "Il va rapetisser", "Il ne changera pas"], bon: 0,
+    explication: "Le jujube est beaucoup plus concentré en sucre que l'eau distillée. L'eau entre dans le jujube par <b>osmose</b> : il gonfle ! En même temps, un peu de sucre sort lentement du jujube par <b>diffusion</b> : l'eau du verre devient légèrement sucrée." },
+  { id: "jujube2", icone: "🍯", type: "od", titre: "Jujube dans l'eau très sucrée",
+    noms: ["Eau très sucrée", "Jujube"], sol: "sucre", couleur: "#e8457a",
+    cA: 100, cB: 70, m: "deux", dessin: "jujube",
+    situation: "Cette fois, on dépose le jujube dans de l'eau très sucrée, encore plus concentrée en sucre que le jujube lui-même.",
+    question: "Que va-t-il arriver au jujube ?",
+    choix: ["Il va gonfler autant que dans l'eau distillée", "Il va rapetisser un peu", "Il va se dissoudre complètement"], bon: 1,
+    explication: "Maintenant, c'est l'eau sucrée qui est la plus concentrée. L'eau sort du jujube par <b>osmose</b> : il rapetisse un peu. Le sucre, lui, entre lentement dans le jujube par <b>diffusion</b>, jusqu'à ce que les concentrations soient égales." },
+  { id: "fraises", icone: "🍓", type: "o", titre: "Fraises saupoudrées de sucre",
+    noms: ["Sirop autour de la fraise", "Cellules de la fraise"], sol: "sucre", couleur: "#e8457a",
+    cA: 100, cB: 30, m: "eau", dessin: "fraise",
+    situation: "On saupoudre du sucre sur des fraises coupées. Le sucre se dissout dans le peu de jus à la surface et forme un sirop très concentré.",
+    question: "Après 30 minutes, il y a du jus au fond du bol. D'où vient-il ?",
+    choix: ["L'eau est sortie des cellules de la fraise", "Le sucre a fondu et s'est changé en jus", "Les fraises ont absorbé le sucre et rejeté de l'air"], bon: 0,
+    explication: "Le sirop autour des fraises est plus concentré que l'intérieur des cellules. L'eau sort donc des cellules par <b>osmose</b> et va diluer le sirop : les fraises « rendent leur jus » et deviennent plus molles." },
+  { id: "branchies", icone: "🐟", type: "d", titre: "Branchies d'un poisson",
+    noms: ["Eau autour des branchies", "Sang du poisson"], sol: "oxygène", couleur: "#d62839",
+    cA: 60, cB: 10, m: "solute", dessin: "poisson",
+    situation: "L'eau d'une rivière contient de l'oxygène dissous. Le sang qui arrive aux branchies du poisson en contient très peu, car son corps l'a utilisé.",
+    question: "Comment le poisson récupère-t-il l'oxygène ?",
+    choix: ["L'oxygène diffuse de l'eau vers le sang", "Le poisson avale l'eau et la garde dans son sang", "L'oxygène diffuse du sang vers l'eau"], bon: 0,
+    explication: "L'oxygène est plus concentré dans l'eau que dans le sang des branchies. Il <b>diffuse</b> donc à travers les fines lamelles des branchies, de l'eau vers le sang. C'est pourquoi un poisson manque d'air dans une eau pauvre en oxygène." },
+  { id: "legumes", icone: "🥕", type: "o", titre: "Laitue ou carotte molle",
+    noms: ["Eau froide", "Cellules de la carotte"], sol: "sels et sucres", couleur: "#f08a24",
+    cA: 0, cB: 40, m: "eau", dessin: "carotte",
+    situation: "Une carotte (ou une feuille de laitue) oubliée dans le frigo est devenue toute molle. On la laisse tremper une heure dans un bol d'eau froide.",
+    question: "Que va-t-il se passer ?",
+    choix: ["L'eau entre dans les cellules : elle redevient croquante", "L'eau sort des cellules : elle ramollit encore plus", "Les sucres de la carotte sortent et rien d'autre ne change"], bon: 0,
+    explication: "L'intérieur des cellules contient des sels et des sucres dissous : il est plus concentré que l'eau du bol. L'eau entre donc dans les cellules par <b>osmose</b>. Les cellules se remplissent et poussent sur leur paroi : la carotte redevient ferme et croquante !" }
+];
+
+/* ---------- Géométrie ---------- */
+function geo() {
+  const x0 = W * 0.045, x1 = W * 0.955, y1 = H * 0.9, y0 = Math.max(H * 0.25, 96);
+  return { x0, x1, y0, y1, mid: (x0 + x1) / 2, ih: y1 - y0, demi: 4 };
+}
+const hauteurPour = w => w / (2 * EAU0) * 0.9 * geo().ih;
+const echelle = () => Math.max(0.65, Math.min(1.25, Math.min(W / 900, H / 520)));
+
+/* ---------- Initialisation ---------- */
+function compte() {
+  const w = [0, 0], s = [0, 0];
+  for (const p of parts) (p.type === "e" ? w : s)[p.cote]++;
+  return { w, s };
+}
+function nouvelle(type, cote) {
+  const g = geo(), r = rayon(type);
+  const xa = cote ? g.mid + g.demi + r : g.x0 + r, xb = cote ? g.x1 - r : g.mid - g.demi - r;
+  const h = hauteurPour(EAU0);
+  const ang = Math.random() * Math.PI * 2, v = vit(type) * (0.7 + Math.random() * 0.6);
+  return { x: xa + Math.random() * (xb - xa), y: g.y1 - r - Math.random() * (h - 2 * r), vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, type, cote };
+}
+const rayon = t => (t === "e" ? 3.3 : 6.5) * echelle();
+const vit = t => (t === "e" ? 0.17 : 0.11) * W;
+
+function reinitialiser() {
+  const cA = +$("#cA").value, cB = +$("#cB").value;
+  parts = [];
+  for (const cote of [0, 1]) {
+    for (let i = 0; i < EAU0; i++) parts.push(nouvelle("e", cote));
+    const n = nbSol(cote ? cB : cA);
+    for (let i = 0; i < n; i++) parts.push(nouvelle("s", cote));
+  }
+  niv = [hauteurPour(EAU0), hauteurPour(EAU0)];
+  affW = [EAU0, EAU0]; affC = [cA, cB];
+  hist = []; tHist = 0; tSim = 0; chocs = [];
+  passe = { eau: [0, 0], sol: [0, 0] };
+  etatParole = ""; dernierBong = -99; equilibreDepuis = null; finAnnoncee = false; eqVerrou = false;
+  parlerDebut();
+  majMesures(true);
+}
+
+/* ---------- Simulation ---------- */
+function probaEau(s, w) {          // plus le milieu est concentré, moins l'eau en sort
+  const f = s / (s + w);
+  return 0.95 * Math.exp(-7 * f);
+}
+function etape(dt) {
+  const g = geo(), { w, s } = compte();
+  const top = [g.y1 - niv[0], g.y1 - niv[1]];
+  const eauPasse = membrane !== "solute", solPasse = membrane !== "eau";
+  const pSol = membrane === "deux" ? 0.07 : 0.55;
+  for (const p of parts) {
+    const r = rayon(p.type), v = vit(p.type);
+    // mouvement brownien : petite rotation aléatoire de la vitesse
+    const a = (Math.random() - 0.5) * 2.2 * dt;
+    const c = Math.cos(a), si = Math.sin(a);
+    let vx = p.vx * c - p.vy * si, vy = p.vx * si + p.vy * c;
+    const sp = Math.hypot(vx, vy) || 1, cible = v * (p.type === "e" ? 1 : 0.9);
+    const k = 1 + (cible / sp - 1) * Math.min(1, dt * 2);
+    p.vx = vx * k; p.vy = vy * k;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    // haut / bas
+    const yh = top[p.cote] + r, yb = g.y1 - r;
+    if (p.y > yb) { p.y = yb; p.vy = -Math.abs(p.vy); }
+    if (p.y < yh) { p.y = Math.min(yb, p.y + Math.max(1, (yh - p.y) * 0.3)); if (p.vy < 0) p.vy = Math.abs(p.vy); }
+    // paroi extérieure
+    if (p.cote === 0 && p.x < g.x0 + r) { p.x = g.x0 + r; p.vx = Math.abs(p.vx); }
+    if (p.cote === 1 && p.x > g.x1 - r) { p.x = g.x1 - r; p.vx = -Math.abs(p.vx); }
+    // membrane
+    const limite = p.cote === 0 ? g.mid - g.demi - r : g.mid + g.demi + r;
+    const versM = p.cote === 0 ? p.x > limite : p.x < limite;
+    if (versM) {
+      const autre = 1 - p.cote;
+      const peut = p.type === "e" ? eauPasse : solPasse;
+      const mouille = p.y > top[autre] + r;            // il faut du liquide de l'autre côté
+      let proba = 0;
+      if (peut && mouille) {
+        if (p.type === "e") proba = w[p.cote] > EAU_MIN ? probaEau(s[p.cote], w[p.cote]) : 0;
+        else proba = pSol;
+      }
+      if (Math.random() < proba) {
+        p.cote = autre;
+        p.x = autre === 1 ? g.mid + g.demi + r + 0.5 : g.mid - g.demi - r - 0.5;
+        if (p.type === "e") { w[1 - autre]--; w[autre]++; passe.eau[autre]++; }
+        else { s[1 - autre]--; s[autre]++; passe.sol[autre]++; }
+      } else {
+        p.x = limite; p.vx = -p.vx;
+        if (p.type === "s" && !peut) { chocs.push({ x: g.mid, y: p.y, t: 0, cote: p.cote }); bong(); }
+      }
+    }
+  }
+  for (const b of chocs) b.t += dt;
+  chocs = chocs.filter(b => b.t < 0.45).slice(-30);
+  // niveaux de liquide lissés
+  for (const c of [0, 1]) niv[c] += (hauteurPour(w[c]) - niv[c]) * Math.min(1, dt * 1.6);
+  // mesures lissées
+  for (const c of [0, 1]) {
+    affW[c] += (w[c] - affW[c]) * Math.min(1, dt * 1.2);
+    affC[c] += (conc(s[c], affW[c]) - affC[c]) * Math.min(1, dt * (eqVerrou ? 0.3 : 0.9));
+  }
+  // décroissance des compteurs de passages (pour la flèche)
+  for (const k of ["eau", "sol"]) for (const c of [0, 1]) passe[k][c] *= Math.exp(-dt / 4);
+  tSim += dt; tHist += dt;
+  if (tHist >= 0.25) { tHist = 0; hist.push([affC[0], affC[1]]); if (hist.length > 300) hist.shift(); }
+}
+
+/* ---------- Dessin ---------- */
+const POLICE = getComputedStyle(document.body).fontFamily;
+function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function mel(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+
+function dessiner() {
+  const g = geo(), sc = echelle();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  // ombre du bécher
+  ctx.save(); ctx.shadowColor = "rgba(30,60,120,.18)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+  rrect(g.x0 - 8, g.y0 - 10, g.x1 - g.x0 + 16, g.ih + 18, [6, 6, 26, 26]); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fill(); ctx.restore();
+  // liquide de chaque côté
+  for (const c of [0, 1]) {
+    const xa = c ? g.mid + g.demi : g.x0, xb = c ? g.x1 : g.mid - g.demi, top = g.y1 - niv[c];
+    const k = Math.min(1, affC[c] / 100);
+    const grad = ctx.createLinearGradient(0, top, 0, g.y1);
+    grad.addColorStop(0, `rgba(150,205,255,.42)`); grad.addColorStop(1, `rgba(90,165,245,.5)`);
+    ctx.save();
+    rrect(g.x0, g.y0, g.x1 - g.x0, g.ih, [0, 0, 20, 20]); ctx.clip();
+    ctx.fillStyle = grad; ctx.fillRect(xa, top, xb - xa, g.y1 - top);
+    ctx.fillStyle = mel(solCouleur, 0.05 + 0.4 * k); ctx.fillRect(xa, top, xb - xa, g.y1 - top);
+    // surface
+    ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.fillRect(xa, top - 1, xb - xa, 3);
+    // repère de niveau de départ
+    const h0 = g.y1 - hauteurPour(EAU0);
+    ctx.setLineDash([6, 6]); ctx.strokeStyle = "rgba(30,60,110,.28)"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(xa + 6, h0); ctx.lineTo(xb - 6, h0); ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+  }
+  // graduations sur les côtés
+  ctx.fillStyle = "rgba(30,60,110,.45)"; ctx.font = `500 ${11 * sc}px ${POLICE}`; ctx.textBaseline = "middle";
+  for (let i = 1; i <= 4; i++) {
+    const y = g.y1 - hauteurPour(EAU0 * 0.5 * i);
+    ctx.fillRect(g.x0, y, 10, 1.5); ctx.fillRect(g.x1 - 10, y, 10, 1.5);
+  }
+  // particules
+  for (const p of parts) {
+    if (p.type === "e") {
+      if (!voirEau) continue;
+      ctx.fillStyle = "rgba(47,140,255,.85)";
+      ctx.beginPath(); ctx.arc(p.x, p.y, rayon("e"), 0, 7); ctx.fill();
+    }
+  }
+  for (const p of parts) {
+    if (p.type !== "s") continue;
+    const r = rayon("s");
+    const gg = ctx.createRadialGradient(p.x - r * .35, p.y - r * .35, r * .1, p.x, p.y, r);
+    gg.addColorStop(0, "#fff"); gg.addColorStop(.35, solCouleur); gg.addColorStop(1, mel(solCouleur, .95));
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1; ctx.stroke();
+  }
+  // membrane
+  const pores = membrane === "eau" ? 3 : membrane === "solute" ? 11 : 9;
+  const pas = 18 * sc;
+  ctx.fillStyle = "#6b4fd8";
+  for (let y = g.y0; y < g.y1; y += pas) {
+    rrect(g.mid - g.demi, y + pores / 2, g.demi * 2, Math.max(2, pas - pores), 3); ctx.fill();
+  }
+  ctx.fillStyle = "rgba(107,79,216,.13)"; ctx.fillRect(g.mid - g.demi - 3, g.y0, g.demi * 2 + 6, g.ih);
+  // chocs « bong »
+  for (const b of chocs) {
+    const k = b.t / 0.45, rr = (8 + 16 * k) * sc;
+    ctx.strokeStyle = `rgba(214,40,90,${0.8 * (1 - k)})`; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(b.x, b.y, rr, b.cote ? -1.2 : Math.PI - 1.2 + 0, b.cote ? 1.2 : Math.PI + 1.2); ctx.stroke();
+  }
+  // contour du bécher
+  ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(g.x0, g.y0 - 10); ctx.lineTo(g.x0, g.y1 - 20); ctx.quadraticCurveTo(g.x0, g.y1, g.x0 + 20, g.y1);
+  ctx.lineTo(g.x1 - 20, g.y1); ctx.quadraticCurveTo(g.x1, g.y1, g.x1, g.y1 - 20); ctx.lineTo(g.x1, g.y0 - 10); ctx.stroke();
+  ctx.strokeStyle = "rgba(60,90,140,.35)"; ctx.lineWidth = 1.2; ctx.stroke();
+  // étiquettes de membrane et des milieux
+  ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+  ctx.font = `600 ${12.5 * sc}px ${POLICE}`; ctx.fillStyle = "#6b4fd8";
+  ctx.fillText("membrane", g.mid, g.y0 - 14);
+  for (const c of [0, 1]) {
+    const cx = c ? (g.mid + g.x1) / 2 : (g.x0 + g.mid) / 2;
+    const txt = (c ? "B · " : "A · ") + noms[c];
+    ctx.font = `700 ${14 * sc}px ${POLICE}`;
+    const tw = ctx.measureText(txt).width + 22, th = 26 * sc, y = g.y1 - 12 * sc - th;
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.12)"; ctx.shadowBlur = 8;
+    rrect(cx - tw / 2, y, tw, th, th / 2); ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.fill(); ctx.restore();
+    ctx.fillStyle = c ? "#b3570c" : "#3f3fc8"; ctx.textBaseline = "middle";
+    ctx.fillText(txt, cx, y + th / 2 + 1);
+  }
+  fleches(g, sc);
+}
+
+function fleche(x, y, dir, coul, txt, sc) {
+  const L = 58 * sc, e = 13 * sc;
+  ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
+  ctx.shadowColor = "rgba(0,0,0,.2)"; ctx.shadowBlur = 10;
+  ctx.fillStyle = coul;
+  ctx.beginPath();
+  ctx.moveTo(-L / 2, -e / 2); ctx.lineTo(L / 2 - e, -e / 2); ctx.lineTo(L / 2 - e, -e * 1.25);
+  ctx.lineTo(L / 2 + 4, 0); ctx.lineTo(L / 2 - e, e * 1.25); ctx.lineTo(L / 2 - e, e / 2); ctx.lineTo(-L / 2, e / 2); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.save(); ctx.font = `700 ${12.5 * sc}px ${POLICE}`; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+  ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.strokeText(txt, x, y - e * 1.4);
+  ctx.fillStyle = coul; ctx.fillText(txt, x, y - e * 1.4); ctx.restore();
+}
+function fleches(g, sc) {
+  const d = affC[1] - affC[0];
+  if (Math.abs(d) < (eqVerrou ? 1e9 : 4)) return;
+  const yBas = g.y1 - Math.min(niv[0], niv[1]);
+  const milieuY = Math.min(g.y1 - 60 * sc, (yBas + g.y1) / 2 + 10 * sc);
+  const yEau = membrane === "deux" ? milieuY - 26 * sc : milieuY, ySol = milieuY + 26 * sc;
+  const t = (performance.now() / 600) % 1, osc = Math.sin(t * Math.PI * 2) * 4 * sc;
+  if (membrane !== "solute" && Math.min(affW[0], affW[1]) > EAU_MIN + 1) {
+    const dir = d > 0 ? 1 : -1;     // l'eau va vers le plus concentré
+    fleche(g.mid + dir * osc, yEau, dir, "#1f6fe0", "eau", sc);
+  }
+  if (membrane !== "eau") {
+    const dir = d > 0 ? -1 : 1;     // le soluté va vers le moins concentré
+    fleche(g.mid + dir * osc, membrane === "deux" ? ySol : yEau, dir, solCouleur, solNom, sc);
+  }
+}
+
+/* ---------- Graphique ---------- */
+function dessinerGraphe() {
+  const w = gr.clientWidth, h = gr.clientHeight;
+  gx.setTransform(dpr, 0, 0, dpr, 0, 0); gx.clearRect(0, 0, w, h);
+  const pg = 26, pd = 6, ph = 6, pb = 16;
+  gx.font = `500 10.5px ${POLICE}`; gx.fillStyle = "#6a7a8f"; gx.textAlign = "right"; gx.textBaseline = "middle";
+  for (const v of [0, 50, 100]) {
+    const y = ph + (h - ph - pb) * (1 - v / 100);
+    gx.fillText(v, pg - 5, y);
+    gx.strokeStyle = "rgba(16,50,90,.1)"; gx.lineWidth = 1; gx.beginPath(); gx.moveTo(pg, y); gx.lineTo(w - pd, y); gx.stroke();
+  }
+  gx.textAlign = "center"; gx.textBaseline = "alphabetic"; gx.fillText("temps →", (w + pg) / 2, h - 3);
+  const N = 300;
+  for (const [i, coul] of [[0, "#5a5cf0"], [1, "#e2791d"]]) {
+    gx.strokeStyle = coul; gx.lineWidth = 2.4; gx.lineJoin = "round"; gx.beginPath();
+    hist.forEach((pt, j) => {
+      const x = pg + (w - pg - pd) * j / (N - 1), y = ph + (h - ph - pb) * (1 - Math.min(110, pt[i]) / 100);
+      j ? gx.lineTo(x, y) : gx.moveTo(x, y);
+    });
+    gx.stroke();
+    if (hist.length) {
+      const j = hist.length - 1, pt = hist[j];
+      const x = pg + (w - pg - pd) * j / (N - 1), y = ph + (h - ph - pb) * (1 - Math.min(110, pt[i]) / 100);
+      gx.fillStyle = coul; gx.beginPath(); gx.arc(x, y, 3.5, 0, 7); gx.fill();
+      gx.font = "700 11px " + POLICE; gx.textAlign = "left"; const autre = pt[1 - i], dessus = pt[i] >= autre; gx.fillText(i ? "B" : "A", Math.min(x + 6, w - 10), y + (dessus ? -6 : 12));
+    }
+  }
+}
+
+/* ---------- Mesures et verdict ---------- */
+let dernierVerdict = "";
+function majMesures() {
+  const { w, s } = compte();
+  for (const c of [0, 1]) {
+    const el = c ? $("#mB") : $("#mA");
+    el.querySelector(".nom").textContent = noms[c];
+    el.querySelector(".cv").textContent = Math.round(affC[c]);
+    el.querySelector(".barre i").style.width = Math.min(100, affC[c]) + "%";
+    el.querySelector(".det").textContent = `Volume ${Math.round(affW[c] * ML_PAR_EAU)} mL · ${s[c]} particule${s[c] > 1 ? "s" : ""} de ${solNom}`;
+  }
+  const d = affC[1] - affC[0], ad = Math.abs(d);
+  const plus = d > 0 ? "B" : "A", moins = d > 0 ? "A" : "B";
+  let html;
+  if (s[0] + s[1] === 0) html = `<span class="tag" style="background:#6a7a8f">AUCUN SOLUTÉ</span><strong>De l'eau pure des deux côtés.</strong>Ajoute du soluté avec les curseurs.`;
+  else if (ad < (eqVerrou ? 1e9 : 4)) html = `<span class="tag" style="background:var(--ok)">ÉQUILIBRE</span><strong>Même concentration des deux côtés.</strong>Les particules traversent encore, autant dans un sens que dans l'autre. Les nombres varient un peu : c'est le hasard des collisions.`;
+  else if (membrane === "eau") html = `<span class="tag" style="background:#1f6fe0">OSMOSE</span><strong>L'eau passe de ${moins} vers ${plus}.</strong>L'eau va vers le milieu le plus concentré en soluté. Le soluté, lui, est bloqué.`;
+  else if (membrane === "solute") html = `<span class="tag" style="background:#c43a6c">DIFFUSION</span><strong>Le ${solNom} passe de ${plus} vers ${moins}.</strong>Le soluté va du milieu le plus concentré vers le moins concentré.`;
+  else html = `<span class="tag" style="background:#6b4fd8">OSMOSE + DIFFUSION</span><strong>L'eau va vers ${plus}, le ${solNom} vers ${moins}.</strong>L'eau traverse vite, le soluté plus lentement.`;
+  if (html !== dernierVerdict) { $("#verdict").innerHTML = html; dernierVerdict = html; }
+}
+
+/* ---------- Mascotte ---------- */
+let eqVerrou = false, etatParole = "", dernierBong = -99, equilibreDepuis = null, finAnnoncee = false, minuterieBulle;
+function humeur(h) {
+  const m = $("#masc"); m.classList.remove("surpris", "zen"); if (h !== "joie") m.classList.add(h);
+  $("#yeux").style.display = h === "zen" ? "none" : ""; $("#yeuxZen").style.display = h === "zen" ? "" : "none";
+  $("#bouche").setAttribute("d", h === "surpris" ? "M24 50 a3 4 0 1 0 6 0 a3 4 0 1 0 -6 0" : h === "zen" ? "M22 49 q5 3 10 0" : "M21 49 q6 6 12 0");
+}
+function parler(txt, h = "joie") {
+  const b = $("#bulle");
+  b.classList.add("cache"); clearTimeout(minuterieBulle);
+  minuterieBulle = setTimeout(() => { b.innerHTML = txt; b.classList.remove("cache"); }, 180);
+  humeur(h);
+}
+function parlerDebut() {
+  const cA = +$("#cA").value, cB = +$("#cB").value;
+  const plus = cB > cA ? "B" : "A", moins = cB > cA ? "A" : "B";
+  if (cA === 0 && cB === 0) return parler("De l'eau pure des deux côtés… Pas de soluté, pas d'aventure ! Monte un curseur.", "zen");
+  if (cA === cB) return parler("Même concentration des deux côtés. Il ne se passera pas grand-chose… Change un curseur pour voir !", "zen");
+  if (membrane === "eau") return parler(`Il y a plus de ${solNom} dissous en <b>${plus}</b>. Nous, les molécules d'eau, on file vers <b>${plus}</b> pour le diluer !`);
+  if (membrane === "solute") return parler(`Le ${solNom} est entassé en <b>${plus}</b>. Il va se répandre vers <b>${moins}</b>, là où il y a plus de place !`);
+  parler(`Tout le monde peut passer ! L'eau file vite vers <b>${plus}</b>, le ${solNom} se déplace lentement vers <b>${moins}</b>.`);
+}
+const BONGS = ["<b>Bong !</b> Le {s} est trop gros pour passer la membrane.", "Oups ! La membrane bloque le {s}. Seule l'eau passe.", "<b>Toc toc !</b> Désolé {s}, ce passage est réservé à l'eau."];
+const BONGS_EAU = ["<b>Bong !</b> Ici, c'est le soluté qui passe… pas l'eau !"];
+function bong() {
+  if (tSim - dernierBong < 9 || tSim < 1.5 || equilibreDepuis !== null) return;
+  dernierBong = tSim;
+  const t = BONGS[Math.floor(Math.random() * BONGS.length)].replaceAll("{s}", solNom);
+  parler(t, "surpris");
+  setTimeout(() => { if (!finAnnoncee && equilibreDepuis === null) humeur("joie"); }, 1600);
+}
+function surveiller() {
+  const { w, s } = compte();
+  const d = Math.abs(affC[1] - affC[0]);
+  if (s[0] + s[1] > 0 && d < 4 && tSim > 2) {
+    if (equilibreDepuis === null) equilibreDepuis = tSim;
+    if (!finAnnoncee && tSim - equilibreDepuis > 1.2) {
+      finAnnoncee = true; eqVerrou = true;
+      const vol = Math.abs(affW[0] - affW[1]) > 8;
+      parler("<b>Équilibre !</b> Même concentration des deux côtés." + (vol ? " Regarde : les volumes ne sont plus pareils !" : "") + " On bouge encore, mais autant dans un sens que dans l'autre.", "zen");
+      if (scenario) montrerExplication();
+    }
+  } else if (d > 8 && !eqVerrou) equilibreDepuis = null;
+  // un côté a presque perdu toute son eau
+  if (!finAnnoncee && membrane === "eau" && Math.min(w[0], w[1]) <= EAU_MIN + 1 && tSim > 3) {
+    finAnnoncee = true;
+    const vide = w[0] < w[1] ? "A" : "B";
+    parler(`Il ne reste presque plus d'eau en <b>${vide}</b> ! Comme il n'y a pas de soluté en ${vide}, l'eau ne peut jamais l'égaler.`, "surpris");
+    if (scenario) montrerExplication();
+  }
+  if (scenario && !explicationMontree && tSim > 14) montrerExplication();
+}
+
+/* ---------- Icônes des scénarios ---------- */
+function dessinerIcone() {
+  const can = $("#mB .icone");
+  if (!scenario) return;
+  const c = can.getContext("2d"), S = can.width;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, S, S); c.save(); c.translate(S / 2, S / 2);
+  const ratio = affW[1] / EAU0;                 // volume de B par rapport au départ
+  const k = Math.min(1, affC[1] / 100);
+  switch (scenario.dessin) {
+    case "jujube": {
+      const f = 0.55 + 0.45 * Math.sqrt(ratio) * 0.75;
+      c.scale(f, f);
+      c.fillStyle = "rgba(240,60,110,.78)"; c.strokeStyle = "rgba(160,20,60,.6)"; c.lineWidth = 3;
+      const cercle = (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); };
+      cercle(-24, -36, 12); cercle(24, -36, 12); cercle(0, -18, 24); cercle(0, 22, 32);
+      cercle(-30, 6, 10); cercle(30, 6, 10); cercle(-20, 50, 11); cercle(20, 50, 11);
+      c.fillStyle = "rgba(255,255,255,.6)"; c.beginPath(); c.ellipse(-10, 8, 6, 12, -.4, 0, 7); c.fill();
+      c.fillStyle = "#5a1028"; c.beginPath(); c.arc(-8, -22, 3, 0, 7); c.arc(8, -22, 3, 0, 7); c.fill();
+      break;
+    }
+    case "carotte": {
+      const fermete = Math.max(0, Math.min(1, (ratio - 1) / 0.55));
+      const pli = (1 - fermete) * 0.9;
+      c.translate(0, 56);
+      c.lineCap = "round";
+      // carotte : segments qui plient
+      let x = 0, y = 0, ang = -Math.PI / 2;
+      const pts = [];
+      for (let i = 0; i <= 10; i++) { pts.push([x, y]); ang += pli * 0.16; x += Math.cos(ang) * 10; y += Math.sin(ang) * 10; }
+      for (let i = 0; i < pts.length - 1; i++) {
+        c.strokeStyle = "#f08a24"; c.lineWidth = 22 - i * 1.8;
+        c.beginPath(); c.moveTo(...pts[i]); c.lineTo(...pts[i + 1]); c.stroke();
+      }
+      c.strokeStyle = "#3a9d3a"; c.lineWidth = 5;
+      for (const a of [-.5, 0, .5]) { c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(a) * 16, 18 + Math.cos(a) * 4); c.stroke(); }
+      c.fillStyle = "#3f2a12"; c.font = "700 15px " + POLICE; c.textAlign = "center";
+      c.fillText(fermete > .7 ? "croquante !" : fermete > .3 ? "ça revient…" : "molle", 0, -110);
+      break;
+    }
+    case "fraise": {
+      const f = 0.62 + 0.38 * Math.min(1, ratio);
+      // flaque de jus
+      c.fillStyle = `rgba(220,30,60,${0.15 + 0.55 * Math.max(0, 1 - ratio)})`;
+      c.beginPath(); c.ellipse(0, 52, 30 + 30 * Math.max(0, 1 - ratio), 8, 0, 0, 7); c.fill();
+      c.save(); c.translate(0, -4); c.scale(f, f);
+      c.fillStyle = "#e5283f"; c.beginPath(); c.moveTo(0, 50); c.bezierCurveTo(-55, 10, -42, -38, 0, -32); c.bezierCurveTo(42, -38, 55, 10, 0, 50); c.fill();
+      c.fillStyle = "#ffe066";
+      for (const [px, py] of [[-18, -14], [0, -18], [18, -14], [-10, 4], [10, 4], [0, 22], [-24, 2], [24, 2]]) { c.beginPath(); c.ellipse(px, py, 2, 3.4, 0, 0, 7); c.fill(); }
+      c.fillStyle = "#3a9d3a"; c.beginPath(); c.moveTo(0, -30);
+      for (let i = 0; i < 5; i++) { const a = Math.PI + i * Math.PI / 4; c.lineTo(Math.cos(a) * 26, -34 + Math.sin(a) * 12); c.lineTo(Math.cos(a + .4) * 8, -30); }
+      c.fill(); c.restore();
+      break;
+    }
+    case "cellule": case "poisson": {
+      if (scenario.dessin === "poisson") {
+        c.fillStyle = "#4a9bd6"; c.beginPath(); c.ellipse(-4, 0, 44, 26, 0, 0, 7); c.fill();
+        c.beginPath(); c.moveTo(36, 0); c.lineTo(62, -22); c.lineTo(62, 22); c.closePath(); c.fill();
+        c.fillStyle = "#fff"; c.beginPath(); c.arc(-28, -6, 6, 0, 7); c.fill(); c.fillStyle = "#10233a"; c.beginPath(); c.arc(-27, -6, 3, 0, 7); c.fill();
+        c.strokeStyle = `rgb(${200},${40 + 120 * (1 - k * 1.6)},${60})`; c.lineWidth = 4;
+        for (const dx of [-12, -6, 0]) { c.beginPath(); c.arc(dx - 4, 2, 16, -1, 1); c.stroke(); }
+      } else {
+        c.fillStyle = "rgba(255,190,190,.6)"; c.strokeStyle = "#c23a4a"; c.lineWidth = 3;
+        c.beginPath(); c.ellipse(0, 0, 54, 44, 0, 0, 7); c.fill(); c.stroke();
+        c.fillStyle = "rgba(150,60,110,.75)"; c.beginPath(); c.arc(-8, -4, 14, 0, 7); c.fill();
+      }
+      // petites bulles d'oxygène selon la concentration
+      const n = Math.round(k * 22);
+      c.fillStyle = "#d62839";
+      for (let i = 0; i < n; i++) { const a = i * 2.39996, r = 10 + (i * 37 % 34); c.beginPath(); c.arc(Math.cos(a) * r * 1.1, Math.sin(a) * r * .75, 3.6, 0, 7); c.fill(); }
+      break;
+    }
+  }
+  c.restore();
+}
+
+/* ---------- Boucle ---------- */
+let tPrec = performance.now(), tMesure = 0;
+function boucle(t) {
+  let dt = Math.min(0.05, (t - tPrec) / 1000); tPrec = t;
+  if (!enPause) {
+    const n = vitesse;
+    for (let i = 0; i < n; i++) etape(dt);
+    tMesure += dt;
+    if (tMesure > 0.12) { tMesure = 0; majMesures(); surveiller(); }
+  }
+  dessiner(); dessinerGraphe(); dessinerIcone();
+  requestAnimationFrame(boucle);
+}
+
+/* ---------- Redimensionnement ---------- */
+function redim() {
+  const r = cv.getBoundingClientRect();
+  const nw = Math.max(200, r.width), nh = Math.max(200, r.height);
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (W && H) {
+    const ancien = { W, H }; const ga = geo();
+    W = nw; H = nh; const gn = geo();
+    for (const p of parts) {
+      // on garde la position relative dans le bécher
+      const fx = (p.x - ga.x0) / (ga.x1 - ga.x0), fy = (ga.y1 - p.y) / ga.ih;
+      p.x = gn.x0 + fx * (gn.x1 - gn.x0); p.y = gn.y1 - fy * gn.ih;
+      const k = W / ancien.W; p.vx *= k; p.vy *= k;
+    }
+    niv = niv.map(h => h / ga.ih * gn.ih);
+  } else { W = nw; H = nh; }
+  cv.width = W * dpr; cv.height = H * dpr;
+  const gw = gr.clientWidth, gh = gr.clientHeight;
+  gr.width = gw * dpr; gr.height = gh * dpr;
+}
+new ResizeObserver(redim).observe($("#fig"));
+new ResizeObserver(redim).observe(gr);
+
+/* ---------- Contrôles ---------- */
+function majPause() {
+  const b = $("#play");
+  b.innerHTML = enPause ? "▶ Lecture" : "❚❚ Pause";
+  b.classList.toggle("joue", enPause);
+}
+$("#play").onclick = () => { enPause = !enPause; majPause(); };
+$("#reset").onclick = () => { reinitialiser(); if (scenario) preparerScenario(scenario); };
+document.querySelectorAll(".vit button").forEach(b => b.onclick = () => {
+  vitesse = +b.dataset.v;
+  document.querySelectorAll(".vit button").forEach(x => x.setAttribute("aria-pressed", x === b));
+});
+function majSorties() { $("#oA").textContent = $("#cA").value + " g/L"; $("#oB").textContent = $("#cB").value + " g/L"; }
+function quitterScenario() {
+  if (!scenario) return;
+  scenario = null; noms = NOMS0.slice(); solNom = "soluté"; solCouleur = "#e8457a"; appliquerLegende();
+  document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", "false"));
+  $("#scnCorps").innerHTML = ""; document.querySelectorAll(".icone").forEach(x => x.hidden = true);
+}
+for (const id of ["#cA", "#cB"]) {
+  $(id).addEventListener("input", () => { quitterScenario(); majSorties(); reinitialiser(); });
+}
+function choisirMembrane(m, sansReset) {
+  membrane = m;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.m === m));
+  if (!sansReset) { equilibreDepuis = null; finAnnoncee = false; eqVerrou = false; parlerDebut(); majMesures(); }
+}
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { quitterScenario(); choisirMembrane(b.dataset.m); });
+$("#voirEau").onchange = e => { voirEau = e.target.checked; };
+function appliquerLegende() {
+  $("#legSol").style.background = solCouleur; $("#legSolNom").textContent = solNom;
+}
+
+/* ---------- Onglets ---------- */
+function onglet(scn) {
+  $("#tSim").setAttribute("aria-pressed", !scn); $("#tScn").setAttribute("aria-pressed", scn);
+  $("#paneSim").hidden = scn; $("#paneScn").hidden = !scn; document.body.classList.toggle("mode-scn", scn);
+  if (scn && !scenario) preparerScenario(SCN[0]);
+}
+$("#tSim").onclick = () => onglet(false);
+$("#tScn").onclick = () => onglet(true);
+
+/* ---------- Scénarios : prédiction puis observation ---------- */
+let explicationMontree = false, reponseDonnee = false;
+const chips = $("#chips");
+for (const s of SCN) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.dataset.id = s.id; b.setAttribute("aria-pressed", "false");
+  s.genre = s.type === "o" ? `<small class="o">Osmose</small>` : s.type === "d" ? `<small class="d">Diffusion</small>` : `<small class="o">Osmose <span class="d">+ diffusion</span></small>`;
+  b.innerHTML = `<em aria-hidden="true">${s.icone}</em><span>${s.titre}</span>`; b.title = s.titre;
+  b.onclick = () => preparerScenario(s);
+  chips.append(b);
+}
+function preparerScenario(s) {
+  scenario = s; explicationMontree = false; reponseDonnee = false;
+  document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.id === s.id));
+  noms = s.noms.slice(); solNom = s.sol; solCouleur = s.couleur; appliquerLegende();
+  $("#cA").value = s.cA; $("#cB").value = s.cB; majSorties();
+  choisirMembrane(s.m, true);
+  reinitialiser();
+  enPause = true; majPause();
+  parler("Avant de lancer l'animation, <b>fais ta prédiction</b> à droite !", "joie");
+  const iconeB = $("#mB .icone"); iconeB.hidden = false; $("#mA .icone").hidden = true;
+  $("#scnCorps").innerHTML = `
+    <h3>${s.icone} ${s.titre}</h3><div style="margin-bottom:4px">${s.genre}</div>
+    <p class="situation">${s.situation}</p>
+    <p class="q">${s.question}</p>
+    <div class="choix">${s.choix.map((c, i) => `<button type="button" data-i="${i}">${c}</button>`).join("")}</div>
+    <div class="retro" id="retro" hidden></div>`;
+  document.querySelectorAll(".choix button").forEach(b => b.onclick = () => repondre(+b.dataset.i));
+}
+function repondre(i) {
+  if (reponseDonnee) return;
+  reponseDonnee = true;
+  const s = scenario, bon = i === s.bon;
+  document.querySelectorAll(".choix button").forEach(b => {
+    const j = +b.dataset.i; b.disabled = true;
+    if (j === s.bon) b.classList.add("bon"); else if (j === i) b.classList.add("mauvais"); else b.hidden = true;
+  });
+  const r = $("#retro"); r.hidden = false;
+  r.innerHTML = bon ? `<b class="bravo">Bonne prédiction !</b> Regarde l'animation pour le vérifier…` : `<b class="oups">Pas tout à fait…</b> Observe bien l'animation pour comprendre pourquoi.`;
+  parler(bon ? "<b>Bien vu !</b> On lance l'expérience… regarde bien la membrane !" : "Hmm, pas sûr… On lance l'expérience et on regarde ensemble !", bon ? "joie" : "surpris");
+  enPause = false; majPause();
+  tSim = 0; dernierBong = tSim;
+}
+function montrerExplication() {
+  if (explicationMontree || !reponseDonnee) return;
+  explicationMontree = true;
+  const r = $("#retro"); if (!r) return;
+  r.innerHTML += `<p style="margin:8px 0 0">${scenario.explication}</p>`;
+  const sit = document.querySelector(".situation"); if (sit) sit.hidden = true;
+  r.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+/* ---------- Départ ---------- */
+redim(); majSorties(); appliquerLegende(); reinitialiser(); majPause();
+requestAnimationFrame(boucle);
+})();
+</script>
+
+<!-- Bouton de retour au sélectionneur d'animations (index.html) -->
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; align-items: center; gap: 6px;
+    margin: 0 0 12px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 45%); background: rgb(255 255 255 / 22%);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 12%), inset 0 1px 0 rgb(255 255 255 / 50%);
+    color: inherit; text-decoration: none; opacity: .95;
+    font: 600 13px/1.2 var(--sf);
+    letter-spacing: 0; text-transform: none; white-space: nowrap;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { background: rgb(255 255 255 / 34%); opacity: 1; }
+  .retour-selecteur:focus-visible { outline: 3px solid #ffcf33; outline-offset: 2px; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<script>
+  // Si on arrive du sélectionneur, revenir en arrière garde le niveau choisi (ex. index.html#2e).
+  document.querySelector(".retour-selecteur").addEventListener("click", function (e) {
+    try {
+      var r = document.referrer ? new URL(document.referrer) : null;
+      if (r && r.origin === location.origin && /(\/|index\.html)$/.test(r.pathname) && history.length > 1) {
+        e.preventDefault(); history.back();
+      }
+    } catch (err) {}
+  });
+</script>
+</body>
+</html>
