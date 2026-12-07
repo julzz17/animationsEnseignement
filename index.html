@@ -1,1 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>Animations pédagogiques</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17233b;
+      --muted: #5b6780;
+      --surface: #ffffff;
+      --line: #e4eaf3;
+      --accent: #315ee8;
+      --accent-dark: #2348bd;
+    }
 
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: clamp(24px, 6vw, 72px) 20px;
+      background: radial-gradient(ellipse at 12% 0%, #e6edff 0, transparent 38%), #f4f7fb;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    main { width: min(100%, 900px); margin: 0 auto; }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      letter-spacing: -.055em;
+      line-height: 1.05;
+    }
+
+    .intro {
+      max-width: 600px;
+      margin: 18px 0 34px;
+      color: var(--muted);
+      font-size: 1.08rem;
+      line-height: 1.65;
+    }
+
+    .pages {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+      gap: 16px;
+    }
+
+    .page-link {
+      display: flex;
+      min-height: 150px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      color: inherit;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgb(25 45 85 / 5%);
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .page-link:hover {
+      transform: translateY(-3px);
+      border-color: #b7c8ff;
+      box-shadow: 0 14px 30px rgb(25 45 85 / 10%);
+    }
+
+    .page-link:focus-visible {
+      outline: 3px solid #93aaff;
+      outline-offset: 4px;
+    }
+
+    .icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 12px;
+      background: #edf1ff;
+      color: var(--accent);
+      font-size: 1.25rem;
+    }
+
+    .card-bottom { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+    .card-title { margin: 20px 0 0; font-size: 1.12rem; font-weight: 700; }
+    .arrow { color: var(--accent); font-size: 1.3rem; transition: transform 160ms ease; }
+    .page-link:hover .arrow { transform: translateX(4px); }
+
+    footer { margin-top: 30px; color: var(--muted); font-size: .9rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Ressources d’apprentissage</p>
+    <h1>Animations pédagogiques</h1>
+    <p class="intro">Choisissez une animation pour explorer les phénomènes scientifiques de façon visuelle et interactive.</p>
+
+    <nav class="pages" aria-label="Animations disponibles">
+      <a class="page-link" href="Circulations%20sanguines.html">
+        <span class="icon" aria-hidden="true">♡</span>
+        <span class="card-bottom"><span class="card-title">Circulations sanguines</span><span class="arrow" aria-hidden="true">→</span></span>
+      </a>
+      <a class="page-link" href="Masses%20d%27air%20en%20mouvement.html">
+        <span class="icon" aria-hidden="true">〰</span>
+        <span class="card-bottom"><span class="card-title">Masses d’air en mouvement</span><span class="arrow" aria-hidden="true">→</span></span>
+      </a>
+      <a class="page-link" href="Respiration%20et%20particules.html">
+        <span class="icon" aria-hidden="true">✳</span>
+        <span class="card-bottom"><span class="card-title">Respiration et particules</span><span class="arrow" aria-hidden="true">→</span></span>
+      </a>
+    </nav>
+
+    <footer>Trois animations à découvrir</footer>
+  </main>
+</body>
+</html>
