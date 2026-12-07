@@ -4,135 +4,151 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulateur d'homéostasie</title>
-<meta name="claude:search" content="Simulateur interactif d'homéostasie pour le secondaire. L'élève modifie l'activité physique, la température extérieure, l'apport en eau, un repas salé, un vomissement, une diarrhée, une hémorragie ou une hyperventilation, et observe des jauges qui se remplissent ou se vident pendant que le corps rétablit l'équilibre. Interface neumorphique grise avec silhouette du corps, hormones (ADH, aldostérone) et boucle de rétroaction.">
+<meta name="claude:search" content="Simulateur interactif d'homéostasie pour le secondaire. L'élève modifie l'activité physique, la température extérieure, l'apport en eau, un repas salé, un vomissement, une diarrhée, une hémorragie ou une hyperventilation, puis aide le personnage qui dit ce qu'il ressent (soif, froid, essoufflement). Des jauges se remplissent ou se vident pendant que le corps rétablit l'équilibre. Interface en verre translucide (Liquid Glass) sur un seul écran, avec silhouette, hormones ADH et aldostérone et boucle de rétroaction.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calme, clair, pour une classe de secondaire; on parle comme les diapos du cours.
-   IDEA: un tableau de bord de laboratoire « soft UI » où le corps est un instrument à jauges.
-   PICTURE: une silhouette dont les organes s'allument quand ils agissent, entourée de jauges-tubes.
-   COLOUR and TYPE: gris neumorphique, violet des centres nerveux, couleurs des diapos pour la boucle; Figtree.
-   LAYOUT: scénarios | corps | milieu intérieur, puis réponses du corps | boucle et journal. */
+   IDEA: un tableau de bord en verre posé sur un fond lumineux, où le corps est un instrument à jauges.
+   PICTURE: une silhouette qui parle et dont les organes s'allument, entourée de jauges-tubes.
+   COLOUR and TYPE: verre dépoli translucide sur dégradés bleu, violet et pêche; couleurs des diapos pour la boucle; Figtree.
+   LAYOUT: un seul écran : scénarios et journal | corps et boucle | milieu intérieur et réponses. */
 :root{color-scheme:light dark;
---bg:light-dark(#e8ebf0,#252930);--hi:light-dark(#ffffff,#2f343d);--lo:light-dark(#c4c9d3,#191c21);
---ink:light-dark(#1c2028,#e9ecf1);--mut:light-dark(#5b6372,#a5adba);
---vio:light-dark(#7a3ff0,#b48cff);--vio2:light-dark(#b23ce6,#d98bff);
---red:light-dark(#b8323c,#ef7a82);--blue:light-dark(#2f6185,#7fb4de);--pur:light-dark(#5e2f6b,#c79ad6);
---ol:light-dark(#957f0e,#dcc65a);--grn:light-dark(#3a8541,#7fcf86);
---skin:light-dark(#f3e3d6,#4a4039);--warn:light-dark(#c4361f,#ff8a73)}
+--ink:light-dark(#141821,#eef1f6);--mut:light-dark(#4c5566,#b3bccb);
+--glass:light-dark(rgba(255,255,255,.42),rgba(40,44,58,.46));--glass2:light-dark(rgba(255,255,255,.62),rgba(70,76,96,.5));
+--well:light-dark(rgba(20,30,60,.07),rgba(0,0,0,.25));--edge:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.16));
+--shadow:light-dark(rgba(40,50,90,.16),rgba(0,0,0,.45));
+--vio:light-dark(#6a32e0,#b89aff);--vio2:light-dark(#b23ce6,#d98bff);
+--red:light-dark(#b8323c,#ff8a92);--blue:light-dark(#255a86,#8cc2ec);--pur:light-dark(#5e2f6b,#d2a6e0);
+--ol:light-dark(#7d6a06,#e3cf63);--grn:light-dark(#2e7d36,#86d98d);
+--skin:light-dark(#f6e6da,#5a4c44);--warn:light-dark(#c4361f,#ff8f78)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1320px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px) 48px}
-.raised{background:var(--bg);border-radius:22px;box-shadow:7px 7px 16px var(--lo),-7px -7px 16px var(--hi)}
-.inset{background:var(--bg);box-shadow:inset 4px 4px 9px var(--lo),inset -4px -4px 9px var(--hi)}
-h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
-h2{font-size:20px;margin:0 0 14px;font-weight:700}
-.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;margin-bottom:26px}
-.top p{margin:6px 0 0;color:var(--mut);max-width:62ch}
-.clock{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.pill{padding:10px 18px;border-radius:999px;font-weight:700;white-space:nowrap}
+html{background:light-dark(#dfe8f5,#12151f)}
+body{margin:0;color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background:radial-gradient(40vw 40vw at 8% 12%,light-dark(#9fd3ff,#1d3f6e) 0,transparent 70%),radial-gradient(45vw 45vw at 92% 8%,light-dark(#d9b8ff,#3b2463) 0,transparent 70%),radial-gradient(50vw 40vw at 70% 100%,light-dark(#ffd2b0,#5a2f2a) 0,transparent 70%),radial-gradient(40vw 40vw at 20% 95%,light-dark(#b6f0de,#174a44) 0,transparent 70%),light-dark(#e6eef8,#141826);background-attachment:fixed}
+.raised,.pill.raised{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:0 10px 30px var(--shadow),inset 0 1px 0 var(--edge),inset 0 -1px 0 light-dark(rgba(255,255,255,.25),rgba(255,255,255,.04))}
+.inset{background:var(--well);border:1px solid light-dark(rgba(255,255,255,.5),rgba(255,255,255,.06));box-shadow:inset 0 1px 3px light-dark(rgba(20,30,60,.12),rgba(0,0,0,.4))}
+.app{max-width:1680px;margin:0 auto;padding:14px clamp(12px,1.6vw,24px);display:grid;gap:14px;grid-template-columns:minmax(270px,300px) minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:auto minmax(0,1fr) auto}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+h1{font-size:26px;line-height:1.1;margin:0 auto 0 4px;font-weight:800}
+h2{font-size:17px;margin:0;font-weight:700}
+.pill{padding:9px 16px;border-radius:999px;font-weight:700;white-space:nowrap;font-size:14px}
 .pill.ok{color:var(--grn)}.pill.bad{color:var(--warn)}
-.grid{display:grid;gap:26px;grid-template-columns:300px minmax(0,1fr) minmax(0,1.15fr)}
-.grid2{display:grid;gap:26px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-top:26px}
-.panel{padding:22px}
-.lbl{font-size:14px;font-weight:700;color:var(--mut);margin:18px 0 10px}
-.lbl:first-of-type{margin-top:0}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;border-radius:16px}
-button{font:inherit;color:inherit;border:0;cursor:pointer;background:var(--bg)}
-.seg button{min-height:44px;border-radius:12px;font-size:14px;font-weight:600;color:var(--mut)}
-.seg button[aria-pressed=true]{color:var(--vio);box-shadow:4px 4px 9px var(--lo),-4px -4px 9px var(--hi)}
-.ev{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.ev button{min-height:58px;border-radius:16px;padding:8px 10px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;text-align:start;box-shadow:5px 5px 11px var(--lo),-5px -5px 11px var(--hi);transition:box-shadow .15s}
-.ev button:active,.ev button.hit{box-shadow:inset 4px 4px 9px var(--lo),inset -4px -4px 9px var(--hi)}
-.ev svg{flex:none;width:24px;height:24px}
-button:focus-visible,input:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
-.range{display:flex;align-items:center;gap:12px}
-.range output{font-weight:800;font-size:18px;white-space:nowrap;width:5.2em;text-align:right}
-input[type=range]{flex:1;appearance:none;height:14px;border-radius:99px;background:linear-gradient(90deg,#5aa9e6,#f2d94e 55%,#f79a2a);box-shadow:inset 2px 2px 5px rgba(0,0,0,.25)}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;border-radius:50%;background:var(--bg);box-shadow:3px 3px 7px var(--lo),-3px -3px 7px var(--hi),inset 0 0 0 6px var(--red)}
-input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--bg);box-shadow:3px 3px 7px var(--lo),inset 0 0 0 6px var(--red)}
-.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px;font-weight:600}
-.sw{width:58px;height:32px;border-radius:99px;position:relative;flex:none}
-.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--mut);transition:transform .2s,background .2s}
-.sw[aria-checked=true]::after{transform:translateX(26px);background:var(--grn)}
-.timebar{display:flex;gap:8px;margin-top:6px}
-.timebar button{min-height:44px;flex:1;border-radius:12px;font-weight:700;font-size:14px;box-shadow:4px 4px 9px var(--lo),-4px -4px 9px var(--hi)}
-.timebar button[aria-pressed=true]{color:var(--vio);box-shadow:inset 3px 3px 7px var(--lo),inset -3px -3px 7px var(--hi)}
-.body{padding:14px;display:flex;flex-direction:column}
-.body svg{width:100%;height:auto;max-height:700px;flex:1;display:block}
+.col{display:flex;flex-direction:column;gap:14px}
+.panel{padding:16px 18px;border-radius:24px}
+.bhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}.bhead h2{margin-right:auto}
+.panel>h2{margin-bottom:10px}
+.hint{font-size:13px;color:var(--mut)}
+.mini{font-size:13px;font-weight:700;padding:5px 11px;border-radius:99px;white-space:nowrap}
+.lbl{font-size:13px;font-weight:700;color:var(--mut);margin:12px 0 7px}
+.panel>h2+.lbl{margin-top:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+.seg button[aria-pressed=true],.ev button,.timebar button,.give button,.ltabs button{background:var(--glass2);border:1px solid var(--edge);box-shadow:0 3px 10px var(--shadow),inset 0 1px 0 var(--edge)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:16px}
+.seg button{min-height:40px;border-radius:12px;font-size:13.5px;font-weight:600;color:var(--mut);border:1px solid transparent}
+.seg button[aria-pressed=true]{color:var(--vio)}
+.ev{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ev button{min-height:44px;hyphens:auto;overflow-wrap:anywhere;border-radius:14px;padding:6px 9px;font-size:13.5px;font-weight:600;line-height:1.2;display:flex;align-items:center;gap:7px;text-align:start;transition:transform .12s,background .2s}
+.ev button:hover,.timebar button:hover,.give button:hover{background:light-dark(rgba(255,255,255,.85),rgba(90,96,120,.6))}
+.ev button:active,.ev button.hit{transform:scale(.96)}
+.ev svg{flex:none;width:20px;height:20px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+.range{display:flex;align-items:center;gap:10px}
+.range output{font-weight:800;font-size:16px;white-space:nowrap;width:4.4em;text-align:right}
+input[type=range]{flex:1;appearance:none;height:12px;border-radius:99px;background:linear-gradient(90deg,#5aa9e6,#f2d94e 55%,#f79a2a);box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:22px;border-radius:99px;background:rgba(255,255,255,.75);border:1px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 1px 0 #fff}
+input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;background:rgba(255,255,255,.75);border:1px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px;font-weight:600;margin-top:6px}
+.sw{width:52px;height:30px;border-radius:99px;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .2s}
+.sw[aria-checked=true]{background:#34c759}.sw[aria-checked=true]::after{transform:translateX(22px)}
+.timebar{display:flex;gap:6px;flex-wrap:wrap}
+.timebar button{min-height:40px;padding:0 14px;border-radius:99px;font-weight:700;font-size:13.5px}
+.timebar button[aria-pressed=true]{color:#fff;background:var(--vio);border-color:transparent}
+#pause{min-width:7.5em}
+.body{display:flex;flex-direction:column}
+.svgbox{flex:1;min-height:230px;position:relative}
+.svgbox svg{position:absolute;inset:0;width:100%;height:100%}
 .body text{font:600 12px Figtree,sans-serif;fill:var(--mut)}
-.org{transition:filter .4s,opacity .4s;opacity:.55}
+.org{transition:filter .4s,opacity .4s;opacity:.6}
 .org.on{opacity:1;filter:drop-shadow(0 0 6px var(--vio2)) drop-shadow(0 0 2px var(--vio2))}
 #lungs{transform-origin:170px 150px;transform-box:view-box;animation:breathe 4s ease-in-out infinite}
-@keyframes breathe{50%{transform:scale(1.07,1.1)}}
+@keyframes breathe{50%{transform:scale(var(--amp,1.07),calc(var(--amp,1.07) + .03))}}
 #fig.shiver{animation:shiver .12s linear infinite}
 @keyframes shiver{25%{transform:translateX(-1.2px)}75%{transform:translateX(1.2px)}}
-.talk{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:4px}
-.bubble{position:relative;padding:12px 18px;border-radius:18px;font-weight:700;font-size:17px;text-align:center;max-width:100%;min-height:50px;display:grid;place-items:center}
-.bubble::after{content:"";position:absolute;left:50%;bottom:-9px;width:18px;height:18px;background:var(--bg);transform:translateX(-50%) rotate(45deg);box-shadow:5px 5px 8px var(--lo)}
+.paused #lungs,.paused #fig.shiver{animation-play-state:paused}
+.talk{display:contents}
+.bubble{position:relative;margin:0 auto 6px;padding:8px 16px;border-radius:20px;font-weight:700;font-size:16px;text-align:center;max-width:100%;min-height:42px;display:grid;place-items:center}
 .bubble.alert{color:var(--warn)}
-.give{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.give button{min-height:44px;padding:8px 16px;border-radius:14px;font-weight:700;font-size:14px;color:#2f7fc9;box-shadow:4px 4px 9px var(--lo),-4px -4px 9px var(--hi)}
-.give button:active{box-shadow:inset 3px 3px 7px var(--lo),inset -3px -3px 7px var(--hi)}
+.give{position:absolute;left:0;right:0;bottom:4px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:none}.give button{pointer-events:auto}
+.give button{min-height:40px;padding:6px 14px;border-radius:99px;font-weight:700;font-size:13.5px;color:var(--blue);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .give button[hidden]{display:none}
-.gauges{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}.gauge{grid-column:span 2}.gauge:nth-child(4){grid-column:2/span 2}
-.gauge{padding:14px 10px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
-.gname{font-size:13px;font-weight:700;line-height:1.25;min-height:2.5em;color:var(--mut)}
-.tube{position:relative;width:46px;height:160px;border-radius:24px;overflow:hidden}
-.fill{position:absolute;left:5px;right:5px;bottom:5px;border-radius:19px;transition:height .35s linear;min-height:6px}
-.zone{position:absolute;left:0;right:0;border-top:2px dashed currentColor;border-bottom:2px dashed currentColor;color:var(--grn);opacity:.75;z-index:2;background:color-mix(in srgb,var(--grn) 10%,transparent)}
-.gval{font-size:22px;font-weight:800;white-space:nowrap;line-height:1}
-.gval small{font-size:13px;font-weight:600;color:var(--mut)}
-.gnorm{font-size:13px;color:var(--mut);white-space:nowrap}
-.gstate{font-size:13px;font-weight:700;min-height:1.4em;color:var(--grn)}
+#breath.fast{color:var(--vio)}
+.gauges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.gauge{padding:10px 6px;border-radius:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+.gname{font-size:12.5px;font-weight:700;line-height:1.2;min-height:2.4em;color:var(--mut)}
+.tube{position:relative;width:40px;height:clamp(80px,15vh,150px);border-radius:22px;overflow:hidden}
+.fill{position:absolute;left:4px;right:4px;bottom:4px;border-radius:18px;transition:height .35s linear;min-height:6px;box-shadow:inset 0 2px 3px rgba(255,255,255,.55)}
+.zone{position:absolute;left:0;right:0;border-top:2px dashed currentColor;border-bottom:2px dashed currentColor;color:var(--grn);z-index:2;background:color-mix(in srgb,var(--grn) 12%,transparent)}
+.gval{font-size:19px;font-weight:800;white-space:nowrap;line-height:1}
+.gval small{font-size:12px;font-weight:600;color:var(--mut)}
+.gnorm{font-size:12px;color:var(--mut);line-height:1.2}
+.gstate{font-size:12.5px;font-weight:700;min-height:1.3em;color:var(--grn)}
 .gauge.out .gstate,.gauge.out .gval{color:var(--warn)}
-.gauge.out .tube{box-shadow:inset 4px 4px 9px var(--lo),inset -4px -4px 9px var(--hi),0 0 0 3px color-mix(in srgb,var(--warn) 55%,transparent)}
-.effs{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px}
-.eff{padding:14px 16px;border-radius:18px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;transition:box-shadow .3s}
-.eff .ic{grid-row:span 2;width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
-.eff .ic svg{width:28px;height:28px}
-.eff b{font-size:15px;line-height:1.2}.eff i{font-style:normal;font-size:13px;color:var(--mut)}
-.eff .bar{grid-column:1/-1;height:12px;border-radius:99px;position:relative;margin-top:8px}
-.eff .bar span{position:absolute;left:3px;top:3px;bottom:3px;border-radius:99px;background:linear-gradient(90deg,var(--vio),var(--vio2));transition:width .35s}
+.gauge.out{box-shadow:0 10px 30px var(--shadow),0 0 0 2px color-mix(in srgb,var(--warn) 60%,transparent)}
+.effs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.eff{padding:8px 12px;border-radius:16px;display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;transition:box-shadow .3s}
+.eff .ic{grid-row:span 2;width:34px;height:34px;border-radius:11px;display:grid;place-items:center}
+.eff .ic svg{width:22px;height:22px}
+.eff b{font-size:14px;line-height:1.2}.eff i{font-style:normal;font-size:12px;color:var(--mut)}
+.eff .bar{grid-column:1/-1;height:9px;border-radius:99px;position:relative;margin-top:6px}
+.eff .bar span{position:absolute;left:2px;top:2px;bottom:2px;border-radius:99px;background:linear-gradient(90deg,var(--vio),var(--vio2));transition:width .35s}
 .eff .bar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--mut);opacity:.7}
-.eff .st{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--mut)}
-.eff.act{box-shadow:7px 7px 16px var(--lo),-7px -7px 16px var(--hi),0 0 0 2px color-mix(in srgb,var(--vio) 45%,transparent)}
+.eff .st{grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--mut);margin-top:2px}
+.eff.act{box-shadow:0 10px 30px var(--shadow),0 0 0 2px color-mix(in srgb,var(--vio) 50%,transparent)}
 .eff.act .st{color:var(--vio)}
-.loops{display:flex;flex-direction:column;gap:18px}
-.loop h3{margin:0 0 10px;font-size:16px}
-.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.chip{padding:8px 12px;border-radius:12px;font-size:14px;font-weight:600;line-height:1.25;color:var(--mut);box-shadow:inset 3px 3px 6px var(--lo),inset -3px -3px 6px var(--hi);transition:background .3s,color .3s}
-.chip.on{color:#fff;box-shadow:3px 3px 7px var(--lo),-3px -3px 7px var(--hi)}
+.ltabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ltabs button{font-size:13px;font-weight:700;padding:5px 12px;border-radius:99px;min-height:32px;color:var(--mut)}
+.ltabs button[aria-pressed=true]{color:#fff;background:var(--vio);border-color:transparent}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.chip{padding:5px 9px;border-radius:11px;font-size:13px;font-weight:600;line-height:1.25;color:var(--mut);background:var(--well);transition:background .3s,color .3s}
+.chip.on{color:#fff;box-shadow:0 3px 8px var(--shadow)}
 .chip.on.c0{background:#b8323c}.chip.on.c1{background:#2f6185}.chip.on.c2{background:#5e2f6b}.chip.on.c3{background:#8f7a10}.chip.on.c4{background:#2f6185}.chip.on.c5{background:#3a8541}
-.arr{color:var(--mut);font-weight:800}
-.calm{padding:14px 16px;border-radius:14px;color:var(--grn);font-weight:700}
-.log{list-style:none;margin:0;padding:6px 4px 0;max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:10px}
-.log li{display:grid;grid-template-columns:4.4em 1fr;gap:10px;font-size:15px;line-height:1.4}
-.log time{font-weight:700;color:var(--mut);white-space:nowrap;font-size:13px;padding-top:2px}
+.arr{color:var(--mut);font-weight:800;font-size:13px}
+.calm{padding:10px 14px;border-radius:14px;color:var(--grn);font-weight:700;font-size:14px}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.log li{display:grid;grid-template-columns:3.9em 1fr;gap:8px;font-size:14px;line-height:1.35}
+.log time{font-weight:700;color:var(--mut);white-space:nowrap;font-size:12px;padding-top:2px}
 .k0{color:var(--red)}.k1{color:var(--blue)}.k2{color:var(--pur)}.k3{color:var(--ol)}.k5{color:var(--grn)}
-.note{font-size:13px;color:var(--mut);margin:22px 0 0}
-@media(max-width:1180px){.grid{grid-template-columns:300px minmax(0,1fr)}.gpanel{grid-column:1/-1}.gauges{grid-template-columns:repeat(5,minmax(0,1fr))}.gauge,.gauge:nth-child(4){grid-column:auto}.grid2{grid-template-columns:1fr}}
-@media(max-width:860px){.gauges{grid-template-columns:repeat(6,minmax(0,1fr))}.gauge{grid-column:span 2}.gauge:nth-child(4){grid-column:2/span 2}}
-@media(max-width:700px){.grid{grid-template-columns:1fr}.body{order:-1}.body svg{max-height:420px}}
-@media(max-width:420px){.gauges{grid-template-columns:repeat(2,minmax(0,1fr))}.gauge,.gauge:nth-child(4){grid-column:auto}.gauge:last-child{grid-column:1/-1}.ev{grid-template-columns:1fr}}
+.note{font-size:12px;color:var(--mut);margin:0}.foot{grid-column:1/-1;text-align:center}
+@media(min-width:1100px) and (min-height:660px){
+ .app{height:100vh}
+ .col,.grow{min-height:0}.grow{flex:1;display:flex;flex-direction:column}
+ .grow>.log,.grow>.effs{flex:1;min-height:0;overflow:auto;align-content:start;padding:2px}
+ .colA .panel:first-child{flex:none}
+ .colB>.panel:last-child{flex:none;max-height:42%;overflow:auto}
+}
+@media(min-width:1100px) and (max-height:800px){.foot{display:none}.app{grid-template-rows:auto minmax(0,1fr)}}
+@media(max-width:1099px){.app{grid-template-columns:minmax(250px,300px) minmax(0,1fr)}.colC{grid-column:1/-1}.log{max-height:260px}.svgbox{min-height:440px}}
+@media(max-width:700px){.app{grid-template-columns:1fr}.top{order:-2}.colB{order:-1}.gauges{grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:22px;width:100%}.svgbox{min-height:380px}}
 @media(prefers-reduced-motion:reduce){#lungs,#fig.shiver{animation:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
 <header class="top">
-  <div>
-    <h1>Simulateur d'homéostasie</h1>
-    <p>Change une condition, puis observe comment le corps réagit pour ramener son milieu intérieur à l'équilibre.</p>
-  </div>
-  <div class="clock">
-    <div class="pill raised" id="clock">Temps simulé : 0 min</div>
-    <div class="pill raised ok" id="status">Homéostasie maintenue</div>
+  <h1>Simulateur d'homéostasie</h1>
+  <div class="pill raised ok" id="status">Homéostasie maintenue</div>
+  <div class="pill inset" id="clock">Temps simulé : 0 min</div>
+  <div class="timebar" id="speed">
+    <button id="pause" aria-pressed="false" title="Barre d’espace">❚❚ Pause</button>
+    <button data-s="1" aria-pressed="true">×1</button><button data-s="4" aria-pressed="false">×4</button><button data-s="10" aria-pressed="false">×10</button>
+    <button id="reset">Réinitialiser</button>
   </div>
 </header>
 
-<div class="grid">
+<div class="col colA">
   <section class="panel raised" aria-labelledby="hScen">
     <h2 id="hScen">Scénarios</h2>
     <div class="lbl">Activité physique</div>
@@ -144,28 +160,26 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
     <div class="lbl">Événements</div>
     <div class="ev" id="events">
       <button data-a="boire"><svg viewBox="0 0 24 24" fill="#3d8fd8"><path d="M12 2.5s6.5 7.4 6.5 11.7a6.5 6.5 0 0 1-13 0C5.5 9.9 12 2.5 12 2.5z"/></svg>Boire 500 mL d'eau</button>
-      <button data-a="sodium"><svg viewBox="0 0 24 24" fill="none" stroke="#8a8f99" stroke-width="2"><path d="M7 9h10l-1 12H8L7 9zM8 9a4 4 0 0 1 8 0"/><circle cx="10.5" cy="5.8" r=".6" fill="#8a8f99"/><circle cx="13.5" cy="5.8" r=".6" fill="#8a8f99"/></svg>Repas riche en sodium</button>
+      <button data-a="sodium"><svg viewBox="0 0 24 24" fill="none" stroke="#8a8f99" stroke-width="2"><path d="M7 9h10l-1 12H8L7 9zM8 9a4 4 0 0 1 8 0"/><circle cx="10.5" cy="5.8" r=".6" fill="#8a8f99"/><circle cx="13.5" cy="5.8" r=".6" fill="#8a8f99"/></svg>Repas salé (sodium)</button>
       <button data-a="vomir"><svg viewBox="0 0 24 24" fill="none" stroke="#7aa13a" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M9.5 11.5c1.5 1 3.5 1 5 0M10 17c0 2 4 2 4 0"/></svg>Vomissement</button>
       <button data-a="diarrhee"><svg viewBox="0 0 24 24" fill="none" stroke="#9a6b3b" stroke-width="2"><path d="M6 4v8M12 4v12M18 4v8M4 12l2 3 2-3M10 16l2 3 2-3M16 12l2 3 2-3"/></svg>Diarrhée</button>
       <button data-a="hemorragie"><svg viewBox="0 0 24 24" fill="#c92b38"><path d="M12 2.5s6.5 7.4 6.5 11.7a6.5 6.5 0 0 1-13 0C5.5 9.9 12 2.5 12 2.5z"/></svg>Hémorragie</button>
       <button data-a="hyper"><svg viewBox="0 0 24 24" fill="none" stroke="#6b5fd0" stroke-width="2"><path d="M3 8h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 18h7"/></svg>Hyperventilation</button>
     </div>
-    <div class="lbl">Réglages</div>
-    <div class="tog"><span id="lReg">Mécanismes de régulation actifs</span><button class="sw inset" id="reg" role="switch" aria-checked="true" aria-labelledby="lReg"></button></div>
-    <div class="tog"><span id="lDrink">Boit tout seul quand il a soif</span><button class="sw inset" id="drink" role="switch" aria-checked="false" aria-labelledby="lDrink"></button></div>
-    <div class="lbl">Temps</div>
-    <div class="timebar" id="speed">
-      <button id="pause" aria-pressed="false">Pause</button>
-      <button data-s="1" aria-pressed="true">×1</button><button data-s="4" aria-pressed="false">×4</button><button data-s="10" aria-pressed="false">×10</button>
-    </div>
-    <div class="timebar"><button id="reset">Réinitialiser</button></div>
+    <div class="tog"><span id="lReg">Régulation active</span><button class="sw inset" id="reg" role="switch" aria-checked="true" aria-labelledby="lReg"></button></div>
+    <div class="tog"><span id="lDrink">Boit seul quand il a soif</span><button class="sw inset" id="drink" role="switch" aria-checked="false" aria-labelledby="lDrink"></button></div>
   </section>
+  <section class="panel raised grow" aria-labelledby="hLog">
+    <h2 id="hLog">En version écrite…</h2>
+    <ol class="log" id="log" aria-live="polite"></ol>
+  </section>
+</div>
 
-  <section class="panel raised body" aria-labelledby="hBody">
-    <h2 id="hBody">Le corps</h2>
-    <div class="talk"><div class="bubble raised" id="say" aria-live="polite">Je me sens bien.</div>
-      <div class="give"><button id="giveW" hidden>Lui donner de l'eau</button><button id="giveR" hidden>Lui donner une boisson réhydratante</button><button id="coatOn" hidden>Lui donner un manteau</button><button id="coatOff" hidden>Lui enlever le manteau</button><button id="slow" hidden>Le faire ralentir</button><button id="calm" hidden>L'aider à respirer calmement</button><button id="wc" hidden>L'envoyer aux toilettes</button></div></div>
-    <svg viewBox="0 0 340 440" role="img" aria-label="Silhouette du corps humain : les organes qui agissent s'allument">
+<div class="col colB">
+  <section class="panel raised body grow" aria-labelledby="hBody">
+    <div class="bhead"><h2 id="hBody">Le corps</h2><span class="mini inset" id="ambT">Extérieur : 22 °C</span><span class="mini inset" id="breath">Respiration : 12 /min</span></div>
+    <div class="bubble raised" id="say" aria-live="polite">« Je me sens bien. »</div>
+    <div class="svgbox"><div class="give"><button id="giveW" hidden>Lui donner de l'eau</button><button id="giveR" hidden>Lui donner une boisson réhydratante</button><button id="coatOn" hidden>Lui donner un manteau</button><button id="coatOff" hidden>Lui enlever le manteau</button><button id="slow" hidden>Le faire ralentir</button><button id="calm" hidden>L'aider à respirer calmement</button><button id="wc" hidden>L'envoyer aux toilettes</button></div><svg viewBox="0 10 340 425" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Silhouette du corps humain : les organes qui agissent s'allument">
       <defs><linearGradient id="ambg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="amb1" stop-color="#f3c76b" stop-opacity="0"/><stop offset="1" stop-color="#f3c76b" stop-opacity="0"/></linearGradient></defs>
       <rect x="0" y="0" width="340" height="440" rx="18" fill="url(#ambg)"/>
       <g id="fig">
@@ -202,32 +216,25 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
       <text x="8" y="40">Cerveau</text><text x="8" y="152">Poumons</text><text x="8" y="248">Reins</text><text x="8" y="334">Peau</text>
       <text x="332" y="68" text-anchor="end">Hypophyse</text><text x="332" y="84" text-anchor="end">Tronc cérébral</text>
       <text x="332" y="230" text-anchor="end">Surrénales</text><text x="332" y="282" text-anchor="end">Vessie</text>
-      <text x="8" y="430" id="ambT">Extérieur : 22 °C</text>
-    </svg>
-    <p class="note" style="margin-top:6px">Les organes qui s'allument agissent pour rétablir l'équilibre. La vessie prend la couleur de l'urine.</p>
-  </section>
-
-  <section class="panel raised gpanel" aria-labelledby="hGauge">
-    <h2 id="hGauge">Milieu intérieur</h2>
-    <div class="gauges" id="gauges"></div>
-    <p class="note">Entre les pointillés verts : valeurs normales. Le corps réagit dès qu'une jauge s'en éloigne.</p>
-  </section>
-</div>
-
-<div class="grid2">
-  <section class="panel raised" aria-labelledby="hEff">
-    <h2 id="hEff">Réponses du corps</h2>
-    <div class="effs" id="effs"></div>
-    <p class="note">Le petit trait sur chaque barre marque le niveau au repos.</p>
+    </svg></div>
   </section>
   <section class="panel raised" aria-labelledby="hLoop">
-    <h2 id="hLoop">Boucle de rétroaction en cours</h2>
-    <div class="loops" id="loops"></div>
-    <h2 style="margin-top:26px">En version écrite…</h2>
-    <ol class="log inset" id="log" style="border-radius:16px;padding:14px" aria-live="polite"></ol>
+    <h2 id="hLoop">Boucle de rétroaction</h2>
+    <div id="loops"></div>
   </section>
 </div>
-<p class="note">Modèle simplifié à but pédagogique : les valeurs et les durées sont approximatives et le temps est accéléré (1 seconde = 1 minute à la vitesse ×1).</p>
+
+<div class="col colC">
+  <section class="panel raised" aria-labelledby="hGauge">
+    <div class="bhead"><h2 id="hGauge">Milieu intérieur</h2><span class="hint">Pointillés verts : valeurs normales</span></div>
+    <div class="gauges" id="gauges"></div>
+  </section>
+  <section class="panel raised grow" aria-labelledby="hEff">
+    <div class="bhead"><h2 id="hEff">Réponses du corps</h2><span class="hint">Trait : niveau au repos</span></div>
+    <div class="effs" id="effs"></div>
+  </section>
+</div>
+<p class="note foot">Modèle simplifié à but pédagogique : valeurs et durées approximatives, temps accéléré (1 s = 1 min à ×1).</p>
 </div>
 <script>
 // ---- Modèle physiologique (unités : minutes simulées) ----
@@ -368,18 +375,25 @@ const L=[
   ef:"Constriction des vaisseaux sanguins · frissons",eOn:()=>s.vaso<.9,re:"La chaleur est conservée et produite",var:'T'}
 ];
 const tf=x=>typeof x==='function'?x(vals()):x;
+let selLoop=null,lastLoopHtml='';
 function renderLoops(v){
  const H=hist.length>30?hist[hist.length-30]:null;
  const act=L.filter(l=>loopsSeen[l.id]);
- if(!act.length){$('loops').innerHTML='<div class="calm inset">Homéostasie : toutes les variables sont à leur valeur normale. Choisis un scénario pour perturber l\'équilibre.</div>';return}
- $('loops').innerHTML=act.slice(-3).map(l=>{
+ let html;
+ if(!act.length)html='<div class="calm inset">Toutes les variables sont normales. Choisis un scénario pour perturber l\'équilibre.</div>';
+ else{
+  const l=act.find(x=>x.id===selLoop)||act[act.length-1];
   const st=loopsSeen[l.id], on=!st.done;
-  const dev=x=>{const g=G.find(g=>g.k===(l.var==='P'?'P':l.var));return Math.abs(x-(g.lo+g.hi)/2)};
+  const dev=x=>{const g=G.find(g=>g.k===l.var);return Math.abs(x-(g.lo+g.hi)/2)};
   const improving=on&&H&&dev(v[l.var])<=dev(H[l.var])+.01;
   const c=[on||st.done,on||st.done,(on&&s.reg&&l.cOn())||st.done,(on&&s.reg&&l.eOn())||st.done,(on&&s.reg&&l.eOn()&&improving)||st.done,st.done];
-  if(!st.done||!st.txt)st.txt=[st.stim||tf(l.st)||"Perturbation",tf(l.va),tf(l.ce),tf(l.ef),tf(l.re),"Rétablissement de l'homéostasie"];const txt=st.txt;
-  return `<div class="loop"><h3>${l.t}</h3><div class="chain">${txt.map((t,i)=>`<span class="chip c${i}${c[i]?' on':''}">${t}</span>`).join('<span class="arr">→</span>')}</div></div>`}).join('');
+  if(!st.done||!st.txt)st.txt=[st.stim||tf(l.st)||"Perturbation",tf(l.va),tf(l.ce),tf(l.ef),tf(l.re),"Rétablissement de l'homéostasie"];
+  html=(act.length>1?`<div class="ltabs">${act.map(x=>`<button data-l="${x.id}" aria-pressed="${x===l}">${x.t}${loopsSeen[x.id].done?' ✓':''}</button>`).join('')}</div>`:`<div class="ltabs"><button aria-pressed="true" tabindex="-1">${l.t}${st.done?' ✓':''}</button></div>`)+
+   `<div class="chain">${st.txt.map((t,i)=>`<span class="chip c${i}${c[i]?' on':''}">${t}</span>`).join('<span class="arr">→</span>')}</div>`;
+ }
+ if(html!==lastLoopHtml){lastLoopHtml=html;$('loops').innerHTML=html}
 }
+$('loops').addEventListener('click',ev=>{const b=ev.target.closest('[data-l]');if(b){selLoop=b.dataset.l;renderLoops(vals())}});
 
 /* ---------- Journal ---------- */
 function addLog(text,k){log.unshift({t:s.t,text,k});log=log.slice(0,40);
@@ -434,7 +448,9 @@ function render(){
  $('esw').querySelector('.ic').style.opacity=.35+.65*s.sw;
  const on={oHypo:s.ADH>.45||s.ADH<.15,oAdr:s.ALD>.5||s.ALD<.15,oKid:s.urine>.085||s.urine<.04,oBrain:s.sw>.15||s.vaso<.9||s.thirst>.2,oStem:s.V>1.3||s.V<.8,oLung:s.Veff>1.3||s.Veff<.8};
  for(const k in on)$(k).classList.toggle('on',on[k]);
- $('lungs').style.animationDuration=(4/Math.max(.4,s.Veff)**.7).toFixed(2)+'s';
+ const rate=Math.round(12*Math.max(.3,s.Veff)**.8);
+ $('lungs').style.animationDuration=(60/rate).toFixed(2)+'s';$('lungs').style.setProperty('--amp',(1.04+.035*Math.min(4,s.Veff)).toFixed(3));
+ $('breath').textContent=`Respiration : ${rate} /min`;$('breath').classList.toggle('fast',rate>15);
  $('fig').classList.toggle('shiver',s.shiv>.15);
  $('sweat').setAttribute('opacity',Math.min(1,s.sw*1.3));
  $('skin').setAttribute('stroke',s.vaso>1.15?'#e8452c':s.vaso<.85?'#7a9cc9':'#d9a58c');
@@ -445,7 +461,7 @@ function render(){
  $('status').textContent=bad.length?`Déséquilibre : ${bad.length} variable${bad.length>1?'s':''}`:'Homéostasie maintenue';
  $('status').className='pill raised '+(bad.length?'bad':'ok');
  say();
- $('clock').textContent='Temps simulé : '+tstr(s.t);
+ $('clock').textContent='Temps : '+tstr(s.t);
  renderLoops(v);
 }
 
@@ -459,14 +475,15 @@ function say(){
  if(s.coat&&s.T>37.3)f.push("Ce manteau me donne trop chaud !");
  if(s.T>37.6&&!s.coat)f.push("J'ai chaud !");
  if(s.shiv>.2||s.T<36.6)f.push("Brrr… J'ai froid, je grelotte !");
- if(s.Veff>1.6&&s.hyper<=0)f.push("Je suis essoufflé !");
+ if(s.Veff>2.6&&s.hyper<=0)f.push("Je suis essoufflé !");
  if(s.sw>.5)f.push("Je transpire beaucoup.");
  if(s.urine>.12&&s.wcCd<=0)f.push("Je dois aller aux toilettes !");
+ if(s.Veff>1.4&&s.Veff<=2.6&&s.hyper<=0)f.push("Je respire plus vite.");
  const t=f.length?f.slice(0,2).join(' '):s.e>=1?"Je bouge, je me sens bien !":"Je me sens bien.";
  if(t!==lastSay){lastSay=t;$('say').textContent='« '+t+' »';$('say').classList.toggle('alert',f.length>0)}
  $('giveW').hidden=!(s.thirst>.3);$('giveR').hidden=!(s.thirst>.3&&s.ALD>.5);
  $('coatOn').hidden=!(!s.coat&&(s.T<36.75||s.shiv>.2));$('coatOff').hidden=!(s.coat&&s.T>37.2);
- $('slow').hidden=!(s.e>=2&&(s.Veff>1.6||s.T>37.6));$('calm').hidden=!(s.hyper>0);$('wc').hidden=!(s.urine>.12&&s.wcCd<=0);
+ $('slow').hidden=!(s.e>=2&&(s.Veff>2.6||s.T>37.6));$('calm').hidden=!(s.hyper>0);$('wc').hidden=!(s.urine>.12&&s.wcCd<=0);
 }
 $('giveW').addEventListener('click',()=>{ACTIONS.boire(s);addLog("Tu lui donnes de l'eau : le volume d'eau dans le plasma augmente.",1);lastStim.Wlo=null;render()});
 $('giveR').addEventListener('click',()=>{ACTIONS.rehydr(s);addLog("Tu lui donnes une boisson réhydratante : il récupère de l'eau et des minéraux.",1);render()});
@@ -477,6 +494,9 @@ $('slow').addEventListener('click',()=>{setAct(s.e-1);addLog("Tu le fais ralenti
 $('calm').addEventListener('click',()=>{s.hyper=0;addLog("Tu l'aides à respirer calmement : la crise d'hyperventilation s'arrête.",1);render()});
 $('wc').addEventListener('click',()=>{s.wcCd=15;addLog("Il va aux toilettes : son urine est abondante et pâle, signe que le corps élimine le surplus d'eau.",1);render()});
 function setAct(e){s.e=Math.max(0,e);for(const x of $('act').children)x.setAttribute('aria-pressed',+x.dataset.e===s.e)}
+
+function togglePause(){paused=!paused;const b=$('pause');b.setAttribute('aria-pressed',paused);b.textContent=paused?'▶ Reprendre':'❚❚ Pause';document.body.classList.toggle('paused',paused)}
+document.addEventListener('keydown',ev=>{if(ev.code==='Space'&&!/INPUT|BUTTON/.test(ev.target.tagName)){ev.preventDefault();togglePause()}});
 
 /* ---------- Contrôles ---------- */
 $('act').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;setAct(+b.dataset.e);
@@ -492,7 +512,7 @@ const sw=(id,fn)=>$(id).addEventListener('click',()=>{const on=$(id).getAttribut
 sw('reg',on=>{s.reg=on;addLog(on?"Les mécanismes de régulation sont réactivés.":"Mécanismes de régulation désactivés : observe ce qui arrive quand le corps ne réagit plus.",on?5:0)});
 sw('drink',on=>{s.autoDrink=on});
 $('speed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
- if(b.id==='pause'){paused=!paused;b.setAttribute('aria-pressed',paused);b.textContent=paused?'Reprendre':'Pause';return}
+ if(b.id==='pause'){togglePause();return}if(b.id==='reset')return;
  speed=+b.dataset.s;for(const x of $('speed').querySelectorAll('[data-s]'))x.setAttribute('aria-pressed',x===b)});
 $('reset').addEventListener('click',()=>{const reg=s.reg,ad=s.autoDrink;s=newState();s.reg=reg;s.autoDrink=ad;hist=[];log=[];flags={};lastStim={};loopsSeen={};
  for(const x of $('act').children)x.setAttribute('aria-pressed',x.dataset.e==='0');$('text').value=22;$('textv').textContent='22 °C';
