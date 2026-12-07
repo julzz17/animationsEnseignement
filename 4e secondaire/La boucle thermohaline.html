@@ -6,7 +6,7 @@
 <title>La boucle thermohaline</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday: a ST 4e secondaire science lesson projected in class, companion to the air-mass page
    IDEA a lab window onto the ocean: the same particle language, now with temperature and dissolved salt
@@ -20,7 +20,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .top{background:var(--sea);color:#fff;padding-bottom:18px}
 .wrap{max-width:1320px;margin:0 auto}
@@ -28,7 +28,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-
 h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600;text-wrap:balance}
 .head p{margin:6px 0 0;max-width:62ch;color:#d4e6f6}
 .tabs{display:flex;gap:4px;background:rgba(0,0,0,.25);padding:4px;border-radius:14px;flex-wrap:wrap}
-.tabs button{font:500 15px Lexend,sans-serif;color:#e8f1fb;background:none;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+.tabs button{font:500 15px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;color:#e8f1fb;background:none;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
 .tabs button[aria-pressed=true]{background:#fff;color:#0d3d66}
 .tabs button:focus-visible,.btn:focus-visible,.seg button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:'fig side' 'ideas side';grid-template-rows:auto 1fr;align-items:start;gap:20px 24px;padding-top:20px}
@@ -48,11 +48,11 @@ input[type=range]{width:100%;height:40px;accent-color:var(--cold);margin:0}
 .chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--cold);margin:0}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.btn{font:500 15px Lexend,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn{font:500 15px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lbl{font-size:14px;color:var(--mut);margin:10px 0 2px}
 .seg{display:flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden;margin:2px 0 6px}
-.seg button{flex:1;font:500 14px Lexend,sans-serif;min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;padding:4px 6px}
+.seg button{flex:1;font:500 14px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;padding:4px 6px}
 .seg button+button{border-left:1px solid var(--edge)}
 .seg button[aria-pressed=true]{background:var(--cold);color:#fff}
 .gauge{margin-top:12px;padding-top:12px;border-top:1px solid var(--edge)}
@@ -74,6 +74,38 @@ input[type=range]{width:100%;height:40px;accent-color:var(--cold);margin:0}
 .note{font-size:13px;color:var(--mut);max-width:90ch;margin:18px 0 0}
 @media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:'fig' 'side' 'ideas'}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media(max-width:640px){.side{grid-template-columns:minmax(0,1fr)}.ideas{grid-template-columns:minmax(0,1fr)}.tabs{width:100%}.tabs button{flex:1;padding:10px 8px}}
+</style>
+<style id="liquid-glass">
+:root{--glass:light-dark(rgba(255,255,255,.46),rgba(30,38,56,.5));--glass2:light-dark(rgba(255,255,255,.7),rgba(64,76,100,.45));--gedge:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.15));--gshadow:light-dark(rgba(30,50,100,.14),rgba(0,0,0,.45));--sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif}
+body{font-family:var(--sf);letter-spacing:-.005em;min-height:100vh}
+h1,h2,h3{letter-spacing:-.022em}
+.retour-selecteur{background:rgb(255 255 255 / 22%)!important;border-color:rgb(255 255 255 / 45%)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgb(0 0 0 / 12%),inset 0 1px 0 rgb(255 255 255 / 50%);font-family:inherit!important}
+/* LIQUID GLASS : verre translucide sur un fond d'océan (bleus, turquoise, touche orangée); police SF Pro (Apple) ou Inter */
+:root{--b1:light-dark(#b6d6f5,#103456);--b2:light-dark(#bdeee8,#0f3f45);--b3:light-dark(#c9dcfb,#16284f);--b4:light-dark(#ffdcc0,#44301c);--tint:linear-gradient(135deg,rgba(18,98,160,.84),rgba(10,60,110,.8));--tintsh:rgba(13,79,134,.3)}
+:root{--bg:light-dark(rgba(255,255,255,.7),rgba(44,60,80,.55));--pan:var(--glass);--edge:light-dark(rgba(16,50,90,.12),rgba(255,255,255,.14))}
+html{background:light-dark(#edf3f8,#0b121b)}
+body{background:radial-gradient(40vw 40vw at 4% 10%,var(--b1) 0,transparent 70%),radial-gradient(42vw 40vw at 96% 6%,var(--b2) 0,transparent 70%),radial-gradient(48vw 44vw at 74% 76%,var(--b3) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 90%,var(--b4) 0,transparent 70%) fixed,light-dark(#edf3f8,#0b121b)}
+.top{margin:16px max(3vw,14px) 0;border-radius:30px;background:var(--tint);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.35);box-shadow:0 16px 40px var(--tintsh),inset 0 1px 0 rgba(255,255,255,.4);padding-left:max(3vw,20px);padding-right:max(3vw,20px)}
+h1{font-weight:700}
+.tabs{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.22);border-radius:99px;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+.tabs button{font-weight:500;border-radius:99px;transition:background .2s}
+.tabs button[aria-pressed=true]{background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.18),inset 0 1px 0 #fff}
+.fig{border-radius:26px;border:1px solid var(--gedge);box-shadow:0 14px 36px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.35)}
+.pan{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px;padding:18px}
+.pan h2{font-weight:700}
+.btn{font-weight:500;border-radius:99px;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px var(--gshadow),inset 0 1px 0 var(--gedge)}
+.btn.pri{color:light-dark(#fff,#0f2238);background:linear-gradient(180deg,light-dark(#2a3e58,#f2f6fa),light-dark(#0f2238,#d4e0ec));border-color:rgba(255,255,255,.5);box-shadow:0 6px 16px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.35)}
+.seg{border:1px solid var(--gedge);border-radius:99px;background:light-dark(rgba(16,50,90,.06),rgba(0,0,0,.25));padding:3px;box-shadow:inset 0 1px 3px var(--gshadow);gap:2px}
+.seg button{background:transparent;border-radius:99px;font-weight:500}
+.seg button+button{border-left:0}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#4b86ea,#1f56b8);box-shadow:0 4px 12px rgba(33,96,201,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.bar{border-radius:99px;box-shadow:inset 0 1px 2px var(--gshadow)}
+.bar i{border-radius:99px}
+.tag{border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 6px var(--gshadow)}
+.verdict{background:var(--glass2);border:1px solid var(--gedge);border-radius:16px;box-shadow:inset 0 1px 0 var(--gedge)}
+.ideasbox{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:26px;padding:22px 24px}
+.idea h3{font-weight:700}
 </style>
 </head>
 <body>
@@ -259,7 +291,7 @@ const colP=p=>M.mode==='T'?colT(p.T):M.mode==='S'?colS(p.S):colR(rho(p.T,p.S));
 const Wt=()=>ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);
 const Px=()=>ctx.setTransform(dpr,0,0,dpr,0,0);
 function pill(t,x,y,bg='rgba(255,255,255,.92)',fg='#0f2238',fs=13){
- Px();ctx.font=`600 ${fs}px Lexend,sans-serif`;const w=ctx.measureText(t).width+16,h=fs+10;
+ Px();ctx.font=`600 ${fs}px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif`;const w=ctx.measureText(t).width+16,h=fs+10;
  x=cl(x,w/2+4,cv.width/dpr-w/2-4);
  ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,h/2);ctx.fill();
  ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1);
@@ -270,8 +302,8 @@ function legend(x,y,w,label,lo,hi,fn){
  ctx.fillStyle='rgba(8,25,45,.78)';ctx.beginPath();ctx.roundRect(X-8,Y-20,Wd+16,44,8);ctx.fill();
  const g=ctx.createLinearGradient(X,0,X+Wd,0);for(let k=0;k<=6;k++)g.addColorStop(k/6,fn(k/6));
  ctx.fillStyle=g;ctx.fillRect(X,Y,Wd,8);
- ctx.fillStyle='#fff';ctx.font='600 12px Lexend,sans-serif';ctx.textBaseline='alphabetic';
- ctx.textAlign='left';ctx.fillText(label,X,Y-6);ctx.font='500 11px Lexend,sans-serif';ctx.fillText(lo,X,Y+20);ctx.textAlign='right';ctx.fillText(hi,X+Wd,Y+20);
+ ctx.fillStyle='#fff';ctx.font='600 12px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';ctx.textBaseline='alphabetic';
+ ctx.textAlign='left';ctx.fillText(label,X,Y-6);ctx.font='500 11px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';ctx.fillText(lo,X,Y+20);ctx.textAlign='right';ctx.fillText(hi,X+Wd,Y+20);
 }
 const bumps=Array.from({length:14},(_,i)=>[i*75+rnd()*40,8+rnd()*14]);
 function drawSec(){
@@ -303,7 +335,7 @@ function drawSec(){
   while(x<XR-4){s=s*16807%2147483647;const w=Math.min(XR-x,26+(s%30));ctx.beginPath();ctx.roundRect(x,SURF-5,w-4,13,3);ctx.fill();ctx.stroke();x+=w}}
  // sondes
  probes.forEach((pr,i)=>{Wt();ctx.setLineDash([8,6]);ctx.lineWidth=2.5;ctx.strokeStyle=pr.c;ctx.strokeRect(pr.x,pr.y,pr.s,pr.s);ctx.setLineDash([]);
-  Px();const x=pr.x*sc,y=pr.y*sc;ctx.fillStyle=pr.c;ctx.beginPath();ctx.roundRect(x,y,22,22,5);ctx.fill();ctx.fillStyle='#0f2238';ctx.font='700 13px Lexend,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i+1,x+11,y+12)});
+  Px();const x=pr.x*sc,y=pr.y*sc;ctx.fillStyle=pr.c;ctx.beginPath();ctx.roundRect(x,y,22,22,5);ctx.fill();ctx.fillStyle='#0f2238';ctx.font='700 13px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i+1,x+11,y+12)});
  const big=sc>.62;
  if(big){
   pill('Équateur : Soleil et évaporation',250*sc,14*sc+6);pill('Pôle : air froid',700*sc,14*sc+6);

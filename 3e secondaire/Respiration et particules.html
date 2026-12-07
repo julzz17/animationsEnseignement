@@ -6,7 +6,7 @@
 <title>Respiration et particules</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Red+Hat+Display:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: clair et bienveillant, comme une planche de manuel de sciences au secondaire.
    IDEA: une planche d'anatomie vivante : thorax, trachée, diaphragme, et l'air vu comme des billes.
@@ -16,8 +16,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1320);--ink:light-dark(#14213d,#e8ecf5);--mut:light-dark(#4f5b78,#a8b2c8);--line:light-dark(#dfe4ee,#2a3350);--panel:light-dark(#f3f5fa,#161d2e);--band:light-dark(#14325c,#0a1830);--air:light-dark(#2563c9,#5b9bff);--lung:light-dark(#d24b5a,#ff7b88);--hot:light-dark(#c2410c,#ffb547)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
 header{background:var(--band);color:#fff;padding:22px max(4vw,16px) 20px}
 header h1{font-size:clamp(26px,3.4vw,40px);font-weight:800}
 header p{margin:6px 0 0;max-width:72ch;color:#d5def0}
@@ -43,7 +43,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--lung)}
 .big{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .big div{display:flex;flex-direction:column}
 .lab{font-size:14px;color:var(--mut)}
-.big b{font:800 clamp(34px,4vw,46px)/1.05 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.big b{font:800 clamp(34px,4vw,46px)/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #rHits{color:var(--hot)}#rP{color:var(--air)}
 .u{font-size:14px;color:var(--mut)}
 .meter{position:relative;height:14px;border-radius:7px;background:var(--bg);border:1px solid var(--line);margin:14px 0 6px;overflow:hidden}
@@ -63,6 +63,32 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .notes ol,.notes ul{margin:0;padding-left:1.3em}.notes li{margin:6px 0;max-width:70ch}
 @media(max-width:900px){.wrap,.notes{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.big{grid-template-columns:1fr}}
+</style>
+<style id="liquid-glass">
+:root{--glass:light-dark(rgba(255,255,255,.46),rgba(30,38,56,.5));--glass2:light-dark(rgba(255,255,255,.7),rgba(64,76,100,.45));--gedge:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.15));--gshadow:light-dark(rgba(30,50,100,.14),rgba(0,0,0,.45));--sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif}
+body{font-family:var(--sf);letter-spacing:-.005em;min-height:100vh}
+h1,h2,h3{letter-spacing:-.022em}
+.retour-selecteur{background:rgb(255 255 255 / 22%)!important;border-color:rgb(255 255 255 / 45%)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgb(0 0 0 / 12%),inset 0 1px 0 rgb(255 255 255 / 50%);font-family:inherit!important}
+/* LIQUID GLASS : verre translucide sur un fond lumineux bleu et rose; police SF Pro (Apple) ou Inter */
+:root{--bg:light-dark(rgba(255,255,255,.72),rgba(40,50,74,.6));--panel:var(--glass);--line:light-dark(rgba(20,40,80,.12),rgba(255,255,255,.14))}
+html{background:light-dark(#eef1f8,#0d111c)}
+body{background:radial-gradient(40vw 40vw at 4% 10%,light-dark(#bcd2fb,#18325e) 0,transparent 70%),radial-gradient(42vw 40vw at 96% 6%,light-dark(#ffd0d6,#4d1e2b) 0,transparent 70%),radial-gradient(48vw 44vw at 74% 76%,light-dark(#cfe0ff,#1a2b52) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 90%,light-dark(#ffe0c7,#47301a) 0,transparent 70%) fixed,light-dark(#eef1f8,#0d111c)}
+header{margin:16px max(3vw,14px) 0;border-radius:30px;background:linear-gradient(135deg,rgba(32,76,150,.82),rgba(20,50,100,.78));-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.35);box-shadow:0 16px 40px rgba(20,50,110,.28),inset 0 1px 0 rgba(255,255,255,.4)}
+header h1{font-weight:700}
+.fig{border-radius:26px;background:var(--glass);border:1px solid var(--gedge);box-shadow:0 14px 36px var(--gshadow),inset 0 1px 0 var(--gedge);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px;padding:18px 20px}
+.card h2{font-weight:700}
+.seg{background:light-dark(rgba(20,40,80,.06),rgba(0,0,0,.25));border:1px solid var(--gedge);border-radius:99px;box-shadow:inset 0 1px 3px var(--gshadow)}
+button{font-weight:600;border-radius:99px;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,box-shadow .15s}
+button:hover{border-color:var(--gedge);transform:translateY(-1px);box-shadow:0 8px 20px var(--gshadow),inset 0 1px 0 var(--gedge)}
+.seg button{box-shadow:none;background:transparent}
+.seg button:hover{transform:none}
+button[aria-pressed=true],.seg button[aria-pressed=true]{background:linear-gradient(180deg,#4b86ea,#1f56b8);border-color:rgba(255,255,255,.55);color:#fff;box-shadow:0 6px 16px rgba(37,99,201,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.big b{font-weight:800;letter-spacing:-.03em}
+.meter{background:light-dark(rgba(20,40,80,.08),rgba(0,0,0,.3));border:0;box-shadow:inset 0 1px 3px var(--gshadow);border-radius:99px}
+.meter i{background:linear-gradient(90deg,#5b9bff,#2563c9);border-radius:99px}
+.notes{border-top:0;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:28px;padding:24px 28px}
+.notes h2{font-weight:700}
 </style>
 </head>
 <body>
@@ -242,14 +268,14 @@ function startAuto(){autoT=Math.acos(Math.max(-1,Math.min(1,1-2*s)))*3.5/Math.PI
 
 const mq=matchMedia('(prefers-color-scheme: dark)');
 function pal(){const t=document.documentElement.dataset.theme,d=t?t==='dark':mq.matches;
-  return d?{bg:'#0e1320',out:'#15213b',cav:'#3a1d27',wall:'#ff7b88',rib:'#5a4e3a',tr:'#1c2840',ring:'#5a7299',dia:'#c4454e',diaL:'#7d2229',air:'#5b9bff',ink:'#e8ecf5',mut:'#a8b2c8',fl:'#ffb547',fol:'#ffd23f',glo:'#e8ecf5',grid:'#2a3350',pill:'rgba(14,19,32,.85)'}
-          :{bg:'#ffffff',out:'#e9f1ff',cav:'#fde8ea',wall:'#d24b5a',rib:'#e3d3b4',tr:'#e4ebf5',ring:'#9fb1cc',dia:'#b5373f',diaL:'#8a2530',air:'#2563c9',ink:'#14213d',mut:'#4f5b78',fl:'#ea580c',fol:'#111827',glo:'#14213d',grid:'#e3e7ef',pill:'rgba(255,255,255,.88)'}}
+  return d?{bg:'rgba(14,19,32,.25)',out:'#15213b',cav:'#3a1d27',wall:'#ff7b88',rib:'#5a4e3a',tr:'#1c2840',ring:'#5a7299',dia:'#c4454e',diaL:'#7d2229',air:'#5b9bff',ink:'#e8ecf5',mut:'#a8b2c8',fl:'#ffb547',fol:'#ffd23f',glo:'#e8ecf5',grid:'#2a3350',pill:'rgba(14,19,32,.85)'}
+          :{bg:'rgba(255,255,255,.3)',out:'#e9f1ff',cav:'#fde8ea',wall:'#d24b5a',rib:'#e3d3b4',tr:'#e4ebf5',ring:'#9fb1cc',dia:'#b5373f',diaL:'#8a2530',air:'#2563c9',ink:'#14213d',mut:'#4f5b78',fl:'#ea580c',fol:'#111827',glo:'#14213d',grid:'#e3e7ef',pill:'rgba(255,255,255,.88)'}}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function dots(arr,col,alpha){cx.globalAlpha=alpha;cx.fillStyle=col;cx.beginPath();for(const p of arr){cx.moveTo(p.x+R,p.y);cx.arc(p.x,p.y,R,0,6.2832)}cx.fill();cx.globalAlpha=1}
-const F1='600 15px "Red Hat Display",sans-serif',F2='14px "Atkinson Hyperlegible",sans-serif';
+const F1='600 15px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif',F2='14px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';
 
 function draw(){const k=cv.width/W;cx.setTransform(k,0,0,k,0,0);const c=pal(),h=hw(s),L=CX-h,Rr=CX+h,B=Bot(s);
-  cx.fillStyle=c.bg;cx.fillRect(0,0,W,H);
+  cx.clearRect(0,0,W,H);cx.fillStyle=c.bg;cx.fillRect(0,0,W,H);
   cx.fillStyle=c.out;rr(cx,OX0,OY0,OX1-OX0,TT-OY0+4,10);cx.fill();
   cx.textAlign='left';cx.fillStyle=c.ink;cx.font=F1;cx.fillText('Air ambiant',OX1+14,52);cx.fillStyle=c.mut;cx.font=F2;cx.fillText('101,3 kPa',OX1+14,72);
   cx.lineCap='round';cx.lineWidth=9;cx.strokeStyle=c.rib;
@@ -280,12 +306,12 @@ function draw(){const k=cv.width/W;cx.setTransform(k,0,0,k,0,0);const c=pal(),h=
 }
 
 function drawChart(){const k=gv.width/W;gx.setTransform(k,0,0,k,0,0);const c=pal(),l=56,r=W-16,t0=simT-20;
-  gx.fillStyle=c.bg;gx.fillRect(0,0,W,GH);const X=t=>l+(t-t0)/20*(r-l);
+  gx.clearRect(0,0,W,GH);gx.fillStyle=c.bg;gx.fillRect(0,0,W,GH);const X=t=>l+(t-t0)/20*(r-l);
   const panel=(top,bot,mn,mx,ticks,title,key,col,refv)=>{const Y=v=>bot-(v-mn)/(mx-mn)*(bot-top);
-    gx.lineWidth=1;gx.font='12px "Atkinson Hyperlegible",sans-serif';gx.textAlign='right';
+    gx.lineWidth=1;gx.font='12px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';gx.textAlign='right';
     for(const t of ticks){gx.strokeStyle=c.grid;gx.beginPath();gx.moveTo(l,Y(t));gx.lineTo(r,Y(t));gx.stroke();gx.fillStyle=c.mut;gx.fillText(String(t),l-8,Y(t)+4)}
     if(refv){gx.setLineDash([5,4]);gx.strokeStyle=c.mut;gx.beginPath();gx.moveTo(l,Y(refv));gx.lineTo(r,Y(refv));gx.stroke();gx.setLineDash([]);gx.fillStyle=c.mut;gx.fillText('pression atmosphérique',r,Y(refv)-5)}
-    gx.textAlign='left';gx.fillStyle=c.ink;gx.font='600 13px "Red Hat Display",sans-serif';gx.fillText(title,l,top-8);
+    gx.textAlign='left';gx.fillStyle=c.ink;gx.font='600 13px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';gx.fillText(title,l,top-8);
     gx.strokeStyle=col;gx.lineWidth=2.5;gx.lineJoin='round';gx.beginPath();let f=true;
     for(const p of HIST){if(p.t<t0)continue;const y=Y(Math.max(mn,Math.min(mx,p[key])));f?gx.moveTo(X(p.t),y):gx.lineTo(X(p.t),y);f=false}gx.stroke()};
   panel(24,108,2,6,[2,4,6],'Volume des poumons (L)','v',c.wall,0);

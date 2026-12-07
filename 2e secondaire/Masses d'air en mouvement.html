@@ -6,7 +6,7 @@
 <title>Masses d'air en mouvement</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday: a science lesson projected in a secondaire 1 classroom
    IDEA the teacher's wind card brought to life, a window onto the air itself
@@ -20,7 +20,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .top{background:var(--sky);color:#fff;padding-bottom:18px}
 .wrap{max-width:1320px;margin:0 auto}
@@ -28,7 +28,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-
 h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600;text-wrap:balance}
 .head p{margin:6px 0 0;max-width:60ch;color:#dbe9f8}
 .tabs{display:flex;gap:4px;background:rgba(0,0,0,.22);padding:4px;border-radius:14px;flex-wrap:wrap}
-.tabs button{font:500 15px Lexend,sans-serif;color:#e8f1fb;background:none;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+.tabs button{font:500 15px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;color:#e8f1fb;background:none;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
 .tabs button[aria-pressed=true]{background:#fff;color:#123a66}
 .tabs button:focus-visible,.btn:focus-visible,.seg button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:'fig side' 'ideas side';align-items:start;gap:20px 24px;padding-top:20px}
@@ -48,10 +48,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--warm);margin:0}
 .chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--cold);margin:0}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.btn{font:500 15px Lexend,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn{font:500 15px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg{display:flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden;margin:4px 0 8px}
-.seg button{flex:1;font:500 15px Lexend,sans-serif;min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button{flex:1;font:500 15px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--cold);color:#fff}
 .probe+.probe{margin-top:14px;padding-top:14px;border-top:1px solid var(--edge)}
 .probe h3{margin:0 0 6px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
@@ -74,6 +74,38 @@ input[type=range]{width:100%;height:44px;accent-color:var(--warm);margin:0}
 .note{font-size:13px;color:var(--mut);max-width:90ch;margin:18px 0 0}
 @media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:'fig' 'side' 'ideas'}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media(max-width:640px){.side{grid-template-columns:minmax(0,1fr)}.ideas{grid-template-columns:minmax(0,1fr)}.tabs{width:100%}.tabs button{flex:1;padding:10px 8px}}
+</style>
+<style id="liquid-glass">
+:root{--glass:light-dark(rgba(255,255,255,.46),rgba(30,38,56,.5));--glass2:light-dark(rgba(255,255,255,.7),rgba(64,76,100,.45));--gedge:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.15));--gshadow:light-dark(rgba(30,50,100,.14),rgba(0,0,0,.45));--sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif}
+body{font-family:var(--sf);letter-spacing:-.005em;min-height:100vh}
+h1,h2,h3{letter-spacing:-.022em}
+.retour-selecteur{background:rgb(255 255 255 / 22%)!important;border-color:rgb(255 255 255 / 45%)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgb(0 0 0 / 12%),inset 0 1px 0 rgb(255 255 255 / 50%);font-family:inherit!important}
+/* LIQUID GLASS : verre translucide sur un ciel lumineux (bleu ciel, orangé chaud); police SF Pro (Apple) ou Inter */
+:root{--b1:light-dark(#bcdcff,#143a64);--b2:light-dark(#ffd9bd,#4a2c18);--b3:light-dark(#cfe6ff,#182d52);--b4:light-dark(#d9f0ff,#123a4a);--tint:linear-gradient(135deg,rgba(40,122,200,.84),rgba(24,84,150,.8));--tintsh:rgba(29,98,174,.3)}
+:root{--bg:light-dark(rgba(255,255,255,.7),rgba(44,60,80,.55));--pan:var(--glass);--edge:light-dark(rgba(16,50,90,.12),rgba(255,255,255,.14))}
+html{background:light-dark(#edf3f8,#0b121b)}
+body{background:radial-gradient(40vw 40vw at 4% 10%,var(--b1) 0,transparent 70%),radial-gradient(42vw 40vw at 96% 6%,var(--b2) 0,transparent 70%),radial-gradient(48vw 44vw at 74% 76%,var(--b3) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 90%,var(--b4) 0,transparent 70%) fixed,light-dark(#edf3f8,#0b121b)}
+.top{margin:16px max(3vw,14px) 0;border-radius:30px;background:var(--tint);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.35);box-shadow:0 16px 40px var(--tintsh),inset 0 1px 0 rgba(255,255,255,.4);padding-left:max(3vw,20px);padding-right:max(3vw,20px)}
+h1{font-weight:700}
+.tabs{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.22);border-radius:99px;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+.tabs button{font-weight:500;border-radius:99px;transition:background .2s}
+.tabs button[aria-pressed=true]{background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.18),inset 0 1px 0 #fff}
+.fig{border-radius:26px;border:1px solid var(--gedge);box-shadow:0 14px 36px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.35)}
+.pan{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px;padding:18px}
+.pan h2{font-weight:700}
+.btn{font-weight:500;border-radius:99px;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px var(--gshadow),inset 0 1px 0 var(--gedge)}
+.btn.pri{color:light-dark(#fff,#0f2238);background:linear-gradient(180deg,light-dark(#2a3e58,#f2f6fa),light-dark(#0f2238,#d4e0ec));border-color:rgba(255,255,255,.5);box-shadow:0 6px 16px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.35)}
+.seg{border:1px solid var(--gedge);border-radius:99px;background:light-dark(rgba(16,50,90,.06),rgba(0,0,0,.25));padding:3px;box-shadow:inset 0 1px 3px var(--gshadow);gap:2px}
+.seg button{background:transparent;border-radius:99px;font-weight:500}
+.seg button+button{border-left:0}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#4b86ea,#1f56b8);box-shadow:0 4px 12px rgba(33,96,201,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.bar{border-radius:99px;box-shadow:inset 0 1px 2px var(--gshadow)}
+.bar i{border-radius:99px}
+.tag{border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 6px var(--gshadow)}
+.verdict{background:var(--glass2);border:1px solid var(--gedge);border-radius:16px;box-shadow:inset 0 1px 0 var(--gedge)}
+.ideasbox{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:26px;padding:22px 24px}
+.idea h3{font-weight:700}
 </style>
 </head>
 <body>
@@ -232,11 +264,11 @@ const tcol=T=>{const a=[46,110,235],b=[245,85,30];return`rgb(${a.map((v,i)=>Math
 const W=()=>ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);
 const Px=()=>ctx.setTransform(dpr,0,0,dpr,0,0);
 function pill(t,x,y,bg='rgba(255,255,255,.9)',fg='#10233a',fs=13){
- Px();ctx.font=`600 ${fs}px Lexend,sans-serif`;const w=ctx.measureText(t).width+16,h=fs+10;
+ Px();ctx.font=`600 ${fs}px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif`;const w=ctx.measureText(t).width+16,h=fs+10;
  ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,h/2);ctx.fill();
  ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1);
 }
-function badge(t,x,y,col,r=17){Px();ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle='#fff';ctx.font=`700 ${r*1.1}px Lexend,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1)}
+function badge(t,x,y,col,r=17){Px();ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle='#fff';ctx.font=`700 ${r*1.1}px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1)}
 function arrowHead(x,y,ang,s){ctx.beginPath();ctx.moveTo(x+Math.cos(ang)*s,y+Math.sin(ang)*s);ctx.lineTo(x+Math.cos(ang+2.5)*s,y+Math.sin(ang+2.5)*s);ctx.lineTo(x+Math.cos(ang-2.5)*s,y+Math.sin(ang-2.5)*s);ctx.closePath();ctx.fill()}
 const tufts=Array.from({length:70},()=>[rnd()*WW,GR+6+rnd()*50,4+rnd()*6]);
 function drawConv(){
@@ -270,7 +302,7 @@ function drawConv(){
  if(S.fol){const p=P[0];ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,11,0,7);ctx.stroke();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(p.x,p.y,5.5,0,7);ctx.fill()}
  // Sondes
  probes.forEach((pr,i)=>{W();ctx.setLineDash([8,6]);ctx.lineWidth=2.5;ctx.strokeStyle=pr.c;ctx.strokeRect(pr.x,pr.y,pr.s,pr.s);ctx.setLineDash([]);
-  Px();const x=pr.x*sc,y=pr.y*sc;ctx.fillStyle=pr.c;ctx.beginPath();ctx.roundRect(x,y,22,22,5);ctx.fill();ctx.fillStyle='#10233a';ctx.font='700 13px Lexend,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i+1,x+11,y+12)});
+  Px();const x=pr.x*sc,y=pr.y*sc;ctx.fillStyle=pr.c;ctx.beginPath();ctx.roundRect(x,y,22,22,5);ctx.fill();ctx.fillStyle='#10233a';ctx.font='700 13px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i+1,x+11,y+12)});
  // Étiquettes
  const big=sc>.62;
  if(S.zon&&su>.05){
@@ -320,7 +352,7 @@ function drawCor(){
  ctx.beginPath();ctx.moveTo(gx-gr,gy);ctx.lineTo(gx+gr,gy);ctx.stroke();ctx.restore();
  ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.stroke();
  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(950,20);ctx.lineTo(962,52);ctx.lineTo(938,52);ctx.fill();
- Px();ctx.fillStyle='#fff';ctx.font='700 14px Lexend,sans-serif';ctx.textAlign='center';ctx.fillText('N',950*sc,62*sc+10);
+ Px();ctx.fillStyle='#fff';ctx.font='700 14px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('N',950*sc,62*sc+10);
  if(big)pill(C.hemi>0?'Hémisphère Nord':'Hémisphère Sud',gx*sc,(gy+gr)*sc+18);
 }
 
