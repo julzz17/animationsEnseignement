@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Respiration et particules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Red+Hat+Display:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clair et bienveillant, comme une planche de manuel de sciences au secondaire.
+   IDEA: une planche d'anatomie vivante : thorax, trachée, diaphragme, et l'air vu comme des billes.
+   PICTURE: la simulation des poumons, grande, en haut; le graphique volume/pression juste dessous.
+   COLOUR and TYPE: bleu nuit dominant, rose « tissu pulmonaire », bleu air vif; Red Hat Display + Atkinson Hyperlegible.
+   LAYOUT: simulation à gauche, commandes et mesures à droite; tout s'empile sous 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1320);--ink:light-dark(#14213d,#e8ecf5);--mut:light-dark(#4f5b78,#a8b2c8);--line:light-dark(#dfe4ee,#2a3350);--panel:light-dark(#f3f5fa,#161d2e);--band:light-dark(#14325c,#0a1830);--air:light-dark(#2563c9,#5b9bff);--lung:light-dark(#d24b5a,#ff7b88);--hot:light-dark(#c2410c,#ffb547)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+header{background:var(--band);color:#fff;padding:22px max(4vw,16px) 20px}
+header h1{font-size:clamp(26px,3.4vw,40px);font-weight:800}
+header p{margin:6px 0 0;max-width:72ch;color:#d5def0}
+.wrap{max-width:1280px;margin:0 auto;padding:22px max(3vw,14px) 40px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:26px;align-items:start}
+.fig{position:relative;width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+#simBox{aspect-ratio:760/600}#chartBox{aspect-ratio:760/240;margin-top:14px}
+.side{display:grid;gap:16px}
+.card{background:var(--panel);border-radius:14px;padding:16px 18px}
+.card h2{font-size:17px;margin-bottom:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:12px;border:1px solid var(--line)}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--air)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--air);outline-offset:2px}
+button[aria-pressed=true]{background:var(--air);border-color:var(--air);color:#fff}
+.seg button{border:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.row button{flex:1 1 120px}
+label.sl{display:block;margin-top:14px;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--lung)}
+.checks{display:grid;gap:4px;margin-top:4px}
+.checks label{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer}
+.checks input{width:20px;height:20px;accent-color:var(--air)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big div{display:flex;flex-direction:column}
+.lab{font-size:14px;color:var(--mut)}
+.big b{font:800 clamp(34px,4vw,46px)/1.05 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+#rHits{color:var(--hot)}#rP{color:var(--air)}
+.u{font-size:14px;color:var(--mut)}
+.meter{position:relative;height:14px;border-radius:7px;background:var(--bg);border:1px solid var(--line);margin:14px 0 6px;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--air);border-radius:7px;transition:width .15s}
+.meter span{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink)}
+.cmp{margin:0;font-size:15px}
+.small{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:12px;font-size:15px}
+.small span:nth-child(even){text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#story{margin:0;font-size:16px}
+#story b{color:var(--lung)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+.notes{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;border-top:1px solid var(--line);padding-top:24px}
+.notes h2{font-size:22px;margin-bottom:8px}
+.notes ol,.notes ul{margin:0;padding-left:1.3em}.notes li{margin:6px 0;max-width:70ch}
+@media(max-width:900px){.wrap,.notes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.big{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>Respiration : volume, collisions et pression</h1>
+<p>Chaque bille représente une particule d'air. Fais varier le volume des poumons et observe : quand le volume diminue, les particules frappent les parois plus souvent, donc la pression augmente.</p>
+</header>
+
+<main class="wrap">
+<section>
+<div class="fig" id="simBox"><canvas id="sim" aria-label="Simulation des poumons avec des particules d'air"></canvas></div>
+<div class="fig" id="chartBox"><canvas id="chart" aria-label="Graphique du volume et de la pression dans le temps"></canvas></div>
+</section>
+
+<aside class="side">
+<div class="card">
+<h2>Ce qui se passe</h2>
+<p id="story"></p>
+</div>
+
+<div class="card">
+<div class="big">
+<div><span class="lab">Collisions sur les parois</span><b id="rHits">0</b><span class="u">par seconde</span></div>
+<div><span class="lab">Pression dans les poumons</span><b id="rP">101</b><span class="u">kPa</span></div>
+</div>
+<div class="meter" aria-hidden="true"><i id="mFill"></i><span style="left:39.5%"></span></div>
+<p class="cmp" id="rCmp"></p>
+<div class="small">
+<span>Volume des poumons</span><span id="rV"></span>
+<span>Particules dans les poumons</span><span id="rN"></span>
+<span class="fl">Particules entrées</span><span class="fl" id="rIn"></span>
+<span class="fl">Particules sorties</span><span class="fl" id="rOut"></span>
+</div>
+</div>
+
+<div class="card">
+<h2>Commandes</h2>
+<div class="seg" role="group" aria-label="Trachée">
+<button id="mClosed" aria-pressed="true">Trachée bouchée</button>
+<button id="mOpen" aria-pressed="false">Trachée ouverte</button>
+</div>
+<div class="row">
+<button id="bIn">Inspiration</button>
+<button id="bOut">Expiration</button>
+</div>
+<div class="row">
+<button id="bAuto" aria-pressed="true">Respiration automatique</button>
+<button id="bPause">Pause</button>
+</div>
+<label class="sl" for="vol">Volume des poumons (diaphragme)</label>
+<input type="range" id="vol" min="0" max="100" value="50">
+<div class="checks">
+<label><input type="checkbox" id="cHits" checked> Montrer les collisions sur les parois</label>
+<label><input type="checkbox" id="cFol"> Suivre une particule</label>
+<label><input type="checkbox" id="cSlow"> Ralenti</label>
+</div>
+<div class="row"><button id="bReset">Réinitialiser</button></div>
+</div>
+
+<div class="card">
+<h2>Expérience : compter les collisions</h2>
+<p class="hint" style="margin-top:0">Choisis un volume avec le curseur, puis compte les collisions pendant 5 secondes. Recommence avec d'autres volumes et compare. Fonctionne le mieux avec la trachée bouchée.</p>
+<div class="row"><button id="bCount">Compter pendant 5 s</button><button id="bClear">Effacer</button></div>
+<p class="hint" id="cStat"></p>
+<table><thead><tr><th>Trachée</th><th class="n">Volume</th><th class="n">Collisions en 5 s</th></tr></thead><tbody id="log"></tbody></table>
+</div>
+</aside>
+
+<section class="notes">
+<div>
+<h2>À observer</h2>
+<ol>
+<li>Bouche la trachée et déplace le curseur. Quand le volume diminue, que remarques-tu sur l'espace entre les particules?</li>
+<li>Compte les collisions pendant 5 s à trois volumes différents. Comment le nombre de collisions change-t-il quand le volume diminue?</li>
+<li>Selon le modèle particulaire, pourquoi la pression augmente-t-elle quand les particules frappent les parois plus souvent?</li>
+<li>Ouvre la trachée. Pendant l'inspiration, la pression dans les poumons est-elle plus basse ou plus élevée que celle de l'air ambiant? Dans quel sens l'air circule-t-il? Et pendant l'expiration?</li>
+</ol>
+</div>
+<div>
+<h2>Limites du modèle</h2>
+<ul>
+<li>Les vraies particules d'air sont beaucoup plus petites, beaucoup plus nombreuses et bien plus rapides (environ 500 m/s). Ici, elles sont ralenties pour qu'on puisse les suivre.</li>
+<li>Les variations de volume et de pression sont exagérées. En respiration calme, la pression dans les poumons ne s'écarte de la pression atmosphérique que de quelques dixièmes de kPa.</li>
+<li>Le modèle est en deux dimensions et la température reste constante : les particules gardent leur vitesse en frappant les parois.</li>
+<li>Avec la trachée bouchée, la quantité d'air ne change pas : on observe la tendance décrite par la loi de Boyle-Mariotte. Quand les billes sont très serrées, leur taille fait monter la pression un peu plus que cette loi le prévoit.</li>
+</ul>
+</div>
+</section>
+</main>
+
+<script>
+{
+const W=760,H=600,GH=240,CX=380,TT=120,LT=210,TX0=335,TX1=425,OX0=200,OX1=560,OY0=14;
+const R=4,R2=4*R*R,V0=150,NREF=0.0024,K=1000,SPD=260,PATM=101.3;
+const hw=s=>190+45*s,Bot=s=>380+160*s;
+const area=s=>2*hw(s)*(Bot(s)-LT)+(TX1-TX0)*(LT-TT);
+const NO=Math.round(NREF*(OX1-OX0)*(TT-OY0));
+const $=id=>document.getElementById(id);
+const cv=$('sim'),cx=cv.getContext('2d'),gv=$('chart'),gx=gv.getContext('2d');
+const fmt=(x,d)=>x.toFixed(d).replace('.',',');
+let P=[],O=[],FL=[],HIST=[],LOG=[],trail=[];
+let s=.5,sT=.5,auto=true,autoT=0,paused=false,open=false,slow=false,showHits=true,follow=false,rec=true;
+let simT=0,histT=0,emaRate=0,emaHits=0,ref=1,flowAcc=0,entered=0,exited=0,qS=0,phase=0,fol=null,count=null,lastUI=0,lastStory='';
+
+function mk(x,y,a){a=a??Math.random()*6.2832;return{x,y,vx:Math.cos(a)*V0,vy:Math.sin(a)*V0,m:0,tx:CX}}
+function setSpeed(p,v){const d=Math.hypot(p.vx,p.vy)||1;p.vx=p.vx/d*v;p.vy=p.vy/d*v}
+function fillP(n){P=[];const L=CX-hw(s),w=2*hw(s),b=Bot(s);
+  for(let i=0;i<n;i++){let x,y,k=0;do{x=L+R+Math.random()*(w-2*R);y=LT+R+Math.random()*(b-LT-2*R);k++}while(k<25&&P.some(q=>(q.x-x)**2+(q.y-y)**2<R2));P.push(mk(x,y))}}
+function fillO(){O=[];for(let i=0;i<NO;i++)O.push(mk(OX0+R+Math.random()*(OX1-OX0-2*R),OY0+R+Math.random()*(TT-OY0-2*R)))}
+function flash(x,y){if(rec&&showHits&&FL.length<400)FL.push({x,y,a:1})}
+function wallLen(){const h=hw(s);return 2*(Bot(s)-LT)+4*h-(TX1-TX0)+2*(LT-TT)+(open?0:TX1-TX0)}
+function steer(p,tx,ty){const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy)||1;p.vx=dx/d*SPD;p.vy=dy/d*SPD}
+
+function step(dt){
+  const h=hw(s),L=CX-h,Rr=CX+h,B=Bot(s);let hits=0;
+  for(let i=P.length-1;i>=0;i--){const p=P[i],st=p.m===2;
+    if(st)steer(p,p.tx,p.y>LT+2?LT-15:TT-20);
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.y<LT){
+      if(p.x<TX0+R){p.x=TX0+R;if(p.vx<0&&!st){p.vx=-p.vx;hits++;flash(TX0,p.y)}}
+      if(p.x>TX1-R){p.x=TX1-R;if(p.vx>0&&!st){p.vx=-p.vx;hits++;flash(TX1,p.y)}}
+      if(!open){if(p.y<TT+R){p.y=TT+R;if(p.vy<0){p.vy=-p.vy;if(!st){hits++;flash(p.x,TT)}}}}
+      else if(p.y<TT-R){P.splice(i,1);p.m=0;setSpeed(p,V0);p.vy=-Math.abs(p.vy);O.push(p);exited++;continue}
+    }else{
+      if(p.x<L+R){p.x=L+R;if(p.vx<0&&!st){p.vx=-p.vx;hits++;flash(L,p.y)}}
+      if(p.x>Rr-R){p.x=Rr-R;if(p.vx>0&&!st){p.vx=-p.vx;hits++;flash(Rr,p.y)}}
+      if(p.y>B-R){p.y=B-R;if(p.vy>0&&!st){p.vy=-p.vy;hits++;flash(p.x,B)}}
+      if(p.y<LT+R&&(p.x<TX0+R||p.x>TX1-R)){p.y=LT+R;if(p.vy<0&&!st){p.vy=-p.vy;hits++;flash(p.x,LT)}}
+    }
+  }
+  for(let i=O.length-1;i>=0;i--){const p=O[i];
+    if(p.m===1)steer(p,p.tx,TT+25);
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.x<OX0+R){p.x=OX0+R;if(p.vx<0)p.vx=-p.vx}
+    if(p.x>OX1-R){p.x=OX1-R;if(p.vx>0)p.vx=-p.vx}
+    if(p.y<OY0+R){p.y=OY0+R;if(p.vy<0)p.vy=-p.vy}
+    if(p.y>TT-R){
+      const gap=open&&p.x>TX0+R&&p.x<TX1-R;
+      if(open&&p.m===1)p.x=Math.min(TX1-R,Math.max(TX0+R,p.x));
+      if(gap||(open&&p.m===1)){if(p.y>TT+R){O.splice(i,1);p.m=0;setSpeed(p,V0);P.push(p);entered++}}
+      else{p.y=TT-R;if(p.vy>0)p.vy=-p.vy}
+    }
+  }
+  return hits;
+}
+
+function collide(a){const n=a.length,D=2*R;
+  for(let i=0;i<n;i++){const p=a[i];if(p.m)continue;
+    for(let j=i+1;j<n;j++){const q=a[j];if(q.m)continue;
+      const dx=q.x-p.x;if(dx>D||dx<-D)continue;const dy=q.y-p.y;if(dy>D||dy<-D)continue;
+      const d2=dx*dx+dy*dy;if(d2>=R2||d2<1e-9)continue;
+      const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,vn=(p.vx-q.vx)*nx+(p.vy-q.vy)*ny;
+      if(vn>0){p.vx-=vn*nx;p.vy-=vn*ny;q.vx+=vn*nx;q.vy+=vn*ny}
+      const o=(D-d)/2;p.x-=nx*o;p.y-=ny*o;q.x+=nx*o;q.y+=ny*o}}}
+
+function thermo(a,dt){let n=0,e=0;for(const p of a)if(!p.m){n++;e+=p.vx*p.vx+p.vy*p.vy}if(!n)return;
+  const f=1+(Math.sqrt(V0*V0*n/e)-1)*Math.min(1,dt*4);for(const p of a)if(!p.m){p.vx*=f;p.vy*=f}}
+function relDensity(){let nl=0,ne=0;for(const p of P)if(p.m===2)nl++;for(const p of O)if(p.m===1)ne++;return(P.length-nl+ne)/area(s)/NREF}
+function flow(dt){
+  if(!open){qS*=.9;return}
+  const Q=K*(1-relDensity());qS+=(Q-qS)*Math.min(1,dt*3);
+  flowAcc=Math.max(-4,Math.min(4,flowAcc+Q*dt));
+  while(flowAcc>=1){let b=null,bs=1e9;for(const p of O){if(p.m)continue;const sc=-p.y+.5*Math.abs(p.x-CX);if(sc<bs){bs=sc;b=p}}if(!b)break;b.m=1;b.tx=CX+(Math.random()-.5)*60;flowAcc--}
+  while(flowAcc<=-1){let b=null,bs=1e9;for(const p of P){if(p.m)continue;const sc=p.y+.5*Math.abs(p.x-CX);if(sc<bs){bs=sc;b=p}}if(!b)break;b.m=2;b.tx=CX+(Math.random()-.5)*60;flowAcc++}
+}
+function keepO(){
+  while(O.length>NO){let b=-1,by=1e9;O.forEach((p,i)=>{if(!p.m&&p.y<by){by=p.y;b=i}});if(b<0)break;O.splice(b,1)}
+  while(O.length<NO)O.push(mk(OX0+R+Math.random()*(OX1-OX0-2*R),OY0+R+Math.random()*25,.3+Math.random()*2.5));
+}
+function calibrate(){rec=false;const so=s,oo=open;s=.5;open=false;fillP(Math.round(NREF*area(.5)));
+  let tot=0,t=0;const h=1/120;for(let k=0;k<2000;k++){const n=step(h);collide(P);if(k>300){tot+=n;t+=h}}
+  ref=tot/(wallLen()*t);s=so;open=oo;rec=true}
+const vol=()=>area(s)/29000,pres=()=>PATM*emaRate/ref;
+function prof(t){t%=11;if(t<3.5)return .5-.5*Math.cos(Math.PI*t/3.5);if(t<5.5)return 1;if(t<9)return .5+.5*Math.cos(Math.PI*(t-5.5)/3.5);return 0}
+function startAuto(){autoT=Math.acos(Math.max(-1,Math.min(1,1-2*s)))*3.5/Math.PI;auto=true}
+
+const mq=matchMedia('(prefers-color-scheme: dark)');
+function pal(){const t=document.documentElement.dataset.theme,d=t?t==='dark':mq.matches;
+  return d?{bg:'#0e1320',out:'#15213b',cav:'#3a1d27',wall:'#ff7b88',rib:'#5a4e3a',tr:'#1c2840',ring:'#5a7299',dia:'#c4454e',diaL:'#7d2229',air:'#5b9bff',ink:'#e8ecf5',mut:'#a8b2c8',fl:'#ffb547',fol:'#ffd23f',glo:'#e8ecf5',grid:'#2a3350',pill:'rgba(14,19,32,.85)'}
+          :{bg:'#ffffff',out:'#e9f1ff',cav:'#fde8ea',wall:'#d24b5a',rib:'#e3d3b4',tr:'#e4ebf5',ring:'#9fb1cc',dia:'#b5373f',diaL:'#8a2530',air:'#2563c9',ink:'#14213d',mut:'#4f5b78',fl:'#ea580c',fol:'#111827',glo:'#14213d',grid:'#e3e7ef',pill:'rgba(255,255,255,.88)'}}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function dots(arr,col,alpha){cx.globalAlpha=alpha;cx.fillStyle=col;cx.beginPath();for(const p of arr){cx.moveTo(p.x+R,p.y);cx.arc(p.x,p.y,R,0,6.2832)}cx.fill();cx.globalAlpha=1}
+const F1='600 15px "Red Hat Display",sans-serif',F2='14px "Atkinson Hyperlegible",sans-serif';
+
+function draw(){const k=cv.width/W;cx.setTransform(k,0,0,k,0,0);const c=pal(),h=hw(s),L=CX-h,Rr=CX+h,B=Bot(s);
+  cx.fillStyle=c.bg;cx.fillRect(0,0,W,H);
+  cx.fillStyle=c.out;rr(cx,OX0,OY0,OX1-OX0,TT-OY0+4,10);cx.fill();
+  cx.textAlign='left';cx.fillStyle=c.ink;cx.font=F1;cx.fillText('Air ambiant',OX1+14,52);cx.fillStyle=c.mut;cx.font=F2;cx.fillText('101,3 kPa',OX1+14,72);
+  cx.lineCap='round';cx.lineWidth=9;cx.strokeStyle=c.rib;
+  for(const sd of[-1,1])for(let i=0;i<5;i++){const y=LT+18+i*(B-LT-40)/4;cx.beginPath();cx.moveTo(CX+sd*(h+12),y);cx.quadraticCurveTo(CX+sd*(h+40),y+4,CX+sd*(h+46),y+26);cx.stroke()}
+  cx.fillStyle=c.tr;cx.fillRect(TX0,TT,TX1-TX0,LT-TT);
+  cx.strokeStyle=c.ring;cx.lineWidth=4;cx.lineCap='butt';
+  for(let y=TT+10;y<LT-4;y+=14){cx.beginPath();cx.moveTo(TX0-7,y);cx.lineTo(TX0,y);cx.moveTo(TX1,y);cx.lineTo(TX1+7,y);cx.stroke()}
+  cx.fillStyle=c.cav;cx.fillRect(L,LT,2*h,B-LT);
+  cx.strokeStyle=c.wall;cx.lineWidth=5;cx.lineJoin='round';cx.lineCap='round';cx.beginPath();
+  cx.moveTo(TX0,TT);cx.lineTo(TX0,LT);cx.lineTo(L,LT);cx.lineTo(L,B);cx.moveTo(Rr,B);cx.lineTo(Rr,LT);cx.lineTo(TX1,LT);cx.lineTo(TX1,TT);cx.stroke();
+  cx.fillStyle=c.dia;rr(cx,L-36,B,2*h+72,18,9);cx.fill();
+  cx.strokeStyle=c.diaL;cx.lineWidth=1.5;cx.beginPath();for(let x=L-24;x<Rr+28;x+=13){cx.moveTo(x,B+4);cx.lineTo(x+6,B+14)}cx.stroke();
+  if(!open){cx.fillStyle=c.glo;rr(cx,TX0-8,TT-7,TX1-TX0+16,10,4);cx.fill()}
+  dots(O,c.air,.7);dots(P,c.air,1);
+  cx.lineWidth=2.5;for(const f of FL){cx.globalAlpha=f.a;cx.strokeStyle=c.fl;cx.beginPath();cx.arc(f.x,f.y,3+(1-f.a)*9,0,6.2832);cx.stroke()}cx.globalAlpha=1;
+  if(follow&&fol){cx.strokeStyle=c.fol;cx.lineWidth=2;cx.globalAlpha=.55;cx.beginPath();for(let i=0;i<trail.length;i+=2)i?cx.lineTo(trail[i],trail[i+1]):cx.moveTo(trail[0],trail[1]);cx.stroke();cx.globalAlpha=1;
+    cx.fillStyle=c.fol;cx.beginPath();cx.arc(fol.x,fol.y,R+1.5,0,6.2832);cx.fill()}
+  cx.fillStyle=c.ink;cx.font=F1;cx.textAlign='right';cx.fillText(open?'Trachée ouverte':'Trachée bouchée',TX0-16,TT+48);
+  cx.textAlign='left';cx.fillText('Côtes',Rr+52,LT+30);
+  cx.fillStyle=c.pill;rr(cx,L+10,LT+10,84,26,8);cx.fill();cx.fillStyle=c.wall;cx.fillText('Poumons',L+18,LT+28);
+  cx.textAlign='center';cx.fillStyle=c.ink;
+  const dl=phase>.03?'Diaphragme · se contracte et descend ↓':phase<-.03?'Diaphragme · se relâche et remonte ↑':'Diaphragme';
+  cx.fillText(dl,CX,B+42);
+  if(open&&Math.abs(qS)>6){const up=qS<0,x=TX1+28,y1=up?LT-12:TT+12,y2=up?TT+12:LT-12,d=up?-1:1;
+    cx.strokeStyle=c.air;cx.fillStyle=c.air;cx.lineWidth=4;cx.beginPath();cx.moveTo(x,y1);cx.lineTo(x,y2-d*10);cx.stroke();
+    cx.beginPath();cx.moveTo(x,y2);cx.lineTo(x-8,y2-d*12);cx.lineTo(x+8,y2-d*12);cx.fill();
+    cx.textAlign='left';cx.font=F1;cx.fillText(up?"L'air sort":"L'air entre",x+14,(TT+LT)/2+5)}
+}
+
+function drawChart(){const k=gv.width/W;gx.setTransform(k,0,0,k,0,0);const c=pal(),l=56,r=W-16,t0=simT-20;
+  gx.fillStyle=c.bg;gx.fillRect(0,0,W,GH);const X=t=>l+(t-t0)/20*(r-l);
+  const panel=(top,bot,mn,mx,ticks,title,key,col,refv)=>{const Y=v=>bot-(v-mn)/(mx-mn)*(bot-top);
+    gx.lineWidth=1;gx.font='12px "Atkinson Hyperlegible",sans-serif';gx.textAlign='right';
+    for(const t of ticks){gx.strokeStyle=c.grid;gx.beginPath();gx.moveTo(l,Y(t));gx.lineTo(r,Y(t));gx.stroke();gx.fillStyle=c.mut;gx.fillText(String(t),l-8,Y(t)+4)}
+    if(refv){gx.setLineDash([5,4]);gx.strokeStyle=c.mut;gx.beginPath();gx.moveTo(l,Y(refv));gx.lineTo(r,Y(refv));gx.stroke();gx.setLineDash([]);gx.fillStyle=c.mut;gx.fillText('pression atmosphérique',r,Y(refv)-5)}
+    gx.textAlign='left';gx.fillStyle=c.ink;gx.font='600 13px "Red Hat Display",sans-serif';gx.fillText(title,l,top-8);
+    gx.strokeStyle=col;gx.lineWidth=2.5;gx.lineJoin='round';gx.beginPath();let f=true;
+    for(const p of HIST){if(p.t<t0)continue;const y=Y(Math.max(mn,Math.min(mx,p[key])));f?gx.moveTo(X(p.t),y):gx.lineTo(X(p.t),y);f=false}gx.stroke()};
+  panel(24,108,2,6,[2,4,6],'Volume des poumons (L)','v',c.wall,0);
+  panel(148,232,50,180,[60,100,140,180],'Pression dans les poumons (kPa)','p',c.air,PATM);
+}
+
+const STORY={
+  in:"<b>Inspiration.</b> Le diaphragme se contracte et descend; les côtes s'écartent. Le volume des poumons augmente : les particules ont plus d'espace et frappent les parois moins souvent. La pression diminue.",
+  out:"<b>Expiration.</b> Le diaphragme se relâche et remonte; les côtes se rapprochent. Le volume des poumons diminue : les particules sont plus serrées et frappent les parois plus souvent. La pression augmente.",
+  st:"<b>Volume constant.</b> L'espace et le nombre de particules ne changent pas : le nombre de collisions par seconde reste à peu près le même, donc la pression aussi.",
+  inO:" Elle devient plus basse que celle de l'air ambiant : l'air entre par la trachée.",
+  outO:" Elle devient plus élevée que celle de l'air ambiant : l'air sort par la trachée.",
+  stO:"<b>Volume constant.</b> L'air circule par la trachée jusqu'à ce que la pression dans les poumons soit égale à celle de l'air ambiant."};
+function ui(){
+  const p=pres();$('rHits').textContent=Math.round(emaHits);$('rP').textContent=Math.round(p);
+  $('mFill').style.width=Math.max(0,Math.min(100,(p-50)/130*100))+'%';
+  const th=PATM*relDensity();
+  $('rCmp').textContent=th>103.5?'Plus élevée que la pression atmosphérique (101,3 kPa)':th<99?'Plus basse que la pression atmosphérique (101,3 kPa)':'Environ égale à la pression atmosphérique (101,3 kPa)';
+  $('rV').textContent=fmt(vol(),1)+' L';$('rN').textContent=P.length;
+  $('rIn').textContent=entered;$('rOut').textContent=exited;
+  document.querySelectorAll('.fl').forEach(e=>e.style.display=open?'':'none');
+  const ph=phase>.03?'in':phase<-.03?'out':'st',key=ph+open;
+  if(key!==lastStory){lastStory=key;$('story').innerHTML=open?(ph==='st'?STORY.stO:STORY[ph]+STORY[ph+'O']):STORY[ph]}
+  const sl=$('vol');if(document.activeElement!==sl)sl.value=Math.round(s*100);
+  $('cStat').textContent=count?`Comptage en cours… ${fmt(Math.max(0,count.t),1)} s · ${count.h} collisions`:'';
+  $('bAuto').setAttribute('aria-pressed',auto);$('bPause').textContent=paused?'Lecture':'Pause';
+}
+function renderLog(){$('log').innerHTML=LOG.map(r=>`<tr><td>${r.o?'ouverte':'bouchée'}</td><td class="n">${fmt(r.v,1)} L</td><td class="n">${r.h}</td></tr>`).join('')}
+
+let last=performance.now();
+function frame(ts){const rdt=Math.min(.05,(ts-last)/1000);last=ts;
+  if(!paused&&rdt>0){const dt=rdt*(slow?.25:1),s0=s;
+    if(auto){autoT+=dt;s=prof(autoT);sT=s}else{const m=.3*dt;s+=Math.max(-m,Math.min(m,sT-s))}
+    phase=(s-s0)/dt;
+    const n=Math.max(1,Math.ceil(dt*150)),h=dt/n;let hits=0;
+    for(let i=0;i<n;i++){hits+=step(h);collide(P);collide(O)}
+    flow(dt);keepO();thermo(P,dt);thermo(O,dt);
+    const a=Math.min(1,dt/.8);emaRate+=(hits/(wallLen()*dt)-emaRate)*a;emaHits+=(hits/dt-emaHits)*a;
+    simT+=dt;
+    if(count){count.h+=hits;count.t-=dt;if(count.t<=0){LOG.unshift({v:count.v,h:count.h,o:count.o});LOG=LOG.slice(0,8);count=null;renderLog()}}
+    if(simT-histT>=.1){histT=simT;HIST.push({t:simT,v:vol(),p:pres()});if(HIST.length>240)HIST.shift()}
+    if(follow){if(!fol||!P.includes(fol)){fol=P.find(p=>!p.m&&p.y>LT)||null;trail=[]}if(fol){trail.push(fol.x,fol.y);if(trail.length>360)trail.splice(0,2)}}
+  }
+  for(const f of FL)f.a-=rdt*2.5;FL=FL.filter(f=>f.a>0);
+  draw();drawChart();if(ts-lastUI>150){lastUI=ts;ui()}
+  requestAnimationFrame(frame)}
+
+function fit(){const d=devicePixelRatio||1;for(const c of[cv,gv]){const b=c.getBoundingClientRect();c.width=Math.max(1,Math.round(b.width*d));c.height=Math.max(1,Math.round(b.height*d))}}
+const ro=new ResizeObserver(fit);ro.observe($('simBox'));ro.observe($('chartBox'));
+
+function setMode(o){open=o;if(!o){for(const p of P)p.m=0;for(const p of O)p.m=0}flowAcc=0;entered=exited=0;
+  $('mClosed').setAttribute('aria-pressed',!o);$('mOpen').setAttribute('aria-pressed',o);lastStory=''}
+$('mClosed').onclick=()=>setMode(false);$('mOpen').onclick=()=>setMode(true);
+$('bIn').onclick=()=>{auto=false;sT=1};$('bOut').onclick=()=>{auto=false;sT=0};
+$('bAuto').onclick=()=>{if(auto){auto=false;sT=s}else startAuto()};
+$('bPause').onclick=()=>{paused=!paused};
+$('vol').oninput=e=>{auto=false;sT=e.target.value/100};
+$('cHits').onchange=e=>{showHits=e.target.checked};
+$('cFol').onchange=e=>{follow=e.target.checked;fol=null;trail=[]};
+$('cSlow').onchange=e=>{slow=e.target.checked};
+$('bReset').onclick=()=>{fillP(Math.round(NREF*area(s)));fillO();emaRate=ref;emaHits=ref*wallLen();entered=exited=0;HIST=[];fol=null;trail=[]};
+$('bCount').onclick=()=>{if(count)return;auto=false;sT=s;paused=false;count={t:5,h:0,v:vol(),o:open}};
+$('bClear').onclick=()=>{LOG=[];renderLog()};
+
+calibrate();
+fillP(Math.round(NREF*area(s)));fillO();emaRate=ref;emaHits=ref*wallLen();startAuto();
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)paused=true;
+fit();ui();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
