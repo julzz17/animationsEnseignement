@@ -234,7 +234,10 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
           <path d="M170 132v170" stroke="#1d4470" stroke-width="2.5"/>
           <g fill="#f2c14e" stroke="#9a7420" stroke-width="1"><circle cx="178" cy="160" r="4"/><circle cx="178" cy="200" r="4"/><circle cx="178" cy="240" r="4"/><circle cx="178" cy="280" r="4"/></g>
         </g>
-        <circle id="bladder" cx="170" cy="278" r="13" fill="#f3e07a" stroke="#c9a640" stroke-width="2" style="transition:fill .6s"/>
+        <clipPath id="bclip"><circle cx="170" cy="278" r="15"/></clipPath>
+        <circle cx="170" cy="278" r="15" fill="var(--skin)"/>
+        <rect id="bladder" clip-path="url(#bclip)" x="154" y="278" width="32" height="16" fill="#f3e07a" style="transition:fill .6s"/>
+        <circle cx="170" cy="278" r="15" fill="none" stroke="#c9a640" stroke-width="2"/>
       </g>
       <g class="leaders" stroke="var(--mut)" stroke-width="1" opacity=".6">
         <path d="M66 36H146M66 148H128M66 244H136M66 330H118"/>
@@ -270,7 +273,7 @@ function newState(){return{
   t:0,W:100,S:100,P:40,T:37,G:5,
   ADH:.3,ALD:.3,V:1,ins:.25,glu:.25,sw:0,vaso:1,shiv:0,thirst:0,urine:.06,
   Veff:1,qW:0,qS:0,qG:0,qLossW:0,qLossS:0,hyper:0,
-  e:0,Text:22,reg:true,autoDrink:false,coat:false,wcCd:0,drinkCd:0
+  e:0,Text:22,reg:true,autoDrink:false,coat:false,wcCd:0,blad:.3,drinkCd:0
 };}
 const derived=s=>({Na:140*s.S/s.W,pH:7.40-0.009*(s.P-40)});
 function step(s,dt,ev){
@@ -297,6 +300,7 @@ function step(s,dt,ev){
   // eau et minéraux
   s.W+=((s.uncon?0:.06)-s.urine-.24*s.sw)*dt+aW-lW;
   s.S+=((s.uncon?0:.05)-saltOut-.04*s.sw)*dt+aS-lS;
+  s.blad=Math.min(1.15,s.blad+s.urine*dt/5);
   s.W=clamp(s.W,75,125);s.S=clamp(s.S,75,125);
   // respiration (tronc cérébral)
   const tV=R?clamp(1+.5*(s.P-40),.3,5):1;
@@ -357,7 +361,7 @@ const E=[
  {k:'ADH',n:"ADH",o:"Hypophyse",i:'brain',b:.3,max:1},
  {k:'ALD',n:"Aldostérone",o:"Glandes surrénales",i:'adr',b:.3,max:1},
  {k:'thirst',n:"Soif",o:"Cerveau",i:'drop',b:0,max:1},
- {k:'urine',n:"Volume d'urine",o:"Reins (néphrons)",i:'drop',b:.06,max:.3},
+ {k:'urine',n:"Production d'urine",o:"Reins (néphrons)",i:'drop',b:.06,max:.3},
  {k:'Veff',n:"Respiration",o:"Tronc cérébral",i:'lung',b:1,max:4},
  {k:'vaso',n:"Vaisseaux de la peau",o:"Hypothalamus",i:'ring',b:1,max:2.5},
  {k:'sw',n:"Sudation",o:"Hypothalamus",i:'drop',b:0,max:1},
@@ -368,7 +372,7 @@ $('effs').innerHTML=E.map(e=>`<div class="eff raised" id="e${e.k}"><div class="i
 $('eurine').querySelector('.ic').innerHTML='<svg viewBox="0 0 24 24"><path id="uDrop" d="M12 2.5s6.5 7.4 6.5 11.7a6.5 6.5 0 0 1-13 0C5.5 9.9 12 2.5 12 2.5z" fill="#f3e07a" stroke="#b08a2a" stroke-width="1"/></svg>';
 $('esw').querySelector('.ic').style.color='#3fa0e0';$('ethirst').querySelector('.ic').style.color='#3d8fd8';
 function effWord(e,v){
- if(e.k==='urine')return v>e.b*1.4?"↑ abondante et pâle":v<e.b*.6?"↓ peu abondante et foncée":"normale";
+ if(e.k==='urine')return v>e.b*1.4?"↑ les reins en produisent plus (pâle)":v<e.b*.6?"↓ les reins en produisent moins (foncée)":"normale";
  if(e.k==='vaso')return v>1.2?"dilatation : la chaleur s'échappe":v<.85?"constriction : la chaleur est conservée":"normal";
  if(e.k==='Veff')return v>1.3?"↑ fréquence et amplitude":v<.75?"↓ fréquence et amplitude":"normale";
  if(e.b===0)return v>.1?(v>.6?"forte":"présente"):"aucune";
@@ -471,7 +475,7 @@ function render(){
   el.querySelector('.bar span').style.width=`calc(${Math.min(100,x/e.max*100)}% - 6px)`;
   const w=effWord(e,x);el.querySelector('.st').textContent=w;el.classList.toggle('act',!/normal|repos|aucune/.test(w));}
  const ua=Math.max(0,Math.min(1,(.075-s.urine)/.06+.25));
- $('uDrop').setAttribute('fill',urineCol(ua));$('bladder').setAttribute('fill',urineCol(ua));
+ $('uDrop').setAttribute('fill',urineCol(ua));$('bladder').setAttribute('fill',urineCol(ua));{const hgt=30*Math.min(1,s.blad);$('bladder').setAttribute('y',293-hgt);$('bladder').setAttribute('height',hgt+1)}
  $('ring').setAttribute('stroke-width',Math.max(1.5,Math.min(7,5/s.vaso)));$('ring').setAttribute('r',Math.min(9,6+s.vaso*1.1));
  $('esw').querySelector('.ic').style.opacity=.35+.65*s.sw;
  const on={oHypo:s.ADH>.45||s.ADH<.15,oAdr:s.ALD>.5||s.ALD<.15,oKid:s.urine>.085||s.urine<.04,oBrain:s.sw>.15||s.vaso<.9||s.thirst>.2,oStem:s.V>1.3||s.V<.8,oLung:s.Veff>1.3||s.Veff<.8};
@@ -542,13 +546,13 @@ function say(){
  if(s.shiv>.2||s.T<36.6)f.push("Brrr… J'ai froid, je grelotte !");
  if(s.Veff>2.6&&s.hyper<=0)f.push("Je suis essoufflé !");
  if(s.sw>.5)f.push("Je transpire beaucoup.");
- if(s.urine>.12&&s.wcCd<=0)f.push("Je dois aller aux toilettes !");
+ if(s.blad>.98)f.push("J'ai vraiment besoin d'aller aux toilettes !");else if(s.blad>.75)f.push("Je dois aller aux toilettes.");
  if(s.Veff>1.4&&s.Veff<=2.6&&s.hyper<=0)f.push("Je respire plus vite.");
  const t=f.length?f.slice(0,2).join(' '):s.e>=1?"Je bouge, je me sens bien !":"Je me sens bien.";
  if(t!==lastSay){lastSay=t;$('say').textContent='« '+t+' »';$('say').classList.toggle('alert',f.length>0)}
  $('iv').hidden=true;$('giveW').hidden=false;$('giveW').classList.toggle('pulse',s.thirst>.3);$('giveR').hidden=!(s.thirst>.3&&s.ALD>.5);
  $('coatOn').hidden=s.coat;$('coatOff').hidden=!s.coat;$('coatOn').classList.toggle('pulse2',s.T<36.75||s.shiv>.2);
- $('slow').hidden=!(s.e>=2&&(s.Veff>2.6||s.T>37.6));$('calm').hidden=!(s.hyper>0);$('wc').hidden=!(s.urine>.12&&s.wcCd<=0);
+ $('slow').hidden=!(s.e>=2&&(s.Veff>2.6||s.T>37.6));$('calm').hidden=!(s.hyper>0);$('wc').hidden=!(s.blad>.6);$('wc').classList.toggle('pulse2',s.blad>.98);
 }
 $('iv').addEventListener('click',()=>{s.qW+=10;s.qS+=5;let x='';if(s.T>39){s.T=38.4;s.coat=false;x=' et le refroidissent'}else if(s.T<35){s.T=36;s.coat=true;x=' et le réchauffent'}addLog("Les secours arrivent : ils lui donnent un soluté (eau et minéraux) par intraveineuse"+x+".",1);render()});
 $('giveW').addEventListener('click',()=>{ACTIONS.boire(s);addLog("Tu lui donnes de l'eau : le volume d'eau dans le plasma augmente.",1);lastStim.Wlo=null;render()});
@@ -558,7 +562,7 @@ $('coatOn').addEventListener('click',()=>{s.coat=true;addLog("Tu lui donnes un m
 $('coatOff').addEventListener('click',()=>{s.coat=false;addLog("Tu lui enlèves son manteau : la chaleur peut de nouveau s'échapper par la peau.",1);render()});
 $('slow').addEventListener('click',()=>{setAct(s.e-1);addLog("Tu le fais ralentir : ses muscles produisent moins de CO₂ et de chaleur.",1);render()});
 $('calm').addEventListener('click',()=>{s.hyper=0;addLog("Tu l'aides à respirer calmement : la crise d'hyperventilation s'arrête.",1);render()});
-$('wc').addEventListener('click',()=>{s.wcCd=15;addLog("Il va aux toilettes : son urine est abondante et pâle, signe que le corps élimine le surplus d'eau.",1);render()});
+$('wc').addEventListener('click',()=>{s.blad=0;addLog(s.ADH<.2?"Il va aux toilettes et vide sa vessie : son urine est pâle et diluée, le corps élimine le surplus d'eau.":s.ADH>.5?"Il va aux toilettes et vide sa vessie : son urine est foncée et concentrée, le corps garde son eau.":"Il va aux toilettes et vide sa vessie.",1);render()});
 function setAct(e){s.e=Math.max(0,e);for(const x of $('act').children)x.setAttribute('aria-pressed',+x.dataset.e===s.e)}
 
 function togglePause(){paused=!paused;const b=$('pause');b.setAttribute('aria-pressed',paused);b.textContent=paused?'▶ Reprendre':'❚❚ Pause';document.body.classList.toggle('paused',paused)}
