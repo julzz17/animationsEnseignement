@@ -3,197 +3,318 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f7fb">
+  <meta name="theme-color" content="#eef1f8">
   <title>Animations pédagogiques</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    /* LIQUID GLASS : verre translucide sur un fond de couleurs qui dérivent lentement.
+       La teinte du fond change selon le niveau choisi (voir TEINTES dans le script). */
+    @property --h1 { syntax: "<number>"; inherits: true; initial-value: 220; }
+    @property --h2 { syntax: "<number>"; inherits: true; initial-value: 330; }
+    @property --h3 { syntax: "<number>"; inherits: true; initial-value: 190; }
+
     :root {
-      color-scheme: light;
-      --ink: #17233b;
-      --muted: #5b6780;
-      --surface: #ffffff;
-      --line: #e4eaf3;
-      --accent: #315ee8;
+      color-scheme: light dark;
+      --ink: light-dark(#141b2d, #eef2fa);
+      --muted: light-dark(#56607a, #a7b0c4);
+      --accent: light-dark(hsl(var(--h1) 75% 48%), hsl(var(--h1) 85% 70%));
+      --glass: light-dark(rgba(255,255,255,.42), rgba(36,42,58,.46));
+      --glass2: light-dark(rgba(255,255,255,.62), rgba(62,72,94,.5));
+      --edge: light-dark(rgba(255,255,255,.9), rgba(255,255,255,.16));
+      --shadow: light-dark(rgba(40,50,90,.14), rgba(0,0,0,.45));
+      --gap: 18px;
+      transition: --h1 1.2s ease, --h2 1.2s ease, --h3 1.2s ease;
     }
 
     * { box-sizing: border-box; }
 
+    html { background: light-dark(#eef1f8, #0f1219); }
+
     body {
       margin: 0;
       min-height: 100vh;
-      padding: clamp(24px, 6vw, 72px) 20px;
-      background: radial-gradient(ellipse at 12% 0%, #e6edff 0, transparent 38%), #f4f7fb;
+      padding: clamp(22px, 5vw, 64px) clamp(14px, 4vw, 48px);
       color: var(--ink);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif;
+      letter-spacing: -.005em;
+      overflow-x: hidden;
     }
 
-    main {
-      width: min(100%, 900px);
-      min-height: calc(100vh - 2 * clamp(24px, 6vw, 72px));
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
+    /* ── Fond animé : trois taches de couleur floues qui dérivent ── */
+    .fond { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .tache {
+      position: absolute;
+      width: 62vmax; height: 62vmax;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: .75;
+      will-change: transform;
     }
+    .t1 { background: radial-gradient(circle, light-dark(hsl(var(--h1) 85% 76%), hsl(var(--h1) 60% 32%)) 0, transparent 66%); top: -24vmax; left: -18vmax; animation: derive1 26s ease-in-out infinite alternate; }
+    .t2 { background: radial-gradient(circle, light-dark(hsl(var(--h2) 85% 76%), hsl(var(--h2) 60% 32%)) 0, transparent 66%); top: -14vmax; right: -24vmax; animation: derive2 32s ease-in-out infinite alternate; }
+    .t3 { background: radial-gradient(circle, light-dark(hsl(var(--h3) 85% 76%), hsl(var(--h3) 60% 32%)) 0, transparent 66%); bottom: -30vmax; left: 18vw; animation: derive3 38s ease-in-out infinite alternate; }
+    @keyframes derive1 { to { transform: translate(22vw, 30vh) scale(1.15); } }
+    @keyframes derive2 { to { transform: translate(-28vw, 38vh) scale(.9); } }
+    @keyframes derive3 { to { transform: translate(-16vw, -34vh) scale(1.2); } }
 
+    main { width: min(100%, 1320px); margin: 0 auto; }
+
+    /* ── En-tête ── */
+    header {
+      position: relative;
+      padding: clamp(22px, 4vw, 40px);
+      border-radius: 34px;
+      margin-bottom: 26px;
+    }
     .eyebrow {
-      margin: 0 0 12px;
+      margin: 0 0 10px;
       color: var(--accent);
-      font-size: .78rem;
-      font-weight: 750;
-      letter-spacing: .12em;
-      text-transform: uppercase;
+      font-size: .78rem; font-weight: 700;
+      letter-spacing: .14em; text-transform: uppercase;
     }
-
     h1 {
       margin: 0;
-      font-size: clamp(2.2rem, 6vw, 4rem);
-      letter-spacing: -.055em;
-      line-height: 1.05;
+      font-size: clamp(2.2rem, 5.6vw, 4.2rem);
+      font-weight: 800;
+      letter-spacing: -.045em;
+      line-height: 1.03;
+      background: linear-gradient(100deg, var(--ink) 30%, hsl(var(--h1) 70% 50%) 55%, hsl(var(--h2) 70% 55%) 70%, var(--ink) 90%);
+      background-size: 250% 100%;
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+      animation: reflet 9s ease-in-out infinite;
     }
+    @keyframes reflet { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+    .intro { max-width: 620px; margin: 14px 0 24px; color: var(--muted); font-size: 1.08rem; line-height: 1.6; }
 
-    .intro {
-      max-width: 600px;
-      margin: 18px 0 28px;
-      color: var(--muted);
-      font-size: 1.08rem;
-      line-height: 1.65;
+    /* ── Verre ── */
+    .verre {
+      position: relative;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--edge);
+      box-shadow: 0 14px 40px var(--shadow), inset 0 1px 0 var(--edge), inset 0 -1px 0 light-dark(rgba(255,255,255,.35), rgba(255,255,255,.05));
+      isolation: isolate;
     }
+    /* Reflet qui suit la souris (--mx, --my posés en JS) */
+    .verre::after {
+      content: "";
+      position: absolute; inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -40%), light-dark(rgba(255,255,255,.55), rgba(255,255,255,.12)), transparent 55%);
+      opacity: 0;
+      transition: opacity .35s ease;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .verre:hover::after { opacity: 1; }
 
-    /* Sélecteur de niveau */
+    /* ── Sélecteur de niveau avec pastille liquide ── */
     .levels {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-self: flex-start;
-      gap: 4px;
-      padding: 5px;
-      border: 1px solid var(--line);
+      position: relative;
+      display: inline-flex; flex-wrap: wrap;
+      gap: 4px; padding: 5px;
       border-radius: 999px;
-      background: var(--surface);
-      box-shadow: 0 8px 24px rgb(25 45 85 / 5%);
     }
-
-    .level-btn {
-      padding: 10px 18px;
-      border: 0;
+    .pastille {
+      position: absolute;
+      top: 0; left: 0;
       border-radius: 999px;
+      background: linear-gradient(180deg, hsl(var(--h1) 75% 52%), hsl(var(--h1) 75% 40%));
+      box-shadow: 0 8px 20px hsl(var(--h1) 70% 45% / .4), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 6px rgba(0,0,0,.12);
+      opacity: 0;
+      transition: transform .55s cubic-bezier(.34, 1.56, .64, 1), width .55s cubic-bezier(.34, 1.56, .64, 1), height .3s ease, opacity .3s ease;
+      pointer-events: none;
+    }
+    .pastille.visible { opacity: 1; }
+    .pastille.etire { animation: goutte .55s ease; }
+    @keyframes goutte { 40% { scale: 1.08 .86; } 70% { scale: .97 1.04; } }
+    .level-btn {
+      position: relative; z-index: 1;
+      padding: 11px 20px;
+      border: 0; border-radius: 999px;
       background: transparent;
       color: var(--muted);
-      font: inherit;
-      font-size: .95rem;
-      font-weight: 650;
+      font: inherit; font-size: .97rem; font-weight: 600;
       cursor: pointer;
-      transition: background-color 160ms ease, color 160ms ease;
+      transition: color .3s ease, background-color .2s ease;
     }
+    .level-btn:hover { color: var(--ink); background: light-dark(rgba(255,255,255,.45), rgba(255,255,255,.08)); }
+    .level-btn[aria-pressed="true"] { color: #fff; background: transparent; }
+    .level-btn:focus-visible { outline: 3px solid hsl(var(--h1) 80% 70%); outline-offset: 2px; }
 
-    .level-btn:hover { background: #edf1ff; color: var(--ink); }
-    .level-btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
-    .level-btn:focus-visible { outline: 3px solid #93aaff; outline-offset: 2px; }
-
-    /* Zone de contenu */
-    .content { flex: 1; display: flex; flex-direction: column; margin-top: 34px; }
-
-    .empty {
-      flex: 1;
+    /* ── Thèmes : plusieurs par ligne selon la largeur de l'écran ── */
+    /* Grille de colonnes d'au moins 300 px : autant de thèmes par ligne que l'écran le permet.
+       Un thème de 2 animations occupe 2 colonnes (3 colonnes pour 3 animations et plus) quand il y a la place. */
+    .content {
+      container-type: inline-size;
       display: grid;
-      place-items: center;
-      min-height: 280px;
-      color: var(--muted);
-      font-size: 1.15rem;
-      text-align: center;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+      grid-auto-flow: row dense;
+      gap: var(--gap);
+      align-items: start;
     }
+    @container (min-width: 618px) { .theme.n2, .theme.n3 { grid-column: span 2; } }
+    @container (min-width: 936px) { .theme.n3 { grid-column: span 3; } }
 
-    .empty-inner { display: grid; justify-items: center; gap: 12px; }
-    .empty-arrow { color: var(--accent); font-size: 1.6rem; animation: nudge 1.6s ease-in-out infinite; }
-    @keyframes nudge { 50% { transform: translateY(-6px); } }
-
-    .theme { margin-bottom: 34px; animation: appear 220ms ease both; }
+    .theme {
+      align-self: stretch;
+      padding: 18px;
+      border-radius: 30px;
+      animation: apparait .6s cubic-bezier(.2, .9, .3, 1.2) both;
+      animation-delay: calc(var(--i, 0) * 70ms);
+    }
+    @keyframes apparait { from { opacity: 0; transform: translateY(18px) scale(.96); filter: blur(6px); } }
 
     .theme h2 {
-      margin: 0 0 14px;
-      font-size: 1.25rem;
-      letter-spacing: -.02em;
+      display: flex; align-items: center; gap: 10px;
+      margin: 2px 4px 14px;
+      font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em;
     }
-
-    @keyframes appear { from { opacity: 0; transform: translateY(6px); } }
+    .theme h2::before {
+      content: "";
+      width: 10px; height: 10px; flex: none;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff, hsl(var(--h1) 80% 55%) 60%);
+      box-shadow: 0 0 10px hsl(var(--h1) 80% 60% / .6);
+    }
+    .compte {
+      margin-left: auto;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--glass2);
+      border: 1px solid var(--edge);
+      color: var(--muted);
+      font-size: .78rem; font-weight: 600;
+      white-space: nowrap;
+    }
 
     .pages {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 14px;
     }
 
     .page-link {
-      display: flex;
-      min-height: 150px;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 22px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: var(--surface);
-      color: inherit;
-      text-decoration: none;
-      box-shadow: 0 8px 24px rgb(25 45 85 / 5%);
-      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+      position: relative;
+      display: flex; flex-direction: column;
+      min-height: 140px;
+      padding: 8px;
+      border-radius: 22px;
+      background: var(--glass2);
+      border: 1px solid var(--edge);
+      box-shadow: 0 6px 18px var(--shadow), inset 0 1px 0 var(--edge);
+      color: inherit; text-decoration: none;
+      overflow: hidden;
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0));
+      transition: transform .35s cubic-bezier(.2, .9, .3, 1.2), box-shadow .3s ease;
     }
-
-    .page-link:hover {
-      transform: translateY(-3px);
-      border-color: #b7c8ff;
-      box-shadow: 0 14px 30px rgb(25 45 85 / 10%);
+    .page-link:hover { --ty: -4px; box-shadow: 0 18px 40px var(--shadow), inset 0 1px 0 var(--edge); }
+    .page-link:focus-visible { outline: 3px solid hsl(var(--h1) 80% 65%); outline-offset: 4px; }
+    /* Bande de lumière qui traverse la carte au survol */
+    .page-link::before {
+      content: "";
+      position: absolute; inset: -40% auto -40% -60%;
+      width: 40%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+      transform: rotate(12deg) translateX(-120%);
+      pointer-events: none; z-index: 2;
     }
-
-    .page-link:focus-visible {
-      outline: 3px solid #93aaff;
-      outline-offset: 4px;
-    }
-
-    .page-link.has-preview { padding: 0; overflow: hidden; justify-content: flex-start; }
-    .page-link.has-preview .card-bottom { flex: 1; padding: 0 20px 20px; }
+    .page-link:hover::before { animation: balayage .9s ease; }
+    @keyframes balayage { to { transform: rotate(12deg) translateX(520%); } }
 
     .preview {
       display: block;
-      width: 100%;
-      height: auto;
+      width: 100%; height: auto;
       aspect-ratio: 16 / 10;
-      object-fit: cover;
-      object-position: top;
-      border-bottom: 1px solid var(--line);
-      background: #edf1ff;
+      object-fit: cover; object-position: top;
+      border-radius: 16px;
+      background: light-dark(rgba(255,255,255,.5), rgba(255,255,255,.06));
+      box-shadow: 0 2px 8px var(--shadow);
+      transition: transform .5s ease;
     }
+    .page-link:hover .preview { transform: scale(1.025); }
 
     .icon {
-      display: grid;
-      width: 42px;
-      height: 42px;
-      place-items: center;
-      border-radius: 12px;
-      background: #edf1ff;
-      color: var(--accent);
-      font-size: 1.25rem;
+      display: grid; place-items: center;
+      width: 46px; height: 46px; margin: 12px 12px 0;
+      border-radius: 14px;
+      background: linear-gradient(180deg, hsl(var(--h1) 80% 62%), hsl(var(--h1) 75% 46%));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 14px hsl(var(--h1) 70% 45% / .35);
+      color: #fff; font-size: 1.3rem;
     }
 
-    .card-bottom { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
-    .card-title { margin: 20px 0 0; font-size: 1.12rem; font-weight: 700; }
-    .description { display: block; margin-top: 7px; color: var(--muted); font-size: .92rem; font-weight: 400; }
-    .arrow { flex: none; color: var(--accent); font-size: 1.3rem; transition: transform 160ms ease; }
-    .page-link:hover .arrow { transform: translateX(4px); }
+    .card-bottom { flex: 1; display: flex; align-items: end; justify-content: space-between; gap: 12px; padding: 14px 12px 8px; }
+    .card-title { font-size: 1.06rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; }
+    .description { display: block; margin-top: 5px; color: var(--muted); font-size: .9rem; font-weight: 400; }
+    .arrow {
+      flex: none;
+      display: grid; place-items: center;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--glass);
+      border: 1px solid var(--edge);
+      color: var(--accent); font-size: 1.05rem;
+      transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), background .3s ease, color .3s ease;
+    }
+    .page-link:hover .arrow { transform: translateX(3px); background: hsl(var(--h1) 75% 52%); color: #fff; }
+
+    /* ── État vide ── */
+    .empty {
+      grid-column: 1 / -1;
+      display: grid; place-items: center;
+      min-height: 300px;
+      padding: 30px;
+      border-radius: 30px;
+      color: var(--muted); font-size: 1.15rem; text-align: center;
+      animation: apparait .6s ease both;
+    }
+    .empty-inner { display: grid; justify-items: center; gap: 14px; }
+    .bulle {
+      width: 62px; height: 62px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, hsl(var(--h1) 85% 70% / .9), hsl(var(--h2) 85% 70% / .9));
+      box-shadow: inset 0 2px 6px rgba(255,255,255,.7), inset 0 -6px 12px rgba(0,0,0,.1), 0 10px 26px hsl(var(--h1) 60% 50% / .35);
+      color: #fff; font-size: 1.5rem; font-weight: 700;
+      animation: morphe 6s ease-in-out infinite, flotte 3s ease-in-out infinite;
+    }
+    @keyframes morphe {
+      0%, 100% { border-radius: 42% 58% 60% 40% / 45% 45% 55% 55%; }
+      33% { border-radius: 60% 40% 38% 62% / 55% 60% 40% 45%; }
+      66% { border-radius: 48% 52% 62% 38% / 38% 55% 45% 62%; }
+    }
+    @keyframes flotte { 50% { transform: translateY(-7px); } }
+
+    footer { margin: 34px 0 0; text-align: center; color: var(--muted); font-size: .85rem; }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      :root { --glass: light-dark(rgba(255,255,255,.82), rgba(30,36,50,.9)); --glass2: light-dark(rgba(255,255,255,.9), rgba(50,58,76,.92)); }
+    }
+
+    @media (max-width: 560px) {
+      header { border-radius: 26px; }
+      .levels { display: flex; }
+      .level-btn { flex: 1 1 auto; padding: 10px 12px; }
+      .theme { padding: 14px; border-radius: 26px; }
+    }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
-        animation: none !important;
-      }
+      *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
+  <div class="fond" aria-hidden="true"><div class="tache t1"></div><div class="tache t2"></div><div class="tache t3"></div></div>
   <main>
-    <p class="eyebrow">Ressources d’apprentissage</p>
-    <h1>Animations pédagogiques</h1>
-    <p class="intro">Choisissez une animation pour explorer les phénomènes scientifiques de façon visuelle et interactive.</p>
-
-    <div class="levels" role="group" aria-label="Niveau scolaire" id="levels"></div>
+    <header class="verre">
+      <p class="eyebrow">Science et technologie · Secondaire</p>
+      <h1>Animations pédagogiques</h1>
+      <p class="intro">Choisissez un niveau, puis une animation pour explorer les phénomènes scientifiques de façon visuelle et interactive.</p>
+      <div class="levels verre" role="group" aria-label="Niveau scolaire" id="levels"><span class="pastille" id="pastille" aria-hidden="true"></span></div>
+    </header>
 
     <div class="content" id="content" aria-live="polite"></div>
   </main>
@@ -298,7 +419,18 @@
       }
     ];
 
+    // Teintes du fond pour chaque niveau (h1 = couleur principale, h2 et h3 = couleurs d'appoint)
+    const TEINTES = {
+      "": [220, 330, 190],
+      "1re": [200, 150, 45],
+      "2e": [175, 95, 215],
+      "3e": [350, 215, 315],
+      "4e": [205, 245, 170],
+      "5e": [265, 320, 200]
+    };
+
     const levelsEl = document.getElementById("levels");
+    const pastille = document.getElementById("pastille");
     const contentEl = document.getElementById("content");
     let selection = null;
 
@@ -306,6 +438,7 @@
       const node = document.createElement(tag);
       for (const [k, v] of Object.entries(attrs)) {
         if (k === "class") node.className = v;
+        else if (k === "style") node.style.cssText = v;
         else node.setAttribute(k, v);
       }
       for (const child of children) {
@@ -317,16 +450,18 @@
     // L'aperçu est une simple image (apercus/<nom du fichier>.webp) : rien ne tourne en arrière-plan.
     function lien(chemin) { return encodeURI(chemin).replace(/'/g, "%27"); }
 
+    function icone(anim) { return el("span", { class: "icon", "aria-hidden": "true" }, anim.icone || "•"); }
+
     function carte(anim) {
       const apercu = anim.apercu === false ? null : (anim.apercu || "apercus/" + anim.fichier.replace(/\.html$/, ".webp"));
       const haut = apercu
         ? el("img", { class: "preview", src: lien(apercu), alt: "", loading: "lazy", decoding: "async", width: "640", height: "400" })
-        : el("span", { class: "icon", "aria-hidden": "true" }, anim.icone || "•");
+        : icone(anim);
       if (apercu) {
         // Si l'image est introuvable, on revient à l'icône.
-        haut.addEventListener("error", () => haut.replaceWith(el("span", { class: "icon", "aria-hidden": "true", style: "margin: 20px 20px 0" }, anim.icone || "•")), { once: true });
+        haut.addEventListener("error", () => haut.replaceWith(icone(anim)), { once: true });
       }
-      return el("a", { class: "page-link" + (apercu ? " has-preview" : ""), href: lien(anim.fichier) },
+      return el("a", { class: "page-link", href: lien(anim.fichier) },
         haut,
         el("span", { class: "card-bottom" },
           el("span", { class: "card-title" },
@@ -338,19 +473,41 @@
       );
     }
 
-    function afficher() {
-      for (const btn of levelsEl.children) {
+    function placerPastille(anime) {
+      const btn = [...levelsEl.querySelectorAll(".level-btn")].find(b => b.dataset.id === selection);
+      if (!btn) { pastille.classList.remove("visible"); return; }
+      pastille.style.width = btn.offsetWidth + "px";
+      pastille.style.height = btn.offsetHeight + "px";
+      pastille.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
+      pastille.classList.add("visible");
+      if (anime) {
+        pastille.classList.remove("etire");
+        void pastille.offsetWidth;
+        pastille.classList.add("etire");
+      }
+    }
+
+    function teinter() {
+      const [a, b, c] = TEINTES[selection || ""] || TEINTES[""];
+      const r = document.documentElement.style;
+      r.setProperty("--h1", a); r.setProperty("--h2", b); r.setProperty("--h3", c);
+    }
+
+    function afficher(anime) {
+      for (const btn of levelsEl.querySelectorAll(".level-btn")) {
         btn.setAttribute("aria-pressed", String(btn.dataset.id === selection));
       }
+      placerPastille(anime);
+      teinter();
 
       contentEl.replaceChildren();
       const niveau = NIVEAUX.find(n => n.id === selection);
 
       if (!niveau) {
         contentEl.append(
-          el("div", { class: "empty" },
+          el("div", { class: "empty verre" },
             el("div", { class: "empty-inner" },
-              el("span", { class: "empty-arrow", "aria-hidden": "true" }, "↑"),
+              el("span", { class: "bulle", "aria-hidden": "true" }, "↑"),
               el("span", {}, "Sélectionner un niveau")
             )
           )
@@ -359,27 +516,33 @@
       }
 
       if (!niveau.themes.length) {
-        contentEl.append(el("div", { class: "empty" }, "Aucune animation pour ce niveau pour l’instant."));
+        contentEl.append(el("div", { class: "empty verre" },
+          el("div", { class: "empty-inner" },
+            el("span", { class: "bulle", "aria-hidden": "true" }, "…"),
+            el("span", {}, "Aucune animation pour ce niveau pour l’instant.")
+          )
+        ));
         return;
       }
 
-      for (const theme of niveau.themes) {
+      niveau.themes.forEach((theme, i) => {
+        const n = theme.animations.length;
         contentEl.append(
-          el("section", { class: "theme" },
-            el("h2", {}, theme.nom),
+          el("section", { class: "theme verre n" + Math.min(n, 3), style: `--i:${i}` },
+            el("h2", {}, theme.nom, el("span", { class: "compte" }, n + (n > 1 ? " animations" : " animation"))),
             el("nav", { class: "pages", "aria-label": theme.nom + " — " + niveau.nom },
               ...theme.animations.map(carte)
             )
           )
         );
-      }
+      });
     }
 
     function choisir(id) {
       // Cliquer sur le niveau déjà choisi le désélectionne (toggle).
       selection = selection === id ? null : id;
       history.replaceState(null, "", selection ? "#" + selection : location.pathname + location.search);
-      afficher();
+      afficher(true);
     }
 
     for (const niveau of NIVEAUX) {
@@ -389,10 +552,35 @@
       levelsEl.append(btn);
     }
 
+    // Reflet de verre qui suit la souris, et légère inclinaison des cartes
+    const bouge = window.matchMedia("(prefers-reduced-motion: no-preference) and (hover: hover)").matches;
+    document.addEventListener("pointermove", e => {
+      const v = e.target.closest && e.target.closest(".verre, .page-link");
+      if (!v) return;
+      for (const box of [v.closest(".verre"), e.target.closest(".page-link")]) {
+        if (!box) continue;
+        const r = box.getBoundingClientRect();
+        box.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        box.style.setProperty("--my", (e.clientY - r.top) + "px");
+      }
+      const c = e.target.closest(".page-link");
+      if (c && bouge) {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty("--ry", (((e.clientX - r.left) / r.width - .5) * 6).toFixed(2) + "deg");
+        c.style.setProperty("--rx", ((.5 - (e.clientY - r.top) / r.height) * 6).toFixed(2) + "deg");
+      }
+    }, { passive: true });
+    document.addEventListener("pointerout", e => {
+      const c = e.target.closest && e.target.closest(".page-link");
+      if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty("--rx"); c.style.removeProperty("--ry"); }
+    });
+    window.addEventListener("resize", () => placerPastille(false));
+    document.fonts && document.fonts.ready.then(() => placerPastille(false));
+
     // Permet un lien direct vers un niveau, ex. index.html#3e
     const depuisLien = decodeURIComponent(location.hash.slice(1));
     selection = NIVEAUX.some(n => n.id === depuisLien) ? depuisLien : null;
-    afficher();
+    afficher(false);
   </script>
 </body>
 </html>
