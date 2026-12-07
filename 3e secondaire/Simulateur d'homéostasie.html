@@ -87,6 +87,8 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 .give{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-wrap:wrap-reverse;gap:6px;justify-content:center;pointer-events:none}.give button{pointer-events:auto}
 .give button{min-height:40px;padding:6px 14px;border-radius:99px;font-weight:700;font-size:13.5px;color:var(--blue);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .give button[hidden]{display:none!important}
+body.quizmode .colB>.panel:last-child{display:none}
+body.guided .give,body.guided #speed [data-s],body.guided #reset{display:none}
 #breath.fast{color:var(--vio)}
 .give button.primary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;font-size:14.5px;color:#fff;background:linear-gradient(180deg,#4aa3f0,#1f6fc4);border-color:rgba(255,255,255,.6);box-shadow:0 6px 18px rgba(31,111,196,.45),inset 0 1px 0 rgba(255,255,255,.6)}
 .give button.primary.mineral{background:linear-gradient(180deg,#f2bd45,#c98a12);box-shadow:0 6px 18px rgba(201,138,18,.45),inset 0 1px 0 rgba(255,255,255,.6)}
@@ -142,7 +144,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 @media(min-width:1100px) and (max-height:800px){.foot{display:none}.app{grid-template-rows:auto minmax(0,1fr)}}
 @media(min-width:1100px) and (max-width:1420px){h1{font-size:21px}.top{column-gap:8px}.top .pill{padding:8px 12px;font-size:13px}.timebar button{padding:0 11px;font-size:13px}.back{padding:0 11px 0 8px;font-size:13px}}
 @media(max-width:1099px){.app{grid-template-columns:minmax(250px,300px) minmax(0,1fr)}.colC{grid-column:1/-1}.log{max-height:260px}.svgbox{min-height:440px}}
-@media(max-width:700px){.app{grid-template-columns:1fr}.top{order:-2}.colB{order:-1}.gauges{grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:22px;width:100%}.svgbox{min-height:380px}}
+@media(max-width:700px){.modes{order:1;width:100%}.modes button{flex:1}.app{grid-template-columns:1fr}.top{order:-2}.colB{order:-1}.gauges{grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:22px;width:100%}.svgbox{min-height:380px}}
 #fig{transform-origin:170px 250px;transform-box:view-box;transition:transform .9s ease-in,filter 1s,opacity 1s}
 .fainted #fig,.dead #fig{transform:rotate(-84deg) scale(.78)}
 .dead #fig{filter:grayscale(1);opacity:.4}
@@ -151,6 +153,35 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 .death[hidden]{display:none}.death b{font-size:18px;color:var(--warn)}.death p{margin:6px 0 12px;font-size:14px}
 .death button{min-height:42px;padding:0 18px;border-radius:99px;font-weight:700;color:#fff;background:var(--vio)}
 .pill.faint{color:#fff;background:#c4361f}
+[hidden]{display:none!important}
+.modes{display:flex;gap:3px;padding:3px;border-radius:99px}
+.modes button{min-height:36px;padding:0 14px;border-radius:99px;font-weight:700;font-size:13.5px;color:var(--mut)}
+.modes button[aria-pressed=true]{color:#fff;background:var(--vio)}
+.scs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.scs button{min-height:40px;border-radius:12px;padding:6px 9px;font-size:13px;font-weight:600;text-align:start;line-height:1.2;background:var(--glass2);border:1px solid var(--edge);box-shadow:0 3px 10px var(--shadow)}
+.scs button[aria-pressed=true]{color:#fff;background:var(--vio);border-color:transparent}
+.stepcard{margin-top:12px;padding:12px 14px;border-radius:16px}
+.stepn{font-size:12.5px;font-weight:800;color:var(--mut)}
+.stepcard p{margin:6px 0 10px;font-size:15px;font-weight:600;line-height:1.4}
+.stepbtns{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.stepbtns button,.qopts button,.qnext{min-height:40px;padding:0 14px;border-radius:99px;font-weight:700;font-size:13.5px;background:var(--glass2);border:1px solid var(--edge);box-shadow:0 3px 10px var(--shadow)}
+button.go{color:#fff;background:var(--vio);border-color:transparent}
+button.go:disabled{opacity:.45;cursor:default}
+.qintro{padding:10px 12px;border-radius:14px;font-weight:700;color:var(--red);margin-bottom:8px;font-size:14.5px}
+.qq{font-weight:700;margin:0 0 8px;font-size:14.5px}
+.qopts{display:flex;flex-direction:column;gap:6px}
+.qopts button{text-align:start;border-radius:14px;padding:8px 12px;font-weight:600;line-height:1.3;height:auto}
+.qopts button.ok{background:#3a8541;color:#fff}.qopts button.bad{background:#c4361f;color:#fff}
+.qfb{margin:8px 0 0;font-size:14px;font-weight:600}
+.qfb.ok{color:var(--grn)}.qfb.bad{color:var(--warn)}
+.qnext{margin-top:8px;float:right}
+body.focus .gauge:not(.hl),body.focus .eff:not(.hl){opacity:.32;filter:saturate(.4)}
+.gauge,.eff{transition:opacity .4s,filter .4s,box-shadow .3s}
+.gauge.hl,.eff.hl{box-shadow:0 10px 30px var(--shadow),0 0 0 3px #f2a12a}
+.mini.hl,svg .hl{outline:3px solid #f2a12a;outline-offset:2px;border-radius:99px}
+svg .org.hl{opacity:1;filter:drop-shadow(0 0 7px #f2a12a) drop-shadow(0 0 3px #f2a12a)}
+#fig.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @media(prefers-reduced-motion:reduce){#lungs,#fig.shiver,.give button.primary.pulse{animation:none}}
 </style>
 </head>
@@ -159,6 +190,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 <header class="top">
   <a id="retour" class="back raised retour-selecteur" href="../index.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Toutes les animations</a>
   <h1>Simulateur d'homéostasie</h1>
+  <div class="modes inset" id="modes" role="tablist"><button data-m="libre" aria-pressed="true">Libre</button><button data-m="learn" aria-pressed="false">Apprentissage</button><button data-m="quiz" aria-pressed="false">Évaluation</button></div>
   <div class="pill raised ok" id="status">Homéostasie maintenue</div>
   <div class="pill inset" id="clock">Temps simulé : 0 min</div>
   <div class="timebar" id="speed">
@@ -169,7 +201,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 </header>
 
 <div class="col colA">
-  <section class="panel raised" aria-labelledby="hScen">
+  <section class="panel raised" id="free" aria-labelledby="hScen">
     <h2 id="hScen">Scénarios</h2>
     <div class="lbl">Activité physique</div>
     <div class="seg inset" id="act">
@@ -189,6 +221,20 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
     </div>
     <div class="tog"><span id="lReg">Régulation active</span><button class="sw inset" id="reg" role="switch" aria-checked="true" aria-labelledby="lReg"></button></div>
     <div class="tog"><span id="lDrink">Boit seul quand il a soif</span><button class="sw inset" id="drink" role="switch" aria-checked="false" aria-labelledby="lDrink"></button></div>
+  </section>
+  <section class="panel raised" id="learn" hidden aria-labelledby="hLearn">
+    <h2 id="hLearn">Apprentissage pas à pas</h2>
+    <div class="lbl">Choisis un scénario</div>
+    <div class="scs" id="scList"></div>
+    <div class="stepcard inset" id="stepCard" hidden>
+      <div class="stepn" id="stepN"></div>
+      <p id="stepT"></p>
+      <div class="stepbtns"><button id="stepAgain">Recommencer</button><button id="stepNext" class="go">Étape suivante</button></div>
+    </div>
+  </section>
+  <section class="panel raised" id="quiz" hidden aria-labelledby="hQuiz">
+    <div class="bhead"><h2 id="hQuiz">Évaluation</h2><span class="mini inset" id="score">Score : 0 / 0</span></div>
+    <div id="quizBody"></div>
   </section>
   <section class="panel raised grow" aria-labelledby="hLog">
     <h2 id="hLog">En version écrite…</h2>
@@ -606,6 +652,178 @@ addLog("Départ : le corps est au repos, à 22 °C, en homéostasie.",5);
 let last=performance.now();
 setInterval(()=>{const now=performance.now(),dt=Math.min(.25,(now-last)/1000);last=now;if(paused)return;tick(dt*speed);render()},100);
 render();
+/* ---------- Modes Apprentissage et Évaluation ---------- */
+let mode='libre', queue=[], runUntil=null, curStepDone=null;
+const freeze=()=>{s.reg=false}, unfreeze=()=>{s.reg=true};
+const setText=v=>{s.Text=v;$('text').value=v;$('textv').textContent=v+' °C'};
+const SC=[
+ {id:'eau',t:"Boire beaucoup d'eau",steps:[
+  {k:0,do:()=>{freeze();ACTIONS.boire(s);ACTIONS.boire(s)},run:10,f:['W','Na'],x:"L'individu boit 1 L d'eau. L'eau passe de l'intestin vers le plasma."},
+  {k:1,run:0,f:['W','Na'],x:"Le volume d'eau dans le plasma augmente et les minéraux sont plus dilués : l'équilibre est rompu."},
+  {k:2,do:unfreeze,run:6,f:['ADH','oHypo'],x:"L'hypophyse détecte ce changement : elle cesse de libérer l'ADH."},
+  {k:3,run:15,f:['urine','thirst','oKid'],x:"Sans ADH, les néphrons réabsorbent moins d'eau : l'urine est plus abondante et plus pâle, et il n'a pas soif."},
+  {k:4,run:25,f:['W','Na','urine'],x:"L'eau en trop est éliminée dans l'urine : le volume d'eau du plasma diminue."},
+  {k:5,run:20,f:['W','Na'],x:"Le volume d'eau du plasma est rétabli. L'homéostasie est maintenue."}]},
+ {id:'sel',t:"Repas très salé",steps:[
+  {k:0,do:()=>{freeze();ACTIONS.sodium(s)},run:10,f:['Na'],x:"Il mange un repas très salé : les minéraux passent de l'intestin vers le plasma."},
+  {k:1,run:0,f:['Na'],x:"La concentration des minéraux dans le plasma augmente : l'équilibre est rompu."},
+  {k:2,do:unfreeze,run:6,f:['ADH','ALD','oHypo','oAdr'],x:"L'hypophyse libère l'ADH et les glandes surrénales libèrent moins d'aldostérone."},
+  {k:3,run:6,f:['urine','thirst','oKid'],x:"Les néphrons réabsorbent plus d'eau (urine plus foncée) et éliminent le surplus de minéraux. Il a soif."},
+  {k:4,do:()=>{ACTIONS.boire(s)},run:25,f:['W','Na'],x:"Il boit de l'eau : l'eau dilue les minéraux du plasma."},
+  {k:5,run:25,f:['Na','W'],x:"La concentration des minéraux est rétablie. L'homéostasie est maintenue."}]},
+ {id:'sueur',t:"Transpirer à la chaleur",steps:[
+  {k:0,do:()=>{setText(42)},run:10,f:['T','sw','vaso','oBrain'],x:"Il fait 42 °C. Pour évacuer la chaleur, l'hypothalamus déclenche la dilatation des vaisseaux de la peau et la sudation."},
+  {k:1,run:35,f:['W','Na','sw'],x:"La sueur fait perdre de l'eau : le volume d'eau du plasma diminue et les minéraux sont plus concentrés."},
+  {k:2,run:6,f:['ADH','oHypo'],x:"En raison de cette diminution, l'hypophyse libère l'ADH."},
+  {k:3,run:6,f:['urine','thirst','oKid'],x:"L'ADH ordonne aux néphrons de réabsorber l'eau : moins d'urine, plus foncée. L'ADH est aussi liée à la sensation de soif."},
+  {k:4,do:()=>{ACTIONS.boire(s);ACTIONS.boire(s);setText(22)},run:20,f:['W','Na'],x:"Il ressent la soif, boit de l'eau et se met au frais : le volume d'eau du plasma augmente."},
+  {k:5,run:15,f:['W','Na','T'],x:"Le volume d'eau du plasma est rétabli. L'homéostasie est maintenue."}]},
+ {id:'hemo',t:"Hémorragie",steps:[
+  {k:0,do:()=>{freeze();ACTIONS.hemorragie(s)},run:3,f:['W'],x:"Il se blesse et perd beaucoup de sang : de l'eau et des minéraux quittent le corps."},
+  {k:1,run:0,f:['W','Na'],x:"Le volume d'eau et la quantité de minéraux du plasma diminuent."},
+  {k:2,do:unfreeze,run:6,f:['ADH','ALD','oHypo','oAdr'],x:"L'hypophyse libère l'ADH et les glandes surrénales libèrent l'aldostérone."},
+  {k:3,run:6,f:['urine','thirst','ALD','oKid'],x:"ADH : moins d'eau perdue dans l'urine et soif. Aldostérone : les néphrons réabsorbent plus de minéraux."},
+  {k:4,do:()=>{ACTIONS.rehydr(s);ACTIONS.rehydr(s)},run:25,f:['W','Na'],x:"Il boit une boisson minéralisée : l'eau et les minéraux du plasma augmentent."},
+  {k:5,run:20,f:['W','Na'],x:"Le volume d'eau et la concentration des minéraux sont rétablis. L'homéostasie est maintenue."}]},
+ {id:'effort',t:"Activité physique intense",steps:[
+  {k:0,do:()=>{freeze();setAct(3)},run:2,f:['P'],x:"Il fait un effort intense : ses muscles produisent beaucoup de CO₂."},
+  {k:1,run:0,f:['P','pH'],x:"Le CO₂ s'accumule dans le sang : le pH sanguin diminue (le sang devient plus acide)."},
+  {k:2,do:unfreeze,run:1,f:['Veff','oStem'],x:"Le tronc cérébral détecte le changement."},
+  {k:3,run:3,f:['Veff','oLung','breath'],x:"Il augmente la fréquence et l'amplitude des mouvements respiratoires."},
+  {k:4,run:4,f:['P','pH'],x:"Le CO₂ est évacué par les poumons : le pH revient vers la normale."},
+  {k:5,do:()=>{setAct(0)},run:10,f:['P','pH','Veff'],x:"Il arrête l'effort et sa respiration redevient normale. L'homéostasie est maintenue."}]},
+ {id:'hyper',t:"Hyperventilation",steps:[
+  {k:0,do:()=>{freeze();ACTIONS.hyper(s)},run:5,f:['Veff','breath'],x:"Crise d'hyperventilation : il respire très vite sans faire d'effort, trop de CO₂ est évacué."},
+  {k:1,run:0,f:['P','pH'],x:"Le CO₂ diminue dans le sang : le pH sanguin augmente (le sang devient plus basique)."},
+  {k:2,do:()=>{unfreeze();s.hyper=0},run:1,f:['Veff','oStem'],x:"La crise s'arrête et le tronc cérébral détecte le changement."},
+  {k:3,run:3,f:['Veff','oLung','breath'],x:"Il diminue la fréquence et l'amplitude des mouvements respiratoires."},
+  {k:4,run:6,f:['P','pH'],x:"Le CO₂ se réaccumule dans le sang."},
+  {k:5,run:6,f:['P','pH'],x:"Le pH sanguin revient à la normale. L'homéostasie est maintenue."}]},
+ {id:'froid',t:"Froid intense",steps:[
+  {k:0,do:()=>{freeze();setText(-15)},run:12,f:['T'],x:"Il attend l'autobus à -15 °C, sans manteau : sa peau perd beaucoup de chaleur."},
+  {k:1,run:0,f:['T'],x:"La température corporelle diminue : l'équilibre est rompu."},
+  {k:2,do:unfreeze,run:2,f:['oBrain'],x:"L'hypothalamus détecte le changement."},
+  {k:3,run:5,f:['vaso','shiv'],x:"Il déclenche la constriction des vaisseaux sanguins de la peau et des frissons."},
+  {k:4,run:12,f:['T'],x:"La chaleur est conservée et produite : la température corporelle remonte."},
+  {k:5,do:()=>{s.coat=true;setText(22)},run:8,f:['T'],x:"Il met son manteau et rentre au chaud. L'homéostasie est maintenue."}]}
+];
+const KCOL=['k0','k1','k2','k3','k1','k5'];
+function focusOn(list){
+ for(const el of document.querySelectorAll('.hl'))el.classList.remove('hl');
+ document.body.classList.toggle('focus',!!list);
+ for(const k of list||[]){const el=$('g'+k)||$('e'+k)||$(k);if(el)el.classList.add('hl')}
+}
+const LST={eau:{Whi:"Apport important en eau"},sel:{Wlo:"Repas riche en sodium"},sueur:{Thi:"Chaleur extérieure",Wlo:"Perte d'eau par la transpiration"},hemo:{Wlo:"Hémorragie : perte de sang"},hyper:{Plo:"Hyperventilation : trop de CO₂ évacué"},froid:{Tlo:"Froid extérieur : la peau perd de la chaleur"}};
+function startSc(sc){
+ $('reset').click();Object.assign(lastStim,LST[sc.id]||{});s.reg=true;s.autoDrink=false;$('reg').setAttribute('aria-checked',true);$('drink').setAttribute('aria-checked',false);
+ log=[];$('log').innerHTML='';speedTo(4);if(!paused)togglePause();queue=[];runUntil=null;focusOn(null);
+}
+function speedTo(v){speed=v;for(const x of $('speed').querySelectorAll('[data-s]'))x.setAttribute('aria-pressed',+x.dataset.s===v)}
+function play(steps,done){queue=steps.slice();curStepDone=done||null;nextInQueue()}
+function nextInQueue(){
+ const st=queue.shift();if(!st){runUntil=null;if(!paused)togglePause();const d=curStepDone;curStepDone=null;d&&d();return}
+ st.do&&st.do();focusOn(st.f);
+ if(st.run>0){runUntil=s.t+st.run;if(paused)togglePause()}else{runUntil=null;render();nextInQueue()}
+}
+setInterval(()=>{
+ if(mode!=='libre'&&s.blad>1){s.blad=0;addLog("Il va aux toilettes et vide sa vessie.",1)}
+ if(runUntil!=null&&s.t>=runUntil){runUntil=null;if(!paused)togglePause();nextInQueue()}
+},100);
+
+/* Apprentissage */
+let lsc=null,lstep=0;
+$('scList').innerHTML=SC.map(sc=>`<button data-sc="${sc.id}" aria-pressed="false">${sc.t}</button>`).join('');
+$('scList').addEventListener('click',ev=>{const b=ev.target.closest('[data-sc]');if(!b)return;
+ lsc=SC.find(x=>x.id===b.dataset.sc);for(const x of $('scList').children)x.setAttribute('aria-pressed',x===b);
+ startSc(lsc);lstep=0;$('stepCard').hidden=false;showStep(true)});
+function showStep(intro){
+ const n=lsc.steps.length;
+ if(intro){$('stepN').textContent=`${lsc.t} · prêt`;$('stepT').textContent="Appuie sur « Étape suivante » pour voir, une étape à la fois, comment le corps réagit.";$('stepT').className='';$('stepNext').disabled=false;$('stepNext').textContent='Commencer';return}
+}
+$('stepNext').addEventListener('click',()=>{
+ if(!lsc||runUntil!=null||queue.length)return;
+ if(lstep>=lsc.steps.length){startSc(lsc);lstep=0;showStep(true);return}
+ const st=lsc.steps[lstep],n=lsc.steps.length;
+ $('stepN').textContent=`${lsc.t} · étape ${lstep+1} sur ${n}`;$('stepT').textContent=st.x;$('stepT').className=KCOL[st.k];
+ addLog(st.x,st.k===4?1:st.k);
+ $('stepNext').disabled=true;lstep++;
+ play([st],()=>{$('stepNext').disabled=false;$('stepNext').textContent=lstep>=n?'Revoir ce scénario':'Étape suivante';if(lstep>=n)focusOn(null)});
+});
+$('stepAgain').addEventListener('click',()=>{if(lsc){startSc(lsc);lstep=0;showStep(true)}});
+
+/* Évaluation */
+const Q={
+ eau:{intro:"L'individu boit 1 L d'eau d'un coup.",q:[
+  ["Que se produit-il dans son plasma ?","Le volume d'eau augmente et les minéraux sont plus dilués.",["Le volume d'eau diminue et les minéraux sont plus concentrés.","Le CO₂ augmente et le pH diminue.","Rien ne change."]],
+  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Hypophyse : ne plus libérer l'ADH.",["Hypophyse : libérer beaucoup d'ADH.","Surrénales : libérer beaucoup d'aldostérone.","Tronc cérébral : accélérer la respiration."]],
+  ["Quel effet ta commande produit-elle ?","Plus d'eau perdue dans l'urine (abondante et pâle), pas de soif.",["Moins d'urine, plus foncée, et plus de soif.","Des frissons.","Une respiration plus rapide."]]]},
+ sel:{intro:"L'individu mange un gros sac de croustilles très salées.",q:[
+  ["Que se produit-il dans son plasma ?","La concentration des minéraux augmente.",["La concentration des minéraux diminue.","La température du plasma augmente.","Le pH sanguin augmente."]],
+  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Hypophyse : libérer l'ADH · Surrénales : moins d'aldostérone.",["Hypophyse : ne plus libérer l'ADH.","Surrénales : libérer beaucoup d'aldostérone.","Hypothalamus : déclencher des frissons."]],
+  ["Quel effet ta commande produit-elle ?","Moins d'eau perdue dans l'urine, soif, et surplus de minéraux éliminé dans l'urine.",["Urine abondante et pâle, aucune soif.","Plus de minéraux réabsorbés par les néphrons.","Une sudation abondante."]]]},
+ hemo:{intro:"L'individu se blesse et perd beaucoup de sang.",q:[
+  ["Que se produit-il dans son plasma ?","Le volume d'eau et la quantité de minéraux diminuent.",["Le volume d'eau augmente.","Seul le CO₂ augmente.","La température du plasma diminue."]],
+  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Hypophyse : libérer l'ADH · Surrénales : libérer l'aldostérone.",["Hypophyse : ne plus libérer l'ADH · Surrénales : arrêter l'aldostérone.","Tronc cérébral : ralentir la respiration.","Hypothalamus : déclencher la sudation."]],
+  ["Quel effet ta commande produit-elle ?","Moins d'eau perdue dans l'urine, plus de minéraux réabsorbés par les néphrons, et soif.",["Une urine plus abondante.","Plus de minéraux éliminés dans l'urine.","La dilatation des vaisseaux de la peau."]]]},
+ effort:{intro:"L'individu court un sprint intense.",q:[
+  ["Que se produit-il dans son sang ?","Le CO₂ augmente et le pH diminue.",["Le CO₂ diminue et le pH augmente.","Les minéraux sont plus dilués.","Rien ne change."]],
+  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Tronc cérébral : augmenter la fréquence et l'amplitude respiratoires.",["Tronc cérébral : diminuer la fréquence et l'amplitude respiratoires.","Hypophyse : libérer l'ADH.","Hypothalamus : déclencher des frissons."]],
+  ["Quel effet ta commande produit-elle ?","Le CO₂ est évacué par les poumons et le pH revient à la normale.",["Le CO₂ s'accumule encore plus.","L'urine devient plus foncée.","La température descend sous la normale."]]]},
+ hyper:{intro:"Très stressé, l'individu fait une crise d'hyperventilation.",q:[
+  ["Que se produit-il dans son sang ?","Le CO₂ diminue et le pH augmente.",["Le CO₂ augmente et le pH diminue.","Le volume d'eau du plasma augmente.","La température augmente."]],
+  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Tronc cérébral : diminuer la fréquence et l'amplitude respiratoires.",["Tronc cérébral : accélérer encore la respiration.","Hypophyse : libérer l'ADH.","Surrénales : libérer l'aldostérone."]],
+  ["Quel effet ta commande produit-elle ?","Le CO₂ se réaccumule dans le sang et le pH revient à la normale.",["Le CO₂ diminue encore plus.","Plus d'urine est produite.","Il commence à transpirer."]]]},
+ froid:{intro:"L'individu attend l'autobus à -15 °C, sans manteau.",q:[
+  ["Que se produit-il dans son corps ?","Sa température corporelle diminue.",["Sa température corporelle augmente.","Le CO₂ augmente dans le sang.","Les minéraux du plasma sont plus concentrés."]],
+  ["Tu es aux commandes du corps. Quelle commande envoies-tu ?","Hypothalamus : contracter les vaisseaux de la peau et déclencher des frissons.",["Hypothalamus : dilater les vaisseaux de la peau et faire transpirer.","Hypophyse : ne plus libérer l'ADH.","Tronc cérébral : accélérer la respiration."]],
+  ["Quel effet ta commande produit-elle ?","La chaleur est conservée et produite : la température remonte.",["La chaleur s'échappe davantage.","L'urine devient plus foncée.","Le pH sanguin diminue."]]]}
+};
+const STAGE=[[0,1],[2],[3,4,5]];
+let qz=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function newQuiz(){qz={order:shuffle(Object.keys(Q)),si:0,qi:0,score:0,total:0,tries:0,hist:[]};startQuizSc()}
+function startQuizSc(){const id=qz.order[qz.si];startSc(SC.find(x=>x.id===id));qz.qi=0;renderQ()}
+function renderQ(fb){
+ const id=qz.order[qz.si],d=Q[id],q=d.q[qz.qi];
+ $('score').textContent=`Score : ${qz.score} / ${qz.total}`;
+ const opts=qz.opts||(qz.opts=shuffle([q[1],...q[2]]));
+ $('quizBody').innerHTML=`<div class="stepn">Situation ${qz.si+1} sur ${qz.order.length} · question ${qz.qi+1} sur 3</div>
+  <div class="qintro inset">${d.intro}</div><p class="qq">${q[0]}</p>
+  <div class="qopts">${opts.map((o,i)=>`<button data-o="${i}"${qz.locked?' disabled':''} class="${qz.locked&&o===q[1]?'ok':''}${qz.wrong&&qz.wrong.includes(o)?'bad':''}">${o}</button>`).join('')}</div>
+  ${fb?`<p class="qfb ${fb[0]}">${fb[1]}</p>`:''}`;
+}
+$('quizBody').addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-o]');if(b&&!qz.locked&&runUntil==null&&!queue.length){
+  const id=qz.order[qz.si],q=Q[id].q[qz.qi],o=qz.opts[+b.dataset.o];
+  if(o===q[1]){if(!qz.wrong)qz.score++;qz.total++;qz.locked=true;
+   const sc=SC.find(x=>x.id===id);renderQ(['ok',"Bonne commande ! Observe le corps…"]);
+   play(STAGE[qz.qi].map(i=>sc.steps[i]),()=>{renderQ(['ok',"Bonne commande !"]);$('quizBody').insertAdjacentHTML('beforeend',`<button class="qnext go" id="qNext">${qz.qi<2?'Question suivante':qz.si<qz.order.length-1?'Situation suivante':'Voir mon résultat'}</button>`)});
+   for(const st of STAGE[qz.qi].map(i=>sc.steps[i]))addLog(st.x,st.k===4?1:st.k);
+  }else{qz.wrong=(qz.wrong||[]).concat(o);$('fig').classList.remove('shake');void $('fig').getBoundingClientRect();$('fig').classList.add('shake');
+   $('say').textContent='« Aïe… je ne me sens pas mieux ! »';
+   renderQ(['bad',"Ce n'est pas la bonne réponse : le corps ne retrouverait pas son équilibre. Réessaie !"])}
+  return}
+ if(ev.target.id==='qNext'){
+  qz.locked=false;qz.wrong=null;qz.opts=null;
+  if(qz.qi<2){qz.qi++;renderQ();return}
+  if(qz.si<qz.order.length-1){qz.si++;startQuizSc();return}
+  focusOn(null);
+  const pct=Math.round(qz.score/qz.total*100);
+  $('score').textContent=`Score : ${qz.score} / ${qz.total}`;
+  $('quizBody').innerHTML=`<div class="qintro inset" style="color:var(--grn)">Résultat : ${qz.score} / ${qz.total} (${pct} %)</div><p class="qq">${pct>=85?"Bravo ! Tu maintiens l'homéostasie comme un pro.":pct>=60?"Bon travail ! Revois les scénarios où tu as hésité en mode Apprentissage.":"Revois les scénarios en mode Apprentissage, puis réessaie."}</p><p class="note">Seules les bonnes réponses du premier coup comptent.</p><button class="qnext go" id="qAgain">Recommencer l'évaluation</button>`;
+ }
+ if(ev.target.id==='qAgain')newQuiz();
+});
+
+/* Changement de mode */
+$('modes').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b||b.dataset.m===mode)return;
+ mode=b.dataset.m;document.body.classList.toggle('guided',mode!=='libre');document.body.classList.toggle('quizmode',mode==='quiz');for(const x of $('modes').children)x.setAttribute('aria-pressed',x===b);
+ $('free').hidden=mode!=='libre';$('learn').hidden=mode!=='learn';$('quiz').hidden=mode!=='quiz';
+ queue=[];runUntil=null;focusOn(null);
+ if(mode==='libre'){$('reset').click();s.reg=true;$('reg').setAttribute('aria-checked',true);speedTo(1);if(paused)togglePause()}
+ if(mode==='learn'){lsc=null;$('stepCard').hidden=true;for(const x of $('scList').children)x.setAttribute('aria-pressed',false);startSc(SC[0]);addLog("Mode apprentissage : choisis un scénario.",5)}
+ if(mode==='quiz'){newQuiz()}
+});
 }
 </script>
 </body></html>
