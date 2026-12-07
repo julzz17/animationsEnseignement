@@ -67,6 +67,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </head>
 <body>
 <header>
+<a class="retour-selecteur" href="index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
 <h1>Respiration : volume, collisions et pression</h1>
 <p>Chaque bille représente une particule d'air. Fais varier le volume des poumons et observe : quand le volume diminue, les particules frappent les parois plus souvent, donc la pression augmente.</p>
 </header>
@@ -354,6 +355,32 @@ fillP(Math.round(NREF*area(s)));fillO();emaRate=ref;emaHits=ref*wallLen();startA
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)paused=true;
 fit();ui();requestAnimationFrame(frame);
 }
+</script>
+<!-- Bouton de retour au sélectionneur d'animations (index.html) -->
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 12px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid rgb(128 128 128 / 28%); background: rgb(128 128 128 / 14%);
+    color: inherit; text-decoration: none; opacity: .9;
+    font: 600 13px/1.2 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { background: rgb(128 128 128 / 26%); opacity: 1; }
+  .retour-selecteur:focus-visible { outline: 3px solid #93aaff; outline-offset: 2px; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<script>
+  // Si on arrive du sélectionneur, revenir en arrière garde le niveau choisi (ex. index.html#3e).
+  document.querySelector(".retour-selecteur").addEventListener("click", function (e) {
+    try {
+      var r = document.referrer ? new URL(document.referrer) : null;
+      if (r && r.origin === location.origin && /(\/|index\.html)$/.test(r.pathname) && history.length > 1) {
+        e.preventDefault(); history.back();
+      }
+    } catch (err) {}
+  });
 </script>
 </body>
 </html>
