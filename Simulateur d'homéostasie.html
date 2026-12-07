@@ -164,7 +164,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
   <section class="panel raised body" aria-labelledby="hBody">
     <h2 id="hBody">Le corps</h2>
     <div class="talk"><div class="bubble raised" id="say" aria-live="polite">Je me sens bien.</div>
-      <div class="give"><button id="giveW" hidden>Lui donner de l'eau</button><button id="giveR" hidden>Lui donner une boisson réhydratante</button></div></div>
+      <div class="give"><button id="giveW" hidden>Lui donner de l'eau</button><button id="giveR" hidden>Lui donner une boisson réhydratante</button><button id="coatOn" hidden>Lui donner un manteau</button><button id="coatOff" hidden>Lui enlever le manteau</button><button id="slow" hidden>Le faire ralentir</button><button id="calm" hidden>L'aider à respirer calmement</button><button id="wc" hidden>L'envoyer aux toilettes</button></div></div>
     <svg viewBox="0 0 340 440" role="img" aria-label="Silhouette du corps humain : les organes qui agissent s'allument">
       <defs><linearGradient id="ambg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="amb1" stop-color="#f3c76b" stop-opacity="0"/><stop offset="1" stop-color="#f3c76b" stop-opacity="0"/></linearGradient></defs>
       <rect x="0" y="0" width="340" height="440" rx="18" fill="url(#ambg)"/>
@@ -236,7 +236,7 @@ function newState(){return{
   t:0,W:100,S:100,P:40,T:37,G:5,
   ADH:.3,ALD:.3,V:1,ins:.25,glu:.25,sw:0,vaso:1,shiv:0,thirst:0,urine:.06,
   Veff:1,qW:0,qS:0,qG:0,qLossW:0,qLossS:0,hyper:0,
-  e:0,Text:22,reg:true,autoDrink:false,drinkCd:0
+  e:0,Text:22,reg:true,autoDrink:false,coat:false,wcCd:0,drinkCd:0
 };}
 const derived=s=>({Na:140*s.S/s.W,pH:7.40-0.009*(s.P-40)});
 function step(s,dt,ev){
@@ -258,7 +258,7 @@ function step(s,dt,ev){
   s.sw=R?clamp((s.T-37.05)*1.5,0,1):0;
   s.vaso=R?1+clamp((s.T-37)*1.5,-.6,1.5):1;
   s.shiv=R?clamp((36.9-s.T)*2.5,0,1):0;
-  const H=1+1.2*s.e+1.5*s.shiv, L=(s.T-s.Text)/15*s.vaso+2.2*s.sw;
+  const H=1+1.2*s.e+1.5*s.shiv, L=(s.T-s.Text)/15*s.vaso/(s.coat?2.5:1)+2.2*s.sw;
   s.T=clamp(s.T+(H-L)*.05*dt,33,42);
   // eau et minéraux
   s.W+=(.06-s.urine-.15*s.sw)*dt+aW-lW;
@@ -277,7 +277,7 @@ function step(s,dt,ev){
   const use=.02*(1+1.5*s.e)+.06*(s.ins-.25)*s.G/5, liver=.02+.15*(s.glu-.25);
   s.G=clamp(s.G+aG+(liver-use)*dt,1.5,15);
   // soif → boire
-  s.drinkCd=Math.max(0,s.drinkCd-dt);
+  s.drinkCd=Math.max(0,s.drinkCd-dt);s.wcCd=Math.max(0,s.wcCd-dt);
   if(R&&s.autoDrink&&s.thirst>.5&&s.drinkCd<=0){const m=s.ALD>.6;s.qW+=4;if(m)s.qS+=3;s.drinkCd=8;ev&&ev(m?'mange':'soif');}
   s.t+=dt;
 }
@@ -456,21 +456,30 @@ function say(){
  if(s.hyper>0||s.P<33)f.push("J'ai la tête qui tourne et des picotements dans les doigts…");
  if(s.W<94)f.push("Je me sens faible, j'ai des étourdissements…");
  if(s.thirst>.4)f.push(s.thirst>.75?"J'ai très soif !":"J'ai soif !");
- if(s.T>37.6)f.push("J'ai chaud !");
+ if(s.coat&&s.T>37.3)f.push("Ce manteau me donne trop chaud !");
+ if(s.T>37.6&&!s.coat)f.push("J'ai chaud !");
  if(s.shiv>.2||s.T<36.6)f.push("Brrr… J'ai froid, je grelotte !");
  if(s.Veff>1.6&&s.hyper<=0)f.push("Je suis essoufflé !");
  if(s.sw>.5)f.push("Je transpire beaucoup.");
- if(s.urine>.12)f.push("Je dois aller aux toilettes !");
+ if(s.urine>.12&&s.wcCd<=0)f.push("Je dois aller aux toilettes !");
  const t=f.length?f.slice(0,2).join(' '):s.e>=1?"Je bouge, je me sens bien !":"Je me sens bien.";
  if(t!==lastSay){lastSay=t;$('say').textContent='« '+t+' »';$('say').classList.toggle('alert',f.length>0)}
  $('giveW').hidden=!(s.thirst>.3);$('giveR').hidden=!(s.thirst>.3&&s.ALD>.5);
+ $('coatOn').hidden=!(!s.coat&&(s.T<36.75||s.shiv>.2));$('coatOff').hidden=!(s.coat&&s.T>37.2);
+ $('slow').hidden=!(s.e>=2&&(s.Veff>1.6||s.T>37.6));$('calm').hidden=!(s.hyper>0);$('wc').hidden=!(s.urine>.12&&s.wcCd<=0);
 }
 $('giveW').addEventListener('click',()=>{ACTIONS.boire(s);addLog("Tu lui donnes de l'eau : le volume d'eau dans le plasma augmente.",1);lastStim.Wlo=null;render()});
 $('giveR').addEventListener('click',()=>{ACTIONS.rehydr(s);addLog("Tu lui donnes une boisson réhydratante : il récupère de l'eau et des minéraux.",1);render()});
 
+$('coatOn').addEventListener('click',()=>{s.coat=true;addLog("Tu lui donnes un manteau : moins de chaleur s'échappe par la peau.",1);render()});
+$('coatOff').addEventListener('click',()=>{s.coat=false;addLog("Tu lui enlèves son manteau : la chaleur peut de nouveau s'échapper par la peau.",1);render()});
+$('slow').addEventListener('click',()=>{setAct(s.e-1);addLog("Tu le fais ralentir : ses muscles produisent moins de CO₂ et de chaleur.",1);render()});
+$('calm').addEventListener('click',()=>{s.hyper=0;addLog("Tu l'aides à respirer calmement : la crise d'hyperventilation s'arrête.",1);render()});
+$('wc').addEventListener('click',()=>{s.wcCd=15;addLog("Il va aux toilettes : son urine est abondante et pâle, signe que le corps élimine le surplus d'eau.",1);render()});
+function setAct(e){s.e=Math.max(0,e);for(const x of $('act').children)x.setAttribute('aria-pressed',+x.dataset.e===s.e)}
+
 /* ---------- Contrôles ---------- */
-$('act').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;s.e=+b.dataset.e;
- for(const x of $('act').children)x.setAttribute('aria-pressed',x===b);
+$('act').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;setAct(+b.dataset.e);
  addLog(["L'individu se repose.","L'individu marche.","L'individu court : ses muscles produisent plus de CO₂ et de chaleur.","Effort physique intense : les muscles produisent beaucoup de CO₂ et de chaleur."][s.e],0)});
 let tTimer;
 $('text').addEventListener('input',ev=>{s.Text=+ev.target.value;$('textv').textContent=s.Text+' °C';
