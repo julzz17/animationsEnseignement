@@ -33,6 +33,8 @@ background:radial-gradient(40vw 40vw at 8% 12%,light-dark(#9fd3ff,#1d3f6e) 0,tra
 .top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 h1{font-size:26px;line-height:1.1;margin:0 auto 0 4px;font-weight:800}
 h2{font-size:17px;margin:0;font-weight:700}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px 0 10px;border-radius:99px;font-weight:700;font-size:14px;color:var(--vio);text-decoration:none}
+.back:hover{background:var(--glass2)}
 .pill{padding:9px 16px;border-radius:999px;font-weight:700;white-space:nowrap;font-size:14px}
 .pill.ok{color:var(--grn)}.pill.bad{color:var(--warn)}
 .col{display:flex;flex-direction:column;gap:14px}
@@ -69,7 +71,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 #pause{min-width:7.5em}
 .body{display:flex;flex-direction:column}
 .svgbox{flex:1;min-height:230px;position:relative}
-.svgbox svg{position:absolute;inset:0;width:100%;height:100%}
+.svgbox>svg{position:absolute;inset:0;width:100%;height:100%}
 .body text{font:600 12px Figtree,sans-serif;fill:var(--mut)}
 .org{transition:filter .4s,opacity .4s;opacity:.6}
 .org.on{opacity:1;filter:drop-shadow(0 0 6px var(--vio2)) drop-shadow(0 0 2px var(--vio2))}
@@ -83,8 +85,13 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 .bubble.alert{color:var(--warn)}
 .give{position:absolute;left:0;right:0;bottom:4px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:none}.give button{pointer-events:auto}
 .give button{min-height:40px;padding:6px 14px;border-radius:99px;font-weight:700;font-size:13.5px;color:var(--blue);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.give button[hidden]{display:none}
+.give button[hidden]{display:none!important}
 #breath.fast{color:var(--vio)}
+.give button.primary{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;font-size:15.5px;color:#fff;background:linear-gradient(180deg,#4aa3f0,#1f6fc4);border-color:rgba(255,255,255,.6);box-shadow:0 6px 18px rgba(31,111,196,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+.give button.primary:hover{background:linear-gradient(180deg,#5cb0f5,#2a7bd0)}
+.give button.primary.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(74,163,240,.35),0 6px 18px rgba(31,111,196,.45)}}
+.give{order:9}
 .gauges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .gauge{padding:10px 6px;border-radius:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
 .gname{font-size:12.5px;font-weight:700;line-height:1.2;min-height:2.4em;color:var(--mut)}
@@ -132,12 +139,21 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 @media(min-width:1100px) and (max-height:800px){.foot{display:none}.app{grid-template-rows:auto minmax(0,1fr)}}
 @media(max-width:1099px){.app{grid-template-columns:minmax(250px,300px) minmax(0,1fr)}.colC{grid-column:1/-1}.log{max-height:260px}.svgbox{min-height:440px}}
 @media(max-width:700px){.app{grid-template-columns:1fr}.top{order:-2}.colB{order:-1}.gauges{grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:22px;width:100%}.svgbox{min-height:380px}}
-@media(prefers-reduced-motion:reduce){#lungs,#fig.shiver{animation:none}}
+#fig{transform-origin:170px 250px;transform-box:view-box;transition:transform .9s ease-in,filter 1s,opacity 1s}
+.fainted #fig,.dead #fig{transform:rotate(-84deg) scale(.78)}
+.dead #fig{filter:grayscale(1);opacity:.4}
+.fainted .leaders,.fainted .svgbox text,.dead .leaders,.dead .svgbox text{opacity:0;transition:opacity .4s}
+.death{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,380px);padding:16px 18px;border-radius:20px;text-align:center}
+.death[hidden]{display:none}.death b{font-size:18px;color:var(--warn)}.death p{margin:6px 0 12px;font-size:14px}
+.death button{min-height:42px;padding:0 18px;border-radius:99px;font-weight:700;color:#fff;background:var(--vio)}
+.pill.faint{color:#fff;background:#c4361f}
+@media(prefers-reduced-motion:reduce){#lungs,#fig.shiver,.give button.primary.pulse{animation:none}}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="top">
+  <a id="retour" class="back raised retour-selecteur" href="index.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Toutes les animations</a>
   <h1>Simulateur d'homéostasie</h1>
   <div class="pill raised ok" id="status">Homéostasie maintenue</div>
   <div class="pill inset" id="clock">Temps simulé : 0 min</div>
@@ -179,7 +195,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
   <section class="panel raised body grow" aria-labelledby="hBody">
     <div class="bhead"><h2 id="hBody">Le corps</h2><span class="mini inset" id="ambT">Extérieur : 22 °C</span><span class="mini inset" id="breath">Respiration : 12 /min</span></div>
     <div class="bubble raised" id="say" aria-live="polite">« Je me sens bien. »</div>
-    <div class="svgbox"><div class="give"><button id="giveW" hidden>Lui donner de l'eau</button><button id="giveR" hidden>Lui donner une boisson réhydratante</button><button id="coatOn" hidden>Lui donner un manteau</button><button id="coatOff" hidden>Lui enlever le manteau</button><button id="slow" hidden>Le faire ralentir</button><button id="calm" hidden>L'aider à respirer calmement</button><button id="wc" hidden>L'envoyer aux toilettes</button></div><svg viewBox="0 10 340 425" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Silhouette du corps humain : les organes qui agissent s'allument">
+    <div class="svgbox"><div class="death raised" id="death" hidden><b id="deathT">Décès</b><p id="deathM"></p><button id="again">Recommencer</button></div><div class="give"><button id="giveW" class="primary"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2.5s6.5 7.4 6.5 11.7a6.5 6.5 0 0 1-13 0C5.5 9.9 12 2.5 12 2.5z"/></svg>Lui donner de l'eau</button><button id="giveR" hidden>Lui donner une boisson réhydratante</button><button id="coatOn" hidden>Lui donner un manteau</button><button id="coatOff" hidden>Lui enlever le manteau</button><button id="slow" hidden>Le faire ralentir</button><button id="calm" hidden>L'aider à respirer calmement</button><button id="iv" hidden>Appeler les secours (soluté)</button><button id="wc" hidden>L'envoyer aux toilettes</button></div><svg viewBox="0 10 340 425" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Silhouette du corps humain : les organes qui agissent s'allument">
       <defs><linearGradient id="ambg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="amb1" stop-color="#f3c76b" stop-opacity="0"/><stop offset="1" stop-color="#f3c76b" stop-opacity="0"/></linearGradient></defs>
       <rect x="0" y="0" width="340" height="440" rx="18" fill="url(#ambg)"/>
       <g id="fig">
@@ -209,7 +225,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
         <use href="#oKid" x="48"/>
         <circle id="bladder" cx="170" cy="278" r="13" fill="#f3e07a" stroke="#c9a640" stroke-width="2" style="transition:fill .6s"/>
       </g>
-      <g stroke="var(--mut)" stroke-width="1" opacity=".6">
+      <g class="leaders" stroke="var(--mut)" stroke-width="1" opacity=".6">
         <path d="M66 36H146M66 148H128M66 244H136M66 330H118"/>
         <path d="M186 64H270M178 80H270M202 226H270M183 278H270"/>
       </g>
@@ -262,14 +278,14 @@ function step(s,dt,ev){
   s.urine=R?Math.max(.008,.06*(1.3-s.ADH)+.04*(s.W-100)*(1-s.ADH)):.06;
   const saltOut=R?Math.max(0,.05*(1.3-s.ALD)+.03*(s.S-100)*(1-s.ALD)):.05;
   // thermorégulation (hypothalamus)
-  s.sw=R?clamp((s.T-37.05)*1.5,0,1):0;
+  s.sw=R?clamp((s.T-37.05)*1.5,0,1)*clamp((s.W-84)/8,0,1):0;
   s.vaso=R?1+clamp((s.T-37)*1.5,-.6,1.5):1;
   s.shiv=R?clamp((36.9-s.T)*2.5,0,1):0;
   const H=1+1.2*s.e+1.5*s.shiv, L=(s.T-s.Text)/15*s.vaso/(s.coat?2.5:1)+2.2*s.sw;
   s.T=clamp(s.T+(H-L)*.05*dt,33,42);
   // eau et minéraux
-  s.W+=(.06-s.urine-.15*s.sw)*dt+aW-lW;
-  s.S+=(.05-saltOut-.04*s.sw)*dt+aS-lS;
+  s.W+=((s.uncon?0:.06)-s.urine-.24*s.sw)*dt+aW-lW;
+  s.S+=((s.uncon?0:.05)-saltOut-.04*s.sw)*dt+aS-lS;
   s.W=clamp(s.W,75,125);s.S=clamp(s.S,75,125);
   // respiration (tronc cérébral)
   const tV=R?clamp(1+.5*(s.P-40),.3,5):1;
@@ -422,7 +438,7 @@ const varLbl={W:"le volume d'eau dans le plasma",P:"le CO₂ dans le sang",T:"la
 function tick(dtMin){
  const n=Math.max(1,Math.round(dtMin/.1));
  for(let i=0;i<n;i++)step(s,dtMin/n,k=>addLog(k==='mange'?"L'individu, assoiffé, boit et mange : de l'eau et des minéraux sont absorbés.":"L'individu, assoiffé, boit de l'eau.",1));
- const v=vals(); hist.push(v); if(hist.length>200)hist.shift();
+ const v=vals(); hist.push(v); vitals(v); if(hist.length>200)hist.shift();
  for(const th of TH){if(!flags[th[0]]&&th[1](s[th[0]]??0)){flags[th[0]]=1;if(s.reg)addLog(th[3],th[4])}else if(flags[th[0]]&&th[2](s[th[0]]??0))flags[th[0]]=0}
  for(const l of L){const st=loopsSeen[l.id];
   if(l.on(v)){if(!st||st.done){loopsSeen[l.id]={stim:(st&&!st.done&&st.stim)||lastStim[l.id]||null,t:s.t};const o=loopsSeen[l.id];delete loopsSeen[l.id];loopsSeen[l.id]=o}}
@@ -460,15 +476,51 @@ function render(){
  const bad=G.filter(g=>v[g.k]>g.hi||v[g.k]<g.lo);
  $('status').textContent=bad.length?`Déséquilibre : ${bad.length} variable${bad.length>1?'s':''}`:'Homéostasie maintenue';
  $('status').className='pill raised '+(bad.length?'bad':'ok');
+ if(vit.dead){$('status').textContent='Décès';$('status').className='pill faint'}else if(vit.faint){$('status').textContent='Évanoui !';$('status').className='pill faint'}
  say();
  $('clock').textContent='Temps : '+tstr(s.t);
  renderLoops(v);
+}
+
+/* ---------- Évanouissement et décès ---------- */
+let vit={faint:null,dead:null,ok:0};
+function faintWhy(v){
+ if((v.W<92&&v.Na>150)||(v.Na>153&&v.W<96))return "déshydratation : il a perdu trop d'eau (transpiration) sans boire, son sang circule mal jusqu'au cerveau";
+ if(v.W<86)return "il a perdu trop d'eau (et de sang) : le cerveau ne reçoit plus assez de sang";
+ if(v.Na<126)return "trop d'eau a dilué les minéraux du plasma";
+ if(v.Na>154)return "son plasma est beaucoup trop concentré en minéraux";
+ if(v.pH<7.2)return "son sang est devenu trop acide (trop de CO₂)";
+ if(v.pH>7.6)return "son sang est devenu trop basique (pas assez de CO₂)";
+ if(v.T>=40)return "coup de chaleur : sa température corporelle a dépassé 40 °C";
+ if(v.T<=34.5)return "hypothermie : sa température corporelle est descendue sous 34,5 °C";
+ return null}
+function deadWhy(v){
+ if(v.W<=79.5)return "Le volume de sang est devenu trop faible pour que le cœur alimente les organes.";
+ if(v.Na<118||v.Na>162)return "La concentration des minéraux dans le plasma est devenue incompatible avec le fonctionnement des cellules.";
+ if(v.pH<7.05||v.pH>7.68)return "Le pH sanguin est sorti des limites compatibles avec la vie.";
+ if(v.T>=41.8)return "La température corporelle a atteint 42 °C : les cellules ne fonctionnent plus.";
+ if(v.T<=33.2)return "La température corporelle est descendue trop bas : le cœur et le cerveau ne fonctionnent plus.";
+ return null}
+function vitals(v){
+ if(vit.dead)return;
+ const f=faintWhy(v);let d=deadWhy(v);
+ if(!d&&f&&vit.faint&&vit.since!=null&&s.t-vit.since>45)d="Il est resté évanoui trop longtemps sans recevoir de secours ("+vit.faint.split(' :')[0]+").";
+ if(d){vit.dead=d;vit.faint=vit.faint||'x';document.body.classList.add('dead');document.body.classList.remove('fainted');
+  $('deathM').textContent=d+(s.reg?" L'homéostasie n'a pas pu être maintenue.":" Sans mécanismes de régulation, l'homéostasie n'a pas pu être maintenue.");$('death').hidden=false;
+  addLog("Décès : "+d,0);if(!paused)togglePause();return}
+ if(f&&!vit.faint){vit.faint=f;vit.ok=0;vit.since=s.t;s.uncon=true;document.body.classList.add('fainted');setAct(0);s.hyper=0;
+  addLog("Il s'évanouit : "+f+". En perdant connaissance, il arrête tout effort. Appelle les secours !",0)}
+ else if(vit.faint&&!f){if(!vit.ok)vit.ok=s.t;if(s.t-vit.ok>3){vit.faint=null;s.uncon=false;vit.since=null;document.body.classList.remove('fainted');addLog("Il reprend connaissance.",5)}}
+ else if(f)vit.ok=0;
 }
 
 /* ---------- Ce que ressent le personnage ---------- */
 let lastSay='';
 function say(){
  const f=[];
+ if(vit.dead){$('say').textContent='…';$('say').classList.add('alert');lastSay='';for(const b of $('say').parentNode.querySelectorAll('.give button'))b.hidden=true;return}
+ if(vit.faint){const t='… (Il est évanoui.)';if(lastSay!==t){lastSay=t;$('say').textContent=t;$('say').classList.add('alert')}for(const b of document.querySelectorAll('.give button'))b.hidden=b.id!=='iv';return}
+ { const v=vals(); if(v.T>39.2||v.T<35.3||v.W<90||v.pH<7.27||v.Na<130||v.Na>150)f.push("Je ne me sens pas bien du tout… J'ai l'impression que je vais m'évanouir."); }
  if(s.hyper>0||s.P<33)f.push("J'ai la tête qui tourne et des picotements dans les doigts…");
  if(s.W<94)f.push("Je me sens faible, j'ai des étourdissements…");
  if(s.thirst>.4)f.push(s.thirst>.75?"J'ai très soif !":"J'ai soif !");
@@ -481,10 +533,11 @@ function say(){
  if(s.Veff>1.4&&s.Veff<=2.6&&s.hyper<=0)f.push("Je respire plus vite.");
  const t=f.length?f.slice(0,2).join(' '):s.e>=1?"Je bouge, je me sens bien !":"Je me sens bien.";
  if(t!==lastSay){lastSay=t;$('say').textContent='« '+t+' »';$('say').classList.toggle('alert',f.length>0)}
- $('giveW').hidden=!(s.thirst>.3);$('giveR').hidden=!(s.thirst>.3&&s.ALD>.5);
+ $('iv').hidden=true;$('giveW').hidden=false;$('giveW').classList.toggle('pulse',s.thirst>.3);$('giveR').hidden=!(s.thirst>.3&&s.ALD>.5);
  $('coatOn').hidden=!(!s.coat&&(s.T<36.75||s.shiv>.2));$('coatOff').hidden=!(s.coat&&s.T>37.2);
  $('slow').hidden=!(s.e>=2&&(s.Veff>2.6||s.T>37.6));$('calm').hidden=!(s.hyper>0);$('wc').hidden=!(s.urine>.12&&s.wcCd<=0);
 }
+$('iv').addEventListener('click',()=>{s.qW+=10;s.qS+=5;let x='';if(s.T>39){s.T=38.4;s.coat=false;x=' et le refroidissent'}else if(s.T<35){s.T=36;s.coat=true;x=' et le réchauffent'}addLog("Les secours arrivent : ils lui donnent un soluté (eau et minéraux) par intraveineuse"+x+".",1);render()});
 $('giveW').addEventListener('click',()=>{ACTIONS.boire(s);addLog("Tu lui donnes de l'eau : le volume d'eau dans le plasma augmente.",1);lastStim.Wlo=null;render()});
 $('giveR').addEventListener('click',()=>{ACTIONS.rehydr(s);addLog("Tu lui donnes une boisson réhydratante : il récupère de l'eau et des minéraux.",1);render()});
 
@@ -496,7 +549,10 @@ $('wc').addEventListener('click',()=>{s.wcCd=15;addLog("Il va aux toilettes : so
 function setAct(e){s.e=Math.max(0,e);for(const x of $('act').children)x.setAttribute('aria-pressed',+x.dataset.e===s.e)}
 
 function togglePause(){paused=!paused;const b=$('pause');b.setAttribute('aria-pressed',paused);b.textContent=paused?'▶ Reprendre':'❚❚ Pause';document.body.classList.toggle('paused',paused)}
-document.addEventListener('keydown',ev=>{if(ev.code==='Space'&&!/INPUT|BUTTON/.test(ev.target.tagName)){ev.preventDefault();togglePause()}});
+document.addEventListener('keydown',ev=>{if(ev.code==='Space'&&ev.target.tagName!=='INPUT'){ev.preventDefault();if(!ev.repeat)togglePause()}});
+document.addEventListener('keyup',ev=>{if(ev.code==='Space'&&ev.target.tagName!=='INPUT')ev.preventDefault()});
+
+$('retour').addEventListener('click',ev=>{try{const r=new URL(document.referrer);if(r.origin===location.origin&&/\/(index\.html)?$/.test(r.pathname)&&history.length>1){ev.preventDefault();history.back()}}catch(e){}});
 
 /* ---------- Contrôles ---------- */
 $('act').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;setAct(+b.dataset.e);
@@ -514,7 +570,8 @@ sw('drink',on=>{s.autoDrink=on});
 $('speed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
  if(b.id==='pause'){togglePause();return}if(b.id==='reset')return;
  speed=+b.dataset.s;for(const x of $('speed').querySelectorAll('[data-s]'))x.setAttribute('aria-pressed',x===b)});
-$('reset').addEventListener('click',()=>{const reg=s.reg,ad=s.autoDrink;s=newState();s.reg=reg;s.autoDrink=ad;hist=[];log=[];flags={};lastStim={};loopsSeen={};
+$('again').addEventListener('click',()=>$('reset').click());
+$('reset').addEventListener('click',()=>{vit={faint:null,dead:null,ok:0};document.body.classList.remove('fainted','dead');$('death').hidden=true;if(paused)togglePause();const reg=s.reg,ad=s.autoDrink;s=newState();s.reg=reg;s.autoDrink=ad;hist=[];log=[];flags={};lastStim={};loopsSeen={};
  for(const x of $('act').children)x.setAttribute('aria-pressed',x.dataset.e==='0');$('text').value=22;$('textv').textContent='22 °C';
  $('log').innerHTML='';addLog("Départ : le corps est au repos, à 22 °C, en homéostasie.",5);render()});
 
