@@ -534,7 +534,7 @@ function setView(v){
  $('meas').innerHTML=measHTML();
  if(v==='conv'&&!CV.f)initConv();if(v==='coll'&&!CO.f)initColl();if(v==='div'&&!DV.f)initDiv();if(v==='frot'&&FR.F===undefined)resetFrot();
  $('cFlowL').lastChild.textContent=v==='frot'?'Montrer le sens des plaques':'Montrer les courants de convection';
- history.replaceState(null,'','#'+v);ui();draw();
+ try{history.replaceState(null,'','#'+v)}catch(e){}ui();draw();
 }
 function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
  if(shake>0){shx=(Math.random()-.5)*shake;shy=(Math.random()-.5)*shake}else shx=shy=0;
@@ -545,7 +545,7 @@ function resize(){
  const W=figwrap.clientWidth,H=figwrap.clientHeight,stack=matchMedia('(max-width:980px),(max-height:600px)').matches;
  const w=stack?W:Math.min(W,(H-$('cap').offsetHeight-10)*1000/560);fig.style.width=w+'px';
  const r=fig.getBoundingClientRect();if(!r.width)return;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);sc=r.width/WW;draw();if(view==='conv')drawBal()}
-new ResizeObserver(resize).observe(figwrap);
+let rq=0;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(resize)}).observe(figwrap);
 
 /* ================= Contrôles ================= */
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
@@ -570,7 +570,7 @@ function frame(t){
  requestAnimationFrame(frame);
 }
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TXT[h]&&h!==view)setView(h)});
-const h0=location.hash.slice(1);
+let h0='';try{h0=location.hash.slice(1)}catch(e){}
 setView(TXT[h0]?h0:'conv');syncPlay();
 requestAnimationFrame(frame);
 }
