@@ -514,9 +514,9 @@ const EX=[
  {type:'qcm',pts:1,vis:'rays',ray:20,court:'Pourquoi en angle chauffe moins ?',
   q:'Pourquoi une surface éclairée en angle se réchauffe-t-elle moins ?',ch:['Parce que le Soleil est plus loin','Parce que la même lumière s’étale sur une plus grande surface','Parce que les rayons en angle sont plus froids'],a:1,
   ex:'La lumière est la même, mais elle est répartie sur une plus grande surface. Chaque mètre carré reçoit donc moins d’énergie.'},
- {type:'place',pts:2,vis:'orbit',start:120,target:264,tol:10,court:'Placer : équinoxe de septembre',
-  q:'Place la Terre à l’équinoxe de septembre, quand le jour et la nuit durent 12 h partout sur la Terre.',
-  ex:'À l’équinoxe, l’axe ne penche ni vers le Soleil, ni à l’opposé : les deux hémisphères sont éclairés également.'},
+ {type:'place',pts:2,vis:'orbit',start:130,target:[78,264],tol:10,court:'Placer : un équinoxe',
+  q:'Place la Terre à un équinoxe, quand le jour et la nuit durent 12 h partout sur la Terre.',
+  ex:'Il y a deux équinoxes : en mars (printemps) et en septembre (automne). L’axe ne penche alors ni vers le Soleil, ni à l’opposé : les deux hémisphères sont éclairés également.'},
  {type:'place',pts:2,vis:'orbit',view:'top',start:150,target:2,tol:10,court:'Placer : le plus proche du Soleil',
   q:'Vue du dessus : place la Terre au point de son orbite le plus proche du Soleil.',
   ex:'La Terre est la plus proche du Soleil vers le 3 janvier (147 millions de km). Mais attention, la différence avec le point le plus loin n’est que de 3 % !'},
@@ -538,11 +538,12 @@ function showVis(k){for(const h of Object.values(home))h.parent.insertBefore(h.e
 function setupEx(i){
   cur=i;summary=false;$('exo').classList.remove('sum');const e=EX[i],r=st[i];s.goto=null;
   setTilt(e.tilt??23.5);s.view=e.view||'angle';
-  s.d=e.type==='place'?(r.done?e.target:e.start):e.d??99;
+  s.d=e.type==='place'?(r.done?tg(e)[0]:e.start):e.d??99;
   s.rayMode=e.ray?'libre':'qc';s.rayFree=e.ray||30;
   s.lock=!(e.type==='place'&&!r.done);
   showVis(e.vis);renderEx();
 }
+const tg=e=>[].concat(e.target),best=e=>tg(e).reduce((a,b)=>Math.abs(((b-s.d)%YEAR+YEAR*1.5)%YEAR-YEAR/2)<Math.abs(((a-s.d)%YEAR+YEAR*1.5)%YEAR-YEAR/2)?b:a);
 const pts=()=>st.reduce((a,r,i)=>a+(r.ok?EX[i].pts:0),0);
 function renderNav(){
   $('exNav').innerHTML=EX.map((e,i)=>`<li><button data-i="${i}" class="${st[i].done?(st[i].ok?'ok':'ko'):''}" aria-current="${!summary&&i===cur}"><span class="n">${st[i].done?(st[i].ok?'✓':'✗'):i+1}</span><span>${e.court}</span><small>${st[i].done?(st[i].ok?'+'+e.pts:'0')+' / '+e.pts:e.pts+' pt'+(e.pts>1?'s':'')}</small></button></li>`).join('');
@@ -571,8 +572,8 @@ $('qCard').addEventListener('click',ev=>{
   if(b.id==='qRestart'){restartEx();return}if(b.id==='qSim'){setTab('sim');return}
   if(b.dataset.j!=null&&!r.done){r.sel=+b.dataset.j;renderEx();return}
   if(b.id==='qCheck'&&!r.done){
-    r.done=true;r.ok=e.type==='qcm'?r.sel===e.a:near(s.d,e.target,e.tol);
-    if(e.type==='place'){s.lock=true;if(!r.ok)setTimeout(()=>{if(cur===EX.indexOf(e))s.goto=e.target},700)}
+    r.done=true;r.ok=e.type==='qcm'?r.sel===e.a:tg(e).some(v=>near(s.d,v,e.tol));
+    if(e.type==='place'){s.lock=true;if(!r.ok)setTimeout(()=>{if(cur===EX.indexOf(e))s.goto=best(e)},700)}
     if(r.ok)confetti();renderEx();return}
   if(b.id==='qNext'){if(cur===EX.length-1)renderSummary();else setupEx(cur+1)}
 });
