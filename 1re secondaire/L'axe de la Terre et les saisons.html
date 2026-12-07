@@ -6,11 +6,11 @@
 <title>L'axe de la Terre et les saisons</title>
 <meta name="claude:search" content="Animation interactive pour la 1re secondaire : la Terre tourne autour du Soleil avec son axe de rotation incliné de 23,5°. Vue en angle ou du dessus (l'orbite est presque un cercle), solstices et équinoxes, hauteur du Soleil à midi et durée du jour au Québec, inclinaison réglable de 0° à 90°, Terre vue de côté et comparaison des rayons à 90° et des rayons obliques qui réchauffent inégalement la surface. Onglet « Exercices interactifs » : questions à choix de réponses et Terre à placer, avec points. Interface Liquid Glass sur un seul écran.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calme, clair, pour une classe de 1re secondaire.
    IDEA: un petit planétarium en verre : l'orbite au centre, la Terre vue de côté et les rayons au sol à droite.
-   COLOUR and TYPE: verre dépoli translucide sur dégradés; espace sombre dans les fenêtres; Figtree.
+   COLOUR and TYPE: verre dépoli translucide sur dégradés; espace sombre dans les fenêtres; SF Pro / Inter, comme les autres animations.
    LAYOUT: un seul écran : contrôles et défis | orbite et mesures | Terre de côté et rayons. */
 :root{color-scheme:dark;
 --ink:light-dark(#141821,#eef1f6);--mut:light-dark(#4c5566,#b3bccb);
@@ -18,10 +18,10 @@
 --well:light-dark(rgba(20,30,60,.07),rgba(0,0,0,.25));--edge:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.16));
 --shadow:light-dark(rgba(40,50,90,.16),rgba(0,0,0,.45));
 --vio:light-dark(#6a32e0,#b89aff);--vio2:light-dark(#b23ce6,#d98bff);
---grn:light-dark(#2e7d36,#86d98d);--warn:light-dark(#c4361f,#ff8f78);--sun:light-dark(#b86a00,#ffc65a)}
+--grn:light-dark(#2e7d36,#86d98d);--warn:light-dark(#c4361f,#ff8f78);--sun:light-dark(#b86a00,#ffc65a);--bgc:#11141b}
 *{box-sizing:border-box;min-width:0}
 html{background:#05060f}
-body{margin:0;color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh;position:relative;isolation:isolate;
+body{margin:0;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em;overflow-x:clip;min-height:100vh;position:relative;isolation:isolate;
 background:radial-gradient(38vw 30vw at 14% 78%,rgba(196,60,170,.6) 0,transparent 70%),radial-gradient(34vw 28vw at 30% 62%,rgba(110,60,220,.5) 0,transparent 70%),radial-gradient(40vw 32vw at 86% 72%,rgba(40,140,200,.5) 0,transparent 70%),radial-gradient(30vw 24vw at 70% 88%,rgba(240,110,90,.35) 0,transparent 70%),radial-gradient(60vw 50vw at 50% 40%,#101532 0,transparent 80%),linear-gradient(#04050c,#0a0b1f 60%,#120a22);background-attachment:fixed}
 /* étoiles */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.9;
@@ -38,10 +38,13 @@ transform-origin:50% 0;animation:aurora 18s ease-in-out infinite alternate}
 .inset{background:var(--well);border:1px solid light-dark(rgba(255,255,255,.5),rgba(255,255,255,.06));box-shadow:inset 0 1px 3px light-dark(rgba(20,30,60,.12),rgba(0,0,0,.4))}
 .app{max-width:1680px;margin:0 auto;padding:14px clamp(12px,1.6vw,24px);display:grid;gap:14px;grid-template-columns:minmax(250px,280px) minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 .top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-h1{font-size:26px;line-height:1.1;margin:0 0 0 4px;font-weight:800}
+h1{font-size:26px;line-height:1.1;margin:0 0 0 4px;font-weight:800;letter-spacing:-.03em}
 h2{font-size:16px;margin:0;font-weight:700}
-.back{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px 0 10px;border-radius:99px;font-weight:700;font-size:14px;color:var(--vio);text-decoration:none}
-.back[hidden]{display:none}.back:hover{background:var(--glass2)}
+.retour-selecteur{display:flex;width:fit-content;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:600;font-size:13px;line-height:1.2;color:inherit;text-decoration:none;opacity:.9;background:var(--glass2);border:1px solid var(--edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px var(--shadow),inset 0 1px 0 var(--edge)}
+.retour-selecteur[hidden]{display:none}
+.retour-selecteur:hover{background:rgb(128 128 128 / 26%);opacity:1}
+.retour-selecteur:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media print{.retour-selecteur{display:none}}
 .pill{padding:9px 16px;border-radius:999px;font-weight:700;white-space:nowrap;font-size:14px}
 #season{color:#fff;transition:background .4s}
 .col{display:flex;flex-direction:column;gap:14px}
@@ -55,12 +58,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .seg button[aria-pressed=true],.timebar button,.jump button,.mini{background:var(--glass2);border:1px solid var(--edge);box-shadow:0 3px 10px var(--shadow),inset 0 1px 0 var(--edge)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:16px}
 .seg button{min-height:38px;border-radius:12px;font-size:13.5px;font-weight:600;color:var(--mut);border:1px solid transparent;line-height:1.15;padding:3px 6px}
-.seg button[aria-pressed=true]{color:var(--vio)}
+.seg button[aria-pressed=true]{color:var(--bgc);background:var(--ink);border-color:transparent}
 .jump{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .jump button{min-height:40px;border-radius:14px;padding:5px 9px;font-size:13px;font-weight:600;line-height:1.15;text-align:start;display:flex;flex-direction:column}
 .jump button small{font-weight:500;color:var(--mut);font-size:12px}
 .jump button:hover,.timebar button:hover,.mini:hover{background:light-dark(rgba(255,255,255,.85),rgba(90,96,120,.6))}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .range{display:flex;align-items:center;gap:10px}
 .range[hidden]{display:none}.range output{font-weight:800;font-size:16px;white-space:nowrap;width:3.6em;text-align:right}
 input[type=range]{flex:1;appearance:none;height:12px;border-radius:99px;background:linear-gradient(90deg,#8fb3d9,#b89aff);box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
@@ -69,7 +72,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:22px;b
 input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;background:rgba(255,255,255,.8);border:1px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .timebar{display:flex;gap:6px;flex-wrap:wrap}
 .timebar button{min-height:40px;padding:0 14px;border-radius:99px;font-weight:700;font-size:13.5px}
-.timebar button[aria-pressed=true]{color:#fff;background:#6a32e0;border-color:transparent}
+.timebar button[aria-pressed=true]{color:var(--bgc);background:var(--ink);border-color:transparent}
 #pause{min-width:8em}#reset{font-size:18px;padding:0 13px}
 #pause.paused{color:#fff;background:#e0742a;border-color:transparent}
 .mini{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
@@ -86,7 +89,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 details{font-size:13px;margin-top:10px}
 .tabs{display:flex;gap:4px;padding:4px;border-radius:99px;margin-right:auto}
 .tabs button{min-height:36px;padding:0 16px;border-radius:99px;font-weight:700;font-size:14px;color:var(--mut)}
-.tabs button[aria-pressed=true]{color:#fff;background:linear-gradient(180deg,#7a4af0,#5a2bd0);box-shadow:0 4px 14px rgba(106,50,224,.45)}
+.tabs button[aria-pressed=true]{color:var(--bgc);background:var(--ink)}
 .app.exo .col,.app.exo #date,.app.exo #season,.app.exo #speed{display:none}
 .exo{grid-column:1/-1;display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,1.1fr);gap:14px}
 .exo[hidden]{display:none}
@@ -95,7 +98,7 @@ details{font-size:13px;margin-top:10px}
 .exnav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;overflow:auto}
 .exnav button{width:100%;display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;text-align:start;font-size:13px;line-height:1.2;border:1px solid transparent}
 .exnav button:hover{background:var(--glass2)}
-.exnav button[aria-current=true]{background:var(--glass2);border-color:var(--edge);box-shadow:0 0 0 2px #7a4af0}
+.exnav button[aria-current=true]{background:var(--glass2);border-color:var(--edge);box-shadow:0 0 0 2px var(--ink)}
 .exnav .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12.5px;background:var(--well);color:var(--mut)}
 .exnav .ok .n{background:#34c759;color:#fff}.exnav .ko .n{background:#e5484d;color:#fff}
 .exnav small{font-weight:700;color:var(--mut);font-size:11.5px;white-space:nowrap}
@@ -110,13 +113,13 @@ details{font-size:13px;margin-top:10px}
 .choices button:hover:not(:disabled){background:rgba(120,128,190,.5)}
 .choices button:disabled{cursor:default}
 .choices .l{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--well)}
-.choices button[aria-pressed=true]{box-shadow:0 0 0 2px #b89aff}.choices button[aria-pressed=true] .l{background:#7a4af0;color:#fff}
+.choices button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}.choices button[aria-pressed=true] .l{background:var(--ink);color:var(--bgc)}
 .choices button.good{background:rgba(52,199,89,.28);box-shadow:0 0 0 2px #34c759}.choices button.good .l{background:#34c759;color:#fff}
 .choices button.bad{background:rgba(229,72,77,.25);box-shadow:0 0 0 2px #e5484d}.choices button.bad .l{background:#e5484d;color:#fff}
 .howto{padding:12px 14px;border-radius:16px;font-size:15px;color:var(--mut)}
 .qact{display:flex;flex-wrap:wrap;gap:8px}
 .qact button{min-height:44px;padding:0 20px;border-radius:99px;font-weight:800;font-size:15px;background:var(--glass2);border:1px solid var(--edge)}
-.qact button.primary{color:#fff;background:linear-gradient(180deg,#7a4af0,#5a2bd0);border-color:rgba(255,255,255,.4);box-shadow:0 6px 18px rgba(106,50,224,.45)}
+.qact button.primary{color:var(--bgc);background:var(--ink);border-color:transparent;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .qact button:disabled{opacity:.4;cursor:default}
 .qact button[hidden]{display:none}
 .fb{padding:12px 14px;border-radius:16px;font-size:15px;line-height:1.4}
@@ -130,7 +133,7 @@ details{font-size:13px;margin-top:10px}
 .vslot:empty::after{content:"";flex:1;border-radius:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='14' fill='%23ffc83a'/%3E%3C/svg%3E") center/120px no-repeat}
 .big{font-size:44px;font-weight:800;line-height:1.1}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
-summary{cursor:pointer;font-weight:700;color:var(--vio)}
+summary{cursor:pointer;font-weight:700}
 dl{margin:6px 0 0;display:grid;gap:4px}dt{font-weight:700}dd{margin:0 0 2px;color:var(--mut)}
 .score{font-size:13px;font-weight:700;color:var(--grn)}
 @media(min-width:1100px) and (min-height:640px){
@@ -148,7 +151,7 @@ dl{margin:6px 0 0;display:grid;gap:4px}dt{font-weight:700}dd{margin:0 0 2px;colo
 <body>
 <div class="app">
 <header class="top">
-  <a id="retour" class="back raised retour-selecteur" href="../index.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Toutes les animations</a>
+  <a id="retour" class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
   <h1>L'axe de la Terre et les saisons</h1>
   <nav class="tabs raised" id="tabs" aria-label="Écrans"><button aria-pressed="true" data-tab="sim">Simulation</button><button aria-pressed="false" data-tab="exo">Exercices interactifs</button></nav>
   <div class="timebar" id="speed">
@@ -290,7 +293,7 @@ function drawEarthBall(x,cx,cy,r,pos,showQ){
   // axe
   const ax=A[0],ay=A[1]*sa+A[2]*ca;
   x.strokeStyle='rgba(255,90,90,.95)';x.lineWidth=2;x.beginPath();x.moveTo(cx-ax*r*1.55,cy+ay*r*1.55);x.lineTo(cx+ax*r*1.55,cy-ay*r*1.55);x.stroke();
-  x.fillStyle='#ff8080';x.font='700 11px Figtree,sans-serif';x.textAlign='center';x.fillText('N',cx+ax*r*1.8,cy-ay*r*1.8+4);
+  x.fillStyle='#ff8080';x.font='700 11px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.textAlign='center';x.fillText('N',cx+ax*r*1.8,cy-ay*r*1.8+4);
   if(showQ){
     const ph=LATQ*DEG,lq=-71.2*DEG-s.spin,c=Math.cos(ph);
     const Q=[c*Math.cos(lq)*E1[0]+Math.sin(ph)*A[0],c*Math.sin(lq),c*Math.cos(lq)*E1[2]+Math.sin(ph)*A[2]];
@@ -314,7 +317,7 @@ function drawOrbit(){
   for(let i=0;i<=240;i++){const th=i/240*2*Math.PI,r=rAU(th),[X,Y]=proj(r*Math.cos(th),r*Math.sin(th),0);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();
   // repères des solstices et équinoxes avec petites Terres fantômes (axe toujours parallèle)
   const A=axis(),axs=A[0],ays=A[1]*sa+A[2]*ca;
-  x.font='600 12px Figtree,sans-serif';
+  x.font='600 12px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';
   for(const[d,lab,sea]of MARK){const th=theta(d),r=rAU(th),[X,Y]=proj(r*Math.cos(th),r*Math.sin(th),0);
     x.fillStyle='rgba(150,180,255,.35)';x.beginPath();x.arc(X,Y,rE*.42,0,7);x.fill();
     x.strokeStyle='rgba(255,120,120,.55)';x.lineWidth=1.5;x.beginPath();x.moveTo(X-axs*rE*.7,Y+ays*rE*.7);x.lineTo(X+axs*rE*.7,Y-ays*rE*.7);x.stroke();
@@ -330,7 +333,7 @@ function drawOrbit(){
     for(const[th,t1,t2]of[[thP,'Plus proche : 147 M km','≈ 3 janvier'],[thP+Math.PI,'Plus loin : 152 M km','≈ 4 juillet']]){
       const r=rAU(th),[X,Y]=proj(r*Math.cos(th),r*Math.sin(th),0),[sx,sy]=proj(0,0,0);
       x.setLineDash([4,5]);x.strokeStyle='rgba(255,215,106,.6)';x.lineWidth=1.2;x.beginPath();x.moveTo(sx,sy);x.lineTo(X,Y);x.stroke();x.setLineDash([]);
-      const mx=(sx+X)/2,my=(sy+Y)/2;x.textAlign='center';x.fillStyle='#ffd76a';x.font='700 12px Figtree,sans-serif';x.fillText(t1,mx,my-16);x.font='600 11.5px Figtree,sans-serif';x.fillStyle='rgba(255,230,160,.8)';x.fillText(t2,mx,my-2);
+      const mx=(sx+X)/2,my=(sy+Y)/2;x.textAlign='center';x.fillStyle='#ffd76a';x.font='700 12px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillText(t1,mx,my-16);x.font='600 11.5px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle='rgba(255,230,160,.8)';x.fillText(t2,mx,my-2);
     }x.globalAlpha=1}
   // Terre et Soleil dans le bon ordre
   const th=theta(s.d),r=rAU(th),pos=[r*Math.cos(th),r*Math.sin(th),0],[ex,ey,ez]=proj(...pos),[sx,sy]=proj(0,0,0);
@@ -338,10 +341,10 @@ function drawOrbit(){
   // rayon Soleil -> Terre
   x.strokeStyle='rgba(255,210,90,.35)';x.lineWidth=rr*1.4;x.lineCap='round';x.beginPath();x.moveTo(sx,sy);x.lineTo(ex,ey);x.stroke();x.lineCap='butt';
   if(ez<0){drawEarthBall(x,ex,ey,rr,pos,true);drawSun(x,sx,sy,rS)}else{drawSun(x,sx,sy,rS);drawEarthBall(x,ex,ey,rr,pos,true)}
-  const qr=ex+rr+80<w;x.textAlign=qr?'left':'right';x.font='700 12px Figtree,sans-serif';x.fillStyle='#ffd23f';x.fillText('● Québec',qr?ex+rr+8:ex-rr-8,ey-rr*.6);
+  const qr=ex+rr+80<w;x.textAlign=qr?'left':'right';x.font='700 12px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle='#ffd23f';x.fillText('● Québec',qr?ex+rr+8:ex-rr-8,ey-rr*.6);
   // note
-  x.font='600 12.5px Figtree,sans-serif';x.fillStyle='rgba(225,232,255,.85)';x.textAlign='center';
-  x.textAlign='left';x.font='600 11.5px Figtree,sans-serif';x.fillStyle='rgba(200,210,240,.6)';x.fillText('Tailles et distances pas à l’échelle',12,20);x.textAlign='center';x.font='600 12.5px Figtree,sans-serif';x.fillStyle='rgba(225,232,255,.85)';
+  x.font='600 12.5px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle='rgba(225,232,255,.85)';x.textAlign='center';
+  x.textAlign='left';x.font='600 11.5px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle='rgba(200,210,240,.6)';x.fillText('Tailles et distances pas à l’échelle',12,20);x.textAlign='center';x.font='600 12.5px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle='rgba(225,232,255,.85)';
   const nt=s.view==='top'?['Vue du dessus : l’orbite est presque un cercle parfait.','La distance Terre-Soleil ne varie que de 3 %.']:['Vue en angle : l’orbite paraît très allongée,','mais c’est seulement un effet de perspective.'];
   x.fillText(nt[0],w/2,h-28);x.fillText(nt[1],w/2,h-12);
 }
@@ -367,20 +370,20 @@ function drawSide(){
   x.restore();
   // latitudes
   const chord=(lat,col,dash,lab)=>{const a=P(lat),b=[cx+R*(-Math.cos(lat)*e[0]+Math.sin(lat)*n[0]),cy+R*(-Math.cos(lat)*e[1]+Math.sin(lat)*n[1])];x.setLineDash(dash);x.strokeStyle=col;x.lineWidth=1.3;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.setLineDash([]);if(lab){x.fillStyle=col;x.textAlign='left';x.fillText(lab,b[0]+6,b[1]+4)}};
-  x.font='600 11.5px Figtree,sans-serif';
+  x.font='600 11.5px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';
   chord(0,'rgba(255,255,255,.85)',[],'Équateur');
   chord(23.44*DEG,'rgba(255,255,255,.35)',[3,4]);chord(-23.44*DEG,'rgba(255,255,255,.35)',[3,4]);
   chord(66.56*DEG,'rgba(190,220,255,.4)',[3,4]);chord(-66.56*DEG,'rgba(190,220,255,.4)',[3,4]);
   chord(ph,'rgba(255,210,63,.85)',[5,3],'Québec (47° N)');
   // axe
   x.strokeStyle='#ff6b6b';x.lineWidth=2.4;x.beginPath();x.moveTo(cx-n[0]*R*1.3,cy-n[1]*R*1.3);x.lineTo(cx+n[0]*R*1.3,cy+n[1]*R*1.3);x.stroke();
-  x.fillStyle='#ff9090';x.font='700 12px Figtree,sans-serif';x.textAlign='center';x.fillText('Pôle Nord',cx+n[0]*R*1.45,cy+n[1]*R*1.45-2);
+  x.fillStyle='#ff9090';x.font='700 12px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.textAlign='center';x.fillText('Pôle Nord',cx+n[0]*R*1.45,cy+n[1]*R*1.45-2);
   // verticale de référence
   x.setLineDash([3,4]);x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=1;x.beginPath();x.moveTo(cx,cy-R*1.3);x.lineTo(cx,cy+R*1.3);x.stroke();x.setLineDash([]);
-  if(s.tilt>=1){x.fillStyle='rgba(255,255,255,.55)';x.font='600 11px Figtree,sans-serif';x.textAlign='left';x.textAlign='center';x.fillText(Math.abs(decl())<1?'L’axe penche de côté : ni vers le Soleil, ni à l’opposé':decl()>0?'Le pôle Nord penche vers le Soleil':'Le pôle Nord penche à l’opposé du Soleil',w/2,h-10)}
+  if(s.tilt>=1){x.fillStyle='rgba(255,255,255,.55)';x.font='600 11px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.textAlign='left';x.textAlign='center';x.fillText(Math.abs(decl())<1?'L’axe penche de côté : ni vers le Soleil, ni à l’opposé':decl()>0?'Le pôle Nord penche vers le Soleil':'Le pôle Nord penche à l’opposé du Soleil',w/2,h-10)}
   // point à 90°
   const sp=[cx-R,cy];
-  if(Math.abs(dl)<=Math.PI/2){x.fillStyle='#fff';x.beginPath();x.arc(sp[0],sp[1],4,0,7);x.fill();x.font='700 11.5px Figtree,sans-serif';x.fillStyle='#fff3c4';x.textAlign='right';x.fillText('Rayons à 90°',sp[0]-8,sp[1]-8)}
+  if(Math.abs(dl)<=Math.PI/2){x.fillStyle='#fff';x.beginPath();x.arc(sp[0],sp[1],4,0,7);x.fill();x.font='700 11.5px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle='#fff3c4';x.textAlign='right';x.fillText('Rayons à 90°',sp[0]-8,sp[1]-8)}
   // Québec à midi
   const q=P(ph),hq=noonH();
   x.fillStyle='#ffd23f';x.strokeStyle='#000';x.lineWidth=1.5;x.beginPath();x.arc(q[0],q[1],5.5,0,7);x.fill();x.stroke();
@@ -392,10 +395,10 @@ function drawSide(){
     // arc entre le rayon (vers la gauche) et le sol
     const a0=Math.PI,a1=Math.atan2(-t[1],-t[0]);let A0=Math.min(a0,a1),A1=Math.max(a0,a1);if(A1-A0>Math.PI){[A0,A1]=[A1,A0+2*Math.PI]}
     x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.arc(q[0],q[1],R*.22,A0,A1);x.stroke();
-    x.font='800 13px Figtree,sans-serif';x.fillStyle='#ffd23f';x.textAlign='right';x.fillText(s.exo?'? °':fmt(hq)+'°',q[0]-R*.25,q[1]-(t[1]<-.3?R*.1:-R*.05)+(t[1]<0?-4:12));
-  }else{x.font='700 12px Figtree,sans-serif';x.fillStyle='#ffd23f';x.textAlign='right';x.fillText('Nuit polaire au Québec',q[0]-10,q[1]+4)}
-  x.font='700 13px Figtree,sans-serif';x.fillStyle='#ffd76a';x.textAlign='left';x.fillText('Soleil →',10,22);
-  x.font='600 11.5px Figtree,sans-serif';x.fillStyle='rgba(225,232,255,.8)';x.fillText(dateTxt(s.d),10,38);
+    x.font='800 13px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle='#ffd23f';x.textAlign='right';x.fillText(s.exo?'? °':fmt(hq)+'°',q[0]-R*.25,q[1]-(t[1]<-.3?R*.1:-R*.05)+(t[1]<0?-4:12));
+  }else{x.font='700 12px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle='#ffd23f';x.textAlign='right';x.fillText('Nuit polaire au Québec',q[0]-10,q[1]+4)}
+  x.font='700 13px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle='#ffd76a';x.textAlign='left';x.fillText('Soleil →',10,22);
+  x.font='600 11.5px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle='rgba(225,232,255,.8)';x.fillText(dateTxt(s.d),10,38);
 }
 function arrow(x,ax,ay){x.beginPath();x.moveTo(ax+8,ay);x.lineTo(ax+1,ay-4);x.moveTo(ax+8,ay);x.lineTo(ax+1,ay+4);x.stroke()}
 
@@ -404,14 +407,14 @@ function rayAngle(){return s.rayMode==='qc'?noonH():s.rayFree}
 function heatCol(f){const c1=[90,140,230],c2=[255,190,60],c3=[230,60,40];const m=f<.5?[c1,c2,f*2]:[c2,c3,(f-.5)*2];return m[0].map((v,i)=>Math.round(v+(m[1][i]-v)*m[2]))}
 function scene(x,X0,W,H,ang,title,sub){
   const gy=H-46,beam=Math.min(W*.2,H*.17),cx=X0+W*.46,cell=beam/2;
-  x.textAlign='center';x.font='800 13.5px Figtree,sans-serif';x.fillStyle='#1d2433';x.fillText(title,X0+W/2,20);x.font='600 11.5px Figtree,sans-serif';x.fillStyle='#4c5566';x.fillText(sub,X0+W/2,35);
+  x.textAlign='center';x.font='800 13.5px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle='#1d2433';x.fillText(title,X0+W/2,20);x.font='600 11.5px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle='#4c5566';x.fillText(sub,X0+W/2,35);
   // sol
   x.fillStyle='#8a6a48';x.fillRect(X0+6,gy,W-12,H-gy-6);x.fillStyle='#6fa34f';x.fillRect(X0+6,gy,W-12,6);
   // cases
   x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=1;for(let gx=cx-cell*12;gx<=cx+cell*12;gx+=cell){if(gx<X0+6||gx>X0+W-6)continue;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx,gy+12);x.stroke()}
-  if(ang<=0){x.fillStyle='#1d2433';x.font='700 13px Figtree,sans-serif';x.fillText('Le Soleil ne se lève pas',cx,gy-30);return}
+  if(ang<=0){x.fillStyle='#1d2433';x.font='700 13px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillText('Le Soleil ne se lève pas',cx,gy-30);return}
   const a=ang*DEG,len=beam/Math.sin(a),f=Math.sin(a);
-  if(!s.exo){x.font='800 12.5px Figtree,sans-serif';x.fillStyle=f>.85?'#b8323c':f>.5?'#a35a00':'#255a86';x.fillText(f>.85?'Chauffe beaucoup':f>.5?'Chauffe moyennement':'Chauffe peu',X0+W/2,52)}
+  if(!s.exo){x.font='800 12.5px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle=f>.85?'#b8323c':f>.5?'#a35a00':'#255a86';x.fillText(f>.85?'Chauffe beaucoup':f>.5?'Chauffe moyennement':'Chauffe peu',X0+W/2,52)}
   // zone éclairée
   const hc=heatCol(f);x.fillStyle=`rgba(${hc},.9)`;x.fillRect(cx-len/2,gy,len,10);
   
@@ -424,16 +427,16 @@ function scene(x,X0,W,H,ang,title,sub){
   x.restore();
   // angle
   if(ang<89.5){x.strokeStyle='#1d2433';x.lineWidth=1.3;x.beginPath();x.arc(cx-len/2,gy,26,Math.PI+a,2*Math.PI- (0),false);x.stroke()}
-  x.font='800 13px Figtree,sans-serif';x.fillStyle='#1d2433';x.textAlign='right';
+  x.font='800 13px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle='#1d2433';x.textAlign='right';
   x.fillText(fmt(ang,ang>=10?0:1)+'°',cx-len/2-6+(ang>80?50:0),gy-8+(ang>80?-26:0));
   // thermomètre
   if(!s.exo){const tx=X0+W-18,th=gy-24,tt=66;x.fillStyle='rgba(255,255,255,.8)';x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=1;rr(x,tx-6,tt,12,th-tt,6);x.fill();x.stroke();
   x.beginPath();x.arc(tx,th+6,10,0,7);x.fillStyle=`rgb(${heatCol(f)})`;x.fill();x.stroke();
   const fh=(th-tt-4)*(.1+.9*f);x.fillRect(tx-3,th-fh,6,fh+4)}
-  x.textAlign='center';x.font='600 11.5px Figtree,sans-serif';
+  x.textAlign='center';x.font='600 11.5px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';
   const cases=len/cell;
   x.fillStyle='#fff';x.fillText(`Lumière étalée sur ${fmt(cases,cases<9.95?1:0)} cases`,X0+W/2,H-24);
-  x.font='800 12px Figtree,sans-serif';x.fillStyle=f>.85?'#ffd0c8':f>.5?'#ffe2a8':'#cfe6ff';
+  x.font='800 12px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';x.fillStyle=f>.85?'#ffd0c8':f>.5?'#ffe2a8':'#cfe6ff';
   if(!s.exo)x.fillText(`${Math.round(f*100)} % d’énergie par case`,X0+W/2,H-9);
 }
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
