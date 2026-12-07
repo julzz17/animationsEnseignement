@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plasma, interstitiel, lymphe</title>
+<meta name="claude:search" content="Animation interactive d'un lit capillaire en coupe : le plasma sort du capillaire sanguin du haut, devient du liquide interstitiel entre les cellules, puis entre dans un capillaire lymphatique placé au milieu des cellules pour devenir de la lymphe, ou revient dans le capillaire sanguin du bas. On peut suivre une goutte, changer la vitesse et bloquer le drainage lymphatique pour voir un œdème. Comprend un tableau comparatif des trois liquides et un petit questionnaire, pour la science au secondaire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, learning: clair, chaleureux, pour élèves du secondaire
+   IDEA une planche d'atlas d'anatomie vivante : un lit capillaire en coupe
+   PICTURE grand canevas : capillaire sanguin, cellules du tissu, capillaire lymphatique; chaque goutte change de couleur selon son nom
+   COLOUR blanc, rouge sang; trois encres pour les liquides : ambre (plasma), cyan (interstitiel), vert (lymphe)
+   TYPE Lexend + Atkinson Hyperlegible
+   LAYOUT titre en haut, scène pleine largeur, puis récit + commandes côte à côte; sur téléphone : titre, scène, commandes */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16121b);--ink:light-dark(#21182a,#f3eef6);--muted:light-dark(#5d5266,#b9aec3);
+--panel:light-dark(#f7f3f8,#211a28);--line:light-dark(#e6dded,#3a3143);
+--space:light-dark(#eaf6f9,#122229);--cell:light-dark(#f8dade,#4a2a34);--celledge:light-dark(#e3a7b0,#7c4656);--nucleus:light-dark(#c27486,#b06784);
+--blood:light-dark(#c8102e,#ff5263);--vessel:light-dark(#fde6e6,#3b151b);--vessel2:light-dark(#f1d9e6,#2c1426);
+--plasma:light-dark(#d68f00,#ffc23d);--inter:light-dark(#0b8cad,#4fd0ee);--lymph:light-dark(#1d9657,#5ad790);
+--lymphfill:light-dark(#e1f5e9,#112f20);--prot:light-dark(#8a4300,#ff9c55);--wbc:light-dark(#7a48b6,#c9a6f2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,48px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);font-weight:600;margin-bottom:14px}
+h3{font-size:20px;font-weight:600}
+p{margin:0}
+.band{padding-block:clamp(22px,3.4vw,48px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px 40px;align-items:end}
+header p{color:var(--muted);font-size:18px;max-width:52ch}
+.key{font-weight:700;color:var(--ink)}
+.stage{padding:0 max(4vw,16px)}
+.fig{position:relative;height:clamp(440px,62vh,600px);max-width:1240px;margin:0 auto;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dash{max-width:1240px;margin:16px auto 0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+#story{min-height:7.5em;display:flex;flex-direction:column;gap:8px}
+#storyTag{align-self:flex-start;font:600 14px Lexend,sans-serif;padding:4px 12px;border-radius:99px;color:#fff;background:var(--muted)}
+#storyTxt{font-size:18px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:auto;padding-top:10px;font-size:15px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:13px;height:13px;border-radius:50%;display:inline-block;flex:none}
+.ctl{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{font:600 15px Lexend,sans-serif;min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible+.sw{outline:3px solid var(--inter);outline-offset:2px}
+button.go{background:var(--blood);border-color:var(--blood);color:#fff}
+button.f-back{border-color:var(--plasma)}
+button.f-lymph{border-color:var(--lymph)}
+label{display:flex;align-items:center;gap:12px;font-size:16px;cursor:pointer}
+input[type=range]{flex:1;accent-color:var(--blood);height:44px}
+.tog input{position:absolute;opacity:0;width:1px;height:1px}
+.sw{width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.tog input:checked+.sw{background:var(--blood)}
+.tog input:checked+.sw::after{transform:translateX(20px)}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:30%;background:var(--inter);border-radius:99px;transition:width .4s,background .4s}
+.mlab{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--muted);margin-bottom:6px}
+#mstate{font-weight:700;color:var(--ink);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{border-radius:16px;padding:20px;border:1px solid var(--line);border-top:8px solid var(--c);background:color-mix(in srgb,var(--c) 7%,var(--bg))}
+.card h3{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.card dl{margin:0;display:grid;gap:8px}
+.card dt{font-weight:700;font-size:15px;color:var(--muted)}
+.card dd{margin:0}
+.lede{font-size:19px;max-width:62ch;margin-bottom:20px}
+.route{display:grid;gap:14px}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.path b{font:600 14px Lexend,sans-serif;color:var(--muted);width:100%}
+.st{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:15px}
+.ar{color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.q p{margin-bottom:12px}
+.q .fb{margin-top:10px;font-size:15px;min-height:1.5em}
+.q button.ok{background:var(--lymph);border-color:var(--lymph);color:#fff}
+.q button.no{background:var(--blood);border-color:var(--blood);color:#fff;opacity:.85}
+.note{font-size:14px;color:var(--muted);margin-top:16px}
+@media(max-width:860px){.dash,.cards,.quiz{grid-template-columns:minmax(0,1fr)}header .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{height:470px;border-radius:12px}.stage{padding:0 10px}#storyTxt{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.sw,.sw::after,.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Plasma, liquide interstitiel et lymphe</h1>
+  <p><span class="key">C'est le même liquide.</span> Il change de nom selon l'endroit où il se trouve : dans le sang, entre les cellules ou dans les vaisseaux lymphatiques.</p>
+</div></header>
+
+<section class="stage">
+  <div class="fig"><canvas id="scene" aria-label="Animation : un capillaire sanguin en haut, des cellules au centre, un capillaire lymphatique en bas. Des gouttes de liquide changent de couleur selon l'endroit où elles se trouvent."></canvas></div>
+  <div class="dash">
+    <div class="box" id="story" aria-live="polite">
+      <span id="storyTag">Observe</span>
+      <p id="storyTxt">Le plasma sort du capillaire sanguin du haut (côté artériel) et baigne les cellules. Une partie entre dans le capillaire lymphatique, au milieu des cellules, et devient de la lymphe. La plus grande partie continue entre les cellules et rentre dans le capillaire du bas (côté veineux). Les deux sont un seul capillaire qui fait un virage. Clique sur « Suivre une goutte » pour voir le trajet d'une seule goutte.</p>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--plasma)"></i>Plasma</span>
+        <span><i class="dot" style="background:var(--inter)"></i>Liquide interstitiel</span>
+        <span><i class="dot" style="background:var(--lymph)"></i>Lymphe</span>
+        <span><i class="dot" style="background:var(--blood);border-radius:40%"></i>Globule rouge</span>
+        <span><i class="dot" style="background:var(--prot);border-radius:2px;transform:rotate(45deg) scale(.8)"></i>Grosse protéine</span>
+        <span><i class="dot" style="background:var(--wbc)"></i>Globule blanc</span>
+      </div>
+    </div>
+    <div class="box ctl">
+      <div class="row">
+        <button id="play" class="go">Pause</button>
+        <button id="fBack" class="f-back">Suivre une goutte qui retourne au sang</button>
+        <button id="fLymph" class="f-lymph">Suivre une goutte qui devient de la lymphe</button>
+      </div>
+      <label for="spd">Vitesse <input id="spd" type="range" min="0.25" max="2" step="0.25" value="1"></label>
+      <label class="tog" for="blk"><input id="blk" type="checkbox"><span class="sw"></span>Bloquer le drainage lymphatique</label>
+      <div>
+        <div class="mlab"><span>Liquide accumulé entre les cellules</span><span id="mstate">Équilibre</span></div>
+        <div class="meter"><i id="mbar"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band"><div class="wrap">
+  <h2>Un seul liquide, trois noms</h2>
+  <p class="lede">Pour trouver le bon nom, pose-toi une seule question : <strong>où est la goutte en ce moment?</strong></p>
+  <div class="cards">
+    <article class="card" style="--c:var(--plasma)">
+      <h3><i class="dot" style="background:var(--plasma)"></i>Plasma</h3>
+      <dl>
+        <dt>Où?</dt><dd>Dans les vaisseaux sanguins (artères, capillaires, veines).</dd>
+        <dt>C'est quoi?</dt><dd>La partie liquide du sang, surtout de l'eau. Il transporte les cellules sanguines, les nutriments, les gaz, les déchets, les hormones et beaucoup de protéines.</dd>
+        <dt>À retenir</dt><dd>Il voyage <strong>avec</strong> les globules rouges.</dd>
+      </dl>
+    </article>
+    <article class="card" style="--c:var(--inter)">
+      <h3><i class="dot" style="background:var(--inter)"></i>Liquide interstitiel</h3>
+      <dl>
+        <dt>Où?</dt><dd>Entre les cellules des tissus, à l'extérieur des vaisseaux.</dd>
+        <dt>C'est quoi?</dt><dd>Du plasma qui a traversé la paroi mince des capillaires sanguins. Il baigne les cellules : il leur apporte nutriments et oxygène et reprend leurs déchets.</dd>
+        <dt>À retenir</dt><dd><strong>Pas</strong> de globules rouges et très peu de protéines : elles sont trop grosses pour sortir.</dd>
+      </dl>
+    </article>
+    <article class="card" style="--c:var(--lymph)">
+      <h3><i class="dot" style="background:var(--lymph)"></i>Lymphe</h3>
+      <dl>
+        <dt>Où?</dt><dd>Dans les vaisseaux lymphatiques et les ganglions.</dd>
+        <dt>C'est quoi?</dt><dd>Le surplus de liquide interstitiel qui n'est pas rentré dans le sang. Les capillaires lymphatiques le récupèrent.</dd>
+        <dt>À retenir</dt><dd>Elle contient des globules blancs, passe par les ganglions, puis retourne dans le sang par des veines près du cœur.</dd>
+      </dl>
+    </article>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>Le grand trajet d'une goutte</h2>
+  <div class="route">
+    <div class="path"><b>Le chemin le plus fréquent</b>
+      <span class="st"><i class="dot" style="background:var(--blood)"></i>Cœur</span><span class="ar">→</span>
+      <span class="st"><i class="dot" style="background:var(--plasma)"></i>Artères</span><span class="ar">→</span>
+      <span class="st"><i class="dot" style="background:var(--plasma)"></i>Capillaire sanguin</span><span class="ar">→</span>
+      <span class="st"><i class="dot" style="background:var(--inter)"></i>Entre les cellules</span><span class="ar">→</span>
+      <span class="st"><i class="dot" style="background:var(--plasma)"></i>Capillaire sanguin, côté veineux</span><span class="ar">→</span>
+      <span class="st"><i class="dot" style="background:var(--plasma)"></i>Veines</span><span class="ar">→</span>
+      <span class="st"><i class="dot" style="background:var(--blood)"></i>Cœur</span>
+    </div>
+    <div class="path"><b>Le détour par le système lymphatique</b>
+      <span class="st"><i class="dot" style="background:var(--inter)"></i>Entre les cellules</span><span class="ar">→</span>
+      <span class="st"><i class="dot" style="background:var(--lymph)"></i>Capillaire lymphatique</span><span class="ar">→</span>
+      <span class="st"><i class="dot" style="background:var(--lymph)"></i>Vaisseaux lymphatiques</span><span class="ar">→</span>
+      <span class="st"><i class="dot" style="background:var(--lymph)"></i>Ganglions</span><span class="ar">→</span>
+      <span class="st"><i class="dot" style="background:var(--plasma)"></i>Veine près du cœur</span><span class="ar">→</span>
+      <span class="st"><i class="dot" style="background:var(--blood)"></i>Cœur</span>
+    </div>
+  </div>
+  <p class="note">Si les vaisseaux lymphatiques ne drainent plus le surplus, le liquide s'accumule entre les cellules et le tissu enfle : c'est un œdème. Essaie-le avec le bouton « Bloquer le drainage lymphatique ».</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Vérifie ta compréhension</h2>
+  <div class="quiz" id="quiz"></div>
+</div></section>
+
+<script>
+{
+const Q=[
+ ["Une goutte se trouve entre deux cellules d'un muscle. Comment s'appelle-t-elle?","inter","Elle est à l'extérieur des vaisseaux, entre les cellules : c'est du liquide interstitiel."],
+ ["Une goutte voyage avec des globules rouges dans une artère du bras. Comment s'appelle-t-elle?","plasma","Elle est dans un vaisseau sanguin : c'est du plasma."],
+ ["Une goutte traverse un ganglion lymphatique de l'aisselle. Comment s'appelle-t-elle?","lymph","Elle est dans le système lymphatique : c'est de la lymphe."],
+ ["Cette goutte baignait des cellules. Elle vient de rentrer dans un capillaire sanguin, côté veineux. Comment s'appelle-t-elle maintenant?","plasma","Elle est de retour dans le sang : elle redevient du plasma."]
+];
+const N={plasma:"Plasma",inter:"Liquide interstitiel",lymph:"Lymphe"};
+const qz=document.getElementById('quiz');
+qz.innerHTML=Q.map((q,i)=>`<div class="box q"><p>${q[0]}</p><div class="row">${Object.keys(N).map(k=>`<button data-q="${i}" data-a="${k}">${N[k]}</button>`).join('')}</div><p class="fb" id="fb${i}"></p></div>`).join('');
+qz.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=Q[b.dataset.q];const bs=b.parentNode.querySelectorAll('button');bs.forEach(x=>x.className='');const ok=b.dataset.a===q[1];b.className=ok?'ok':'no';document.getElementById('fb'+b.dataset.q).textContent=ok?'Bravo! '+q[2]:'Pas tout à fait. Demande-toi où se trouve la goutte.';});
+
+const cv=document.getElementById('scene'),ctx=cv.getContext('2d');
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const C={};
+const KEYS=['bg','ink','space','cell','celledge','nucleus','blood','vessel','vessel2','plasma','inter','lymph','lymphfill','prot','wbc'];
+const readCols=()=>{for(const k of KEYS){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}};
+readCols();
+const themeObs=new MutationObserver(readCols);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readCols);
+
+let W=0,H=0,G=null,P=[],RBC=[],PROT=[],WBC=[],N0=0,t=0,acc=0;
+let speed=1,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,blocked=false,follow=null,trail=[];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const HP=Math.PI/2;
+
+function layout(){
+  const r=cv.getBoundingClientRect();W=r.width;H=r.height;const d=window.devicePixelRatio||1;
+  cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);
+  const g=W<520?13:17,vt=Math.max(56,H*.13),h=vt/2,yt=34+h,yb=H-34-h,rc=h+12,xr=W-rc-h-6;
+  const X1=xr+rc-h-3,Y0=yt+h+3,Y1=yb-h-3;
+  const lt=Math.max(40,H*.09),ly0=(Y0+Y1)/2-lt/2,ly1=ly0+lt,lr=lt/2,lxEnd=X1*.64;
+  const hy=[Y0+g/2,ly0-g/2,ly1+g/2,Y1-g/2];
+  const cols=Math.max(3,Math.round(X1/150)),cw=(X1-(cols+1)*g)/cols;
+  const vx=[...Array(cols+1)].map((_,i)=>g/2+i*(cw+g));
+  let s=7;const sr=()=>(s=s*16807%2147483647)/2147483647;
+  const cells=[];for(const [a,b] of [[Y0+g,ly0-g],[ly1+g,Y1-g]])for(let i=0;i<cols;i++)cells.push({x:g+i*(cw+g),y:a,w:cw,h:b-a,nx:(sr()-.5)*cw*.3,ny:(sr()-.5)*(b-a)*.25});
+  const valves=[];for(let x=28;x<lxEnd-lt-6;x+=Math.max(58,W/12))valves.push(x);
+  const L1=xr+6,Lc=HP*rc,V=yb-yt-2*rc;
+  G={g,vt,h,yt,yb,rc,xr,X1,Y0,Y1,lt,ly0,ly1,lr,lxEnd,hy,vx,cells,valves,L1,Lc,V,L:2*L1+2*Lc+V,px0:lxEnd+10,px1:X1-g};
+  seed();
+  const sv=speed;speed=1;for(let i=0;i<300;i++)step(1/30);speed=sv;
+}
+// position le long du capillaire en U (o : -1 paroi extérieure, +1 paroi côté tissu)
+function pos(s,o){const g=G,oh=o*g.h;let u=s;
+  if(u<g.L1)return[-6+u,g.yt+oh];u-=g.L1;
+  if(u<g.Lc){const a=-HP+u/g.rc,R=g.rc-oh;return[g.xr+R*Math.cos(a),g.yt+g.rc+R*Math.sin(a)]}u-=g.Lc;
+  if(u<g.V)return[g.xr+g.rc-oh,g.yt+g.rc+u];u-=g.V;
+  if(u<g.Lc){const a=u/g.rc,R=g.rc-oh;return[g.xr+R*Math.cos(a),g.yb-g.rc+R*Math.sin(a)]}u-=g.Lc;
+  return[g.xr-u,g.yb-oh]}
+const sBottom=x=>G.L1+2*G.Lc+G.V+(G.xr-x);
+const vProf=o=>62*(1.35-.85*o*o);
+function blood(o){const p={s:'plasma',sp:0,o,v:vProf(o),ph:rnd(0,6.3)};return p}
+function seed(){
+  N0=Math.round(G.L*G.vt/300);P=[];RBC=[];PROT=[];WBC=[];follow=null;trail=[];
+  for(let i=0;i<N0;i++){const p=blood(rnd(-.85,.85));p.sp=rnd(0,G.L);P.push(p)}
+  for(let i=0;i<Math.round(G.L/48);i++){const o=rnd(-.6,.6);RBC.push({sp:rnd(0,G.L),o,v:vProf(o),a:rnd(-.4,.4)})}
+  for(let i=0;i<Math.round(G.L/70);i++){const o=rnd(-.75,.75);PROT.push({sp:rnd(0,G.L),o,v:vProf(o)})}
+  WBC.push({sp:rnd(0,G.L),o:0,v:30,b:0});
+  for(let i=0;i<3;i++)WBC.push({x:rnd(10,G.lxEnd-G.lt),y:rnd(G.ly0+12,G.ly1-12),v:rnd(14,22),b:1});
+  for(const p of P)if(p.s==='plasma'){const q=pos(p.sp,p.o);p.x=q[0];p.y=q[1]}
+  for(let i=0;i<N0*.3;i++){const p=pick(P.filter(p=>p.s==='plasma'&&p.sp>G.g&&p.sp<G.X1));if(!p)break;exitP(p,Math.random()<.22?'lymph':'back');p.k=Math.floor(rnd(0,p.path.length-1));const q=p.path[p.k];p.x=q[0];p.y=q[1]}
+}
+// trajets dans les couloirs entre les cellules; rangées 0-1 au-dessus de la lymphe, 2-3 en dessous
+const pt=(x,r)=>[x,G.hy[r],r];
+function vmove(x0,r0,x1,r1){
+  if(r0===r1)return[pt(x1,r1)];
+  const lo=Math.min(x0,x1)-1,hi=Math.max(x0,x1)+1;
+  let c=G.vx.filter(v=>v>=lo&&v<=hi);
+  if(!c.length)c=[G.vx.reduce((a,b)=>Math.abs(b-x1)<Math.abs(a-x1)?b:a)];
+  const vc=pick(c);return[pt(vc,r0),pt(vc,r1),pt(x1,r1)];
+}
+function go(x0,r0,x1,r1){
+  const up=r=>r<=1;
+  if(up(r0)===up(r1))return vmove(x0,r0,x1,r1);
+  const xp=rnd(G.px0,G.px1),a=up(r0)?1:2,b=up(r0)?2:1;
+  return[...vmove(x0,r0,xp,a),pt(xp,b),...vmove(xp,b,x1,r1)];
+}
+function lymphEntry(xl,er){return[xl,er===1?G.ly0+8:G.ly1-8,-1]}
+function exitP(p,dest){
+  const x=p.x;p.s='inter';p.dest=dest;p.k=0;p.y=G.Y0;
+  if(dest==='back'){const xb=rnd(G.g,G.X1-G.g);
+    if(Math.random()<.5){const xm=rnd(G.g,G.X1);p.path=[pt(x,0),...go(x,0,xm,1),...go(xm,1,xb,3)]}
+    else p.path=[pt(x,0),...go(x,0,xb,3)];
+    p.path.push([xb,G.Y1+2,-1]);}
+  else{const xl=pick(G.valves),er=Math.random()<.55?1:2;p.er=er;p.path=[pt(x,0),...go(x,0,xl,er),lymphEntry(xl,er)];}
+}
+function toLymph(p){const xl=pick(G.valves),q=p.path[p.k];p.s='inter';p.dest='lymph';p.k=0;p.path=[q,...go(q[0],q[2],xl,p.er),lymphEntry(xl,p.er)]}
+function wander(p){const r=Math.floor(Math.random()*4),q=p.path[p.k-1]||pt(p.x,p.er);p.path=go(q[0],q[2]<0?p.er:q[2],rnd(G.g,G.X1-G.g),r);p.k=0}
+
+function step(dt){
+  const sp=dt*speed;t+=sp;
+  const plasma=P.filter(p=>p.s==='plasma');
+  if(plasma.length>N0*.35){acc+=sp*N0*.06;
+    while(acc>1){acc--;const c=plasma.filter(p=>p.sp>G.g+6&&p.sp<G.X1-G.g&&p.o>0&&p!==follow);if(c.length)exitP(pick(c),Math.random()<.3?'lymph':'back')}}
+  for(const p of P){
+    if(p.s==='plasma'){p.sp+=p.v*sp;if(p.sp>G.L){p.sp-=G.L;if(p===follow&&p.stage>=1)endFollow()}
+      const q=pos(p.sp,p.o);p.x=q[0];p.y=q[1];
+      if(p===follow&&!p.stage&&p.sp>G.X1*.25){p.o=.8;exitP(p,p.fd);setStory('inter')}}
+    else if(p.s==='lymph'){p.x-=p.v*sp;if(p.x<-6){Object.assign(p,{s:'plasma',sp:0,o:rnd(-.85,.85)});p.v=vProf(p.o);if(p===follow){p.stage=2;setStory('home')}}}
+    else{
+      if(blocked&&p.s==='inter'&&p.dest==='lymph'&&p.k===p.path.length-1){p.s='stuck';p.path=[pt(p.x,p.er)];p.k=1;wander(p);if(p===follow)setStory('stuck')}
+      if(!blocked&&p.s==='stuck'){toLymph(p);if(p===follow)setStory('inter')}
+      const q=p.path[p.k],dx=q[0]-p.x,dy=q[1]-p.y,d=Math.hypot(dx,dy),m=(p.s==='stuck'?14:40)*sp;
+      if(d<=m){p.x=q[0];p.y=q[1];p.k++;
+        if(p.k>=p.path.length){
+          if(p.s==='stuck')wander(p);
+          else if(p.dest==='back'){p.s='plasma';p.o=rnd(.3,.85);p.v=vProf(p.o);p.sp=sBottom(p.x);if(p===follow){p.stage=1;setStory('back')}}
+          else{p.s='lymph';p.y=rnd(G.ly0+9,G.ly1-9);p.v=rnd(22,34);if(p===follow)setStory('lymph')}}}
+      else{p.x+=dx/d*m;p.y+=dy/d*m}}
+  }
+  for(const a of [RBC,PROT])for(const r of a){r.sp+=r.v*sp;if(r.sp>G.L)r.sp-=G.L}
+  for(const w of WBC){if(w.b){w.x-=w.v*sp;if(w.x<-12)w.x=G.lxEnd-G.lt}else{w.sp+=w.v*sp;if(w.sp>G.L)w.sp-=G.L}}
+  if(follow){trail.push([follow.x,follow.y]);if(trail.length>70)trail.shift()}
+}
+
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function label(s,x,y,al,c,bg){ctx.font='600 14px Lexend, sans-serif';ctx.textAlign=al;ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle=bg||C.bg;ctx.strokeText(s,x,y);ctx.fillStyle=c;ctx.fillText(s,x,y)}
+function uPath(){const g=G;ctx.beginPath();ctx.moveTo(-10,g.yt);ctx.lineTo(g.xr,g.yt);ctx.arc(g.xr,g.yt+g.rc,g.rc,-HP,0);ctx.lineTo(g.xr+g.rc,g.yb-g.rc);ctx.arc(g.xr,g.yb-g.rc,g.rc,0,HP);ctx.lineTo(-10,g.yb)}
+function draw(){
+  const g=G;ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=C.space;ctx.fillRect(0,g.yt+g.h,g.X1+3,g.yb-g.yt-g.vt);
+  for(const c of g.cells){rr(c.x,c.y,c.w,c.h,16);ctx.fillStyle=C.cell;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=C.celledge;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(c.x+c.w/2+c.nx,c.y+c.h/2+c.ny,Math.min(c.w,c.h)*.17,Math.min(c.w,c.h)*.14,0,0,7);ctx.fillStyle=C.nucleus;ctx.fill()}
+  const c1=g.cells[1];label('Cellule',c1.x+c1.w/2,c1.y+c1.h-16,'center',C.ink);
+  // capillaire lymphatique, à bout fermé, entre les cellules
+  const lr=g.lr,ce=g.lxEnd-lr;ctx.beginPath();ctx.moveTo(-4,g.ly0);ctx.lineTo(ce,g.ly0);ctx.arc(ce,g.ly0+lr,lr,-HP,HP);ctx.lineTo(-4,g.ly1);ctx.closePath();ctx.fillStyle=C.lymphfill;ctx.fill();
+  ctx.lineWidth=3;ctx.strokeStyle=C.lymph;ctx.beginPath();ctx.arc(ce,g.ly0+lr,lr,-HP,HP);
+  for(const [y,dy] of [[g.ly0,7],[g.ly1,-7]]){if(blocked){ctx.moveTo(-4,y);ctx.lineTo(ce,y)}else{let x=-4;for(const v of g.valves){ctx.moveTo(x,y);ctx.lineTo(v-7,y);ctx.lineTo(v-2,y+dy);ctx.moveTo(v+7,y);ctx.lineTo(v+2,y+dy);x=v+7}ctx.moveTo(x,y);ctx.lineTo(ce,y)}}
+  ctx.stroke();
+  // capillaire sanguin en U : haut = côté artériel, bas = côté veineux
+  uPath();ctx.lineWidth=g.vt+6;ctx.strokeStyle=C.blood;ctx.stroke();
+  const gr=ctx.createLinearGradient(0,g.yt,0,g.yb);gr.addColorStop(0,C.vessel);gr.addColorStop(1,C.vessel2);
+  uPath();ctx.lineWidth=g.vt;ctx.strokeStyle=gr;ctx.stroke();
+  ctx.setLineDash([4,20]);ctx.lineWidth=4;ctx.strokeStyle=C.space;ctx.beginPath();ctx.moveTo(0,g.yt+g.h+1.5);ctx.lineTo(g.xr,g.yt+g.h+1.5);ctx.moveTo(0,g.yb-g.h-1.5);ctx.lineTo(g.xr,g.yb-g.h-1.5);ctx.stroke();ctx.setLineDash([]);
+  for(const r of RBC){const q=pos(r.sp,r.o);ctx.save();ctx.translate(q[0],q[1]);ctx.rotate(r.a);ctx.beginPath();ctx.ellipse(0,0,9.5,6,0,0,7);ctx.fillStyle=C.blood;ctx.fill();ctx.beginPath();ctx.ellipse(0,0,4.5,2.6,0,0,7);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fill();ctx.restore()}
+  ctx.fillStyle=C.prot;for(const r of PROT){const[x,y]=pos(r.sp,r.o);ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.fill()}
+  for(const w of WBC){const[x,y]=w.b?[w.x,w.y]:pos(w.sp,w.o);ctx.beginPath();ctx.arc(x,y,8.5,0,7);ctx.fillStyle=C.wbc;ctx.globalAlpha=.55;ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x-2,y-1,4,0,7);ctx.arc(x+3,y+2,3.2,0,7);ctx.fillStyle=C.wbc;ctx.fill()}
+  const sm=W<620;
+  label(sm?'← Capillaire lymphatique':'← Capillaire lymphatique : la lymphe part vers les ganglions',8,g.ly0+lr,'left',C.lymph,C.lymphfill);
+  const a=Math.max(2,g.g/2-4);
+  for(const p of P){if(p===follow)continue;let px=p.x,py=p.y;
+    if(p.s==='inter'||p.s==='stuck'){px+=Math.sin(t*2.2+p.ph)*a*.6;py+=Math.cos(t*1.8+p.ph)*a*.6}
+    else if(p.s==='lymph')py+=Math.sin(t*3+p.ph)*1.2;
+    ctx.beginPath();ctx.arc(px,py,p.s==='plasma'?2.8:3.3,0,7);ctx.fillStyle=p.s==='plasma'?C.plasma:p.s==='lymph'?C.lymph:C.inter;ctx.fill()}
+  if(follow){const col=follow.s==='plasma'?C.plasma:follow.s==='lymph'?C.lymph:C.inter;
+    ctx.strokeStyle=col;ctx.lineWidth=3;ctx.globalAlpha=.45;ctx.beginPath();trail.forEach((q,i)=>{if(!i||Math.abs(q[0]-trail[i-1][0])>40||Math.abs(q[1]-trail[i-1][1])>40)ctx.moveTo(q[0],q[1]);else ctx.lineTo(q[0],q[1])});ctx.stroke();ctx.globalAlpha=1;
+    ctx.beginPath();ctx.arc(follow.x,follow.y,7,0,7);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=C.ink;ctx.stroke();
+    ctx.beginPath();ctx.arc(follow.x,follow.y,13+Math.sin(t*5)*2,0,7);ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke()}
+  label(sm?'→ Capillaire sanguin : le liquide sort':'→ Capillaire sanguin, côté artériel : du plasma sort vers les cellules',10,g.yt-g.h-16,'left',C.blood);
+  label(sm?'← Le liquide revient dans le sang':'← Capillaire sanguin, côté veineux : le liquide revient et redevient du plasma',10,g.yb+g.h+16,'left',C.blood);
+  if(blocked)label('Drainage bloqué',g.lxEnd-lr,g.ly0-g.g-12>g.Y0?g.ly0+lr:g.ly0+lr,'right',C.blood);
+}
+
+const tag=document.getElementById('storyTag'),txt=document.getElementById('storyTxt');
+const ST={
+ plasma:['Plasma','plasma',"Je suis une goutte de plasma, la partie liquide du sang. Je voyage dans un capillaire sanguin avec les globules rouges et les protéines."],
+ inter:['Liquide interstitiel','inter',"J'ai traversé la paroi mince du capillaire. Je baigne maintenant les cellules : je suis du liquide interstitiel. Les globules rouges et les grosses protéines, trop gros, sont restés dans le sang."],
+ back:['Plasma','plasma',"Je suis passée à côté du capillaire lymphatique et je suis rentrée dans le capillaire sanguin du bas, du côté veineux. Je suis redevenue du plasma et je repars vers le cœur par les veines."],
+ lymph:['Lymphe','lymph',"Je suis entrée dans un capillaire lymphatique par ses petites ouvertures. Je suis maintenant de la lymphe, avec des globules blancs. Je vais passer par des ganglions."],
+ home:['Plasma','plasma',"La lymphe se vide dans une veine près du cœur. Me revoilà dans le sang : je suis redevenue du plasma. Le tour est complet!"],
+ stuck:['Liquide interstitiel','inter',"Le drainage lymphatique est bloqué. Je ne peux pas entrer dans le capillaire lymphatique : je reste coincée entre les cellules. Le liquide s'accumule et le tissu enfle : c'est un œdème."]
+};
+function setStory(k){const s=ST[k];tag.textContent=s[0];tag.style.background=`var(--${s[1]})`;txt.textContent=s[2]}
+function startFollow(dest){
+  const c=P.filter(p=>p.s==='plasma'&&p.x>2&&p.x<W*.12);const p=c.length?pick(c):P.find(p=>p.s==='plasma');if(!p)return;
+  if(p.x>W*.12)p.x=W*.04;follow=p;p.fd=dest;p.stage=0;trail=[];setStory('plasma');
+  if(paused)togglePlay();
+}
+function endFollow(){follow=null;trail=[]}
+document.getElementById('fBack').onclick=()=>startFollow('back');
+document.getElementById('fLymph').onclick=()=>startFollow('lymph');
+const pb=document.getElementById('play');
+function togglePlay(){paused=!paused;pb.textContent=paused?'Lecture':'Pause'}
+pb.textContent=paused?'Lecture':'Pause';pb.onclick=togglePlay;
+document.getElementById('spd').oninput=e=>speed=+e.target.value;
+document.getElementById('blk').onchange=e=>{blocked=e.target.checked};
+
+const mbar=document.getElementById('mbar'),mst=document.getElementById('mstate');
+setInterval(()=>{if(!G)return;const n=P.filter(p=>p.s==='inter'||p.s==='stuck').length,st=P.filter(p=>p.s==='stuck').length;
+  mbar.style.width=Math.min(100,n/(N0*1.1)*100)+'%';
+  const ed=st>N0*.12;mbar.style.background=ed?'var(--blood)':'var(--inter)';mst.textContent=ed?'Œdème : le tissu enfle':st>0?'En hausse':'Équilibre'},400);
+
+let last=0;
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(G){if(!paused)step(dt);draw()}requestAnimationFrame(frame)}
+const ro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1)layout()});ro.observe(cv);
+layout();
+// avance un peu pour que la scène soit vivante dès l'ouverture
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
