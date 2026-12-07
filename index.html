@@ -26,7 +26,13 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
-    main { width: min(100%, 900px); margin: 0 auto; }
+    main {
+      width: min(100%, 900px);
+      min-height: calc(100vh - 2 * clamp(24px, 6vw, 72px));
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
 
     .eyebrow {
       margin: 0 0 12px;
@@ -46,23 +52,72 @@
 
     .intro {
       max-width: 600px;
-      margin: 18px 0 34px;
+      margin: 18px 0 28px;
       color: var(--muted);
       font-size: 1.08rem;
       line-height: 1.65;
     }
 
-    .level { margin-top: 34px; }
+    /* Sélecteur de niveau */
+    .levels {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-self: flex-start;
+      gap: 4px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      box-shadow: 0 8px 24px rgb(25 45 85 / 5%);
+    }
 
-    .level h2 {
+    .level-btn {
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: .95rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .level-btn:hover { background: #edf1ff; color: var(--ink); }
+    .level-btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
+    .level-btn:focus-visible { outline: 3px solid #93aaff; outline-offset: 2px; }
+
+    /* Zone de contenu */
+    .content { flex: 1; display: flex; flex-direction: column; margin-top: 34px; }
+
+    .empty {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      min-height: 280px;
+      color: var(--muted);
+      font-size: 1.15rem;
+      text-align: center;
+    }
+
+    .empty-inner { display: grid; justify-items: center; gap: 12px; }
+    .empty-arrow { color: var(--accent); font-size: 1.6rem; animation: nudge 1.6s ease-in-out infinite; }
+    @keyframes nudge { 50% { transform: translateY(-6px); } }
+
+    .theme { margin-bottom: 34px; animation: appear 220ms ease both; }
+
+    .theme h2 {
       margin: 0 0 14px;
       font-size: 1.25rem;
       letter-spacing: -.02em;
     }
 
+    @keyframes appear { from { opacity: 0; transform: translateY(6px); } }
+
     .pages {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
       gap: 16px;
     }
 
@@ -109,9 +164,12 @@
     .arrow { flex: none; color: var(--accent); font-size: 1.3rem; transition: transform 160ms ease; }
     .page-link:hover .arrow { transform: translateX(4px); }
 
-
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation: none !important;
+      }
     }
   </style>
 </head>
@@ -121,47 +179,151 @@
     <h1>Animations pédagogiques</h1>
     <p class="intro">Choisissez une animation pour explorer les phénomènes scientifiques de façon visuelle et interactive.</p>
 
-    <section class="level">
-      <h2>2e secondaire</h2>
-      <nav class="pages" aria-label="Animations de 2e secondaire">
-        <a class="page-link" href="Masses%20d%27air%20en%20mouvement.html">
-          <span class="icon" aria-hidden="true">〰</span>
-          <span class="card-bottom">
-            <span class="card-title">Masses d’air en mouvement<span class="description">Le vent</span></span>
-            <span class="arrow" aria-hidden="true">→</span>
-          </span>
-        </a>
-      </nav>
-    </section>
+    <div class="levels" role="group" aria-label="Niveau scolaire" id="levels"></div>
 
-    <section class="level">
-      <h2>3e secondaire</h2>
-      <nav class="pages" aria-label="Animations de 3e secondaire">
-        <a class="page-link" href="Circulations%20sanguines.html">
-          <span class="icon" aria-hidden="true">♡</span>
-          <span class="card-bottom"><span class="card-title">Circulations sanguines</span><span class="arrow" aria-hidden="true">→</span></span>
-        </a>
-        <a class="page-link" href="Respiration%20et%20particules.html">
-          <span class="icon" aria-hidden="true">✳</span>
-          <span class="card-bottom"><span class="card-title">Respiration et particules</span><span class="arrow" aria-hidden="true">→</span></span>
-        </a>
-        <a class="page-link" href="Simulateur%20de%20groupes%20sanguins.html">
-          <span class="icon" aria-hidden="true">A</span>
-          <span class="card-bottom"><span class="card-title">Groupes sanguins</span><span class="arrow" aria-hidden="true">→</span></span>
-        </a>
-      </nav>
-    </section>
-
-    <section class="level">
-      <h2>4e secondaire</h2>
-      <nav class="pages" aria-label="Animations de 4e secondaire">
-        <a class="page-link" href="La%20boucle%20thermohaline.html">
-          <span class="icon" aria-hidden="true">≈</span>
-          <span class="card-bottom"><span class="card-title">La boucle thermohaline</span><span class="arrow" aria-hidden="true">→</span></span>
-        </a>
-      </nav>
-    </section>
-
+    <div class="content" id="content" aria-live="polite"></div>
   </main>
+
+  <script>
+    /*
+      ───── POUR AJOUTER OU MODIFIER UNE ANIMATION ─────
+      Chaque niveau contient des thèmes (ou chapitres), et chaque thème contient ses animations.
+      - titre : le nom affiché sur la carte
+      - description : (facultatif) petite ligne sous le titre
+      - fichier : le nom exact du fichier .html dans le dépôt
+      - icone : un symbole affiché dans le petit carré
+      Un niveau sans animation peut rester avec "themes: []" : il affichera un message.
+    */
+    const NIVEAUX = [
+      {
+        id: "2e",
+        nom: "2e secondaire",
+        themes: [
+          {
+            nom: "L’atmosphère",
+            animations: [
+              { titre: "Masses d’air en mouvement", description: "Le vent", fichier: "Masses d'air en mouvement.html", icone: "〰" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "3e",
+        nom: "3e secondaire",
+        themes: [
+          {
+            nom: "Le système circulatoire",
+            animations: [
+              { titre: "Circulations sanguines", fichier: "Circulations sanguines.html", icone: "♡" },
+              { titre: "Groupes sanguins", fichier: "Simulateur de groupes sanguins.html", icone: "A" }
+            ]
+          },
+          {
+            nom: "Le système respiratoire",
+            animations: [
+              { titre: "Respiration et particules", fichier: "Respiration et particules.html", icone: "✳" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "4e",
+        nom: "4e secondaire",
+        themes: [
+          {
+            nom: "L’hydrosphère",
+            animations: [
+              { titre: "La boucle thermohaline", fichier: "La boucle thermohaline.html", icone: "≈" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const levelsEl = document.getElementById("levels");
+    const contentEl = document.getElementById("content");
+    let selection = null;
+
+    function el(tag, attrs = {}, ...children) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === "class") node.className = v;
+        else node.setAttribute(k, v);
+      }
+      for (const child of children) {
+        if (child != null) node.append(child);
+      }
+      return node;
+    }
+
+    function carte(anim) {
+      return el("a", { class: "page-link", href: encodeURI(anim.fichier).replace(/'/g, "%27") },
+        el("span", { class: "icon", "aria-hidden": "true" }, anim.icone || "•"),
+        el("span", { class: "card-bottom" },
+          el("span", { class: "card-title" },
+            anim.titre,
+            anim.description ? el("span", { class: "description" }, anim.description) : null
+          ),
+          el("span", { class: "arrow", "aria-hidden": "true" }, "→")
+        )
+      );
+    }
+
+    function afficher() {
+      for (const btn of levelsEl.children) {
+        btn.setAttribute("aria-pressed", String(btn.dataset.id === selection));
+      }
+
+      contentEl.replaceChildren();
+      const niveau = NIVEAUX.find(n => n.id === selection);
+
+      if (!niveau) {
+        contentEl.append(
+          el("div", { class: "empty" },
+            el("div", { class: "empty-inner" },
+              el("span", { class: "empty-arrow", "aria-hidden": "true" }, "↑"),
+              el("span", {}, "Sélectionner un niveau")
+            )
+          )
+        );
+        return;
+      }
+
+      if (!niveau.themes.length) {
+        contentEl.append(el("div", { class: "empty" }, "Aucune animation pour ce niveau pour l’instant."));
+        return;
+      }
+
+      for (const theme of niveau.themes) {
+        contentEl.append(
+          el("section", { class: "theme" },
+            el("h2", {}, theme.nom),
+            el("nav", { class: "pages", "aria-label": theme.nom + " — " + niveau.nom },
+              ...theme.animations.map(carte)
+            )
+          )
+        );
+      }
+    }
+
+    function choisir(id) {
+      // Cliquer sur le niveau déjà choisi le désélectionne (toggle).
+      selection = selection === id ? null : id;
+      history.replaceState(null, "", selection ? "#" + selection : location.pathname + location.search);
+      afficher();
+    }
+
+    for (const niveau of NIVEAUX) {
+      const btn = el("button", { type: "button", class: "level-btn", "aria-pressed": "false" }, niveau.nom);
+      btn.dataset.id = niveau.id;
+      btn.addEventListener("click", () => choisir(niveau.id));
+      levelsEl.append(btn);
+    }
+
+    // Permet un lien direct vers un niveau, ex. index.html#3e
+    const depuisLien = decodeURIComponent(location.hash.slice(1));
+    selection = NIVEAUX.some(n => n.id === depuisLien) ? depuisLien : null;
+    afficher();
+  </script>
 </body>
 </html>
