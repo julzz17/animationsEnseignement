@@ -97,20 +97,26 @@ h1{font-size:clamp(22px,2.6vw,32px);font-weight:700;line-height:1.05}
 input[type=range]{width:100%;height:30px;margin:0;cursor:pointer}
 #cA{accent-color:var(--A)}#cB{accent-color:var(--B)}
 .aide{font-size:12.5px;color:var(--mut);margin:0}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:rgba(16,50,90,.07);margin:6px 0 4px}
-.seg button{border:0;background:none;border-radius:12px;padding:6px 4px;min-height:52px;cursor:pointer;color:var(--ink);font-size:13px;font-weight:600;line-height:1.2}
-.seg button small{display:block;font-weight:500;font-size:11.5px;color:var(--mut)}
-.seg button[aria-pressed=true]{background:#fff;box-shadow:0 3px 10px rgba(30,50,100,.15)}
-.seg button[aria-pressed=true] small{color:inherit}
-.chk{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer;margin-top:6px}
+.memb{display:grid;gap:7px;margin:4px 0 2px}
+.memb button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;padding:6px 12px;min-height:54px;border-radius:16px;cursor:pointer;color:var(--ink);
+  background:rgba(255,255,255,.5);border:2px solid rgba(16,50,90,.1);transition:background .15s,border-color .15s,box-shadow .15s}
+.memb button:hover{background:rgba(255,255,255,.8)}
+.memb svg{width:40px;height:40px}
+.memb b{display:block;font-size:16.5px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.memb small{display:block;font-size:13px;color:var(--mut)}
+.memb .nomphe{font-size:11px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:99px;color:#fff;opacity:.45}
+.nomphe.o{background:#1f6fe0}.nomphe.d{background:#c43a6c}.nomphe.od{background:#6b4fd8}
+.memb button[aria-pressed=true]{background:#fff;border-color:#6b4fd8;box-shadow:0 6px 18px rgba(90,76,240,.25)}
+.memb button[aria-pressed=true] .nomphe{opacity:1}
+.chk{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;margin-left:auto}
 .chk input{width:18px;height:18px;accent-color:var(--eau);margin:0}
-.legende{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.legende{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut);margin-top:4px}
 .legende span{display:inline-flex;align-items:center;gap:6px}
 .legende i{display:inline-block;border-radius:50%}
 .graph{padding:10px 14px 8px}
 .graph h2{font-size:14px;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
 .graph h2 span{font-weight:500;color:var(--mut);font-size:12.5px}
-#gr{width:100%;height:110px;display:block}
+#gr{width:100%;height:84px;display:block}
 
 /* Scénarios */
 .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
@@ -209,21 +215,21 @@ body.mode-scn .graph{display:none}
 
     <aside class="side">
       <div class="pan glass" id="paneSim">
-        <h2>Les deux milieux</h2>
+        <h2>① Que laisse passer la membrane ?</h2>
+        <div class="memb" role="group" aria-label="Ce que la membrane laisse passer">
+          <button type="button" data-m="eau" aria-pressed="true"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M20 1v32" stroke="#6b4fd8" stroke-width="3" stroke-dasharray="4 3"/><circle cx="8" cy="9" r="3.2" fill="#2f8cff"/><path d="M13 9h14" stroke="#2f8cff" stroke-width="2.4" stroke-linecap="round"/><path d="M24 5.5l4 3.5-4 3.5" stroke="#2f8cff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="25" r="5.5" fill="#e8457a"/><path d="M15 25h3" stroke="#e8457a" stroke-width="2.4" stroke-linecap="round"/><path d="M19 21l-4 8M15 21l4 8" stroke="#c43a6c" stroke-width="2" stroke-linecap="round" transform="translate(4 0)"/></svg><span><b>L'eau seulement</b><small>Le soluté est bloqué</small></span><span class="nomphe o">OSMOSE</span></button>
+          <button type="button" data-m="solute" aria-pressed="false"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M20 1v32" stroke="#6b4fd8" stroke-width="3" stroke-dasharray="4 3"/><circle cx="8" cy="9" r="3.2" fill="#2f8cff"/><path d="M13 9h4" stroke="#2f8cff" stroke-width="2.4" stroke-linecap="round"/><path d="M19 5l-4 8M15 5l4 8" stroke="#c43a6c" stroke-width="2" stroke-linecap="round" transform="translate(4 0)"/><circle cx="8" cy="25" r="5.5" fill="#e8457a"/><path d="M15 25h12" stroke="#e8457a" stroke-width="2.4" stroke-linecap="round"/><path d="M24 21.5l4 3.5-4 3.5" stroke="#e8457a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Le soluté seulement</b><small>L'eau est bloquée</small></span><span class="nomphe d">DIFFUSION</span></button>
+          <button type="button" data-m="deux" aria-pressed="false"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M20 1v32" stroke="#6b4fd8" stroke-width="3" stroke-dasharray="4 3"/><circle cx="8" cy="9" r="3.2" fill="#2f8cff"/><path d="M13 9h14" stroke="#2f8cff" stroke-width="2.4" stroke-linecap="round"/><path d="M24 5.5l4 3.5-4 3.5" stroke="#2f8cff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="25" r="5.5" fill="#e8457a"/><path d="M15 25h12" stroke="#e8457a" stroke-width="2.4" stroke-linecap="round"/><path d="M24 21.5l4 3.5-4 3.5" stroke="#e8457a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>L'eau et le soluté</b><small>Les deux traversent</small></span><span class="nomphe od">LES DEUX</span></button>
+        </div>
+        <h2 style="margin-top:14px">② Concentration de chaque milieu</h2>
         <label class="rng"><span class="ligne"><span>Concentration du milieu <span style="color:var(--A)">A</span></span><output id="oA">20 g/L</output></span>
           <input type="range" id="cA" min="0" max="100" step="5" value="20"></label>
         <label class="rng"><span class="ligne"><span>Concentration du milieu <span style="color:var(--B)">B</span></span><output id="oB">80 g/L</output></span>
           <input type="range" id="cB" min="0" max="100" step="5" value="80"></label>
-        <h2 style="margin-top:12px">La membrane laisse passer…</h2>
-        <div class="seg" role="group" aria-label="Perméabilité de la membrane">
-          <button type="button" data-m="eau" aria-pressed="true">l'eau<small>osmose</small></button>
-          <button type="button" data-m="solute" aria-pressed="false">le soluté<small>diffusion</small></button>
-          <button type="button" data-m="deux" aria-pressed="false">les deux<small>osmose + diffusion</small></button>
-        </div>
-        <label class="chk"><input type="checkbox" id="voirEau" checked> Montrer les molécules d'eau</label>
         <div class="legende">
-          <span><i style="width:8px;height:8px;background:var(--eau)"></i>eau (solvant)</span>
+          <span><i style="width:8px;height:8px;background:var(--eau)"></i>eau</span>
           <span><i id="legSol" style="width:14px;height:14px;background:var(--sol)"></i><span id="legSolNom">soluté</span></span>
+          <label class="chk"><input type="checkbox" id="voirEau" checked> voir l'eau</label>
         </div>
       </div>
 
@@ -497,7 +503,7 @@ function dessiner() {
   // étiquettes de membrane et des milieux
   ctx.textAlign = "center"; ctx.textBaseline = "bottom";
   ctx.font = `600 ${12.5 * sc}px ${POLICE}`; ctx.fillStyle = "#6b4fd8";
-  ctx.fillText("membrane", g.mid, g.y0 - 14);
+  ctx.fillText("membrane : laisse passer " + (membrane === "eau" ? "l'eau seulement" : membrane === "solute" ? "le " + solNom + " seulement" : "l'eau et le " + solNom), g.mid, g.y0 - 14);
   for (const c of [0, 1]) {
     const cx = c ? (g.mid + g.x1) / 2 : (g.x0 + g.mid) / 2;
     const txt = (c ? "B · " : "A · ") + noms[c];
@@ -781,10 +787,10 @@ for (const id of ["#cA", "#cB"]) {
 }
 function choisirMembrane(m, sansReset) {
   membrane = m;
-  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.m === m));
+  document.querySelectorAll(".memb button").forEach(x => x.setAttribute("aria-pressed", x.dataset.m === m));
   if (!sansReset) { equilibreDepuis = null; finAnnoncee = false; eqVerrou = false; parlerDebut(); majMesures(); }
 }
-document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { quitterScenario(); choisirMembrane(b.dataset.m); });
+document.querySelectorAll(".memb button").forEach(b => b.onclick = () => { quitterScenario(); choisirMembrane(b.dataset.m, true); reinitialiser(); });
 $("#voirEau").onchange = e => { voirEau = e.target.checked; };
 function appliquerLegende() {
   $("#legSol").style.background = solCouleur; $("#legSolNom").textContent = solNom;
