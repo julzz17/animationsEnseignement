@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masses d'air en mouvement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a science lesson projected in a secondaire 1 classroom
+   IDEA the teacher's wind card brought to life, a window onto the air itself
+   PICTURE large live particle simulation: side view of a convection cell, then a sky view with Coriolis
+   COLOUR sky blue band, white ground, cold blue, warm orange, field green inside the scene
+   TYPE Lexend 600 + Lexend 400
+   LAYOUT laptop: blue title band, canvas 1fr + 330px panel; phone: title, canvas, controls, measures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1620);--ink:light-dark(#10233a,#e6eef6);--mut:light-dark(#4a5d72,#a3b5c8);--pan:light-dark(#f1f6fa,#142231);--edge:light-dark(#d2dfea,#27394b);--sky:light-dark(#1d62ae,#133b67);--cold:light-dark(#2160c9,#6ea4ff);--warm:light-dark(#c4500a,#ff8d4f);--yel:#ffd23f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.top{background:var(--sky);color:#fff;padding-bottom:18px}
+.wrap{max-width:1320px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 28px}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600;text-wrap:balance}
+.head p{margin:6px 0 0;max-width:60ch;color:#dbe9f8}
+.tabs{display:flex;gap:4px;background:rgba(0,0,0,.22);padding:4px;border-radius:14px;flex-wrap:wrap}
+.tabs button{font:500 15px Lexend,sans-serif;color:#e8f1fb;background:none;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:#123a66}
+.tabs button:focus-visible,.btn:focus-visible,.seg button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:'fig side' 'ideas side';align-items:start;gap:20px 24px;padding-top:20px}
+.figbox{grid-area:fig}.side{grid-area:side}.ideasbox{grid-area:ideas}
+.fig{position:relative;aspect-ratio:1000/560;border-radius:14px;overflow:hidden;background:#3d86c6;transition:opacity .25s}
+.fig.fade{opacity:.15}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.cap{font-size:14px;color:var(--mut);margin:10px 2px 0}
+.side{display:flex;flex-direction:column;gap:14px}
+.pan{background:var(--pan);border:1px solid var(--edge);border-radius:14px;padding:16px}
+.pan h2{font-size:18px;margin:0 0 10px;font-weight:600;line-height:1.2}
+.pan p{margin:0;font-size:15px}
+label.rng{display:block;font-weight:500;font-size:15px}
+.rng span{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);font-weight:400}
+input[type=range]{width:100%;height:44px;accent-color:var(--warm);margin:0}
+#rot{accent-color:var(--cold)}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--cold);margin:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{font:500 15px Lexend,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden;margin:4px 0 8px}
+.seg button{flex:1;font:500 15px Lexend,sans-serif;min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--cold);color:#fff}
+.probe+.probe{margin-top:14px;padding-top:14px;border-top:1px solid var(--edge)}
+.probe h3{margin:0 0 6px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.probe h3 small{font-weight:400;color:var(--mut);font-size:14px}
+.tag{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--c);color:#10233a;font-size:13px;font-weight:700}
+.row{display:grid;grid-template-columns:7.2em minmax(0,1fr) 4.4em;align-items:center;gap:8px;font-size:14px;margin:3px 0}
+.bar{height:10px;border-radius:5px;background:color-mix(in srgb,var(--mut) 22%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:5px;background:var(--cold);transition:width .4s}
+.row b{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.verdict{margin-top:12px!important;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--edge);font-size:15px}
+.read{display:grid;gap:8px}
+.read div{display:flex;justify-content:space-between;gap:10px;font-size:15px;border-bottom:1px solid var(--edge);padding-bottom:6px}
+.read b{font-weight:600;text-align:right}
+.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
+.idea h3{margin:0 0 6px;font-size:18px;font-weight:600;line-height:1.2}
+.idea p{margin:0;font-size:15px;color:var(--mut)}
+.idea ol{margin:0;padding-left:1.2em;font-size:15px}
+.k-c h3{color:var(--cold)}
+.k-w h3{color:var(--warm)}
+.note{font-size:13px;color:var(--mut);max-width:90ch;margin:18px 0 0}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:'fig' 'side' 'ideas'}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(max-width:640px){.side{grid-template-columns:minmax(0,1fr)}.ideas{grid-template-columns:minmax(0,1fr)}.tabs{width:100%}.tabs button{flex:1;padding:10px 8px}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h1>Les masses d'air en mouvement</h1>
+    <p>Chaque point représente un peu d'air. Observe comment la chaleur change leur vitesse et leur espacement.</p>
+   </div>
+   <nav class="tabs" aria-label="Vues du modèle">
+    <button type="button" id="tConv" aria-pressed="true">Vue de côté : convection</button>
+    <button type="button" id="tCor" aria-pressed="false">Vue du ciel : effet Coriolis</button>
+   </nav>
+  </div>
+ </div>
+</header>
+
+<main class="band" style="padding-top:0">
+ <div class="wrap main">
+  <div class="figbox">
+   <div class="fig" id="fig"><canvas id="cv" aria-label="Simulation de particules d'air"></canvas></div>
+   <p class="cap" id="cap">Glisse les sondes 1 et 2 sur l'image pour mesurer l'air ailleurs.</p>
+  </div>
+
+  <div class="side" id="pConv">
+   <section class="pan">
+    <h2>Réglages</h2>
+    <label class="rng" for="sun">Intensité du Soleil<span><em>Nuit</em><em>Plein soleil</em></span></label>
+    <input type="range" id="sun" min="0" max="100" value="75">
+    <label class="chk"><input type="checkbox" id="fol" checked>Suivre une particule (en jaune)</label>
+    <label class="chk"><input type="checkbox" id="flo" checked>Montrer le courant de convection</label>
+    <label class="chk"><input type="checkbox" id="zon" checked>Montrer les zones de pression</label>
+    <div class="btns"><button type="button" class="btn pri" id="play1">Pause</button><button type="button" class="btn" id="reset1">Recommencer</button></div>
+   </section>
+   <section class="pan" aria-live="polite">
+    <h2>Mesures des sondes</h2>
+    <div id="probesOut"></div>
+    <p class="verdict" id="concl">Calcul en cours…</p>
+    <p class="verdict" id="folOut"></p>
+   </section>
+  </div>
+
+  <div class="side" id="pCor" hidden>
+   <section class="pan">
+    <h2>Réglages</h2>
+    <label class="rng" for="rot">Rotation de la Terre<span><em>Immobile</em><em>Rapide</em></span></label>
+    <input type="range" id="rot" min="0" max="100" value="55">
+    <div class="seg" role="group" aria-label="Hémisphère"><button type="button" id="hN" aria-pressed="true">Hémisphère Nord</button><button type="button" id="hS" aria-pressed="false">Hémisphère Sud</button></div>
+    <label class="chk"><input type="checkbox" id="trl" checked>Laisser des traces</label>
+    <div class="btns"><button type="button" class="btn pri" id="play2">Pause</button><button type="button" class="btn" id="clr">Effacer les traces</button></div>
+   </section>
+   <section class="pan" aria-live="polite">
+    <h2>Ce que fait le vent</h2>
+    <div class="read">
+     <div><span>Déviation</span><b id="rDev"></b></div>
+     <div><span>Autour du H</span><b id="rH"></b></div>
+     <div><span>Autour du B</span><b id="rB"></b></div>
+    </div>
+    <p class="verdict" id="rTxt"></p>
+   </section>
+  </div>
+ <div class="ideasbox">
+  <div class="ideas">
+   <div class="idea k-w"><h3>L'air chaud</h3><ol><li>Particules rapides et espacées</li><li>Moins dense, donc moins lourd</li><li>Monte en altitude</li><li>Crée une zone de basse pression (B)</li></ol></div>
+   <div class="idea k-c"><h3>L'air froid</h3><ol><li>Particules lentes et rapprochées</li><li>Plus dense, donc plus lourd</li><li>Descend vers la surface</li><li>Crée une zone de haute pression (H)</li></ol></div>
+   <div class="idea"><h3>Le vent</h3><p>Un déplacement de masse d'air. Près du sol, l'air va de la haute pression (H) vers la basse pression (B).</p></div>
+   <div class="idea"><h3>L'effet Coriolis</h3><p>Comme la Terre tourne, le vent est dévié : vers la droite dans l'hémisphère Nord, vers la gauche dans l'hémisphère Sud.</p></div>
+  </div>
+  <p class="note">Modèle simplifié : un point représente un petit groupe de molécules d'air; tailles, distances et vitesses ne sont pas à l'échelle. Le modèle compare l'air réchauffé près du sol à l'air refroidi en altitude dans une même cellule de convection. Dans l'atmosphère réelle, l'air est de façon générale moins dense en altitude.</p>
+ </div>
+ </div>
+</main>
+
+
+
+<script>
+{
+const WW=1000,WH=560,GR=500;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),fig=document.getElementById('fig');
+const tcv=document.createElement('canvas'),tctx=tcv.getContext('2d');
+let sc=1,dpr=1,view='conv';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let running=!reduce;
+let seed=12345;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const $=id=>document.getElementById(id);
+
+/* ---------- Vue 1 : convection ---------- */
+const N=650,CS=46,GX=Math.ceil(WW/CS),GY=Math.ceil(WH/CS);
+const head=new Int32Array(GX*GY),nxt=new Int32Array(N);
+const P=[],trail=[];
+const S={sun:.75,fol:true,flo:true,zon:true};
+const probes=[{x:790,y:372,s:120,c:'#ffd23f',n:0,v:0,T:0},{x:190,y:22,s:120,c:'#ffffff',n:0,v:0,T:0}];
+const rad=T=>27+19*T;
+let fState='';
+function cellFlow(x,y){const U=70*S.sun,X=Math.PI*x/WW,Y=Math.PI*y/GR;return[-U*Math.sin(X)*Math.cos(Y),U*.5*Math.cos(X)*Math.sin(Y)]}
+function stepConv(dt){
+ const n=P.length;let Tm=0;for(const p of P)Tm+=p.T;Tm/=n;
+ head.fill(-1);
+ for(let i=0;i<n;i++){const p=P[i],c=Math.min(GY-1,p.y/CS|0)*GX+Math.min(GX-1,p.x/CS|0);nxt[i]=head[c];head[c]=i}
+ const damp=Math.exp(-8*dt);
+ for(let i=0;i<n;i++){
+  const p=P[i],ri=rad(p.T),cx=p.x/CS|0,cy=p.y/CS|0;let fx=0,fy=0;
+  for(let gy=cy-1;gy<=cy+1;gy++){if(gy<0||gy>=GY)continue;
+   for(let gx=cx-1;gx<=cx+1;gx++){if(gx<0||gx>=GX)continue;
+    for(let j=head[gy*GX+gx];j>=0;j=nxt[j]){if(j===i)continue;const q=P[j],dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy,rr=(ri+rad(q.T))/2;
+     if(d2<rr*rr&&d2>1e-6){const d=Math.sqrt(d2),f=1500*(1-d/rr)/d;fx+=dx*f;fy+=dy*f}}}}
+  fy-=320*(p.T-Tm);
+  const a=1800*(.12+p.T),an=rnd()*6.2832;fx+=Math.cos(an)*a;fy+=Math.sin(an)*a;
+  p.vx=(p.vx+fx*dt)*damp;p.vy=(p.vy+fy*dt)*damp;
+ }
+ for(const p of P){
+  const [u,v]=cellFlow(p.x,p.y);p.ox=p.x;p.oy=p.y;
+  p.x+=(p.vx+u)*dt;p.y+=(p.vy+v)*dt;
+  if(p.x<6){p.x=6;p.vx=Math.abs(p.vx)}if(p.x>WW-6){p.x=WW-6;p.vx=-Math.abs(p.vx)}
+  if(p.y<6){p.y=6;p.vy=Math.abs(p.vy)}if(p.y>GR-6){p.y=GR-6;p.vy=-Math.abs(p.vy)}
+  const T0=p.T,hz=GR-p.y;
+  if(hz<75)p.T+=S.sun*(.3+.9*p.x/WW)*1.5*(1-p.T)*dt;
+  if(p.y<150)p.T-=1.6*(1-p.y/150)*p.T*dt;
+  const Te=S.sun*(.12+.88*Math.pow(p.y/GR,1.6)*(.45+.55*p.x/WW));p.T+=(Te-p.T)*.18*dt;p.dT=p.T-T0;
+ }
+}
+function initConv(){
+ P.length=0;trail.length=0;
+ for(let i=0;i<N;i++){const x=10+rnd()*980,y=10+rnd()*480;P.push({x,y,ox:x,oy:y,vx:0,vy:0,T:S.sun*.5*(x/WW+y/GR),dT:0})}
+ for(let k=0;k<1500;k++)stepConv(1/60);
+ for(const pr of probes){const s=stats(pr);pr.n=s.n;pr.v=s.v;pr.T=s.T}
+}
+function stats(pr){let n=0,sv=0,sT=0;for(const p of P){if(p.x>=pr.x&&p.x<pr.x+pr.s&&p.y>=pr.y&&p.y<pr.y+pr.s){n++;sv+=Math.hypot(p.vx,p.vy);sT+=p.T}}return{n,v:n?sv/n:0,T:n?sT/n:0}}
+
+/* ---------- Vue 2 : Coriolis ---------- */
+const C={f:.55,hemi:1,trl:true};
+const H={x:300,y:280},L={x:700,y:280},Q=[];let spawnAcc=0,globeA=0;
+const s2=260*260,G=20000,KF=.8;
+function spawn(){
+ if(rnd()<.5){const a=rnd()*6.2832,r=rnd()*18;Q.push({x:H.x+Math.cos(a)*r,y:H.y+Math.sin(a)*r,vx:Math.cos(a)*15,vy:Math.sin(a)*15,age:0,src:0});return}
+ for(let k=0;k<6;k++){const a=rnd()*6.2832,x=L.x+Math.cos(a)*290,y=L.y+Math.sin(a)*290;
+  if(x>10&&x<WW-10&&y>10&&y<WH-10&&Math.hypot(x-H.x,y-H.y)>170){Q.push({x,y,vx:0,vy:0,age:0,src:1});return}}
+}
+function stepCor(dt){
+ const f=C.f*2.4*C.hemi;spawnAcc+=dt*90;globeA+=dt*C.f*2.4*C.hemi;
+ while(spawnAcc>1){spawnAcc--;if(Q.length<700)spawn()}
+ for(let i=Q.length-1;i>=0;i--){const q=Q[i];
+  const hx=q.x-H.x,hy=q.y-H.y,lx=q.x-L.x,ly=q.y-L.y,dl2=lx*lx+ly*ly,eh=Math.exp(-(hx*hx+hy*hy)/s2),el=Math.exp(-dl2/s2);
+  let ax=G*2/s2*(hx*eh-lx*el),ay=G*2/s2*(hy*eh-ly*el);
+  ax+=-f*q.vy-KF*q.vx;ay+=f*q.vx-KF*q.vy;
+  q.vx+=ax*dt;q.vy+=ay*dt;q.ox=q.x;q.oy=q.y;q.x+=q.vx*dt;q.y+=q.vy*dt;q.age+=dt;
+  if(dl2<400||q.x<-20||q.x>WW+20||q.y<-20||q.y>WH+20||q.age>45)Q.splice(i,1);
+ }
+}
+function initCor(){Q.length=0;for(let k=0;k<900;k++){stepCor(1/60);drawTrails()}}
+
+/* ---------- Dessin ---------- */
+const tcol=T=>{const a=[46,110,235],b=[245,85,30];return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*T)).join(',')})`};
+const W=()=>ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);
+const Px=()=>ctx.setTransform(dpr,0,0,dpr,0,0);
+function pill(t,x,y,bg='rgba(255,255,255,.9)',fg='#10233a',fs=13){
+ Px();ctx.font=`600 ${fs}px Lexend,sans-serif`;const w=ctx.measureText(t).width+16,h=fs+10;
+ ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,h/2);ctx.fill();
+ ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1);
+}
+function badge(t,x,y,col,r=17){Px();ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle='#fff';ctx.font=`700 ${r*1.1}px Lexend,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1)}
+function arrowHead(x,y,ang,s){ctx.beginPath();ctx.moveTo(x+Math.cos(ang)*s,y+Math.sin(ang)*s);ctx.lineTo(x+Math.cos(ang+2.5)*s,y+Math.sin(ang+2.5)*s);ctx.lineTo(x+Math.cos(ang-2.5)*s,y+Math.sin(ang-2.5)*s);ctx.closePath();ctx.fill()}
+const tufts=Array.from({length:70},()=>[rnd()*WW,GR+6+rnd()*50,4+rnd()*6]);
+function drawConv(){
+ W();
+ let g=ctx.createLinearGradient(0,0,0,GR);g.addColorStop(0,'#123f78');g.addColorStop(.55,'#3b83c4');g.addColorStop(1,'#a9d7f1');
+ ctx.fillStyle=g;ctx.fillRect(0,0,WW,GR);
+ // Soleil
+ const su=S.sun;
+ if(su>0){ctx.save();ctx.globalAlpha=.10*su;ctx.fillStyle='#fff3b0';for(let k=0;k<5;k++){ctx.beginPath();ctx.moveTo(950,40);ctx.lineTo(560+k*90,GR);ctx.lineTo(600+k*90,GR);ctx.fill()}ctx.restore();
+  g=ctx.createRadialGradient(950,40,10,950,40,90);g.addColorStop(0,`rgba(255,236,150,${.9*su})`);g.addColorStop(1,'rgba(255,236,150,0)');ctx.fillStyle=g;ctx.fillRect(850,0,150,140);
+  ctx.fillStyle=`rgba(255,214,80,${.4+.6*su})`;ctx.beginPath();ctx.arc(950,40,26,0,7);ctx.fill()}
+ // Sol
+ g=ctx.createLinearGradient(0,0,WW,0);g.addColorStop(0,'#2f6e45');g.addColorStop(.5,'#6f9a3c');g.addColorStop(1,`rgb(${Math.round(150+70*su)},${Math.round(150+20*su)},${Math.round(70-20*su)})`);
+ ctx.fillStyle=g;ctx.fillRect(0,GR,WW,WH-GR);
+ ctx.strokeStyle='rgba(20,50,20,.35)';ctx.lineWidth=2;
+ for(const[x,y,h]of tufts){ctx.beginPath();ctx.moveTo(x-3,y);ctx.lineTo(x,y-h);ctx.lineTo(x+3,y);ctx.stroke()}
+ // Courant
+ if(S.flo&&su>.05){
+  const cx=500,cy=255,rx=400,ry=190,segs=[[Math.PI/2,0,'#ff7b39'],[0,-Math.PI/2,'#ff7b39'],[-Math.PI/2,-Math.PI,'#5aa0ff'],[Math.PI,Math.PI/2,'#5aa0ff']];
+  ctx.lineWidth=6;ctx.globalAlpha=.55;
+  for(const[a,b,c]of segs){ctx.strokeStyle=c;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,b+.12,a-.12);ctx.stroke();
+   const t=b+.12,x=cx+rx*Math.cos(t),y=cy+ry*Math.sin(t);arrowHead(x,y,Math.atan2(-ry*Math.cos(t),rx*Math.sin(t)),16)}
+  ctx.globalAlpha=1;
+ }
+ // Trace de la particule suivie
+ if(S.fol&&trail.length>1){ctx.strokeStyle='rgba(255,210,63,.75)';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(trail[0][0],trail[0][1]);for(const t of trail)ctx.lineTo(t[0],t[1]);ctx.stroke()}
+ // Particules
+ ctx.lineCap='round';
+ for(const p of P){const c=tcol(p.T);ctx.strokeStyle=c;ctx.globalAlpha=.55;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x-p.vx*.09,p.y-p.vy*.09);ctx.lineTo(p.x,p.y);ctx.stroke();
+  ctx.globalAlpha=1;ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x,p.y,4.6,0,7);ctx.fill()}
+ if(S.fol){const p=P[0];ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,11,0,7);ctx.stroke();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(p.x,p.y,5.5,0,7);ctx.fill()}
+ // Sondes
+ probes.forEach((pr,i)=>{W();ctx.setLineDash([8,6]);ctx.lineWidth=2.5;ctx.strokeStyle=pr.c;ctx.strokeRect(pr.x,pr.y,pr.s,pr.s);ctx.setLineDash([]);
+  Px();const x=pr.x*sc,y=pr.y*sc;ctx.fillStyle=pr.c;ctx.beginPath();ctx.roundRect(x,y,22,22,5);ctx.fill();ctx.fillStyle='#10233a';ctx.font='700 13px Lexend,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i+1,x+11,y+12)});
+ // Étiquettes
+ const big=sc>.62;
+ if(S.zon&&su>.05){
+  badge('H',60*sc,445*sc,'#2160c9',big?18:12);badge('B',940*sc,445*sc,'#d0560f',big?18:12);
+  if(big){pill('Haute pression',60*sc+92,445*sc);pill('Basse pression',940*sc-92,445*sc)}
+ }
+ if(big){pill('Refroidissement de l\'air',560*sc,30*sc);if(su>.05)pill('Réchauffement de l\'air',500*sc,470*sc)}
+ if(su>.05){W();ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(170,522,560,14);arrowHead(752,529,0,26);
+  pill('Vent',450*sc,529*sc,'rgba(255,255,255,0)','#10233a',big?14:11)}
+ else pill('Sans soleil : aucune différence de température, aucun vent',500*sc,250*sc,'rgba(16,35,58,.85)','#fff',big?15:11);
+}
+function drawTrails(){
+ if(!tcv.width)return;
+ tctx.setTransform(1,0,0,1,0,0);tctx.globalCompositeOperation='destination-out';tctx.fillStyle='rgba(0,0,0,.035)';tctx.fillRect(0,0,tcv.width,tcv.height);
+ tctx.globalCompositeOperation='source-over';tctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);tctx.lineWidth=2.2;tctx.lineCap='round';
+ for(const q of Q){if(q.ox===undefined)continue;tctx.strokeStyle=q.src?'rgba(255,255,255,.8)':'rgba(170,205,255,.9)';tctx.beginPath();tctx.moveTo(q.ox,q.oy);tctx.lineTo(q.x,q.y);tctx.stroke()}
+}
+const blobs=Array.from({length:26},()=>[rnd()*WW,rnd()*WH,30+rnd()*70,20+rnd()*40,rnd()*3]);
+function circArrow(x,y,r,cw,col){
+ ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=4;
+ for(let k=0;k<3;k++){const a0=k*2.094+.3,a1=a0+1.5;ctx.beginPath();ctx.arc(x,y,r,a0,a1,false);ctx.stroke();
+  const e=cw?a1:a0;arrowHead(x+r*Math.cos(e),y+r*Math.sin(e),e+(cw?Math.PI/2:-Math.PI/2),11)}
+}
+function drawCor(){
+ W();
+ let g=ctx.createLinearGradient(0,0,WW,WH);g.addColorStop(0,'#4f8f45');g.addColorStop(1,'#7aa84d');ctx.fillStyle=g;ctx.fillRect(0,0,WW,WH);
+ ctx.fillStyle='rgba(30,70,35,.28)';for(const[x,y,a,b,r]of blobs){ctx.beginPath();ctx.ellipse(x,y,a,b,r,0,7);ctx.fill()}
+ ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1.5;for(let x=100;x<WW;x+=100){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,WH);ctx.stroke()}for(let y=80;y<WH;y+=100){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(WW,y);ctx.stroke()}
+ // Isobares
+ ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2;for(const c of[H,L])for(const r of[70,135,200]){ctx.beginPath();ctx.arc(c.x,c.y,r,0,7);ctx.stroke()}
+ // Trajet sans rotation
+ const showRef=C.f>.03;
+ if(showRef){ctx.setLineDash([12,10]);ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(H.x+30,H.y);ctx.lineTo(L.x-36,L.y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,255,255,.85)';arrowHead(L.x-30,L.y,0,14)}
+ // Traces
+ if(C.trl){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(tcv,0,0);W()}
+ for(const q of Q){ctx.fillStyle=q.src?'#ffffff':'#bcd8ff';ctx.beginPath();ctx.arc(q.x,q.y,3.4,0,7);ctx.fill()}
+ if(C.f>.03){circArrow(H.x,H.y,46,C.hemi>0,'rgba(255,255,255,.95)');circArrow(L.x,L.y,46,C.hemi<0,'rgba(255,255,255,.95)')}
+ const big=sc>.62;
+ badge('H',H.x*sc,H.y*sc,'#2160c9',big?20:12);badge('B',L.x*sc,L.y*sc,'#d0560f',big?20:12);
+ if(big){pill('Haute pression : l\'air descend et s\'étale',H.x*sc,(H.y+225)*sc);pill('Basse pression : l\'air converge et monte',L.x*sc,(L.y+225)*sc);
+  if(showRef)pill('Trajet sans rotation',(H.x+L.x)/2*sc,(H.y-22)*sc,'rgba(16,35,58,.8)','#fff')}
+ // Petite Terre + nord
+ W();const gx=88,gy=70,gr=40;
+ ctx.fillStyle='#1d5fa8';ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.fill();
+ ctx.save();ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.clip();ctx.fillStyle='rgba(255,210,63,.55)';ctx.fillRect(gx-gr,C.hemi>0?gy-gr:gy,gr*2,gr);
+ ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;for(let k=0;k<4;k++){const ph=globeA*.4+k*Math.PI/4,w=gr*Math.cos(ph);ctx.beginPath();ctx.ellipse(gx,gy,Math.abs(w),gr,0,0,7);ctx.stroke()}
+ ctx.beginPath();ctx.moveTo(gx-gr,gy);ctx.lineTo(gx+gr,gy);ctx.stroke();ctx.restore();
+ ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.stroke();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(950,20);ctx.lineTo(962,52);ctx.lineTo(938,52);ctx.fill();
+ Px();ctx.fillStyle='#fff';ctx.font='700 14px Lexend,sans-serif';ctx.textAlign='center';ctx.fillText('N',950*sc,62*sc+10);
+ if(big)pill(C.hemi>0?'Hémisphère Nord':'Hémisphère Sud',gx*sc,(gy+gr)*sc+18);
+}
+
+/* ---------- Interface ---------- */
+const lvl=pr=>{const y=pr.y+pr.s/2;return y>330?'près du sol':y<190?'en altitude':'à mi-hauteur'};
+$('probesOut').innerHTML=probes.map((p,i)=>`<div class="probe" id="pb${i}"><h3><span class="tag" style="--c:${p.c==='#ffffff'?'#e3edf6':p.c}">${i+1}</span>Sonde ${i+1}<small></small></h3>
+<div class="row"><span>Particules</span><div class="bar"><i></i></div><b></b></div>
+<div class="row"><span>Agitation</span><div class="bar"><i></i></div><b></b></div>
+<div class="row"><span>Température</span><div class="bar"><i></i></div><b></b></div></div>`).join('');
+const word=T=>T>.6?'chaude':T>.3?'tiède':'froide';
+function ui(){
+ if(view==='conv'){
+  const mn=Math.max(1,...probes.map(p=>p.n)),mv=Math.max(1,...probes.map(p=>p.v));
+  probes.forEach((p,i)=>{const el=$('pb'+i),bars=el.querySelectorAll('.bar i'),bs=el.querySelectorAll('.row b');
+   el.querySelector('small').textContent=lvl(p);
+   bars[0].style.width=(p.n/mn*100)+'%';bs[0].textContent=Math.round(p.n);
+   bars[1].style.width=(p.v/mv*100)+'%';bars[1].style.background='var(--warm)';bs[1].textContent=Math.round(p.v);
+   bars[2].style.width=Math.max(4,p.T*100)+'%';bars[2].style.background=tcol(p.T);bs[2].textContent=word(p.T)});
+  const[a,b]=probes,lo=a.n<=b.n?0:1,hi=1-lo,pl=probes[lo],ph=probes[hi];
+  $('concl').textContent=S.sun<.05?'Sans soleil, les deux sondes contiennent de l\'air semblable : rien ne pousse l\'air à monter ou à descendre.':
+   Math.abs(pl.n-ph.n)<2?'Les deux sondes mesurent de l\'air semblable. Déplace-les pour comparer l\'air près du sol chaud et l\'air en altitude.':
+   `Sonde ${lo+1} : ${Math.round(pl.n)} particules${pl.v>ph.v?' plus agitées':''}, contre ${Math.round(ph.n)} dans la sonde ${hi+1}. Cet air est moins dense, donc plus léger : il a tendance à monter. L'air de la sonde ${hi+1}, plus dense, a tendance à descendre.`;
+  $('folOut').hidden=!S.fol;
+  if(S.fol)$('folOut').textContent='Particule jaune : '+fState+'.';
+ }else{
+  const n=C.hemi>0;
+  $('rDev').textContent=C.f<.03?'aucune':n?'vers la droite':'vers la gauche';
+  $('rH').textContent=C.f<.03?'l\'air s\'éloigne en ligne droite':n?'sens horaire':'sens antihoraire';
+  $('rB').textContent=C.f<.03?'l\'air arrive en ligne droite':n?'sens antihoraire':'sens horaire';
+  $('rTxt').textContent=C.f<.03?'Terre immobile : l\'air va directement de la haute pression (H) vers la basse pression (B), comme dans la vue de côté.':
+   `La Terre tourne sous l'air en mouvement : vu du ciel, le vent semble dévié ${n?'vers la droite':'vers la gauche'}. Il tourne donc autour des centres de pression au lieu d'aller tout droit. Plus la rotation est forte, plus la déviation est grande.`;
+ }
+}
+function followState(){
+ const p=P[0],[u,v]=cellFlow(p.x,p.y),vy=p.vy+v,hz=GR-p.y;
+ fState=hz<90&&p.dT>0?'elle se réchauffe près du sol et s\'agite davantage':vy<-12?'elle monte, car elle est chaude et légère':p.y<160&&p.dT<0?'elle se refroidit en altitude et ralentit':vy>12?'elle descend, car elle est froide et lourde':'elle se déplace avec la masse d\'air';
+}
+function setView(v){
+ if(v===view)return;fig.classList.add('fade');
+ setTimeout(()=>{view=v;$('tConv').setAttribute('aria-pressed',v==='conv');$('tCor').setAttribute('aria-pressed',v==='cor');
+  $('pConv').hidden=v!=='conv';$('pCor').hidden=v!=='cor';
+  $('cap').textContent=v==='conv'?'Glisse les sondes 1 et 2 sur l\'image pour mesurer l\'air ailleurs.':'Vue du ciel, près du sol : l\'air froid qui descend s\'étale autour du H, puis converge vers le B, où l\'air chaud monte.';
+  if(v==='cor'&&!Q.length)initCor();ui();draw();fig.classList.remove('fade')},200);
+}
+$('tConv').onclick=()=>{location.hash='convection'};
+$('tCor').onclick=()=>{location.hash='coriolis'};
+const fromHash=()=>setView(location.hash==='#coriolis'?'cor':'conv');
+addEventListener('hashchange',fromHash);
+const syncPlay=()=>{$('play1').textContent=$('play2').textContent=running?'Pause':'Lecture'};
+$('play1').onclick=$('play2').onclick=()=>{running=!running;syncPlay()};
+$('reset1').onclick=()=>{initConv();ui();draw()};
+$('sun').oninput=e=>{S.sun=e.target.value/100};
+$('fol').onchange=e=>{S.fol=e.target.checked;trail.length=0;ui()};
+$('flo').onchange=e=>{S.flo=e.target.checked};
+$('zon').onchange=e=>{S.zon=e.target.checked};
+$('rot').oninput=e=>{C.f=e.target.value/100;ui()};
+const setH=h=>{C.hemi=h;$('hN').setAttribute('aria-pressed',h>0);$('hS').setAttribute('aria-pressed',h<0);tctx.setTransform(1,0,0,1,0,0);tctx.clearRect(0,0,tcv.width,tcv.height);ui()};
+$('hN').onclick=()=>setH(1);$('hS').onclick=()=>setH(-1);
+$('trl').onchange=e=>{C.trl=e.target.checked};
+$('clr').onclick=()=>{tctx.setTransform(1,0,0,1,0,0);tctx.clearRect(0,0,tcv.width,tcv.height)};
+// Glisser les sondes
+let drag=null;
+const toW=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*WW,(e.clientY-r.top)/r.height*WH]};
+const hit=(x,y)=>probes.findIndex(p=>x>=p.x-10&&x<=p.x+p.s+10&&y>=p.y-10&&y<=p.y+p.s+10);
+cv.addEventListener('pointerdown',e=>{if(view!=='conv')return;const[x,y]=toW(e),i=hit(x,y);if(i<0)return;drag={i,dx:x-probes[i].x,dy:y-probes[i].y};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{const[x,y]=toW(e);
+ if(drag){const p=probes[drag.i];p.x=Math.max(0,Math.min(WW-p.s,x-drag.dx));p.y=Math.max(0,Math.min(GR-p.s,y-drag.dy));const s=stats(p);p.n=s.n;p.v=s.v;p.T=s.T;ui();if(!running)draw()}
+ else cv.style.cursor=view==='conv'&&hit(x,y)>=0?'grab':'default'});
+const end=()=>{drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+
+function draw(){if(!cv.width)return;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);view==='conv'?drawConv():drawCor()}
+function resize(){const w=fig.clientWidth,h=fig.clientHeight;if(!w)return;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);tcv.width=cv.width;tcv.height=cv.height;sc=w/WW;draw()}
+const ro=new ResizeObserver(resize);ro.observe(fig);
+
+let last=performance.now(),acc=0,fr=0;
+function frame(t){
+ const dt=Math.min(.1,(t-last)/1000);last=t;
+ if(running){acc+=dt;let k=0;
+  while(acc>=1/60&&k<3){acc-=1/60;k++;
+   if(view==='conv'){stepConv(1/60);if(S.fol){fr++;if(fr%3===0){trail.push([P[0].x,P[0].y]);if(trail.length>600)trail.shift()}}}
+   else{stepCor(1/60);drawTrails()}}
+  if(view==='conv'){for(const pr of probes){const s=stats(pr);pr.n+=(s.n-pr.n)*.05;pr.v+=(s.v-pr.v)*.05;pr.T+=(s.T-pr.T)*.05}followState()}
+  if(++fr%15===0)ui();
+  draw();
+ }else acc=0;
+ requestAnimationFrame(frame);
+}
+initConv();followState();
+if(location.hash==='#coriolis'){view='cor';$('tConv').setAttribute('aria-pressed',false);$('tCor').setAttribute('aria-pressed',true);$('pConv').hidden=true;$('pCor').hidden=false;$('cap').textContent='Vue du ciel, près du sol : l\'air froid qui descend s\'étale autour du H, puis converge vers le B, où l\'air chaud monte.';initCor()}
+ui();syncPlay();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
