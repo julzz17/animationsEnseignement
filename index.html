@@ -147,6 +147,20 @@
       outline-offset: 4px;
     }
 
+    .page-link.has-preview { padding: 0; overflow: hidden; justify-content: flex-start; }
+    .page-link.has-preview .card-bottom { flex: 1; padding: 0 20px 20px; }
+
+    .preview {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top;
+      border-bottom: 1px solid var(--line);
+      background: #edf1ff;
+    }
+
     .icon {
       display: grid;
       width: 42px;
@@ -191,7 +205,9 @@
       - titre : le nom affiché sur la carte
       - description : (facultatif) petite ligne sous le titre
       - fichier : le nom exact du fichier .html dans le dépôt
-      - icone : un symbole affiché dans le petit carré
+      - icone : un symbole affiché si l'aperçu est absent
+      L'aperçu est l'image apercus/<même nom que le fichier>.webp. Pour une nouvelle animation,
+      lance « python3 outils/generer-apercus.py » (ou demande-le à Claude).
       Un niveau sans animation peut rester avec "themes: []" : il affichera un message.
     */
     const NIVEAUX = [
@@ -256,9 +272,20 @@
       return node;
     }
 
+    // L'aperçu est une simple image (apercus/<nom du fichier>.webp) : rien ne tourne en arrière-plan.
+    function lien(chemin) { return encodeURI(chemin).replace(/'/g, "%27"); }
+
     function carte(anim) {
-      return el("a", { class: "page-link", href: encodeURI(anim.fichier).replace(/'/g, "%27") },
-        el("span", { class: "icon", "aria-hidden": "true" }, anim.icone || "•"),
+      const apercu = anim.apercu === false ? null : (anim.apercu || "apercus/" + anim.fichier.replace(/\.html$/, ".webp"));
+      const haut = apercu
+        ? el("img", { class: "preview", src: lien(apercu), alt: "", loading: "lazy", decoding: "async", width: "640", height: "400" })
+        : el("span", { class: "icon", "aria-hidden": "true" }, anim.icone || "•");
+      if (apercu) {
+        // Si l'image est introuvable, on revient à l'icône.
+        haut.addEventListener("error", () => haut.replaceWith(el("span", { class: "icon", "aria-hidden": "true", style: "margin: 20px 20px 0" }, anim.icone || "•")), { once: true });
+      }
+      return el("a", { class: "page-link" + (apercu ? " has-preview" : ""), href: lien(anim.fichier) },
+        haut,
         el("span", { class: "card-bottom" },
           el("span", { class: "card-title" },
             anim.titre,
