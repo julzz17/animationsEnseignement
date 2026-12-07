@@ -120,7 +120,7 @@ h1{font-weight:800;letter-spacing:-.03em}
 .steps li.on button{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
 .steps .num{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 6px var(--gshadow)}
 .kpi b{font-weight:800}
-#model text{stroke:light-dark(rgba(255,255,255,.9),rgba(20,24,33,.85))}
+#model text{stroke:none}
 #model .lab{font-weight:700}
 #model .ttl{font-weight:800}
 #model .bed{fill:light-dark(rgba(255,255,255,.55),rgba(60,70,90,.4));stroke:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.2))}
@@ -456,7 +456,7 @@ function mo2(x,y,k=1){g.fillStyle='#f0a81c';g.strokeStyle='#b77b00';g.lineWidth=
 function mco2(x,y){g.fillStyle='#9aa4b0';for(const d of [-7.5,7.5]){g.beginPath();g.arc(x+d,y,4.3,0,7);g.fill();}g.fillStyle='#59636f';g.beginPath();g.arc(x,y,5.4,0,7);g.fill();}
 function rbc(r){g.fillStyle=mix(BLUE,RED,r.load/4);g.beginPath();g.ellipse(r.x,r.y,15,9.5,0,0,7);g.fill();g.fillStyle='rgba(0,0,0,.17)';g.beginPath();g.ellipse(r.x,r.y,7,3.6,0,0,7);g.fill();
   for(let j=0;j<r.load;j++){g.fillStyle='#f0a81c';g.beginPath();g.arc(r.x-9+j*6,r.y-12.5,2.8,0,7);g.fill();}}
-function txt(s,x,y,al='left',sz=19,wt=800,col){g.font=wt+' '+sz+'px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';g.textAlign=al;g.lineJoin='round';g.lineWidth=6;g.strokeStyle=PAL.halo;g.strokeText(s,x,y);g.fillStyle=col||PAL.tx;g.fillText(s,x,y);}
+function txt(s,x,y,al='left',sz=19,wt=800,col){g.font=wt+' '+sz+'px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';g.textAlign=al;g.fillStyle=col||PAL.tx;g.fillText(s,x,y);}
 function arrow(x1,y1,x2,y2,c){const a=Math.atan2(y2-y1,x2-x1);g.strokeStyle=g.fillStyle=c;g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-9*Math.cos(a),y2-9*Math.sin(a));g.stroke();
   g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-16*Math.cos(a-.5),y2-16*Math.sin(a-.5));g.lineTo(x2-16*Math.cos(a+.5),y2-16*Math.sin(a+.5));g.closePath();g.fill();}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
