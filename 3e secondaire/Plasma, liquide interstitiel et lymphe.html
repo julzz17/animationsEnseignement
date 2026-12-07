@@ -244,7 +244,7 @@ const sBottom=x=>G.L1+2*G.Lc+G.V+(G.xr-x);
 const vProf=o=>62*(1.35-.85*o*o);
 function blood(o){const p={s:'plasma',sp:0,o,v:vProf(o),ph:rnd(0,6.3)};return p}
 function seed(){
-  N0=Math.round(G.L*G.vt/300);P=[];RBC=[];PROT=[];WBC=[];follow=null;trail=[];
+  N0=Math.round(G.L*G.vt/220);P=[];RBC=[];PROT=[];WBC=[];follow=null;trail=[];
   for(let i=0;i<N0;i++){const p=blood(rnd(-.85,.85));p.sp=rnd(0,G.L);P.push(p)}
   for(let i=0;i<Math.round(G.L/48);i++){const o=rnd(-.6,.6);RBC.push({sp:rnd(0,G.L),o,v:vProf(o),a:rnd(-.4,.4)})}
   for(let i=0;i<Math.round(G.L/70);i++){const o=rnd(-.75,.75);PROT.push({sp:rnd(0,G.L),o,v:vProf(o)})}
@@ -283,12 +283,15 @@ function wander(p){const r=Math.floor(Math.random()*4),q=p.path[p.k-1]||pt(p.x,p
 function step(dt){
   const sp=dt*speed;t+=sp;
   const plasma=P.filter(p=>p.s==='plasma');
-  if(plasma.length>N0*.35){acc+=sp*N0*.06;
-    while(acc>1){acc--;const c=plasma.filter(p=>p.sp>G.g+6&&p.sp<G.X1-G.g&&p.o>0&&p!==follow);if(c.length)exitP(pick(c),Math.random()<.3?'lymph':'back')}}
+  if(plasma.length>N0*.35){acc+=sp*N0*.012;
+    while(acc>1){acc--;
+      // un point de sortie au hasard sur toute la longueur du capillaire du haut
+      const xs=rnd(G.g,G.X1-G.g),top=plasma.filter(p=>p!==follow&&p.s==='plasma'&&p.sp<G.L1),best=top.length?pick(top):null;
+      if(best){best.x=xs;exitP(best,Math.random()<.3?'lymph':'back')}}}
   for(const p of P){
     if(p.s==='plasma'){p.sp+=p.v*sp;if(p.sp>G.L){p.sp-=G.L;if(p===follow&&p.stage>=1)endFollow()}
       const q=pos(p.sp,p.o);p.x=q[0];p.y=q[1];
-      if(p===follow&&!p.stage&&p.sp>G.X1*.25){p.o=.8;exitP(p,p.fd);setStory('inter')}}
+      if(p===follow&&!p.stage&&p.sp>p.ex){p.o=.8;exitP(p,p.fd);setStory('inter')}}
     else if(p.s==='lymph'){p.x-=p.v*sp;if(p.x<-6){Object.assign(p,{s:'plasma',sp:0,o:rnd(-.85,.85)});p.v=vProf(p.o);if(p===follow){p.stage=2;setStory('home')}}}
     else{
       if(blocked&&p.s==='inter'&&p.dest==='lymph'&&p.k===p.path.length-1){p.s='stuck';p.path=[pt(p.x,p.er)];p.k=1;wander(p);if(p===follow)setStory('stuck')}
@@ -355,8 +358,8 @@ const ST={
 };
 function setStory(k){const s=ST[k];tag.textContent=s[0];tag.style.background=`var(--${s[1]})`;txt.textContent=s[2]}
 function startFollow(dest){
-  const c=P.filter(p=>p.s==='plasma'&&p.x>2&&p.x<W*.12);const p=c.length?pick(c):P.find(p=>p.s==='plasma');if(!p)return;
-  if(p.x>W*.12)p.x=W*.04;follow=p;p.fd=dest;p.stage=0;trail=[];setStory('plasma');
+  const c=P.filter(p=>p.s==='plasma'&&p.sp<G.L1*.1);const p=c.length?pick(c):null;if(!p)return;
+  follow=p;p.fd=dest;p.stage=0;p.ex=rnd(.15,.9)*G.X1;trail=[];setStory('plasma');
   if(paused)togglePlay();
 }
 function endFollow(){follow=null;trail=[]}
