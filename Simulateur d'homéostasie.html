@@ -93,6 +93,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 .give button.primary.pulse{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(74,163,240,.35),0 6px 18px rgba(31,111,196,.45)}}
 .give{order:9}
+.give button.pulse2{animation:pulse 1.2s ease-in-out infinite}
 .gauges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .gauge{padding:10px 6px;border-radius:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
 .gname{font-size:12.5px;font-weight:700;line-height:1.2;min-height:2.4em;color:var(--mut)}
@@ -197,8 +198,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
     <div class="bhead"><h2 id="hBody">Le corps</h2><span class="mini inset" id="ambT">Extérieur : 22 °C</span><span class="mini inset" id="breath">Respiration : 12 /min</span></div>
     <div class="bubble raised" id="say" aria-live="polite">« Je me sens bien. »</div>
     <div class="svgbox"><div class="death raised" id="death" hidden><b id="deathT">Décès</b><p id="deathM"></p><button id="again">Recommencer</button></div><div class="give"><button id="giveW" class="primary"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2.5s6.5 7.4 6.5 11.7a6.5 6.5 0 0 1-13 0C5.5 9.9 12 2.5 12 2.5z"/></svg>Lui donner de l'eau</button><button id="giveR" hidden>Lui donner une boisson réhydratante</button><button id="coatOn" hidden>Lui donner un manteau</button><button id="coatOff" hidden>Lui enlever le manteau</button><button id="slow" hidden>Le faire ralentir</button><button id="calm" hidden>L'aider à respirer calmement</button><button id="iv" hidden>Appeler les secours (soluté)</button><button id="wc" hidden>L'envoyer aux toilettes</button></div><svg viewBox="0 10 340 425" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Silhouette du corps humain : les organes qui agissent s'allument">
-      <defs><linearGradient id="ambg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="amb1" stop-color="#f3c76b" stop-opacity="0"/><stop offset="1" stop-color="#f3c76b" stop-opacity="0"/></linearGradient></defs>
-      <rect x="0" y="0" width="340" height="440" rx="18" fill="url(#ambg)"/>
+      
       <g id="fig">
         <g id="skin" fill="var(--skin)" stroke="#d9a58c" stroke-width="4" style="transition:stroke .5s">
           <rect x="84" y="112" width="26" height="170" rx="13" transform="rotate(6 97 112)"/>
@@ -224,6 +224,16 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
         <use href="#oAdr" x="48"/>
         <ellipse class="org" id="oKid" cx="146" cy="244" rx="10" ry="15" fill="#b6524c"/>
         <use href="#oKid" x="48"/>
+        <g id="coat" opacity="0" style="transition:opacity .6s">
+          <g fill="#2c5f93" fill-opacity=".5" stroke="#1d4470" stroke-width="3">
+            <rect x="80" y="108" width="32" height="150" rx="15" transform="rotate(6 96 108)"/>
+            <rect x="228" y="108" width="32" height="150" rx="15" transform="rotate(-6 244 108)"/>
+            <path d="M118 98h104c18 0 28 14 28 36v168H90V134c0-22 10-36 28-36z"/>
+          </g>
+          <path d="M150 98l20 34 20-34" fill="none" stroke="#1d4470" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M170 132v170" stroke="#1d4470" stroke-width="2.5"/>
+          <g fill="#f2c14e" stroke="#9a7420" stroke-width="1"><circle cx="178" cy="160" r="4"/><circle cx="178" cy="200" r="4"/><circle cx="178" cy="240" r="4"/><circle cx="178" cy="280" r="4"/></g>
+        </g>
         <circle id="bladder" cx="170" cy="278" r="13" fill="#f3e07a" stroke="#c9a640" stroke-width="2" style="transition:fill .6s"/>
       </g>
       <g class="leaders" stroke="var(--mut)" stroke-width="1" opacity=".6">
@@ -439,7 +449,8 @@ const varLbl={W:"le volume d'eau dans le plasma",P:"le CO₂ dans le sang",T:"la
 function tick(dtMin){
  const n=Math.max(1,Math.round(dtMin/.1));
  for(let i=0;i<n;i++)step(s,dtMin/n,k=>addLog(k==='mange'?"L'individu, assoiffé, boit et mange : de l'eau et des minéraux sont absorbés.":"L'individu, assoiffé, boit de l'eau.",1));
- const v=vals(); hist.push(v); vitals(v); if(hist.length>200)hist.shift();
+ const v=vals(); hist.push(v); vitals(v);
+ if(s.coat&&s.T>37.5&&!vit.faint&&!vit.dead){s.coat=false;coatMsg=s.t+5;addLog("Il a trop chaud : il retire lui-même son manteau pour laisser la chaleur s'échapper.",1)} if(hist.length>200)hist.shift();
  for(const th of TH){if(!flags[th[0]]&&th[1](s[th[0]]??0)){flags[th[0]]=1;if(s.reg)addLog(th[3],th[4])}else if(flags[th[0]]&&th[2](s[th[0]]??0))flags[th[0]]=0}
  for(const l of L){const st=loopsSeen[l.id];
   if(l.on(v)){if(!st||st.done){loopsSeen[l.id]={stim:(st&&!st.done&&st.stim)||lastStim[l.id]||null,t:s.t};const o=loopsSeen[l.id];delete loopsSeen[l.id];loopsSeen[l.id]=o}}
@@ -469,10 +480,11 @@ function render(){
  $('lungs').style.animationDuration=(60/rate).toFixed(2)+'s';$('lungs').style.setProperty('--amp',(1.04+.035*Math.min(4,s.Veff)).toFixed(3));
  $('breath').textContent=`Respiration : ${rate} /min`;$('breath').classList.toggle('fast',rate>15);
  $('fig').classList.toggle('shiver',s.shiv>.15);
+ $('coat').setAttribute('opacity',s.coat?1:0);
  $('sweat').setAttribute('opacity',Math.min(1,s.sw*1.3));
  $('skin').setAttribute('stroke',s.vaso>1.15?'#e8452c':s.vaso<.85?'#7a9cc9':'#d9a58c');
  const tc=s.Text<15?'#6fb3ff':'#f3a23b',ta=Math.min(.35,Math.abs(s.Text-22)/60);
- $('amb1').setAttribute('stop-color',tc);$('amb1').setAttribute('stop-opacity',ta);
+ document.querySelector('.svgbox').style.background=`radial-gradient(closest-side,${tc}${Math.round(ta*255).toString(16).padStart(2,'0')},transparent)`;
  $('ambT').textContent=`Extérieur : ${s.Text} °C`;
  const bad=G.filter(g=>v[g.k]>g.hi||v[g.k]<g.lo);
  $('status').textContent=bad.length?`Déséquilibre : ${bad.length} variable${bad.length>1?'s':''}`:'Homéostasie maintenue';
@@ -516,17 +528,17 @@ function vitals(v){
 }
 
 /* ---------- Ce que ressent le personnage ---------- */
-let lastSay='';
+let lastSay='',coatMsg=-1;
 function say(){
  const f=[];
+ if(!vit.dead&&!vit.faint&&coatMsg>s.t)f.push("J'ai trop chaud, j'enlève mon manteau !");
  if(vit.dead){$('say').textContent='…';$('say').classList.add('alert');lastSay='';for(const b of $('say').parentNode.querySelectorAll('.give button'))b.hidden=true;return}
  if(vit.faint){const t='… (Il est évanoui.)';if(lastSay!==t){lastSay=t;$('say').textContent=t;$('say').classList.add('alert')}for(const b of document.querySelectorAll('.give button'))b.hidden=b.id!=='iv';return}
  { const v=vals(); if(v.T>39.2||v.T<35.3||v.W<90||v.pH<7.27||v.Na<130||v.Na>150)f.push("Je ne me sens pas bien du tout… J'ai l'impression que je vais m'évanouir."); }
  if(s.hyper>0||s.P<33)f.push("J'ai la tête qui tourne et des picotements dans les doigts…");
  if(s.W<94)f.push("Je me sens faible, j'ai des étourdissements…");
  if(s.thirst>.4)f.push(s.thirst>.75?"J'ai très soif !":"J'ai soif !");
- if(s.coat&&s.T>37.3)f.push("Ce manteau me donne trop chaud !");
- if(s.T>37.6&&!s.coat)f.push("J'ai chaud !");
+ if(s.T>37.6&&!s.coat&&!(coatMsg>s.t))f.push("J'ai chaud !");
  if(s.shiv>.2||s.T<36.6)f.push("Brrr… J'ai froid, je grelotte !");
  if(s.Veff>2.6&&s.hyper<=0)f.push("Je suis essoufflé !");
  if(s.sw>.5)f.push("Je transpire beaucoup.");
@@ -535,7 +547,7 @@ function say(){
  const t=f.length?f.slice(0,2).join(' '):s.e>=1?"Je bouge, je me sens bien !":"Je me sens bien.";
  if(t!==lastSay){lastSay=t;$('say').textContent='« '+t+' »';$('say').classList.toggle('alert',f.length>0)}
  $('iv').hidden=true;$('giveW').hidden=false;$('giveW').classList.toggle('pulse',s.thirst>.3);$('giveR').hidden=!(s.thirst>.3&&s.ALD>.5);
- $('coatOn').hidden=!(!s.coat&&(s.T<36.75||s.shiv>.2));$('coatOff').hidden=!(s.coat&&s.T>37.2);
+ $('coatOn').hidden=s.coat;$('coatOff').hidden=!s.coat;$('coatOn').classList.toggle('pulse2',s.T<36.75||s.shiv>.2);
  $('slow').hidden=!(s.e>=2&&(s.Veff>2.6||s.T>37.6));$('calm').hidden=!(s.hyper>0);$('wc').hidden=!(s.urine>.12&&s.wcCd<=0);
 }
 $('iv').addEventListener('click',()=>{s.qW+=10;s.qS+=5;let x='';if(s.T>39){s.T=38.4;s.coat=false;x=' et le refroidissent'}else if(s.T<35){s.T=36;s.coat=true;x=' et le réchauffent'}addLog("Les secours arrivent : ils lui donnent un soluté (eau et minéraux) par intraveineuse"+x+".",1);render()});
@@ -573,7 +585,7 @@ $('speed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(
  if(b.id==='pause'){togglePause();return}if(b.id==='reset')return;
  speed=+b.dataset.s;for(const x of $('speed').querySelectorAll('[data-s]'))x.setAttribute('aria-pressed',x===b)});
 $('again').addEventListener('click',()=>$('reset').click());
-$('reset').addEventListener('click',()=>{vit={faint:null,dead:null,ok:0};document.body.classList.remove('fainted','dead');$('death').hidden=true;if(paused)togglePause();const reg=s.reg,ad=s.autoDrink;s=newState();s.reg=reg;s.autoDrink=ad;hist=[];log=[];flags={};lastStim={};loopsSeen={};
+$('reset').addEventListener('click',()=>{coatMsg=-1;vit={faint:null,dead:null,ok:0};document.body.classList.remove('fainted','dead');$('death').hidden=true;if(paused)togglePause();const reg=s.reg,ad=s.autoDrink;s=newState();s.reg=reg;s.autoDrink=ad;hist=[];log=[];flags={};lastStim={};loopsSeen={};
  for(const x of $('act').children)x.setAttribute('aria-pressed',x.dataset.e==='0');$('text').value=22;$('textv').textContent='22 °C';
  $('log').innerHTML='';addLog("Départ : le corps est au repos, à 22 °C, en homéostasie.",5);render()});
 
