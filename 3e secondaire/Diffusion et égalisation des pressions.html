@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffusion et égalisation des pressions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Diffusion et égalisation des pressions : 3e secondaire, thème « Le système respiratoire ».
+   Écran 1 : l'air entre et sort des poumons par égalisation des pressions (courant d'air, toutes les particules ensemble).
+   Écran 2 : l'O2 et le CO2 traversent la paroi alvéole-capillaire par diffusion (chaque gaz selon sa concentration).
+   Écran 3 : les deux côte à côte, tableau comparatif et quiz. L'élève prédit avant que l'animation démarre. Style Liquid Glass. */
+:root{color-scheme:light dark;
+--ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
+--glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
+--accent:#2f7de1;--o2:#e0413a;--co2:#2e9e62;--n2:#9aa6b6}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#cfe8ff,#163556) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#ffd9d6,#4a1d22) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 88%,light-dark(#d6f3e4,#123d2c) 0,transparent 70%),radial-gradient(44vw 44vw at 10% 94%,light-dark(#ffe9cc,#3d2a12) 0,transparent 70%) fixed,light-dark(#eef2f8,#10131b);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between;padding:14px 22px 8px}
+h1{font-size:clamp(22px,2.4vw,32px);line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:800}
+.top p{margin:4px 0 0;color:var(--sub);font-size:15px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+.seg{display:inline-flex;border:1px solid var(--gedge);border-radius:999px;padding:4px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 8px 24px var(--gshadow),inset 0 1px 0 var(--gedge)}
+.seg button{border:0;background:transparent;border-radius:999px;padding:0 16px;min-height:44px;font-weight:700;font-size:15.5px;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#4f97f0,#2565c9);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.seg button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;margin-right:7px;font-size:13px;background:rgba(128,128,128,.18)}
+.seg button[aria-pressed=true] .n{background:rgba(255,255,255,.28)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.btn{min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.on{background:linear-gradient(180deg,#4fb875,#2f8f52);color:#fff;border-color:rgba(255,255,255,.6)}
+.btn.stop{background:linear-gradient(180deg,#f08a4b,#d0602a);color:#fff;border-color:rgba(255,255,255,.6)}
+#play{min-width:120px;background:linear-gradient(180deg,#ffc24d,#eb9a10);color:#2a1800;border-color:rgba(255,255,255,.6)}
+#play.paused{background:linear-gradient(180deg,#5fbf7e,#2f8f52);color:#fff}
+#genz[aria-pressed=true]{background:linear-gradient(180deg,#9b6cf0,#6a3fd0);color:#fff;border-color:rgba(255,255,255,.6)}
+.barre{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:0 22px 8px}
+.ctrl2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctrl2 .lab{font-weight:700;font-size:14px;color:var(--sub)}
+.ctrl2 .seg button{min-height:48px;font-size:16.5px;padding:0 20px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:6px 22px 16px}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden}
+#pred{flex:1 1 auto;min-height:0;overflow:auto}
+#cpt,.gcard{flex:none}
+aside .card{padding:14px 16px}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:14.5px;margin:0}
+.pred p{margin:4px 0;font-size:14.5px}
+.verdict{display:inline-block;border-radius:12px;padding:4px 10px;font-weight:800;font-size:14px;color:#fff;margin-bottom:6px}
+.verdict.ok{background:linear-gradient(180deg,#4fb875,#2f8f52)}
+.verdict.no{background:linear-gradient(180deg,#f08a4b,#d0602a)}
+.expl ul{margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.38}
+.expl li{margin:3px 0}
+.vie{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(128,128,128,.12);font-size:13.5px}
+table.m{width:100%;border-collapse:collapse;font-size:14px}
+table.m th{font-size:12.5px;color:var(--sub);font-weight:700;text-align:right;padding:2px 4px}
+table.m th:first-child{text-align:left}
+table.m td{padding:3px 4px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+table.m td:first-child{text-align:left;font-weight:600}
+table.m tr+tr td{border-top:1px solid rgba(128,128,128,.18)}
+.big{font-size:19px;font-weight:800}
+.cmp{font-size:13.5px;font-weight:700;margin-top:4px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+#graph{width:100%;height:140px;display:block}
+.leg{font-size:12.5px;color:var(--sub);margin:-2px 0 4px;display:flex;flex-wrap:wrap;gap:2px 12px}
+.leg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:3px;margin-right:4px}
+.leg i.d{border-top-style:dashed}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,92%);padding:22px 24px;text-align:center;z-index:3}
+.banner .q{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sub)}
+.banner h3{margin:6px 0 16px;font-size:20px;line-height:1.32;letter-spacing:-.02em}
+.banner .choix{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.banner .choix .btn{font-size:17px;min-height:52px}
+.banner[hidden]{display:none}
+.modele{position:absolute;left:14px;top:14px;max-width:240px;padding:9px 12px;border-radius:14px;background:light-dark(rgba(255,255,255,.85),rgba(40,46,62,.88));border:1px solid light-dark(rgba(60,90,140,.2),rgba(255,255,255,.18));box-shadow:0 4px 14px var(--gshadow);font-size:12.5px;line-height:1.35;z-index:2}
+.modele b{display:block;font-size:13px;margin-bottom:2px}
+.modele .lg{margin-top:5px;display:flex;flex-wrap:wrap;gap:2px 10px;font-weight:600}
+.bulle{position:absolute;left:270px;right:14px;top:14px;margin:0 auto;max-width:600px;padding:10px 16px;border-radius:18px;background:light-dark(rgba(255,255,255,.95),rgba(40,46,62,.95));border:1px solid light-dark(rgba(60,90,140,.2),rgba(255,255,255,.18));box-shadow:0 8px 22px var(--gshadow);font-weight:600;font-size:15px;text-align:center;z-index:2}
+.bulle[hidden]{display:none}
+/* Écran 3 */
+#tableau{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 12px;border-radius:18px;background:light-dark(rgba(255,255,255,.88),rgba(36,42,58,.9));border:1px solid light-dark(rgba(60,90,140,.18),rgba(255,255,255,.14));box-shadow:0 6px 18px var(--gshadow);z-index:2}
+#tableau[hidden]{display:none}
+#tableau table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.3}
+#tableau th{text-align:left;font-size:14px;padding:4px 8px;border-bottom:2px solid rgba(128,128,128,.3)}
+#tableau th.p{color:#2f7de1}#tableau th.d{color:#c23a8a}
+#tableau td{padding:4px 8px;vertical-align:top}
+#tableau td:first-child{font-weight:800;color:var(--sub);white-space:nowrap;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+#tableau tr+tr td{border-top:1px solid rgba(128,128,128,.18)}
+.quiz .sit{font-size:16px;font-weight:650;line-height:1.38;margin:6px 0 12px;min-height:66px}
+.quiz .ch{display:flex;flex-direction:column;gap:8px}
+.quiz .ch .btn{min-height:48px;font-size:16px;text-align:left}
+.quiz .ch .btn.bon{background:linear-gradient(180deg,#4fb875,#2f8f52);color:#fff}
+.quiz .ch .btn.mauvais{background:linear-gradient(180deg,#f08a4b,#d0602a);color:#fff}
+.quiz .fb{margin-top:10px;font-size:14px;padding:8px 10px;border-radius:12px;background:rgba(128,128,128,.12)}
+.quiz .nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:700;color:var(--sub);font-size:14px}
+.prog{height:8px;border-radius:4px;background:rgba(120,130,150,.22);overflow:hidden;margin:4px 0 2px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#4f97f0,#2565c9);border-radius:4px;transition:width .3s}
+@media (max-height:800px){.top{padding-top:8px}.retour-selecteur{margin-bottom:6px!important}#graph{height:110px}aside{gap:8px}aside .card{padding:10px 14px}#tableau table{font-size:12.5px}#tableau td{padding:3px 6px}}
+@media (max-width:1050px){.modele{max-width:none;right:14px;top:auto;bottom:14px}.bulle{left:14px}body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:66vh}aside,#pred{overflow:visible}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>Diffusion ou égalisation des pressions?</h1>
+  </div>
+  <div class="ctrl">
+    <div class="seg" role="group" aria-label="Écran">
+      <button data-e="1" aria-pressed="true"><span class="n">1</span>Égalisation des pressions</button>
+      <button data-e="2" aria-pressed="false"><span class="n">2</span>Diffusion</button>
+      <button data-e="3" aria-pressed="false"><span class="n">3</span>Comparer</button>
+    </div>
+  </div>
+</header>
+<div class="barre">
+  <div class="ctrl2" id="ctrl2"></div>
+  <div class="ctrl">
+    <button class="btn" id="play">❚❚ Pause</button>
+    <button class="btn" id="reset">↺ Recommencer</button>
+    <button class="btn" id="genz" aria-pressed="false">Mode Gen Z</button>
+  </div>
+</div>
+<main class="wrap">
+  <section class="card stage" id="stage">
+    <canvas id="cv" role="img" aria-label="Animation de particules de gaz"></canvas>
+    <div class="modele" id="modele"></div>
+    <div class="bulle" id="bulle" hidden></div>
+    <div class="card banner" id="banner" hidden>
+      <div class="q">Prédiction</div>
+      <h3 id="bq"></h3>
+      <div class="choix" id="bchoix"></div>
+    </div>
+    <div id="tableau" hidden></div>
+  </section>
+  <aside>
+    <div class="card pred" id="pred"></div>
+    <div class="card" id="cpt"></div>
+    <div class="card gcard" id="gcard">
+      <h2 id="gtitre"></h2>
+      <div class="leg" id="gleg"></div>
+      <canvas id="graph"></canvas>
+    </div>
+  </aside>
+</main>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const W=1000,H=620;
+const COL={N:"#9aa6b6",O:"#e0413a",C:"#2e9e62"};
+const NOM={N:"N₂",O:"O₂",C:"CO₂"};
+const fmt=(x,d=1)=>x.toFixed(d).replace(".",",");
+function rdir(sp){const a=Math.random()*Math.PI*2;return[Math.cos(a)*sp,Math.sin(a)*sp]}
+function pick(comp){const r=Math.random();let a=0;for(const k in comp){a+=comp[k];if(r<a)return k}return "N"}
+function exact(n,comp){const out=[];let rest=n;const ks=Object.keys(comp);ks.forEach((k,i)=>{const m=i===ks.length-1?rest:Math.round(n*comp[k]);for(let j=0;j<m;j++)out.push(k);rest-=m});
+  for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+function txt(c,P,t,x,y){c.lineJoin="round";c.lineWidth=6;c.strokeStyle=P.halo;c.strokeText(t,x,y);c.fillText(t,x,y)}
+function dark(){const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
+function PAL(){return dark()?{
+  air:"#1d3049",body:"#3a2a30",lung:"#4a2c38",lungE:"#b06a82",rib:"#d9cfc4",tra:"#6a4752",traE:"#c99aa8",musc:"#b4473f",txt:"#e9eef6",sub:"#aab4c6",
+  mem:"#7a4a5c",memE:"#c98aa2",nuc:"#3b2230",plasma:"#4a2228",rbc:"#e0605a",tag:"rgba(30,36,50,.85)",halo:"rgba(16,19,27,.8)"}:{
+  air:"#e4f1ff",body:"#f6e3dc",lung:"#fbd9de",lungE:"#d98a9d",rib:"#efe7dc",tra:"#f2c9cf",traE:"#c98a98",musc:"#c8574f",txt:"#1b2230",sub:"#566176",
+  mem:"#f3c2cf",memE:"#cf8098",nuc:"#a8607a",plasma:"#fde6dc",rbc:"#d9443e",tag:"rgba(255,255,255,.9)",halo:"rgba(255,255,255,.85)"}}
+
+/* ================= Égalisation des pressions ================= */
+const SP=70;
+class PressionSim{
+  constructor(auto){this.auto=auto;this.reset()}
+  reset(){
+    Object.assign(this,{T0:150,TB:265,TX0:455,TX1:545,LX0:220,LX1:780,FMIN:430,FMAX:545});
+    this.floor=this.FMIN;this.target=this.FMIN;this.fv=0;this.rho0=1/1050;this.comp={N:.72,O:.22,C:.06};
+    this.bloque=false;this.ratio=1;this.flow=0;this.t=0;this.autoT=0;this.ps=[];this.atmN=Math.round(this.rho0*W*this.T0);
+    const add=(n,fx,fy,z)=>exact(n,this.comp).forEach(k=>this.add(fx(),fy(),z,k));
+    add(this.atmN,()=>rnd(6,W-6),()=>rnd(6,this.T0-6),0);
+    add(Math.round(this.rho0*(this.TX1-this.TX0)*(this.TB-this.T0)),()=>rnd(this.TX0+6,this.TX1-6),()=>rnd(this.T0+2,this.TB-2),1);
+    add(Math.round(this.rho0*(this.LX1-this.LX0)*(this.floor-this.TB)),()=>rnd(this.LX0+6,this.LX1-6),()=>rnd(this.TB+6,this.floor-6),2);
+  }
+  add(x,y,z,k){const[vx,vy]=rdir(SP);this.ps.push({x,y,vx,vy,z,k:k||pick(this.comp)})}
+  litres(){return 2.4+(this.floor-this.FMIN)/(this.FMAX-this.FMIN)*0.5}
+  pLung(){return 101.3+(this.ratio-1)*3}
+  setBloque(b){this.bloque=b;const m=(this.T0+this.TB)/2;for(const p of this.ps)if(p.z===1&&Math.abs(p.y-m)<8)p.y=m+(p.y<m?-8:8)}
+  drift(p){
+    const v=this.flow;if(Math.abs(v)<1)return[0,0];
+    if(p.z===1)return[0,v];
+    const cx=(this.TX0+this.TX1)/2,oy=p.z===0?this.T0:this.TB,dx=cx-p.x,dy=oy-p.y,d=Math.hypot(dx,dy)||1;
+    if(d>320)return[0,0];
+    const f=Math.min(1,50/d)*(p.z===0?1:-1);
+    return[dx/d*v*f,dy/d*v*f];
+  }
+  step(dt){
+    this.t+=dt;
+    if(this.auto){this.autoT+=dt;if(this.autoT>3.6){this.autoT=0;this.target=this.target===this.FMAX?this.FMIN:this.FMAX}}
+    const df=this.target-this.floor,mv=Math.sign(df)*Math.min(Math.abs(df),65*dt);
+    this.floor+=mv;this.fv=mv/dt;
+    let n2=0,n0=0;for(const p of this.ps){if(p.z===2)n2++;else if(p.z===0)n0++}
+    const r=n2/((this.LX1-this.LX0)*(this.floor-this.TB))/this.rho0;
+    this.ratio+=(r-this.ratio)*Math.min(1,dt*4);
+    const want=this.bloque?0:950*(1-this.ratio);
+    this.flow+=(want-this.flow)*Math.min(1,dt*5);if(this.bloque)this.flow=0;
+    for(const p of this.ps){
+      if(Math.random()<dt*1.5){const[a,b]=rdir(SP);p.vx=a;p.vy=b}
+      const[dx,dy]=this.drift(p),py=p.y;
+      p.x+=(p.vx+dx)*dt;p.y+=(p.vy+dy)*dt;
+      this.collide(p,py);
+    }
+    if(n0<this.atmN-2){for(let i=0;i<Math.min(3,this.atmN-n0);i++)this.add(rnd(6,W-6),rnd(6,22),0)}
+    else if(n0>this.atmN+2){let bi=-1,by=1e9;this.ps.forEach((p,i)=>{if(p.z===0&&p.y<by){by=p.y;bi=i}});if(bi>=0&&by<45)this.ps.splice(bi,1)}
+  }
+  collide(p,py){
+    const R=6,{T0,TB,TX0,TX1,LX0,LX1}=this,inO=x=>x>TX0+R&&x<TX1-R;
+    if(p.z===0){
+      if(p.x<R){p.x=R;p.vx=Math.abs(p.vx)}if(p.x>W-R){p.x=W-R;p.vx=-Math.abs(p.vx)}
+      if(p.y<R){p.y=R;p.vy=Math.abs(p.vy)}
+      if(p.y>T0-R&&!inO(p.x)){p.y=T0-R;p.vy=-Math.abs(p.vy)}
+      if(p.y>T0)p.z=1;
+    }else if(p.z===1){
+      if(p.x<TX0+R){p.x=TX0+R;p.vx=Math.abs(p.vx)}if(p.x>TX1-R){p.x=TX1-R;p.vx=-Math.abs(p.vx)}
+      if(this.bloque){const m=(T0+TB)/2;
+        if(py<m&&p.y>=m-R){p.y=m-R;p.vy=-Math.abs(p.vy)}else if(py>m&&p.y<=m+R){p.y=m+R;p.vy=Math.abs(p.vy)}}
+      if(p.y<T0)p.z=0;else if(p.y>TB)p.z=2;
+    }else{
+      if(p.x<LX0+R){p.x=LX0+R;p.vx=Math.abs(p.vx)}if(p.x>LX1-R){p.x=LX1-R;p.vx=-Math.abs(p.vx)}
+      if(p.y<TB&&inO(p.x))p.z=1;
+      else if(p.y<TB+R&&!inO(p.x)){p.y=TB+R;p.vy=Math.abs(p.vy)}
+      if(p.y>this.floor-R){p.y=this.floor-R;p.vy=-Math.abs(p.vy)}
+    }
+  }
+  etat(){if(this.bloque)return"bloque";if(this.flow>25)return"inspi";if(this.flow<-25)return"expi";return"equil"}
+  draw(c,P,mini,show){
+    const{T0,TB,TX0,TX1,LX0,LX1}=this,F=this.floor,fs=mini?1.7:1,cx=(TX0+TX1)/2;
+    c.fillStyle=P.air;c.fillRect(0,0,W,T0);
+    // torse
+    c.fillStyle=P.body;rr(c,LX0-95,T0-6,LX1-LX0+190,H-T0+40,60);c.fill();
+    // côtes (s'écartent quand le volume augmente)
+    c.lineCap="round";c.strokeStyle=P.rib;c.lineWidth=13;
+    for(let i=0;i<5;i++){const y=TB+14+i*(F-TB-10)/5;
+      c.beginPath();c.moveTo(LX0-14,y);c.quadraticCurveTo(LX0-62,y+6,LX0-74,y+34);c.stroke();
+      c.beginPath();c.moveTo(LX1+14,y);c.quadraticCurveTo(LX1+62,y+6,LX1+74,y+34);c.stroke()}
+    // poumons
+    c.fillStyle=P.lung;c.strokeStyle=P.lungE;c.lineWidth=4;rr(c,LX0,TB,LX1-LX0,F-TB,28);c.fill();c.stroke();
+    // trachée
+    c.fillStyle=P.air;c.fillRect(TX0,T0-2,TX1-TX0,TB-T0+8);
+    c.strokeStyle=P.traE;c.lineWidth=5;c.beginPath();c.moveTo(TX0,T0);c.lineTo(TX0,TB+2);c.moveTo(TX1,T0);c.lineTo(TX1,TB+2);c.stroke();
+    c.strokeStyle=P.tra;c.lineWidth=3;for(let y=T0+14;y<TB-4;y+=18){c.beginPath();c.moveTo(TX0-9,y);c.lineTo(TX0-2,y);c.moveTo(TX1+2,y);c.lineTo(TX1+9,y);c.stroke()}
+    c.fillStyle=P.lung;c.fillRect(TX0+2,TB-1,TX1-TX0-4,6);
+    // diaphragme (plus bombé quand il est relâché)
+    const k=(this.FMAX-F)/(this.FMAX-this.FMIN),dome=12+k*34;
+    c.fillStyle=P.musc;c.beginPath();c.moveTo(LX0-80,F+dome+6);c.quadraticCurveTo(cx,F-dome-2,LX1+80,F+dome+6);
+    c.lineTo(LX1+80,F+dome+30);c.quadraticCurveTo(cx,F-dome+26,LX0-80,F+dome+30);c.closePath();c.fill();
+    // bouchon
+    if(this.bloque){const m=(T0+TB)/2;c.fillStyle="#d0602a";rr(c,TX0-8,m-6,TX1-TX0+16,12,6);c.fill()}
+    // particules
+    const R=mini?7:6;for(const p of this.ps){c.fillStyle=COL[p.k];c.beginPath();c.arc(p.x,p.y,R,0,7);c.fill()}
+    // étiquettes
+    c.fillStyle=P.txt;c.textBaseline="alphabetic";
+    if(!mini){
+      c.font="700 21px Inter,system-ui,sans-serif";c.textAlign="right";txt(c,P,"Air ambiant (à l'extérieur du corps)",W-18,34);
+      c.font="600 17px Inter,system-ui,sans-serif";c.fillStyle=P.sub;c.textAlign="right";txt(c,P,"Nez et bouche ↓",TX0-14,T0-16);txt(c,P,"Trachée",TX0-16,T0+70);
+      c.fillStyle=P.txt;c.textAlign="left";c.font="700 20px Inter,system-ui,sans-serif";txt(c,P,"Poumons",LX0+18,TB+32);
+      c.font="600 16px Inter,system-ui,sans-serif";c.fillStyle=P.sub;c.textAlign="right";
+      txt(c,P,"Diaphragme "+(this.fv>1?"(se contracte : il descend)":this.fv<-1?"(se relâche : il remonte)":F>this.FMIN+3?"(contracté)":"(relâché)"),LX1+90,Math.min(H-6,F+dome+52));
+      c.textAlign="left";txt(c,P,"Côtes",LX1+30,TB+8);
+    }else{c.font="700 30px Inter,system-ui,sans-serif";c.textAlign="left";txt(c,P,"Air ambiant",20,40);txt(c,P,"Poumons",LX0+14,TB+40)}
+    if(show){
+      const pl=this.pLung(),d=pl-101.3;
+      const tag=(x,y,t,col)=>{c.font=`800 ${19*fs}px Inter,system-ui,sans-serif`;const w=c.measureText(t).width+22*fs;c.fillStyle=P.tag;rr(c,x-w,y-24*fs,w,34*fs,12);c.fill();c.fillStyle=col;c.textAlign="right";c.fillText(t,x-11*fs,y)};
+      tag(W-16,T0-14,(mini?"":"P extérieure ")+fmt(101.3)+" kPa",P.txt);
+      tag(LX1-14,TB+(mini?52:36),(mini?"":"P poumons ")+fmt(pl)+" kPa",Math.abs(d)<.06?P.txt:d<0?"#2f7de1":"#d0602a");
+      const a=clamp(Math.abs(this.flow)/220,0,1);
+      if(a>.08){const down=this.flow>0,x=TX1+(mini?70:58),y0=T0+12,y1=TB-12;
+        c.globalAlpha=.25+.75*a;c.strokeStyle=c.fillStyle="#2f7de1";c.lineWidth=12*fs*.8;c.lineCap="round";
+        c.beginPath();c.moveTo(x,down?y0:y1);c.lineTo(x,down?y1-26:y0+26);c.stroke();
+        c.beginPath();const ty=down?y1:y0,s=down?1:-1;c.moveTo(x,ty);c.lineTo(x-20*fs*.8,ty-s*30);c.lineTo(x+20*fs*.8,ty-s*30);c.closePath();c.fill();
+        if(!mini){c.font="800 17px Inter,system-ui,sans-serif";c.textAlign="left";txt(c,P,down?"L'air entre":"L'air sort",x+22,(y0+y1)/2+6)}
+        c.globalAlpha=1}
+    }
+  }
+}
+
+/* ================= Diffusion ================= */
+const SPD=115,PASS=.4;
+class DiffusionSim{
+  constructor(flow,renew){this.flowOn=flow;this.renew=renew;this.reset()}
+  reset(){
+    this.MT=270;this.MB=302;this.ps=[];this.cross=[];this.t=0;this.netO=0;this.netC=0;
+    this.fresh={N:.5,O:.42,C:.08};this.ven={N:.5,O:.14,C:.36};
+    const rho=1/1050,na=Math.round(rho*W*this.MT),nc=Math.round(rho*W*(H-this.MB));
+    exact(na,this.fresh).forEach(k=>this.add(rnd(6,W-6),rnd(6,this.MT-6),k));
+    exact(nc,this.ven).forEach(k=>this.add(rnd(6,W-6),rnd(this.MB+6,H-6),k));
+    this.rbc=[];for(let i=0;i<7;i++)this.rbc.push({x:i*W/7+rnd(0,60),y:rnd(this.MB+70,H-60),a:rnd(-.4,.4)});
+  }
+  add(x,y,k){const[vx,vy]=rdir(SPD);this.ps.push({x,y,vx,vy,k,s:y<this.MT?0:1})}
+  step(dt){
+    this.t+=dt;const R=6,{MT,MB}=this,FL=this.flowOn?85:0;
+    for(const p of this.ps){
+      if(Math.random()<dt*1.2){const[a,b]=rdir(SPD);p.vx=a;p.vy=b}
+      const py=p.y,inCap=p.y>MB;
+      p.x+=(p.vx+(inCap?FL:0))*dt;p.y+=p.vy*dt;
+      if((py<MT&&p.y>=MT)||(py>MB&&p.y<=MB)){if(Math.random()>PASS){p.y=py;p.vy=-p.vy}}
+      if(p.y<R){if(this.renew&&p.x>200&&p.x<800)p.k=pick(this.fresh);p.y=R;p.vy=Math.abs(p.vy)}
+      if(p.y>H-R){p.y=H-R;p.vy=-Math.abs(p.vy)}
+      if(p.x<R){p.x=R;p.vx=Math.abs(p.vx)}
+      if(p.x>W-R){if(this.flowOn&&p.y>MB){p.x=R+rnd(0,6);p.k=pick(this.ven)}else{p.x=W-R;p.vx=-Math.abs(p.vx)}}
+      const ns=p.y<MT?0:p.y>MB?1:-1;
+      if(ns>=0&&ns!==p.s){const d=ns===1?1:-1;this.cross.push({t:this.t,k:p.k,d});if(p.k==="O")this.netO+=d;if(p.k==="C")this.netC-=d;p.s=ns}
+    }
+    while(this.cross.length&&this.cross[0].t<this.t-4)this.cross.shift();
+    if(this.flowOn)for(const b of this.rbc){b.x+=FL*dt;if(b.x>W+50)b.x=-50}
+  }
+  net(k){let n=0;for(const e of this.cross)if(e.k===k)n+=e.d;return n} // + = vers le sang
+  passes(k){let a=0,b=0;for(const e of this.cross)if(e.k===k){if(e.d>0)a++;else b++}return[a,b]}
+  counts(){const r=[{N:0,O:0,C:0,t:0},{N:0,O:0,C:0,t:0}];for(const p of this.ps){if(p.y>=this.MT&&p.y<=this.MB)continue;const s=r[p.y<this.MT?0:1];s[p.k]++;s.t++}return r}
+  etat(){if(this.flowOn||this.renew)return"flux";const n=this.net("O");return Math.abs(n)<=2&&this.t>6?"equil":"diff"}
+  draw(c,P,mini,show){
+    const{MT,MB}=this,fs=mini?1.7:1;
+    c.fillStyle=P.air;c.fillRect(0,0,W,MT);
+    c.fillStyle=P.plasma;c.fillRect(0,MB,W,H-MB);
+    for(const b of this.rbc){c.save();c.translate(b.x,b.y);c.rotate(b.a);c.globalAlpha=.32;c.fillStyle=P.rbc;c.beginPath();c.ellipse(0,0,40,22,0,0,7);c.fill();
+      c.globalAlpha=.22;c.fillStyle=P.plasma;c.beginPath();c.ellipse(0,0,18,9,0,0,7);c.fill();c.restore()}
+    c.globalAlpha=1;
+    // paroi
+    c.fillStyle=P.mem;c.fillRect(0,MT,W,MB-MT);c.strokeStyle=P.memE;c.lineWidth=3;
+    c.beginPath();c.moveTo(0,MT);c.lineTo(W,MT);c.moveTo(0,MB);c.lineTo(W,MB);c.stroke();
+    c.fillStyle=P.nuc;for(let x=70;x<W;x+=180){c.beginPath();c.ellipse(x,(MT+MB)/2,22,6,0,0,7);c.fill()}
+    c.strokeStyle=P.memE;c.lineWidth=2;for(let x=160;x<W;x+=180){c.beginPath();c.moveTo(x,MT+2);c.lineTo(x,MB-2);c.stroke()}
+    if(this.renew){c.fillStyle=P.memE;c.globalAlpha=.5;c.fillRect(0,0,200,7);c.fillRect(800,0,200,7);c.globalAlpha=1}
+    else{c.fillStyle=P.memE;c.globalAlpha=.5;c.fillRect(0,0,W,7);c.globalAlpha=1}
+    const R=mini?7:6;for(const p of this.ps){c.fillStyle=COL[p.k];c.beginPath();c.arc(p.x,p.y,R,0,7);c.fill()}
+    c.fillStyle=P.txt;c.textAlign="left";
+    if(!mini){
+      c.font="700 21px Inter,system-ui,sans-serif";c.textAlign="right";txt(c,P,"Air dans l'alvéole",W-16,MT-16);c.textAlign="left";txt(c,P,"Sang dans le capillaire",22,H-16);
+      c.font="600 15px Inter,system-ui,sans-serif";c.fillStyle=P.sub;c.textAlign="right";txt(c,P,"Paroi de l'alvéole + paroi du capillaire (très minces)",W-16,MB+22);
+      if(this.renew){c.textAlign="center";txt(c,P,"↕ Air renouvelé par la respiration",W/2,30)}
+      if(this.flowOn){c.textAlign="right";txt(c,P,"Le sang circule →",W-16,H-16)}
+    }else{c.font="700 30px Inter,system-ui,sans-serif";txt(c,P,"Alvéole",20,MT-16);txt(c,P,"Sang",20,H-16)}
+    if(show){
+      const arrow=(x,k,col,lab)=>{const n=this.net(k)*(k==="O"?1:-1);const a=clamp(n/14,0,1);if(a<.15)return;
+        const down=k==="O",y0=MT-75,y1=MB+75;c.globalAlpha=.3+.7*a;c.strokeStyle=c.fillStyle=col;c.lineWidth=14*(mini?1.3:1);c.lineCap="round";
+        c.beginPath();c.moveTo(x,down?y0:y1);c.lineTo(x,down?y1-26:y0+26);c.stroke();
+        const ty=down?y1:y0,s=down?1:-1;c.beginPath();c.moveTo(x,ty);c.lineTo(x-24,ty-s*34);c.lineTo(x+24,ty-s*34);c.closePath();c.fill();
+        c.font=`800 ${18*fs}px Inter,system-ui,sans-serif`;c.textAlign=x<W/2?"left":"right";txt(c,P,lab,x+(x<W/2?32:-32),(MT+MB)/2+(down?-36:44));c.globalAlpha=1};
+      arrow(mini?180:340,"O","#e0413a","O₂ vers le sang".slice(0,mini?2:99));arrow(W-(mini?180:340),"C","#2e9e62","CO₂ vers l'alvéole".slice(0,mini?3:99));
+    }
+  }
+}
+
+/* ================= Textes ================= */
+const Q={
+  1:{question:"Le diaphragme se contracte et descend : le volume des poumons augmente. Que va faire l'air dans la trachée?",
+     choix:[["entre","L'air entre dans les poumons"],["sort","L'air sort des poumons"],["rien","L'air ne bouge pas"]],bonne:"entre",
+     tache:"Observe la pression dans les poumons et le courant d'air dans la trachée pendant que le diaphragme descend.",
+     reponse:"Quand le volume des poumons augmente, l'air entre jusqu'à ce que la pression dans les poumons soit égale à la pression extérieure.",
+     expl:["Le diaphragme se contracte et descend; les côtes s'écartent. Le volume des poumons augmente.",
+       "Les particules d'air ont plus d'espace : elles frappent les parois moins souvent. La pression dans les poumons devient <b>plus basse</b> que la pression extérieure.",
+       "L'air se déplace de la pression <b>la plus élevée</b> vers la pression <b>la plus basse</b> : il entre par le nez ou la bouche, la trachée et les bronches.",
+       "<b>Toutes</b> les particules de l'air (N₂, O₂, CO₂…) avancent <b>ensemble, dans le même sens</b> : c'est un courant d'air.",
+       "Le courant d'air s'arrête quand les pressions sont égales : c'est l'<b>égalisation des pressions</b>."],
+     vie:"<b>Essaie maintenant :</b> clique sur « Expirer », puis bloque la trachée et recommence. <b>Dans la vraie vie :</b> quand tu tires le piston d'une seringue, l'air y entre pour la même raison."},
+  2:{question:"Dans l'alvéole, il y a beaucoup d'O₂ et peu de CO₂. Dans le sang du capillaire, c'est l'inverse. La pression est la même des deux côtés. Que va-t-il se passer?",
+     choix:[["diff","L'O₂ passe vers le sang et le CO₂ passe vers l'alvéole"],["rien","Rien : la pression est la même des deux côtés"],["tout","Tout l'air de l'alvéole passe dans le sang"]],bonne:"diff",
+     tache:"Observe les flèches et le nombre de particules d'O₂ et de CO₂ de chaque côté de la paroi.",
+     reponse:"Chaque gaz passe du côté où il est plus concentré vers le côté où il est moins concentré, même si la pression est égale.",
+     expl:["La <b>diffusion</b> est le déplacement d'une substance d'un milieu où elle est <b>plus concentrée</b> vers un milieu où elle est <b>moins concentrée</b>.",
+       "Les particules bougent au hasard dans toutes les directions. Comme il y a plus d'O₂ dans l'alvéole, plus d'O₂ traverse vers le sang que dans l'autre sens.",
+       "Chaque gaz suit <b>sa propre</b> différence de concentration : l'O₂ va vers le sang et le CO₂ vers l'alvéole, <b>en même temps, en sens contraires</b>.",
+       "Le N₂ traverse aussi, mais autant dans un sens que dans l'autre : sa concentration est déjà la même des deux côtés.",
+       "La pression totale reste la même des deux côtés : ce n'est <b>pas</b> une différence de pression qui fait bouger ces gaz.",
+       "Quand les concentrations deviennent égales, les particules traversent encore, mais il n'y a plus de mouvement <b>net</b>."],
+     vie:"<b>Essaie maintenant :</b> fais circuler le sang et renouvelle l'air : la différence de concentration reste, donc la diffusion continue. <b>Dans les tissus</b>, c'est l'inverse : l'O₂ diffuse du sang vers les cellules et le CO₂ des cellules vers le sang."}
+};
+const BULLES={
+  1:{inspi:["Le volume des poumons augmente : la pression y devient plus basse qu'à l'extérieur. L'air entre, toutes les particules ensemble.",
+            "Les poumons font de la place, la pression drop. L'air rush in, toute la gang ensemble. Squad goals.",
+            "Pression basse dans les poumons = l'air dit « let's go ». Mouvement de groupe, no cap."],
+     expi:["Le volume des poumons diminue : la pression y devient plus élevée qu'à l'extérieur. L'air sort par la trachée.",
+            "Les poumons se font squeezer, la pression monte. L'air : « bye, je sors ». Toute la gang en même temps.",
+            "Pression trop haute en dedans, l'air se fait yeet vers l'extérieur."],
+     equil:["Les pressions sont égales : plus de courant d'air dans la trachée. Les particules bougent encore, mais pas toutes dans le même sens.",
+            "Même pression des deux côtés, c'est balanced. Plus de vent, tout le monde chill.",
+            "Équilibre atteint. Le courant d'air? Il a ghosté."],
+     bloque:["La trachée est bloquée : l'air ne peut pas passer, alors la différence de pression reste.",
+            "Trachée bloquée, l'air est stuck. La pression s'égalise pas, c'est pas le move.",
+            "Aucun passage = aucun courant d'air. L'air est en mode « vu, pas de réponse »."]},
+  2:{diff:["Plus d'O₂ dans l'alvéole : il en passe plus vers le sang que dans l'autre sens. Le CO₂ fait l'inverse, en même temps.",
+           "L'O₂ part en solo vers le sang, le CO₂ fait le trip inverse. Chacun sa vibe, no drama.",
+           "Pas de vent ici : juste des particules qui bougent au hasard. Pourtant, ça marche. Lowkey efficace."],
+     equil:["Les concentrations sont égales : les particules traversent encore, mais autant dans un sens que dans l'autre. Plus de mouvement net.",
+           "Même concentration des deux côtés : ça traverse encore, mais c'est 50/50. Net = zéro, c'est balanced.",
+           "Équilibre : l'O₂ va et vient, mais personne gagne. It's giving match nul."],
+     flux:["Le sang emporte l'O₂ et apporte du CO₂; la respiration renouvelle l'air. La différence de concentration reste, donc la diffusion continue.",
+           "Le sang livre l'O₂ en mode livraison express, l'air se refresh. La diffusion grind non-stop.",
+           "Circulation + respiration = la différence reste. La diffusion est toujours ON."]}
+};
+const MODELE={
+  1:"<b>Ceci est un modèle</b>Les particules sont grossies et ralenties. Le déplacement du diaphragme et les écarts de pression sont exagérés.",
+  2:"<b>Ceci est un modèle</b>Les particules sont grossies et ralenties. On ne montre que les particules de gaz (pas l'eau du sang).",
+  3:"<b>Ceci est un modèle</b>Les deux phénomènes ont lieu en même temps quand tu respires."};
+const LEG='<div class="lg"><span><i class="dot" style="background:var(--n2)"></i>N₂ et autres</span><span><i class="dot" style="background:var(--o2)"></i>O₂</span><span><i class="dot" style="background:var(--co2)"></i>CO₂</span></div>';
+const TABLEAU=`<table><tr><th></th><th class="p">Égalisation des pressions</th><th class="d">Diffusion</th></tr>
+<tr><td>Où?</td><td>Dans les voies respiratoires : nez, trachée, bronches, jusqu'aux alvéoles</td><td>À travers la paroi de l'alvéole et du capillaire (et entre le sang et les cellules)</td></tr>
+<tr><td>Ce qui bouge</td><td>Tout l'air : toutes les particules ensemble, dans le même sens</td><td>Chaque gaz séparément : l'O₂ et le CO₂ en sens contraires</td></tr>
+<tr><td>Cause</td><td>Une différence de <b>pression</b> (le volume des poumons change)</td><td>Une différence de <b>concentration</b> d'un gaz</td></tr>
+<tr><td>Sens</td><td>De la pression la plus élevée vers la plus basse</td><td>De la concentration la plus élevée vers la plus faible</td></tr>
+<tr><td>Arrêt</td><td>Quand les pressions sont égales</td><td>Quand les concentrations sont égales (plus de mouvement net)</td></tr>
+<tr><td>Passage</td><td>Un conduit ouvert (la trachée)</td><td>Une paroi très mince que les gaz traversent</td></tr></table>`;
+const QUIZ=[
+  ["Le diaphragme se contracte : l'air entre par le nez et descend jusqu'aux alvéoles.","p","Le volume des poumons augmente, la pression y baisse : l'air entre jusqu'à ce que les pressions soient égales."],
+  ["L'O₂ passe de l'air de l'alvéole au sang du capillaire.","d","L'O₂ est plus concentré dans l'alvéole que dans le sang : il diffuse vers le sang."],
+  ["Pendant l'expiration, l'air sort des poumons par la trachée.","p","Le volume des poumons diminue, la pression y devient plus élevée qu'à l'extérieur : l'air sort."],
+  ["Le CO₂ passe du sang du capillaire à l'air de l'alvéole.","d","Le CO₂ est plus concentré dans le sang : il diffuse vers l'alvéole, en sens contraire de l'O₂."],
+  ["Tu tires le piston d'une seringue : l'air entre dans la seringue.","p","Le volume augmente, la pression baisse dans la seringue : l'air entre, comme dans les poumons."],
+  ["Dans un muscle qui travaille, l'O₂ passe du sang aux cellules.","d","Les cellules utilisent l'O₂ : il y est moins concentré que dans le sang, donc il diffuse vers elles."],
+  ["Quelqu'un ouvre un pot de café à l'autre bout d'une pièce, sans courant d'air. L'odeur finit par se rendre jusqu'à toi.","d","Sans courant d'air, les particules d'odeur se dispersent au hasard vers l'endroit où elles sont moins concentrées."],
+  ["Dans l'avion, tes oreilles se débouchent : de l'air passe par la trompe auditive jusqu'à ce que la pression soit la même des deux côtés du tympan.","p","L'air passe d'un côté à l'autre du tympan jusqu'à ce que les pressions soient égales."],
+  ["Deux gaz traversent une paroi très mince en même temps, en sens contraires.","d","Chaque gaz suit sa propre différence de concentration : c'est la diffusion."],
+  ["Un pneu crevé se dégonfle : l'air s'échappe par le trou.","p","La pression dans le pneu est plus élevée qu'à l'extérieur : tout l'air sort ensemble par le trou."],
+  ["Le déplacement se fait d'un endroit où il y en a « plus » vers un endroit où il y en a « moins », jusqu'à l'équilibre, sans que les particules aient besoin d'énergie.","b","C'est vrai pour les deux : plus de pression vers moins de pression, ou plus de concentration vers moins de concentration."],
+  ["Le mouvement s'arrête quand la pression est la même des deux côtés.","p","C'est la définition de l'égalisation des pressions. En diffusion, c'est l'égalité des concentrations qui compte."]
+];
+const CHOIX_Q=[["p","Égalisation des pressions"],["d","Diffusion"],["b","Les deux"]];
+
+/* ================= État ================= */
+let ecran=1,paused=false,genz=false;
+const simP=new PressionSim(false),simD=new DiffusionSim(false,false);
+const miniP=new PressionSim(true),miniD=new DiffusionSim(true,true);
+const ST={1:{},2:{}};
+let hist={1:[],2:[]},histT=0;
+let quiz={i:0,rep:null,score:0,faits:0};
+const cv=$("#cv"),ctx=cv.getContext("2d"),gc=$("#graph"),gx=gc.getContext("2d");
+
+function resetEcran(e){
+  if(e===1){simP.reset();}
+  if(e===2){simD.reset();}
+  if(e===3){quiz={i:0,rep:null,score:0,faits:0};miniP.reset();miniD.reset()}
+  if(e<3){ST[e]={rep:null,verdict:false,tv:0};hist[e]=[]}
+}
+function setEcran(e){
+  ecran=e;document.querySelectorAll("[data-e]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===e));
+  $("#modele").innerHTML=MODELE[e]+LEG;$("#modele").hidden=e===3;
+  $("#tableau").hidden=e!==3;$("#tableau").innerHTML=TABLEAU;
+  $("#gcard").hidden=e===3;
+  buildCtrl2();ui();fit();
+}
+function buildCtrl2(){
+  const c=$("#ctrl2"),dis=ecran<3&&!ST[ecran].verdict?"disabled":"";
+  if(ecran===1){
+    c.innerHTML=`<span class="lab">Diaphragme :</span><div class="seg" role="group" aria-label="Respiration">
+      <button id="bIn" ${dis} aria-pressed="${simP.target===simP.FMAX}">⬇ Inspirer (il se contracte)</button>
+      <button id="bOut" ${dis} aria-pressed="${simP.target===simP.FMIN}">⬆ Expirer (il se relâche)</button></div>
+      <button class="btn ${simP.bloque?"stop":""}" id="bBlo" ${dis}>${simP.bloque?"✕ Trachée bloquée":"Bloquer la trachée"}</button>`;
+    $("#bIn").onclick=()=>{simP.target=simP.FMAX;buildCtrl2()};
+    $("#bOut").onclick=()=>{simP.target=simP.FMIN;buildCtrl2()};
+    $("#bBlo").onclick=()=>{simP.setBloque(!simP.bloque);buildCtrl2()};
+  }else if(ecran===2){
+    c.innerHTML=`<button class="btn ${simD.flowOn?"on":""}" id="bFlow" ${dis}>${simD.flowOn?"✓ Le sang circule":"Faire circuler le sang"}</button>
+      <button class="btn ${simD.renew?"on":""}" id="bRen" ${dis}>${simD.renew?"✓ L'air est renouvelé":"Renouveler l'air (respirer)"}</button>`;
+    $("#bFlow").onclick=()=>{simD.flowOn=!simD.flowOn;buildCtrl2()};
+    $("#bRen").onclick=()=>{simD.renew=!simD.renew;buildCtrl2()};
+  }else c.innerHTML="";
+  fit();
+}
+function repondre(v){
+  ST[ecran].rep=v;ST[ecran].t0=0;
+  if(ecran===1)simP.target=simP.FMAX;
+  ui();
+}
+function verdictTitre(ok){return ok?(genz?"W prédiction, t'as cook":"Prédiction confirmée"):(genz?"Petit L, mais on apprend":"Prédiction à revoir")}
+function ui(){
+  const pred=$("#pred"),cpt=$("#cpt"),ban=$("#banner");
+  if(ecran===3){ban.hidden=true;$("#bulle").hidden=true;uiQuiz();
+    cpt.innerHTML=`<h2>Ce qui est pareil</h2><p class="muted" style="font-size:14px">Dans les deux cas, ça se fait <b>tout seul</b> : ça va d'un endroit où il y en a <b>plus</b> vers un endroit où il y en a <b>moins</b>, jusqu'à l'équilibre. Les muscles de la respiration servent seulement à changer le volume des poumons.</p>`;return}
+  const S=ST[ecran],q=Q[ecran];
+  if(!S.rep){ban.hidden=false;$("#bq").textContent=q.question;
+    $("#bchoix").innerHTML=q.choix.map(([v,t])=>`<button class="btn" data-v="${v}">${t}</button>`).join("");
+    $("#bchoix").querySelectorAll("button").forEach(b=>b.onclick=()=>repondre(b.dataset.v));
+    pred.innerHTML=`<h2>Prédiction</h2><p class="muted">Réponds à la question pour démarrer l'animation.</p>`;
+  }else{ban.hidden=true;
+    const choisi=q.choix.find(c=>c[0]===S.rep)[1];
+    if(!S.verdict)pred.innerHTML=`<h2>Observe</h2><p>${q.tache}</p><p class="muted">Ta prédiction : ${choisi}</p>`;
+    else{const ok=S.rep===q.bonne;
+      pred.innerHTML=`<span class="verdict ${ok?"ok":"no"}">${verdictTitre(ok)}</span><p class="muted">Ta prédiction : ${choisi}</p><p><b>${q.reponse}</b></p><div class="expl"><ul>${q.expl.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="vie">${q.vie}</div>`}
+  }
+  uiMesures();
+}
+function uiMesures(){
+  const cpt=$("#cpt"),S=ST[ecran],vu=!!S.rep;
+  if(ecran===1){
+    const pl=simP.pLung(),d=pl-101.3,f=simP.flow;
+    const cmp=!vu?"":Math.abs(d)<.06?"Pressions égales":d<0?"Plus basse que la pression extérieure":"Plus élevée que la pression extérieure";
+    const cour=!vu?"—":simP.bloque?"Aucun (trachée bloquée)":f>25?"Entre dans les poumons":f<-25?"Sort des poumons":"Aucun";
+    cpt.innerHTML=`<h2>Mesures</h2><table class="m">
+      <tr><td>Pression extérieure</td><td class="big">${fmt(101.3)} kPa</td></tr>
+      <tr><td>Pression dans les poumons</td><td class="big" style="color:${!vu||Math.abs(d)<.06?"inherit":d<0?"#2f7de1":"#d0602a"}">${vu?fmt(pl)+" kPa":"—"}</td></tr>
+      <tr><td>Volume des poumons</td><td>${fmt(simP.litres(),2)} L</td></tr>
+      <tr><td>Courant d'air (trachée)</td><td>${cour}</td></tr></table><div class="cmp">${cmp}</div>`;
+  }else{
+    const[a,s]=simD.counts(),pc=(n,t)=>t?Math.round(n/t*100)+" %":"—";
+    const ps=k=>{if(!vu)return"—";const[d,u]=simD.passes(k);return`↓${d} ↑${u}`};
+    cpt.innerHTML=`<h2>Particules de chaque côté</h2><table class="m">
+      <tr><th>Gaz</th><th>Alvéole</th><th>Sang</th><th title="Passages dans les 4 dernières secondes (↓ vers le sang, ↑ vers l'alvéole)">Passages (4 s)</th></tr>
+      <tr><td><i class="dot" style="background:var(--o2)"></i>O₂</td><td>${a.O} <small>(${pc(a.O,a.t)})</small></td><td>${s.O} <small>(${pc(s.O,s.t)})</small></td><td>${ps("O")}</td></tr>
+      <tr><td><i class="dot" style="background:var(--co2)"></i>CO₂</td><td>${a.C} <small>(${pc(a.C,a.t)})</small></td><td>${s.C} <small>(${pc(s.C,s.t)})</small></td><td>${ps("C")}</td></tr>
+      <tr><td><i class="dot" style="background:var(--n2)"></i>N₂</td><td>${a.N}</td><td>${s.N}</td><td>${ps("N")}</td></tr></table>
+      <div class="cmp">Pression totale : la même des deux côtés (même nombre de particules par espace)</div>`;
+  }
+}
+function uiQuiz(){
+  const p=$("#pred"),it=QUIZ[quiz.i];
+  if(quiz.i>=QUIZ.length){p.innerHTML=`<div class="quiz"><h2>Quiz terminé!</h2><p class="sit">Score : ${quiz.score} / ${QUIZ.length}</p><p class="muted">${quiz.score>=10?(genz?"Full mastery, t'as slay. 💯":"Excellent : tu distingues bien les deux phénomènes."):(genz?"Pas pire, mais un petit retour au tableau, c'est le move.":"Relis le tableau, puis recommence le quiz.")}</p><div class="nav"><span></span><button class="btn" id="qr">↺ Recommencer le quiz</button></div></div>`;
+    $("#qr").onclick=()=>{quiz={i:0,rep:null,score:0,faits:0};uiQuiz()};return}
+  const rep=quiz.rep;
+  p.innerHTML=`<div class="quiz"><h2>Diffusion ou égalisation des pressions?</h2><div class="prog"><i style="width:${quiz.i/QUIZ.length*100}%"></i></div>
+    <p class="sit">${it[0]}</p><div class="ch">${CHOIX_Q.map(([v,t])=>`<button class="btn ${rep?(v===it[1]?"bon":v===rep?"mauvais":""):""}" data-v="${v}" ${rep?"disabled":""}>${t}</button>`).join("")}</div>
+    ${rep?`<div class="fb"><b>${rep===it[1]?(genz?"Valide! ✅":"Bonne réponse!"):(genz?"Nope, pas cette fois.":"Pas tout à fait.")}</b> ${it[2]}</div>`:""}
+    <div class="nav"><span>Situation ${quiz.i+1} / ${QUIZ.length} · Score ${quiz.score}</span>${rep?`<button class="btn" id="qn">Suivante →</button>`:""}</div></div>`;
+  p.querySelectorAll(".ch button").forEach(b=>b.onclick=()=>{quiz.rep=b.dataset.v;if(quiz.rep===it[1])quiz.score++;uiQuiz()});
+  if(rep)$("#qn").onclick=()=>{quiz.i++;quiz.rep=null;uiQuiz()};
+}
+
+/* ================= Boucle ================= */
+let cw=0,ch=0,dpr=1;
+function fit(){const r=$("#stage").getBoundingClientRect();dpr=devicePixelRatio||1;cw=r.width;ch=r.height;
+  cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
+  const g=gc.getBoundingClientRect();if(g.width){gc.width=Math.round(g.width*dpr);gc.height=Math.round(g.height*dpr)}}
+function view(x,y,w,h,haut){const s=Math.min(w/W,h/H);return{s,ox:x+(w-W*s)/2,oy:haut?y:y+(h-H*s)/2}}
+function drawSim(sim,P,v,mini,show){ctx.save();ctx.translate(v.ox,v.oy);ctx.scale(v.s,v.s);
+  ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();sim.draw(ctx,P,mini,show);ctx.restore()}
+function draw(){
+  const P=PAL();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
+  if(ecran===1||ecran===2){const top=ecran===1?0:0;const v=view(12,top+12,cw-24,ch-24);
+    const sim=ecran===1?simP:simD;drawSim(sim,P,v,false,!!ST[ecran].rep)}
+  else{const tb=$("#tableau").offsetHeight+24,avail=ch-tb-12,pad=14,w=(cw-pad*3)/2,th=34;
+    const v1=view(pad,th+8,w,avail-th-8,true),v2=view(pad*2+w,th+8,w,avail-th-8,true);
+    ctx.font="800 18px Inter,system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillStyle="#2f7de1";ctx.fillText("Égalisation des pressions (ventilation)",pad+w/2,th/2+8);
+    ctx.fillStyle="#c23a8a";ctx.fillText("Diffusion (échanges gazeux)",pad*2+w*1.5,th/2+8);ctx.textBaseline="alphabetic";
+    drawSim(miniP,P,v1,true,true);drawSim(miniD,P,v2,true,true)}
+}
+function bulle(){
+  const b=$("#bulle");if(ecran===3||!ST[ecran].verdict){b.hidden=true;return}
+  const e=ecran===1?simP.etat():simD.etat(),t=BULLES[ecran][e];
+  b.hidden=false;b.textContent=genz?t[1+Math.floor(performance.now()/3500)%2]:t[0];
+}
+function drawGraph(){
+  if(ecran===3)return;const w=gc.width/dpr,h=gc.height/dpr;if(!w)return;
+  gx.setTransform(dpr,0,0,dpr,0,0);gx.clearRect(0,0,w,h);const P=PAL();
+  const l=34,r=w-6,t=6,b=h-18,hs=hist[ecran],span=30,tn=hs.length?hs[hs.length-1].t:0,t0=Math.max(0,tn-span);
+  const X=tt=>l+(tt-t0)/span*(r-l);
+  gx.strokeStyle="rgba(128,128,128,.35)";gx.lineWidth=1;gx.beginPath();gx.moveTo(l,t);gx.lineTo(l,b);gx.lineTo(r,b);gx.stroke();
+  gx.fillStyle=P.sub;gx.font="11px Inter,system-ui,sans-serif";gx.textAlign="right";
+  let lo,hi,ticks,lines;
+  if(ecran===1){lo=100;hi=102.6;ticks=[100,101.3,102.6];lines=[["p","#2f7de1",false]]}
+  else{lo=0;hi=50;ticks=[0,25,50];lines=[["oa","#e0413a",false],["os","#e0413a",true],["ca","#2e9e62",false],["cs","#2e9e62",true]]}
+  const Y=v=>b-(clamp(v,lo,hi)-lo)/(hi-lo)*(b-t);
+  ticks.forEach(v=>{gx.fillText(ecran===1?fmt(v):v+" %",l-4,Y(v)+4)});
+  gx.textAlign="center";gx.fillText("temps (30 dernières secondes)",(l+r)/2,h-3);
+  if(ecran===1){gx.setLineDash([5,4]);gx.strokeStyle=P.sub;gx.beginPath();gx.moveTo(l,Y(101.3));gx.lineTo(r,Y(101.3));gx.stroke();gx.setLineDash([])}
+  for(const[k,col,dash]of lines){gx.strokeStyle=col;gx.lineWidth=2.5;gx.setLineDash(dash?[6,4]:[]);gx.beginPath();let f=true;
+    for(const s of hs){if(s.t<t0)continue;const x=X(s.t),y=Y(s[k]);f?gx.moveTo(x,y):gx.lineTo(x,y);f=false}gx.stroke()}
+  gx.setLineDash([]);
+}
+function legend(){
+  if(ecran===1){$("#gtitre").textContent="Pression dans les poumons";$("#gleg").innerHTML='<span><i style="border-color:#2f7de1"></i>poumons</span><span><i class="d" style="border-color:var(--sub)"></i>extérieur (101,3 kPa)</span>'}
+  else if(ecran===2){$("#gtitre").textContent="Concentration de chaque gaz";$("#gleg").innerHTML='<span><i style="border-color:#e0413a"></i>O₂ alvéole</span><span><i class="d" style="border-color:#e0413a"></i>O₂ sang</span><span><i style="border-color:#2e9e62"></i>CO₂ alvéole</span><span><i class="d" style="border-color:#2e9e62"></i>CO₂ sang</span>'}
+}
+let last=performance.now(),uiT=0;
+function frame(now){
+  let dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!paused){
+    if(ecran===3){miniP.step(dt);miniD.step(dt)}
+    else if(ST[ecran].rep){
+      const S=ST[ecran],sim=ecran===1?simP:simD;
+      for(let i=0;i<2;i++)sim.step(dt/2);
+      S.t0+=dt;histT+=dt;
+      if(histT>.2){histT=0;
+        if(ecran===1)hist[1].push({t:simP.t,p:simP.pLung()});
+        else{const[a,s]=simD.counts();hist[2].push({t:simD.t,oa:a.O/a.t*100,os:s.O/s.t*100,ca:a.C/a.t*100,cs:s.C/s.t*100})}
+        if(hist[ecran].length>400)hist[ecran].shift()}
+      if(!S.verdict){
+        let fin=false;
+        if(ecran===1){if(simP.floor>=simP.FMAX-1&&Math.abs(simP.pLung()-101.3)<.06)S.tv+=dt;fin=S.tv>1||S.t0>12}
+        else fin=simD.netO>=20||S.t0>12;
+        if(fin){S.verdict=true;buildCtrl2();ui()}
+      }
+    }
+  }
+  draw();
+  uiT+=dt;if(uiT>.25){uiT=0;if(ecran<3){uiMesures();drawGraph()}bulle()}
+  requestAnimationFrame(frame);
+}
+document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{setEcran(+b.dataset.e);legend();drawGraph()});
+$("#play").onclick=()=>{paused=!paused;$("#play").classList.toggle("paused",paused);$("#play").textContent=paused?"▶ Reprendre":"❚❚ Pause"};
+addEventListener("keydown",e=>{if(e.code==="Space"&&!/INPUT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();$("#play").click()}});
+$("#reset").onclick=()=>{resetEcran(ecran);buildCtrl2();ui();drawGraph()};
+$("#genz").onclick=e=>{genz=!genz;e.currentTarget.setAttribute("aria-pressed",genz);ui();bulle()};
+new ResizeObserver(()=>{fit();drawGraph()}).observe($("#stage"));
+new ResizeObserver(()=>{fit();drawGraph()}).observe(gc);
+resetEcran(1);resetEcran(2);resetEcran(3);setEcran(1);legend();requestAnimationFrame(frame);
+</script>
+
+<!-- Bouton de retour au sélectionneur d'animations (index.html) -->
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  .retour-selecteur:focus-visible { outline: 3px solid #93aaff; outline-offset: 2px; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<script>
+  // Si on arrive du sélectionneur, revenir en arrière garde le niveau choisi (ex. index.html#3e).
+  document.querySelector(".retour-selecteur").addEventListener("click", function (e) {
+    try {
+      var r = document.referrer ? new URL(document.referrer) : null;
+      if (r && r.origin === location.origin && /(\/|index\.html)$/.test(r.pathname) && history.length > 1) {
+        e.preventDefault(); history.back();
+      }
+    } catch (err) {}
+  });
+</script>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
