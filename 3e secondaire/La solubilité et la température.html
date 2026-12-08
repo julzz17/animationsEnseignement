@@ -9,13 +9,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* La solubilité et la température : 3e secondaire, thème « Les solutions ».
-   Modèle particulaire : soluté solide (sucre) vs soluté gazeux (CO2) dans l'eau.
+   Modèle particulaire : soluté solide (sucre) vs soluté gazeux (O2) dans l'eau.
    L'élève prédit d'abord, puis fait varier la température et observe. Style Liquid Glass. */
 :root{color-scheme:light dark;
 --ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
 --glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
 --gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
---accent:#2f7de1;--sugar:#e8962a;--gas:#8a5cf0;--water:#4a9be8}
+--accent:#2f7de1;--sugar:#e8962a;--gas:#e0413a;--water:#4a9be8}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -96,7 +96,7 @@ aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
   <div class="ctrl">
     <div class="seg" role="group" aria-label="Soluté">
       <button data-m="solide" aria-pressed="true"><span class="n">1</span>Solide : sucre</button>
-      <button data-m="gaz" aria-pressed="false"><span class="n">2</span>Gaz : CO₂</button>
+      <button data-m="gaz" aria-pressed="false"><span class="n">2</span>Gaz : O₂</button>
     </div>
     <div class="temp">
       <label for="temp">Température</label>
@@ -139,8 +139,8 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 /* ---------- Données réelles (interpolées) ---------- */
 // Sucre (saccharose) : g dans 100 mL d'eau
 const SUCRE=[[0,179],[10,190],[20,204],[30,219],[40,238],[50,260],[60,287],[70,320],[80,362],[90,415],[100,487]];
-// CO2 : g par litre d'eau (pression de 1 atm de CO2)
-const CO2=[[0,3.35],[10,2.32],[20,1.69],[30,1.26],[40,0.97],[50,0.76],[60,0.58],[70,0.43],[80,0.30],[90,0.16],[100,0.05]];
+// O2 : mg par litre d'eau en contact avec l'air (oxygène dissous à saturation)
+const O2=[[0,14.6],[10,11.3],[20,9.1],[30,7.6],[40,6.4],[50,5.6],[60,4.8],[70,3.9],[80,2.9],[90,1.6],[100,0.1]];
 function interp(tab,T){for(let i=0;i<tab.length-1;i++){const[a,ya]=tab[i],[b,yb]=tab[i+1];if(T<=b)return lerp(ya,yb,(T-a)/(b-a))}return tab[tab.length-1][1]}
 
 /* ---------- Configuration des deux modes ---------- */
@@ -163,21 +163,21 @@ const MODES={
     l1:"Sucre dissous dans l'eau",l2:"Sucre non dissous (au fond)",c1:"#e8962a",c2:"#b86e14"
   },
   gaz:{
-    nom:"CO₂",total:40,capMax:30,tab:CO2,yMax:3.5,unite:"g/L",
-    cap:T=>Math.round(interp(CO2,T)/3.35*30),
-    question:"On chauffe l'eau de la bouteille fermée. Est-ce que plus de CO₂, moins de CO₂ ou la même quantité de CO₂ pourra rester dissous dans l'eau?",
-    choix:[["plus","Plus de CO₂"],["moins","Moins de CO₂"],["pareil","La même quantité"]],
+    nom:"O₂",total:40,capMax:30,tab:O2,yMax:15,unite:"mg/L",
+    cap:T=>Math.round(interp(O2,T)/14.6*30),
+    question:"On chauffe l'eau de la bouteille fermée. Est-ce que plus d'O₂, moins d'O₂ ou la même quantité d'O₂ pourra rester dissous dans l'eau?",
+    choix:[["plus","Plus d'O₂"],["moins","Moins d'O₂"],["pareil","La même quantité"]],
     bonne:"moins",
-    tache:"Monte la température jusqu'à au moins 60 °C, puis attends que le nombre de particules de CO₂ dissoutes ne change plus.",
-    reponse:"Plus la température est élevée, moins il peut rester de CO₂ dissous.",
+    tache:"Monte la température jusqu'à au moins 60 °C, puis attends que le nombre de particules d'O₂ dissoutes ne change plus.",
+    reponse:"Plus la température est élevée, moins il peut rester d'O₂ dissous.",
     expl:[
       "Les particules de gaz sont déjà libres et très agitées : il n'y a pas de cristal à défaire.",
-      "Dans l'eau chaude, les particules d'eau très agitées bousculent le CO₂ : il a de la difficulté à entrer dans le liquide et rebondit à la surface.",
-      "Le CO₂ déjà dissous, lui aussi plus agité, s'échappe plus facilement vers l'air.",
+      "Dans l'eau chaude, les particules d'eau très agitées bousculent l'O₂ : il a de la difficulté à entrer dans le liquide et rebondit à la surface.",
+      "L'O₂ déjà dissous, lui aussi plus agité, s'échappe plus facilement vers l'air.",
       "Pour les gaz, la solubilité <b>diminue</b> quand la température augmente : c'est l'inverse des solides!"
     ],
-    vie:"<b>Dans la vraie vie :</b> une boisson gazeuse tiède perd ses bulles plus vite qu'une boisson froide. En été, l'eau chaude d'un lac contient moins d'oxygène dissous : les poissons peuvent en manquer.",
-    l1:"CO₂ dissous dans l'eau",l2:"CO₂ dans l'air de la bouteille",c1:"#8a5cf0",c2:"#b8a3ef"
+    vie:"<b>Dans la vraie vie :</b> en été, l'eau chaude d'un lac contient moins d'oxygène dissous : les poissons peuvent en manquer.",
+    l1:"O₂ dissous dans l'eau",l2:"O₂ dans l'air de la bouteille",c1:"#e0413a",c2:"#f2a39d"
   }
 };
 
@@ -190,10 +190,10 @@ const BULLES={
            "L'eau est en mode zoomies : elle arrache le sucre du cristal et se dilate pour faire de la place. Le sucre? Welcome, no cap."]
   },
   gaz:{
-    froid:["Eau froide : les particules d'eau sont calmes. Les particules de CO₂ se glissent facilement entre elles et restent dans le liquide.",
-           "Eau chill = vibe check réussi. Le CO₂ rentre, il reste, les bulles sont safe."],
-    chaud:["Eau chaude : les particules d'eau, très agitées, bousculent le CO₂. Il rebondit à la surface ou s'échappe du liquide.",
-           "L'eau est full chaos, le CO₂ se fait bounce à l'entrée. Rejected, il retourne dans l'air. Ratio."]
+    froid:["Eau froide : les particules d'eau sont calmes. Les particules d'O₂ se glissent facilement entre elles et restent dans le liquide.",
+           "Eau chill = vibe check réussi. L'O₂ rentre, il reste, les poissons sont safe."],
+    chaud:["Eau chaude : les particules d'eau, très agitées, bousculent l'O₂. Il rebondit à la surface ou s'échappe du liquide.",
+           "L'eau est full chaos, l'O₂ se fait bounce à l'entrée. Rejected, il retourne dans l'air. Ratio."]
   }
 };
 
@@ -298,7 +298,7 @@ function step(dt){
         D=dissous();
         const pin=D<C?.45:0.03;
         if(Math.random()<pin){p.st="liq";p.y=S+p.r}
-        else{p.y=S-p.r;p.vy=-Math.abs(p.vy);if(D>=C&&T>=40&&Math.random()<.35)flashes.push({x:p.x,y:S,t:0,c:"#f07a3a"})}
+        else{p.y=S-p.r;p.vy=-Math.abs(p.vy);if(D>=C&&T>=40&&Math.random()<.35)flashes.push({x:p.x,y:S,t:0,c:"#7a8190"})}
       }
     }else{
       if(p.y>BOT-4-p.r){p.y=BOT-4-p.r;p.vy=-Math.abs(p.vy)}
@@ -387,8 +387,8 @@ function draw(){
       dot(p.x,p.y,p.r,dk?"#5aa8f5":"#4a9be8",dk?"#2d6fb8":"#2a74c4");
     }else if(p.k==="s")dot(p.x,p.y,p.r,"#e8962a","#a8620f");
     else{
-      if(p.st==="air"){const v=Math.hypot(p.vx,p.vy),L=Math.min(16,v*.04);cx.strokeStyle="rgba(138,92,240,.3)";cx.lineWidth=4;cx.lineCap="round";cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx/v*L,p.y-p.vy/v*L);cx.stroke()}
-      dot(p.x,p.y,p.r,"#9b72f5","#5f35c2");
+      if(p.st==="air"){const v=Math.hypot(p.vx,p.vy),L=Math.min(16,v*.04);cx.strokeStyle="rgba(224,65,58,.3)";cx.lineWidth=4;cx.lineCap="round";cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx/v*L,p.y-p.vy/v*L);cx.stroke()}
+      dot(p.x,p.y,p.r,"#f0645a","#b3261e");
     }
   }
   for(const f of flashes){const k=f.t/.45;cx.strokeStyle=f.c;cx.globalAlpha=1-k;cx.lineWidth=3;cx.beginPath();cx.arc(f.x,f.y,6+k*16,0,6.283);cx.stroke();cx.globalAlpha=1}
@@ -402,7 +402,7 @@ function draw(){
     cx.beginPath();cx.moveTo(BX0,Y0);cx.lineTo(BX0,BOT);cx.lineTo(BX1,BOT);cx.lineTo(BX1,Y0);cx.closePath();cx.stroke();
     cx.fillStyle=dk?"#8a93a8":"#4a5568";rr(BX0-14,Y0-24,BX1-BX0+28,22,8);cx.fill();
     cx.fillStyle=sub;cx.font=`600 14px ${FONT}`;cx.textAlign="left";cx.fillText("Bouteille fermée",BX0-14,Y0-34);
-    cx.textAlign="right";cx.font=`600 15px ${FONT}`;cx.fillText("Air + CO₂",BX0-14,Y0+40);
+    cx.textAlign="right";cx.font=`600 15px ${FONT}`;cx.fillText("Air",BX0-14,Y0+40);
   }
   // repère : niveau qu'aurait le même liquide à 20 °C (dilatation thermique)
   const S20=niveau(20,nLiq(),auFond());
@@ -422,7 +422,7 @@ function draw(){
   let ly=470;
   dot(60,ly,R,"#4a9be8","#2a74c4");cx.fillStyle=ink;cx.fillText("Particule d'eau",76,ly+5);ly+=30;
   if(mode==="solide"){dot(60,ly,R,"#e8962a","#a8620f");cx.fillStyle=ink;cx.fillText("Particule de sucre",76,ly+5)}
-  else{dot(60,ly,R,"#9b72f5","#5f35c2");cx.fillStyle=ink;cx.fillText("Particule de CO₂",76,ly+5)}
+  else{dot(60,ly,R,"#f0645a","#b3261e");cx.fillStyle=ink;cx.fillText("Particule d'O₂",76,ly+5)}
   ly+=30;cx.strokeStyle="rgba(60,130,220,.45)";cx.lineWidth=4;cx.lineCap="round";cx.beginPath();cx.moveTo(44,ly);cx.lineTo(62,ly);cx.stroke();
   cx.fillStyle=sub;cx.font=`500 13.5px ${FONT}`;cx.fillText("Trait = agitation",76,ly+5);
 }
@@ -451,14 +451,14 @@ function drawGraph(){
   const X=t=>L+(w-L-R)*t/100,Y=v=>h-B-(h-B-Tp)*v/M.yMax;
   gx.clearRect(0,0,w,h);gx.font=`600 11.5px ${FONT}`;gx.fillStyle=dk?"#aab4c6":"#566176";gx.strokeStyle=dk?"rgba(255,255,255,.12)":"rgba(40,60,90,.12)";gx.lineWidth=1;
   for(let t=0;t<=100;t+=20){gx.beginPath();gx.moveTo(X(t),Tp);gx.lineTo(X(t),h-B);gx.stroke();gx.textAlign="center";gx.fillText(t,X(t),h-B+14)}
-  const pas=mode==="solide"?100:1;
+  const pas=mode==="solide"?100:5;
   for(let v=0;v<=M.yMax+1e-9;v+=pas){gx.beginPath();gx.moveTo(L,Y(v));gx.lineTo(w-R,Y(v));gx.stroke();gx.textAlign="right";gx.fillText(v,L-5,Y(v)+4)}
   gx.textAlign="center";gx.fillText("Température (°C)",L+(w-L-R)/2,h-2);
   gx.save();gx.translate(10,Tp+(h-B-Tp)/2);gx.rotate(-Math.PI/2);gx.fillText(M.unite,0,0);gx.restore();
   if(etat[mode].verdict){gx.setLineDash([6,5]);gx.strokeStyle=M.c1;gx.lineWidth=2.5;gx.beginPath();
     for(let t=0;t<=100;t+=2){const v=interp(M.tab,t);t?gx.lineTo(X(t),Y(v)):gx.moveTo(X(t),Y(v))}gx.stroke();gx.setLineDash([]);
     gx.fillStyle=M.c1;gx.textAlign=mode==="solide"?"left":"right";gx.font=`700 11.5px ${FONT}`;
-    mode==="solide"?gx.fillText("Courbe de solubilité",X(2),Y(470)):gx.fillText("Courbe de solubilité",X(98),Y(3.1));}
+    mode==="solide"?gx.fillText("Courbe de solubilité",X(2),Y(470)):gx.fillText("Courbe de solubilité",X(98),Y(13.5));}
   trail.forEach((p,i)=>{gx.globalAlpha=.15+.6*i/trail.length;gx.fillStyle=M.c1;gx.beginPath();gx.arc(X(p[0]),Y(p[1]),2.5,0,6.283);gx.fill()});gx.globalAlpha=1;
   const v=valeur();gx.fillStyle=M.c1;gx.strokeStyle="#fff";gx.lineWidth=2;gx.beginPath();gx.arc(X(T),Y(v),6,0,6.283);gx.fill();gx.stroke();
 }
@@ -495,7 +495,7 @@ function ui(){
 function choisir(v){etat[mode].pred=v;paused=false;setPlay();ui()}
 function setPlay(){const b=$("#play");b.classList.toggle("paused",paused);b.textContent=paused?"▶ Reprendre":"❚❚ Pause"}
 function setMode(m){mode=m;document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
-  $("#gtitre").textContent=m==="solide"?"Sucre dissous selon la température":"CO₂ dissous selon la température";
+  $("#gtitre").textContent=m==="solide"?"Sucre dissous selon la température":"O₂ dissous selon la température";
   paused=false;setPlay();reset()}
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $("#temp").oninput=e=>{T=+e.target.value;showT();holdOk=0;ui()};
