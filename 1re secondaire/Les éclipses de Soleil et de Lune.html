@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les éclipses de Soleil et de Lune</title>
+<meta name="claude:search" content="Animation interactive pour la 1re secondaire : éclipses solaires et lunaires. Le Soleil, la Terre et la Lune en vue en angle ou du dessus, orbite de la Lune inclinée de 5° (ou 0°), ombre et pénombre de la Terre et de la Lune en vue rapprochée de côté, ce qu'on voit depuis la Terre (Soleil caché par la Lune, Lune rougeâtre dans l'ombre de la Terre), éclipses totales et partielles, ralenti automatique pendant une éclipse. Onglet « Exercices interactifs » : questions à choix de réponses, Lune et Terre à placer, avec points. Interface Liquid Glass sur un seul écran.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, clair, pour une classe de 1re secondaire.
+   IDEA: le même petit planétarium en verre que « L'axe de la Terre et les saisons » : orbites au centre, ombres en vue rapprochée et ciel vu de la Terre à droite.
+   LAYOUT: un seul écran : contrôles | Soleil-Terre-Lune et mesures | ombre de côté et ciel. */
+:root{color-scheme:dark;
+--ink:light-dark(#141821,#eef1f6);--mut:light-dark(#4c5566,#b3bccb);
+--glass:rgba(16,20,46,.3);--glass2:rgba(80,88,140,.42);
+--well:light-dark(rgba(20,30,60,.07),rgba(0,0,0,.25));--edge:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.16));
+--shadow:light-dark(rgba(40,50,90,.16),rgba(0,0,0,.45));
+--vio:light-dark(#6a32e0,#b89aff);--vio2:light-dark(#b23ce6,#d98bff);
+--grn:light-dark(#2e7d36,#86d98d);--warn:light-dark(#c4361f,#ff8f78);--sun:light-dark(#b86a00,#ffc65a);--bgc:#11141b}
+*{box-sizing:border-box;min-width:0}
+html{background:#05060f}
+body{margin:0;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em;overflow-x:clip;min-height:100vh;position:relative;isolation:isolate;
+background:radial-gradient(38vw 30vw at 14% 78%,rgba(200,70,30,.55) 0,transparent 70%),radial-gradient(34vw 28vw at 30% 62%,rgba(150,40,40,.5) 0,transparent 70%),radial-gradient(40vw 32vw at 86% 72%,rgba(220,120,30,.45) 0,transparent 70%),radial-gradient(30vw 24vw at 70% 88%,rgba(255,160,60,.35) 0,transparent 70%),radial-gradient(60vw 50vw at 50% 40%,#101532 0,transparent 80%),linear-gradient(#04050c,#0a0b1f 60%,#120a22);background-attachment:fixed}
+/* étoiles */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.9;
+background-image:radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 27% 42%,#cfe3ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 44% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 63% 33%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 81% 22%,#ffe9c4 50%,transparent 51%),radial-gradient(1px 1px at 92% 47%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 7% 63%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 36% 81%,#d9ccff 50%,transparent 51%),radial-gradient(1px 1px at 57% 69%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 74% 91%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 19% 94%,#cfe3ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 51% 52%,#fff 50%,transparent 51%);
+background-size:320px 300px;animation:twinkle 6s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.5}}
+/* aurore boréale */
+body::after{content:"";position:fixed;left:-10%;right:-10%;top:-12%;height:62%;z-index:-1;pointer-events:none;filter:blur(34px);opacity:1;mix-blend-mode:screen;
+background:radial-gradient(28% 40% at 18% 55%,rgba(255,140,40,.7),transparent 70%),radial-gradient(30% 34% at 42% 40%,rgba(255,90,50,.55),transparent 70%),radial-gradient(26% 42% at 66% 50%,rgba(255,185,70,.55),transparent 70%),radial-gradient(24% 36% at 88% 36%,rgba(200,50,60,.6),transparent 70%);
+transform-origin:50% 0;animation:aurora 18s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translateX(-3%) skewX(-8deg) scaleY(1)}50%{transform:translateX(2%) skewX(6deg) scaleY(1.15)}100%{transform:translateX(4%) skewX(-4deg) scaleY(.92)}}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+.raised{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);border:1px solid var(--edge);box-shadow:0 10px 30px var(--shadow),inset 0 1px 0 var(--edge),inset 0 -1px 0 light-dark(rgba(255,255,255,.25),rgba(255,255,255,.04))}
+.inset{background:var(--well);border:1px solid light-dark(rgba(255,255,255,.5),rgba(255,255,255,.06));box-shadow:inset 0 1px 3px light-dark(rgba(20,30,60,.12),rgba(0,0,0,.4))}
+.app{max-width:1680px;margin:0 auto;padding:14px clamp(12px,1.6vw,24px);display:grid;gap:14px;grid-template-columns:minmax(240px,270px) minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+h1{font-size:26px;line-height:1.1;margin:0 0 0 4px;font-weight:800;letter-spacing:-.03em}
+h2{font-size:16px;margin:0;font-weight:700}
+.retour-selecteur{display:flex;width:fit-content;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:600;font-size:13px;line-height:1.2;color:inherit;text-decoration:none;opacity:.9;background:var(--glass2);border:1px solid var(--edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px var(--shadow),inset 0 1px 0 var(--edge)}
+.retour-selecteur[hidden]{display:none}
+.retour-selecteur:hover{background:rgb(128 128 128 / 26%);opacity:1}
+.retour-selecteur:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media print{.retour-selecteur{display:none}}
+.pill{padding:9px 16px;border-radius:999px;font-weight:700;white-space:nowrap;font-size:14px}
+#etat{color:#fff;transition:background .4s}
+.col{display:flex;flex-direction:column;gap:14px}
+.panel{padding:14px 16px;border-radius:24px}
+.panel>h2{margin-bottom:8px}
+.bhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}.bhead h2{margin-right:auto}
+.lbl{font-size:13px;font-weight:700;color:var(--mut);margin:10px 0 6px}
+.panel>h2+.lbl{margin-top:0}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0;line-height:1.35}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+.seg button[aria-pressed=true],.timebar button,.jump button,.mini{background:var(--glass2);border:1px solid var(--edge);box-shadow:0 3px 10px var(--shadow),inset 0 1px 0 var(--edge)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:16px}
+.seg button{min-height:38px;border-radius:12px;font-size:13.5px;font-weight:600;color:var(--mut);border:1px solid transparent;line-height:1.15;padding:3px 6px}
+.seg button[aria-pressed=true]{color:var(--bgc);background:var(--ink);border-color:transparent}
+.jump{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.jump button{min-height:40px;border-radius:14px;padding:5px 9px;font-size:13px;font-weight:600;line-height:1.15;text-align:start;display:flex;flex-direction:column}
+.jump button small{font-weight:500;color:var(--mut);font-size:12px}
+.jump button:hover,.timebar button:hover,.mini:hover{background:light-dark(rgba(255,255,255,.85),rgba(90,96,120,.6))}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.range{display:flex;align-items:center;gap:10px}
+.range[hidden]{display:none}.range output{font-weight:800;font-size:16px;white-space:nowrap;width:3.6em;text-align:right}
+input[type=range]{flex:1;appearance:none;height:12px;border-radius:99px;background:linear-gradient(90deg,#8fb3d9,#b89aff);box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+input[type=range]:disabled{opacity:.4}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:22px;border-radius:99px;background:rgba(255,255,255,.8);border:1px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 1px 0 #fff}
+input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;background:rgba(255,255,255,.8);border:1px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.timebar{display:flex;gap:6px;flex-wrap:wrap}
+.timebar button{min-height:40px;padding:0 14px;border-radius:99px;font-weight:700;font-size:13.5px}
+.timebar button[aria-pressed=true]{color:var(--bgc);background:var(--ink);border-color:transparent}
+#pause{min-width:8em}#reset{font-size:18px;padding:0 13px}
+#pause.paused{color:#fff;background:#e0742a;border-color:transparent}
+.mini{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
+/* fenêtres sombres (espace) */
+.win{position:relative;flex:1;min-height:200px;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,rgba(27,35,64,.6),rgba(6,8,20,.72));box-shadow:inset 0 1px 6px rgba(0,0,0,.6)}
+.win canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#orbitWin canvas{cursor:grab;touch-action:none}#orbitWin canvas.drag{cursor:grabbing}
+.vpanel{display:flex;flex-direction:column}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.stat{padding:8px 12px;border-radius:16px}
+.stat i{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--mut);line-height:1.2}
+.stat b{display:block;font-size:20px;font-weight:800;line-height:1.2;white-space:nowrap}
+.stat small{display:block;font-size:12px;color:var(--mut);line-height:1.2}
+details{font-size:13px;margin-top:10px}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:99px;margin-right:auto}
+.tabs button{min-height:36px;padding:0 16px;border-radius:99px;font-weight:700;font-size:14px;color:var(--mut)}
+.tabs button[aria-pressed=true]{color:var(--bgc);background:var(--ink)}
+.app.exo .col,.app.exo #phase,.app.exo #etat,.app.exo #speed{display:none}
+.exo{grid-column:1/-1;display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,1.1fr);gap:14px}
+.exo[hidden]{display:none}
+.exlist{display:flex;flex-direction:column;gap:10px}
+.pbar{height:10px;border-radius:99px;position:relative;overflow:hidden}.pbar span{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#34c759,#7be495);border-radius:99px;transition:width .4s}
+.exnav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;overflow:auto}
+.exnav button{width:100%;display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;text-align:start;font-size:13px;line-height:1.2;border:1px solid transparent}
+.exnav button:hover{background:var(--glass2)}
+.exnav button[aria-current=true]{background:var(--glass2);border-color:var(--edge);box-shadow:0 0 0 2px var(--ink)}
+.exnav .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12.5px;background:var(--well);color:var(--mut)}
+.exnav .ok .n{background:#34c759;color:#fff}.exnav .ko .n{background:#e5484d;color:#fff}
+.exnav small{font-weight:700;color:var(--mut);font-size:11.5px;white-space:nowrap}
+.qcard{display:flex;flex-direction:column;gap:12px;overflow:auto}
+.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qnum{font-size:20px;font-weight:800;margin-right:auto}
+.tag{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--well)}
+.tag.pts{color:#ffd76a}
+.qtext{font-size:18px;font-weight:600;line-height:1.4;margin:0}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choices button{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:start;padding:10px 12px;border-radius:16px;font-size:15.5px;font-weight:600;line-height:1.3;background:var(--glass2);border:1px solid var(--edge);box-shadow:0 3px 10px var(--shadow)}
+.choices button:hover:not(:disabled){background:rgba(120,128,190,.5)}
+.choices button:disabled{cursor:default}
+.choices .l{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--well)}
+.choices button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}.choices button[aria-pressed=true] .l{background:var(--ink);color:var(--bgc)}
+.choices button.good{background:rgba(52,199,89,.28);box-shadow:0 0 0 2px #34c759}.choices button.good .l{background:#34c759;color:#fff}
+.choices button.bad{background:rgba(229,72,77,.25);box-shadow:0 0 0 2px #e5484d}.choices button.bad .l{background:#e5484d;color:#fff}
+.howto{padding:12px 14px;border-radius:16px;font-size:15px;color:var(--mut)}
+.qact{display:flex;flex-wrap:wrap;gap:8px}
+.qact button{min-height:44px;padding:0 20px;border-radius:99px;font-weight:800;font-size:15px;background:var(--glass2);border:1px solid var(--edge)}
+.qact button.primary{color:var(--bgc);background:var(--ink);border-color:transparent;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.qact button:disabled{opacity:.4;cursor:default}
+.qact button[hidden]{display:none}
+.fb{padding:12px 14px;border-radius:16px;font-size:15px;line-height:1.4}
+.fb[hidden]{display:none}
+.fb b{display:block;font-size:18px;margin-bottom:2px}
+.fb.ok{background:rgba(52,199,89,.2);border:1px solid rgba(52,199,89,.6)}.fb.ok b{color:#7be495}
+.fb.ko{background:rgba(229,72,77,.18);border:1px solid rgba(229,72,77,.6)}.fb.ko b{color:#ff8f92}
+.qvis{display:flex;flex-direction:column}
+.vslot{flex:1;display:flex;min-height:300px}.vslot>.win{flex:1}
+.exo.sum .qvis{display:none}.exo.sum .qcard{grid-column:2/-1}
+.vslot:empty::after{content:"";flex:1;border-radius:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='14' fill='%23ffc83a'/%3E%3C/svg%3E") center/120px no-repeat}
+.big{font-size:44px;font-weight:800;line-height:1.1}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+summary{cursor:pointer;font-weight:700}
+dl{margin:6px 0 0;display:grid;gap:4px}dt{font-weight:700}dd{margin:0 0 2px;color:var(--mut)}
+.score{font-size:13px;font-weight:700;color:var(--grn)}
+@media(min-width:1100px) and (min-height:640px){
+ .app{height:100vh}
+ .exo,.exo>*{min-height:0}
+ .col{min-height:0}.vpanel{min-height:0;flex:1}
+ .colA .grow{flex:1;min-height:0;overflow:auto}
+}
+@media(min-width:1100px) and (max-width:1420px){h1{font-size:21px}.tabs button{padding:0 12px;font-size:13px}.top .pill{padding:8px 12px;font-size:13px}.timebar button{padding:0 11px;font-size:13px}.stat b{font-size:17px}}
+@media(min-width:1100px) and (max-height:820px){.panel{padding:11px 14px}.lbl{margin:7px 0 5px}.hint{display:none}.stat{padding:6px 10px}.stat b{font-size:17px}}
+@media(max-width:1099px){.exo{grid-template-columns:230px minmax(0,1fr)}.qvis{grid-column:1/-1}.vslot{min-height:420px}.app{grid-template-columns:minmax(250px,290px) minmax(0,1fr)}.colC{grid-column:1/-1;flex-direction:row}.colC>.panel{flex:1}.win{min-height:320px}#orbitWin{min-height:460px}}
+@media(max-width:700px){.app{grid-template-columns:1fr}.exo{grid-template-columns:1fr}.top{order:-2}.colB{order:-1}.colC{flex-direction:column}h1{font-size:22px;width:100%}.win{min-height:300px}}
+
+.jump button:disabled{cursor:not-allowed}
+.stat b{font-size:16px;white-space:normal;line-height:1.15}
+@media(max-width:700px){.stats{grid-template-columns:1fr}.stat b{white-space:normal}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <a id="retour" class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+  <h1>Les éclipses de Soleil et de Lune</h1>
+  <nav class="tabs raised" id="tabs" aria-label="Écrans"><button aria-pressed="true" data-tab="sim">Simulation</button><button aria-pressed="false" data-tab="exo">Exercices interactifs</button></nav>
+  <div class="timebar" id="speed">
+    <button id="pause" aria-pressed="false" title="Barre d’espace">❚❚ Pause</button>
+    <button data-s="1" aria-pressed="true">×1</button><button data-s="3" aria-pressed="false">×3</button><button data-s="10" aria-pressed="false">×10</button>
+    <button id="reset" title="Réinitialiser" aria-label="Réinitialiser">↺</button>
+  </div>
+</header>
+
+<div class="col colA">
+  <section class="panel raised" aria-labelledby="hInc">
+    <h2 id="hInc">Orbite de la Lune</h2>
+    <div class="lbl">Inclinaison par rapport à l’orbite de la Terre</div>
+    <div class="seg inset" id="incSeg">
+      <button aria-pressed="true" data-i="5.15">5° (réelle)</button><button aria-pressed="false" data-i="0">0° (pas inclinée)</button>
+    </div>
+    <div class="lbl">Point de vue</div>
+    <div class="seg inset" id="viewSeg">
+      <button aria-pressed="true" data-v="angle">En angle</button><button aria-pressed="false" data-v="top">Du dessus</button>
+    </div>
+    <div class="lbl">Aller à…</div>
+    <div class="jump" id="jump">
+      <button data-j="sol">Éclipse solaire<small>la prochaine totale</small></button>
+      <button data-j="lun">Éclipse lunaire<small>la prochaine totale</small></button>
+      <button data-j="solNo">Nouvelle lune<small>sans éclipse</small></button>
+      <button data-j="lunNo">Pleine lune<small>sans éclipse</small></button>
+    </div>
+    <p class="hint">Tu peux glisser la Lune autour de la Terre, ou la Terre autour du Soleil. Pendant une éclipse, le temps ralentit.</p>
+    <details>
+      <summary>Mots clés</summary>
+      <dl>
+        <dt>Éclipse solaire</dt><dd>La Lune passe entre le Soleil et la Terre et cache le Soleil. Possible seulement à la nouvelle lune.</dd>
+        <dt>Éclipse lunaire</dt><dd>La Lune passe dans l'ombre de la Terre. Possible seulement à la pleine lune.</dd>
+        <dt>Ombre</dt><dd>Zone où toute la lumière du Soleil est bloquée.</dd>
+        <dt>Pénombre</dt><dd>Zone où seulement une partie de la lumière du Soleil est bloquée.</dd>
+        <dt>Totale ou partielle</dt><dd>Totale : l'astre est entièrement caché (ou entièrement dans l'ombre). Partielle : seulement une partie.</dd>
+        <dt>Orbite inclinée</dt><dd>L'orbite de la Lune penche d'environ 5° par rapport à celle de la Terre. La plupart des mois, la Lune passe au-dessus ou au-dessous de l'alignement : pas d'éclipse.</dd>
+        <dt>⚠ Sécurité</dt><dd>Ne jamais regarder le Soleil sans lunettes spéciales pour éclipse, même pendant une éclipse partielle.</dd>
+      </dl>
+    </details>
+  </section>
+</div>
+
+<div class="col colB">
+  <section class="panel raised vpanel" aria-labelledby="hOrb">
+    <div class="bhead"><h2 id="hOrb">Le Soleil, la Terre et la Lune</h2><div class="pill inset" id="phase" style="padding:5px 12px;font-size:13px">Nouvelle lune</div><div class="pill" id="etat" style="padding:5px 12px;font-size:13px">Aucune éclipse</div></div>
+    <div class="win" id="orbitWin">
+      <canvas id="orbit" aria-label="La Terre autour du Soleil et la Lune autour de la Terre. Glisser pour déplacer la Lune ou la Terre."></canvas>
+    </div>
+    <div class="stats">
+      <div class="stat inset"><i>Phase de la Lune</i><b id="sPh">Nouvelle lune</b><small id="sAge">jour 0 sur 29,5</small></div>
+      <div class="stat inset"><i>Alignement</i><b id="sAl">Pas aligné</b><small id="sAl2">&nbsp;</small></div>
+      <div class="stat inset"><i>La Lune par rapport au plan de l’orbite de la Terre</i><b id="sPos">Dans le plan</b></div>
+    </div>
+  </section>
+</div>
+
+<div class="col colC">
+  <section class="panel raised vpanel" aria-labelledby="hSide">
+    <div class="bhead"><h2 id="hSide">Vue rapprochée, de côté : ombre et pénombre</h2></div>
+    <div class="win" id="sideWin"><canvas id="side" aria-label="La Terre et la Lune vues de côté, avec leurs ombres"></canvas></div>
+  </section>
+  <section class="panel raised vpanel" aria-labelledby="hSky">
+    <div class="bhead"><h2 id="hSky">Ce qu’on voit depuis la Terre</h2></div>
+    <div class="win" id="skyWin"><canvas id="sky" aria-label="Le Soleil et la Lune vus depuis la Terre"></canvas></div>
+  </section>
+</div>
+<section class="exo" id="exo" hidden aria-label="Exercices interactifs">
+  <aside class="panel raised exlist">
+    <div class="bhead" style="margin:0"><h2>Exercices</h2><span class="score" id="pts">0 points</span></div>
+    <div class="pbar inset"><span id="pbar" style="width:0"></span></div>
+    <ol class="exnav" id="exNav"></ol>
+    <button class="mini" id="exReset" style="align-self:flex-start">Recommencer les exercices</button>
+  </aside>
+  <section class="panel raised qcard" id="qCard" aria-live="polite"></section>
+  <section class="panel raised qvis"><div class="bhead"><h2 id="qVisT">Illustration</h2></div><div class="vslot" id="qVis"></div></section>
+</section>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+const $=id=>document.getElementById(id);
+const DEG=Math.PI/180, TAU=2*Math.PI, YEAR=365.25, MOIS=29.53, RT=60.3, OMEGA=0;
+const BASE=1.5, SLOW=0.04;           // jours par seconde (×1) et pendant une éclipse
+const FONT='-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';
+const fmt=(n,d=1)=>n.toFixed(d).replace('.',',');
+const wrap=a=>{a=((a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a};
+const norm=a=>((a%TAU)+TAU)%TAU;
+const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- État ---------- */
+const START={L:-12*DEG,D:285*DEG};
+const s={L:START.L,D:START.D,inc:5.15,speed:1,paused:false,view:'angle',alpha:34*DEG,spin:0,drag:null,exo:false,lock:false,goto:null,slowed:false};
+
+/* Géométrie réelle (angles vrais). Distances en rayons terrestres (RT = distance Terre-Lune). */
+function geoAt(L,D,inc){
+  const lamS=L+Math.PI,lamM=lamS+D;
+  const beta=Math.asin(Math.sin(inc*DEG)*Math.sin(lamM-OMEGA));
+  const cD=Math.cos(D),cb=Math.cos(beta);
+  const sepS=Math.acos(clamp(cb*cD)),sepL=Math.acos(clamp(-cb*cD));
+  const q=RT*Math.sin(sepS),p=RT*Math.sin(sepL);
+  let ecl=null;
+  if(cD>0){if(q<1)ecl='solTot';else if(q<1.55)ecl='solPar'}
+  else{if(p<.47)ecl='lunTot';else if(p<1.01)ecl='lunPar';else if(p<1.59)ecl='lunPen'}
+  return {lamS,lamM,beta,q,p,ecl,cD,slow:(cD>0?q:p)<1.75};
+}
+const geo=()=>geoAt(s.L,s.D,s.inc);
+const betaAt=lamM=>Math.asin(Math.sin(s.inc*DEG)*Math.sin(lamM-OMEGA));
+// hauteur dessinée (en rayons terrestres) : vraie près du plan, adoucie plus loin
+const hMap=b=>{const q=RT*Math.tan(b);return q/(1+Math.abs(q)/4.5)};
+const ETATS={solTot:['Éclipse solaire totale','#c2410c'],solPar:['Éclipse solaire partielle','#b7791f'],lunTot:['Éclipse lunaire totale','#b91c1c'],lunPar:['Éclipse lunaire partielle','#9f1239'],lunPen:['Éclipse lunaire par la pénombre','#6d28d9']};
+function phaseName(D){const age=norm(D)/TAU*MOIS;
+  if(age<1||age>28.5)return 'Nouvelle lune';if(age<6.4)return 'Premier croissant';if(age<8.4)return 'Premier quartier';if(age<13.8)return 'Gibbeuse croissante';if(age<15.8)return 'Pleine lune';if(age<21.1)return 'Gibbeuse décroissante';if(age<23.1)return 'Dernier quartier';return 'Dernier croissant'}
+
+/* ---------- Canevas ---------- */
+const cv={};
+function setup(id){const c=$(id),x=c.getContext('2d');cv[id]={c,x,w:0,h:0,p:1};new ResizeObserver(()=>{const r=c.getBoundingClientRect(),p=devicePixelRatio||1;c.width=Math.max(1,Math.round(r.width*p));c.height=Math.max(1,Math.round(r.height*p));Object.assign(cv[id],{w:r.width,h:r.height,p});x.setTransform(p,0,0,p,0,0);draw()}).observe(c)}
+['orbit','side','sky'].forEach(setup);
+const STARS=Array.from({length:140},()=>[Math.random(),Math.random(),Math.random()*1.2+.3,Math.random()]);
+function stars(x,w,h,a=1){for(const[u,v,r,t]of STARS){x.fillStyle=`rgba(255,255,255,${(.25+.5*t)*a})`;x.beginPath();x.arc(u*w,v*h,r*.8,0,7);x.fill()}}
+function txt(x,t,X,Y,font,col,al='center'){x.font=font+' '+FONT;x.fillStyle=col;x.textAlign=al;x.fillText(t,X,Y)}
+
+/* Sphère éclairée, dessinée pixel par pixel.
+   Lv : direction de la lumière (u droite, v haut, w vers nous). kind : earth | moon.
+   wn(u,v,w) -> normale « monde » [x,y,z] pour la texture de la Terre. sh(u,v) -> multiplicateur de couleur (ombre de la Terre sur la Lune). */
+const bc=document.createElement('canvas'),bx=bc.getContext('2d');
+function landAt(lat,lon){return Math.sin(3*lon+.4)*Math.cos(2.2*lat)+.6*Math.sin(5*lon+1.3)*Math.sin(3*lat+.7)+.35*Math.cos(7*lon-2*lat)>.62}
+function ball(x,cx,cy,r,Lv,kind,p,wn,sh){
+  const R=Math.max(2,Math.ceil(r*p)),size=2*R+2;bc.width=bc.height=size;
+  const img=bx.createImageData(size,size),Dd=img.data;
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+    const u=(i+.5-size/2)/(r*p),v=-(j+.5-size/2)/(r*p),q=u*u+v*v;if(q>1)continue;const w=Math.sqrt(1-q);
+    const li=u*Lv[0]+v*Lv[1]+w*Lv[2];
+    let c,night;
+    if(kind==='earth'){const N=wn?wn(u,v,w):[u,w,v];const lat=Math.asin(clamp(N[2])),lon=Math.atan2(N[1],N[0])+s.spin;
+      c=Math.abs(lat)>72*DEG?[236,243,250]:landAt(lat,lon)?[86,150,82]:[40,104,196];night=.16}
+    else{const m=Math.sin(5*u+1)*Math.cos(4*v-.5)+.6*Math.sin(9*u-3*v+.8);const g=m>.55?150:m>.2?178:196;c=[g,g,g*1.02];night=.05}
+    const day=clamp((li+.05)/.12,0,1);let k=night+(1-night)*day*(.55+.45*Math.max(li,0));
+    let mul=[1,1,1];if(sh)mul=sh(u,v);
+    const o=(j*size+i)*4;D3(Dd,o,c[0]*k*mul[0],c[1]*k*mul[1],c[2]*k*mul[2],Math.min(255,(1-Math.sqrt(q))*r*p*255));
+  }
+  bx.putImageData(img,0,0);x.drawImage(bc,cx-size/2/p,cy-size/2/p,size/p,size/p);
+}
+function D3(d,o,r,g,b,a){d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=a}
+// ombre de la Terre sur la Lune : décalage (en rayons terrestres, à la distance de la Lune) entre le pixel et l'axe de l'ombre
+function shadowMul(dx,dy){const d=Math.hypot(dx,dy);if(d<.74){const e=Math.max(0,(d-.55)/.19);return [.62+.2*e,.22+.1*e,.12+.06*e]}if(d<1.32){const m=.4+.6*(d-.74)/.58;return [m,m,m]}return [1,1,1]}
+function moonShade(g){ // fonction (u,v) pour ball(), ou null
+  if(g.cD>-.2||g.p>2)return null;
+  const ox=RT*Math.sin(wrap(s.D-Math.PI)),oy=RT*Math.tan(g.beta);
+  return (u,v)=>shadowMul(ox+u*.273,oy+v*.273);
+}
+function drawSun(x,cx,cy,r){
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,r*2.6);g.addColorStop(0,'rgba(255,220,120,.55)');g.addColorStop(1,'rgba(255,170,40,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*2.6,0,7);x.fill();
+  const g2=x.createRadialGradient(cx-r*.3,cy-r*.3,r*.1,cx,cy,r);g2.addColorStop(0,'#fff6c8');g2.addColorStop(.6,'#ffc83a');g2.addColorStop(1,'#ff9a1a');x.fillStyle=g2;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+}
+function cone(x,p0,r0,p1,r1,fill,edge){const dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+  x.beginPath();x.moveTo(p0[0]+nx*r0,p0[1]+ny*r0);x.lineTo(p1[0]+nx*r1,p1[1]+ny*r1);x.lineTo(p1[0]-nx*r1,p1[1]-ny*r1);x.lineTo(p0[0]-nx*r0,p0[1]-ny*r0);x.closePath();x.fillStyle=fill;x.fill();
+  if(edge){x.strokeStyle=edge;x.lineWidth=1;x.beginPath();x.moveTo(p0[0]+nx*r0,p0[1]+ny*r0);x.lineTo(p1[0]+nx*r1,p1[1]+ny*r1);x.moveTo(p0[0]-nx*r0,p0[1]-ny*r0);x.lineTo(p1[0]-nx*r1,p1[1]-ny*r1);x.stroke()}}
+
+/* ---------- Vue principale : Soleil, Terre, Lune ---------- */
+let O={};
+const A_M=.4,R_E=.085,R_M=.4*R_E,R_S=.13;
+function proj(X,Y,Z){const sa=Math.sin(s.alpha),ca=Math.cos(s.alpha);return [O.cx+O.k*X,O.cy-O.k*(Y*sa+Z*ca),-Y*ca+Z*sa]}
+function toView(v){const sa=Math.sin(s.alpha),ca=Math.cos(s.alpha);return [v[0],v[1]*sa+v[2]*ca,-v[1]*ca+v[2]*sa]}
+function moonPos(L,D){const E=[Math.cos(L),Math.sin(L),0],lamM=L+Math.PI+D,b=betaAt(lamM);return [E[0]+A_M*Math.cos(lamM),E[1]+A_M*Math.sin(lamM),hMap(b)*R_E]}
+function drawOrbit(){
+  const o=cv.orbit;if(!o||!o.w)return;const{x,w,h,p}=o;x.clearRect(0,0,w,h);stars(x,w,h);
+  const sa=Math.sin(s.alpha),ca=Math.cos(s.alpha),ext=1+A_M+.1;
+  const k=Math.min((w-24)/(2*ext),(h-64)/(2*ext*sa+.36*ca+.05));
+  O={cx:w/2,cy:h/2-4,k,p};
+  const g=geo();
+  // lumière du Soleil dans l'espace (pour voir les ombres)
+  const [sx,sy,sz]=proj(0,0,0);
+  const gl=x.createRadialGradient(sx,sy,0,sx,sy,k*1.7);gl.addColorStop(0,'rgba(255,214,130,.20)');gl.addColorStop(1,'rgba(255,214,130,.03)');x.fillStyle=gl;x.fillRect(0,0,w,h);
+  // orbite de la Lune : partie sous le plan (pâle, pointillée)
+  const E=[Math.cos(s.L),Math.sin(s.L),0];
+  const orbPts=[];for(let i=0;i<=180;i++){const lam=i/180*TAU,b=betaAt(lam);orbPts.push([proj(E[0]+A_M*Math.cos(lam),E[1]+A_M*Math.sin(lam),hMap(b)*R_E),b])}
+  const orbitSeg=(below)=>{x.setLineDash(below?[3,4]:[]);x.strokeStyle=below?'rgba(200,210,240,.35)':'rgba(220,228,255,.9)';x.lineWidth=below?1.2:1.6;x.beginPath();let on=false;
+    for(const[[X,Y],b]of orbPts){const ok=below?b<-1e-4:b>=-1e-4;if(ok){on?x.lineTo(X,Y):x.moveTo(X,Y);on=true}else on=false}x.stroke();x.setLineDash([])};
+  orbitSeg(true);
+  const M=moonPos(s.L,s.D),[mx,my,mz]=proj(...M),below=M[2]<-1e-6;
+  const rm=Math.max(3.5,R_M*k),re=Math.max(8,R_E*k),rs=Math.max(16,R_S*k);
+  const Lm=toView([-M[0],-M[1],-M[2]].map(v=>v/Math.hypot(...M)));
+  const drawMoon=()=>{ball(x,mx,my,rm,Lm,'moon',p,null,moonShade(g))};
+  if(below&&s.inc>0)drawMoon();
+  // plan de l'orbite de la Terre
+  x.fillStyle='rgba(130,160,255,.10)';x.beginPath();for(let i=0;i<=120;i++){const t=i/120*TAU,[X,Y]=proj(ext*Math.cos(t),ext*Math.sin(t),0);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.fill();
+  x.lineWidth=1.6;x.strokeStyle='rgba(180,200,255,.55)';x.beginPath();for(let i=0;i<=200;i++){const t=i/200*TAU,[X,Y]=proj(Math.cos(t),Math.sin(t),0);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();
+  // saisons d'éclipses (là où la ligne des nœuds pointe vers le Soleil)
+  if(!s.exo&&s.inc>0){x.strokeStyle='rgba(255,200,80,.5)';x.lineWidth=6;x.lineCap='round';
+    for(const c of[OMEGA,OMEGA+Math.PI]){x.beginPath();for(let i=0;i<=24;i++){const t=c+(-16+32*i/24)*DEG,[X,Y]=proj(Math.cos(t),Math.sin(t),0);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();
+      const[X,Y]=proj(Math.cos(c),Math.sin(c),0),yy=Y+Math.sin(16*DEG)*k*Math.sin(s.alpha)+16;txt(x,'Éclipses',X,yy,'700 11.5px','rgba(255,215,120,.9)');txt(x,'possibles',X,yy+13,'700 11.5px','rgba(255,215,120,.9)')}
+    x.lineCap='butt'}
+  // ombre de la Terre
+  const [ex,ey,ez]=proj(...E),far=1.6*A_M,Pf=proj(E[0]*(1+far),E[1]*(1+far),0);
+  cone(x,[ex,ey],re,[Pf[0],Pf[1]],re*(1+.32*1.6),'rgba(2,4,14,.32)','rgba(190,200,255,.18)');
+  cone(x,[ex,ey],re,[Pf[0],Pf[1]],re*(1-.27*1.6),'rgba(0,0,8,.55)');
+  // corps dans l'ordre de profondeur
+  const Le=toView([-E[0],-E[1],0]);
+  const wnE=(u,v,w)=>{const N1=v*sa-w*ca,N2=v*ca+w*sa;return [u,N1,N2]};
+  const items=[[sz,()=>drawSun(x,sx,sy,rs)],[ez,()=>{ball(x,ex,ey,re,Le,'earth',p,wnE);
+    // ombre de la Lune
+    if(g.cD>.3){const Mn=Math.hypot(...M),dir=M.map(v=>v/Mn),P1=proj(M[0]+dir[0]*A_M*1.2,M[1]+dir[1]*A_M*1.2,M[2]),Pu=proj(M[0]+dir[0]*A_M,M[1]+dir[1]*A_M,M[2]);
+      x.globalAlpha=clamp((g.cD-.3)/.4,0,1);cone(x,[mx,my],rm,[P1[0],P1[1]],rm+.28*re*1.2,'rgba(2,4,14,.35)','rgba(190,200,255,.18)');cone(x,[mx,my],rm,[Pu[0],Pu[1]],0,'rgba(0,0,8,.75)');x.globalAlpha=1}}]];
+  if(!(below&&s.inc>0))items.push([mz,drawMoon]);
+  items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
+  O.e=[ex,ey];O.m=[mx,my];O.re=re;
+  // étiquettes
+  if(!s.exo){txt(x,'Soleil',sx,sy+rs+16,'700 12px','#ffd76a');txt(x,'Terre',ex,ey-re-8,'700 12px','rgba(210,230,255,.95)');txt(x,'Lune',mx,my-rm-6,'700 11px','rgba(230,230,240,.9)')}
+  txt(x,'Tailles, distances et inclinaison pas à l’échelle',12,20,'600 11.5px','rgba(200,210,240,.6)','left');
+  if(!s.exo){const nt=s.view==='top'?['Vue du dessus : la Lune semble passer devant le Soleil chaque mois…','mais elle passe souvent un peu au-dessus ou au-dessous !']:s.inc>0?['En angle : on voit que l’orbite de la Lune est inclinée.','Partie pointillée : la Lune passe sous le plan de l’orbite de la Terre.']:['Sans inclinaison, la Lune reste dans le plan :','une éclipse à chaque nouvelle lune et à chaque pleine lune !'];
+    const nf=w<560?'600 10.5px':'600 12.5px';txt(x,nt[0],w/2,h-28,nf,'rgba(225,232,255,.85)');txt(x,nt[1],w/2,h-12,nf,'rgba(225,232,255,.85)')}
+}
+
+/* ---------- Vue rapprochée de côté ---------- */
+function drawSide(){
+  const o=cv.side;if(!o||!o.w)return;const{x,w,h,p}=o;x.clearRect(0,0,w,h);stars(x,w,h,.6);
+  const g=geo();
+  const RE=Math.max(10,Math.min(h/9,w/15)),Ex=w*.47,Ey=h/2+4,A=Math.min(w*.34,RE*7);
+  // lumière du Soleil venant de la gauche
+  const gl=x.createLinearGradient(0,0,w,0);gl.addColorStop(0,'rgba(255,210,120,.26)');gl.addColorStop(1,'rgba(255,210,120,.10)');x.fillStyle=gl;x.fillRect(0,0,w,h);
+  x.strokeStyle='rgba(255,215,106,.35)';x.lineWidth=1.2;for(let yy=26;yy<h-10;yy+=RE*.9){x.beginPath();x.moveTo(4,yy);x.lineTo(34,yy);x.lineTo(28,yy-4);x.moveTo(34,yy);x.lineTo(28,yy+4);x.stroke()}
+  txt(x,'Lumière du Soleil →',10,18,'700 12px','#ffd76a','left');
+  // plan de l'orbite de la Terre
+  x.setLineDash([5,5]);x.strokeStyle='rgba(180,200,255,.4)';x.lineWidth=1;x.beginPath();x.moveTo(0,Ey);x.lineTo(w,Ey);x.stroke();x.setLineDash([]);
+  if(!s.exo)txt(x,'plan de l’orbite de la Terre',40,Ey+14,'600 10.5px','rgba(190,205,255,.7)','left');
+  // orbite de la Lune (projetée)
+  const ptAt=D=>[Ex-Math.cos(D)*A,Ey-hMap(betaAt(s.L+Math.PI+D))*RE,Math.sin(D)];
+  for(const front of[false,true]){x.strokeStyle=front?'rgba(220,228,255,.55)':'rgba(220,228,255,.2)';x.lineWidth=1.2;x.setLineDash(front?[]:[3,4]);x.beginPath();let on=false;
+    for(let i=0;i<=200;i++){const P=ptAt(i/200*TAU);if((P[2]>=0)===front){on?x.lineTo(P[0],P[1]):x.moveTo(P[0],P[1]);on=true}else on=false}x.stroke()}x.setLineDash([]);
+  // ombre et pénombre de la Terre
+  const xe=w+20,d=(xe-Ex)/A;
+  const band=(r0,r1,fill)=>{x.fillStyle=fill;x.beginPath();x.moveTo(Ex,Ey-r0);x.lineTo(xe,Ey-r1);x.lineTo(xe,Ey+r1);x.lineTo(Ex,Ey+r0);x.closePath();x.fill()};
+  band(RE,RE*(1+.32*d),'rgba(2,4,14,.45)');band(RE,RE*Math.max(0,1-.27*d),'rgba(0,0,6,.72)');
+  {const lx=Ex+A*.55;txt(x,'Ombre',lx,Ey+4,'800 12px','rgba(235,240,255,.85)');txt(x,'Pénombre',lx,Ey+RE*(1+.32*.55)-RE*.2,'700 10.5px','rgba(220,228,255,.8)')}
+  const [Mx,My,Mz]=ptAt(s.D),rm=Math.max(4,.273*RE);
+  const sh=moonShade(g);
+  const drawMoon=()=>ball(x,Mx,My,rm,[-1,0,0],'moon',p,null,sh);
+  if(Mz<0)drawMoon();
+  ball(x,Ex,Ey,RE,[-1,0,0],'earth',p,(u,v,w)=>[u,w,v]);
+  // ombre de la Lune (vers la Terre)
+  if(g.cD>.4){const span=Ex-Mx;x.globalAlpha=clamp((g.cD-.4)/.4,0,1);
+    const xe2=Ex+RE*.9;x.fillStyle='rgba(2,4,14,.42)';x.beginPath();x.moveTo(Mx,My-rm);x.lineTo(xe2,My-(rm+.28*RE*(xe2-Mx)/span));x.lineTo(xe2,My+(rm+.28*RE*(xe2-Mx)/span));x.lineTo(Mx,My+rm);x.closePath();
+    x.save();x.beginPath();x.rect(Mx,0,w,h);x.clip();
+    x.fillStyle='rgba(2,4,14,.42)';x.beginPath();x.moveTo(Mx,My-rm);x.lineTo(xe2,My-(rm+.28*RE*(xe2-Mx)/span));x.lineTo(xe2,My+(rm+.28*RE*(xe2-Mx)/span));x.lineTo(Mx,My+rm);x.closePath();x.fill();
+    x.fillStyle='rgba(0,0,6,.85)';x.beginPath();x.moveTo(Mx,My-rm);x.lineTo(Ex,My);x.lineTo(Mx,My+rm);x.closePath();x.fill();x.restore();
+    x.globalAlpha=1;
+    if(g.cD>.97){txt(x,'Ombre de la Lune',(Mx+Ex)/2,My-rm-RE*.5-6,'700 11px','rgba(235,240,255,.85)');}}
+  if(Mz>=0)drawMoon();
+  txt(x,'Terre',Ex,Ey+RE+16,'700 12px','rgba(210,230,255,.95)');txt(x,'Lune',Mx,My-rm-6,'700 11px','rgba(230,230,240,.9)');
+  if(g.ecl==='solTot'&&!s.exo)txt(x,'Éclipse totale ici',Ex-RE*1.15,Ey+RE+16,'700 11px','#ffd76a','right');
+  txt(x,'Distances pas à l’échelle',w-8,h-8,'600 10.5px','rgba(200,210,240,.55)','right');
+}
+
+/* ---------- Ce qu'on voit depuis la Terre ---------- */
+function overlapArea(r1,r2,d){if(d>=r1+r2)return 0;if(d<=Math.abs(r1-r2))return Math.PI*Math.min(r1,r2)**2;
+  const a=r1*r1*Math.acos(clamp((d*d+r1*r1-r2*r2)/(2*d*r1))),b=r2*r2*Math.acos(clamp((d*d+r2*r2-r1*r1)/(2*d*r2))),c=.5*Math.sqrt(Math.max(0,(-d+r1+r2)*(d+r1-r2)*(d-r1+r2)*(d+r1+r2)));return a+b-c}
+function mix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t))}
+function drawSky(){
+  const o=cv.sky;if(!o||!o.w)return;const{x,w,h,p}=o;x.clearRect(0,0,w,h);
+  const g=geo();const Rw=Math.max(30,Math.min(w/4.6,(h-56)/2)),cy=22+Rw+4;
+  const c1=[w*.27,cy],c2=[w*.73,cy];
+  // --- Soleil ---
+  const RS=Rw*.36,ppd=RS/.267;
+  let ox=wrap(s.D)/DEG,oy=g.beta/DEG;const mag=Math.hypot(ox,oy);
+  let cov=0,moonOff=null;
+  if(g.cD>0){const tm=Math.max(0,g.q-1)/59.3/DEG;const f=mag>1e-9?tm/mag:0;moonOff=[ox*f,oy*f];const dm=Math.hypot(...moonOff);cov=overlapArea(.267,.272,dm)/(Math.PI*.267*.267)}
+  const total=cov>.999;
+  x.save();x.beginPath();x.arc(c1[0],c1[1],Rw,0,7);x.clip();
+  const sk=mix([86,156,226],[6,8,22],Math.pow(cov,4));x.fillStyle=`rgb(${sk})`;x.fillRect(c1[0]-Rw,c1[1]-Rw,2*Rw,2*Rw);
+  if(cov>.9)stars(x,w,h,(cov-.9)*10);
+  if(total){const cg=x.createRadialGradient(c1[0],c1[1],RS*.9,c1[0],c1[1],RS*2.6);cg.addColorStop(0,'rgba(255,255,255,.9)');cg.addColorStop(.3,'rgba(220,230,255,.35)');cg.addColorStop(1,'rgba(200,210,255,0)');x.fillStyle=cg;x.beginPath();x.arc(c1[0],c1[1],RS*2.6,0,7);x.fill()}
+  else{const gg=x.createRadialGradient(c1[0],c1[1],RS,c1[0],c1[1],RS*2.2);gg.addColorStop(0,`rgba(255,240,200,${.5*(1-cov)})`);gg.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=gg;x.beginPath();x.arc(c1[0],c1[1],RS*2.2,0,7);x.fill()}
+  x.fillStyle=total?'#fff6e0':'#fff3c4';x.beginPath();x.arc(c1[0],c1[1],RS,0,7);x.fill();
+  if(moonOff){const mxp=c1[0]+moonOff[0]*ppd,myp=c1[1]-moonOff[1]*ppd;
+    if(Math.hypot(mxp-c1[0],myp-c1[1])<Rw+RS){x.fillStyle=cov>0?'#15171f':'rgba(120,140,180,.25)';x.beginPath();x.arc(mxp,myp,.272*ppd,0,7);x.fill();
+      if(cov===0){x.setLineDash([3,3]);x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1;x.stroke();x.setLineDash([])}}}
+  x.restore();
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.5;x.beginPath();x.arc(c1[0],c1[1],Rw,0,7);x.stroke();
+  txt(x,'Le Soleil',c1[0],16,'700 12.5px','rgba(235,240,255,.9)');
+  // indication de la Lune qui passe à côté
+  if(moonOff&&Math.abs(ox)<14&&cov===0){const dm=Math.hypot(...moonOff)*ppd;if(dm>Rw-6){const ang=Math.atan2(-moonOff[1],moonOff[0]),ax=c1[0]+Math.cos(ang)*(Rw-12),ay=c1[1]+Math.sin(ang)*(Rw-12);
+    x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(ax,ay,4,0,7);x.fill();}}
+  // --- Lune ---
+  const RMp=Rw*.36,ppdM=RMp/.259;
+  x.save();x.beginPath();x.arc(c2[0],c2[1],Rw,0,7);x.clip();
+  x.fillStyle='#070a18';x.fillRect(c2[0]-Rw,c2[1]-Rw,2*Rw,2*Rw);stars(x,w,h,.8);
+  // ombre de la Terre (contour pâle, en simulation seulement)
+  if(!s.exo&&g.cD<0){const sx=c2[0]-RT*Math.sin(wrap(s.D-Math.PI))/.273*RMp,sy=c2[1]+RT*Math.tan(g.beta)/.273*RMp;
+    x.setLineDash([4,4]);x.lineWidth=1;for(const[r,a]of[[.74,.45],[1.32,.25]]){x.strokeStyle=`rgba(255,160,140,${a})`;x.beginPath();x.arc(sx,sy,r/.273*RMp,0,7);x.stroke()}x.setLineDash([])}
+  ball(x,c2[0],c2[1],RMp,[Math.sin(s.D),0,-Math.cos(s.D)],'moon',p,null,moonShade(g));
+  x.restore();
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.5;x.beginPath();x.arc(c2[0],c2[1],Rw,0,7);x.stroke();
+  txt(x,'La Lune',c2[0],16,'700 12.5px','rgba(235,240,255,.9)');
+  // légendes
+  if(!s.exo){const y=cy+Rw+18;
+    let t1=g.ecl==='solTot'?'Éclipse solaire totale !':g.ecl==='solPar'?'Éclipse solaire partielle':'Pas d’éclipse';
+    if(!g.ecl&&g.cD>.9)t1=g.beta>0?'La Lune passe au-dessus du Soleil':'La Lune passe au-dessous du Soleil';
+    let t2=g.ecl==='lunTot'?'Éclipse lunaire totale : Lune rougeâtre':g.ecl==='lunPar'?'Éclipse lunaire partielle':g.ecl==='lunPen'?'Dans la pénombre : à peine plus sombre':phaseName(s.D);
+    if(!g.ecl&&g.cD<-.9)t2=g.beta>0?'Passe au-dessus de l’ombre de la Terre':'Passe au-dessous de l’ombre de la Terre';
+    const cw=Math.min(w*.46,2*Rw+60);
+    txt(x,fit(x,t1,cw),c1[0],y,'700 12px',g.ecl&&g.ecl[0]==='s'?'#ffd76a':'rgba(220,228,255,.8)');txt(x,fit(x,t2,cw),c2[0],y,'700 12px',g.ecl&&g.ecl[0]==='l'?'#ffb4a0':'rgba(220,228,255,.8)');}
+}
+function fit(x,t,mw){x.font='700 12px '+FONT;return x.measureText(t).width<=mw?t:t.replace(' du Soleil','').replace(' de l’ombre de la Terre',' de l’ombre')}
+
+/* ---------- Mise à jour ---------- */
+function updateUI(){
+  const g=geo(),age=norm(s.D)/TAU*MOIS;
+  $('phase').textContent=phaseName(s.D);$('sPh').textContent=phaseName(s.D);$('sAge').textContent='jour '+fmt(age)+' sur 29,5';
+  const[et,col]=g.ecl?ETATS[g.ecl]:['Aucune éclipse','#4b5563'];$('etat').textContent=et+(s.slowed?' · ralenti':'');$('etat').style.background=col;
+  const dA=Math.abs(wrap(s.D))/DEG,dB=Math.abs(wrap(s.D-Math.PI))/DEG;
+  $('sAl').textContent=dA<8?'Soleil – Lune – Terre':dB<8?'Soleil – Terre – Lune':'Pas aligné';
+  $('sAl2').textContent=dA<8||dB<8?(g.ecl?'aligné : éclipse !':'presque, mais pas tout à fait'):' ';
+  const b=g.beta/DEG;$('sPos').textContent=Math.abs(b)<.3?'Dans le plan':b>0?'Au-dessus du plan':'Au-dessous du plan';
+}
+function draw(){drawOrbit();drawSide();drawSky()}
+function adv(days){s.L=norm(s.L+TAU*days/YEAR);s.D=norm(s.D+TAU*days/MOIS)}
+let last=performance.now();
+function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;
+  if(s.goto){const k=s.goto[0],df=wrap(s.goto[1]-s[k]);if(Math.abs(df)<.004){s[k]=norm(s.goto[1]);s.goto=null}else s[k]=norm(s[k]+df*Math.min(1,dt*3))}
+  else if(!s.paused&&!s.drag&&!s.exo){let left=dt,n=0;s.slowed=false;
+    while(left>1e-6&&n++<500){const g=geo(),full=BASE*s.speed,rate=g.slow?Math.min(full,SLOW):full;if(rate<full)s.slowed=true;const step=Math.min(left*rate,.02);adv(step);left-=step/rate}
+    s.spin+=dt*1.6}
+  else s.slowed=false;
+  const target=(s.view==='top'?90:34)*DEG;s.alpha+=(target-s.alpha)*Math.min(1,dt*(RM?60:5));
+  updateUI();draw();confettiDraw();requestAnimationFrame(loop)}
+
+/* ---------- Aller à… ---------- */
+function findNext(kind){
+  const target=kind.startsWith('sol')?0:Math.PI;
+  let dd=norm(target-s.D);if(dd<.02)dd+=TAU;let days=dd/TAU*MOIS;
+  for(let n=0;n<80;n++,days+=MOIS){const L=norm(s.L+TAU*days/YEAR),g=geoAt(L,target,s.inc);
+    if(kind==='sol'&&g.q<.9||kind==='lun'&&g.p<.4||kind==='solNo'&&g.q>3.5||kind==='lunNo'&&g.p>3.5)return {L,D:target}}
+  return null;
+}
+$('jump').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.j,r=findNext(k);if(!r)return;
+  s.goto=null;s.L=r.L;s.D=r.D;
+  if(k==='sol'||k==='lun'){const back=.1;s.L=norm(s.L-TAU*back/YEAR);s.D=norm(s.D-TAU*back/MOIS);setPause(false)}else setPause(true)});
+function refreshJump(){$('jump').querySelectorAll('button').forEach(b=>{const no=/No$/.test(b.dataset.j)&&s.inc===0;b.disabled=no;b.style.opacity=no?.45:'';b.title=no?'Impossible : sans inclinaison, chaque nouvelle lune et chaque pleine lune donne une éclipse':''})}
+
+/* ---------- Contrôles ---------- */
+function press(seg,btn){seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn))}
+function setInc(v){s.inc=v;$('incSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===v));refreshJump()}
+$('incSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setInc(+b.dataset.i)});
+function setView(v){s.view=v;$('viewSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+$('viewSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setView(b.dataset.v)});
+function setPause(p){s.paused=p;$('pause').textContent=p?'▶ Reprendre':'❚❚ Pause';$('pause').classList.toggle('paused',p);$('pause').setAttribute('aria-pressed',p)}
+$('pause').addEventListener('click',()=>setPause(!s.paused));
+function setSpeed(v){s.speed=v;$('speed').querySelectorAll('button[data-s]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.s===v))}
+$('speed').addEventListener('click',ev=>{const b=ev.target.closest('button[data-s]');if(b)setSpeed(+b.dataset.s)});
+$('reset').addEventListener('click',()=>{s.L=START.L;s.D=START.D;s.goto=null;setInc(5.15);setView('angle');setSpeed(1);setPause(false)});
+document.addEventListener('keydown',ev=>{if(ev.code==='Space'&&ev.target.tagName!=='INPUT'&&ev.target.tagName!=='BUTTON'&&!s.exo){ev.preventDefault();setPause(!s.paused)}});
+// glisser la Lune ou la Terre
+const oc=$('orbit');
+function pick(ev){const r=oc.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top,sa=Math.max(Math.sin(s.alpha),.05);
+  if(s.drag==='earth'){const X=(mx-O.cx)/O.k,Y=(O.cy-my)/O.k/sa;s.L=norm(Math.atan2(Y,X))}
+  else{const[ex,ey]=proj(Math.cos(s.L),Math.sin(s.L),0),X=(mx-ex)/O.k,Y=(ey-my)/O.k/sa;s.D=norm(Math.atan2(Y,X)-s.L-Math.PI)}}
+oc.addEventListener('pointerdown',ev=>{if(!O.e)return;const r=oc.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top;
+  const dM=Math.hypot(mx-O.m[0],my-O.m[1]),dE=Math.hypot(mx-O.e[0],my-O.e[1]);
+  let what=dM<22||(dE>O.re*1.6&&dE<A_M*O.k*1.5)?'moon':'earth';
+  if(s.exo){if(s.lock)return;what=EX[cur].type}
+  s.drag=what;oc.classList.add('drag');oc.setPointerCapture(ev.pointerId);pick(ev)});
+oc.addEventListener('pointermove',ev=>{if(s.drag)pick(ev)});
+const endDrag=()=>{s.drag=null;oc.classList.remove('drag')};oc.addEventListener('pointerup',endDrag);oc.addEventListener('pointercancel',endDrag);
+
+try{if(window.self!==window.top)$('retour').hidden=true}catch(e){$('retour').hidden=true}
+$('retour').addEventListener('click',ev=>{try{const r=new URL(document.referrer);if(r.origin===location.origin&&/\/(index\.html)?$/.test(r.pathname)&&history.length>1){ev.preventDefault();history.back()}}catch(e){}});
+
+/* ---------- Confettis ---------- */
+let conf=[];const fx=$('fx'),fxx=fx.getContext('2d');
+function confetti(){if(RM)return;const o={w:innerWidth,h:innerHeight};const cols=['#ffd23f','#ff6b6b','#6ee7a8','#8cc2ec','#d98bff'];for(let i=0;i<90;i++)conf.push({x:o.w/2,y:o.h*.35,vx:(Math.random()-.5)*9,vy:-Math.random()*7-2,c:cols[i%5],r:Math.random()*6.28,l:90+Math.random()*40})}
+function confettiDraw(){const x=fxx,p0=devicePixelRatio||1;if(fx.width!==innerWidth*p0){fx.width=innerWidth*p0;fx.height=innerHeight*p0}x.setTransform(p0,0,0,p0,0,0);x.clearRect(0,0,innerWidth,innerHeight);conf=conf.filter(p=>p.l>0);for(const p of conf){p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.vx*=.99;p.r+=.2;p.l--;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.min(1,p.l/30);x.fillRect(-4,-2,8,4);x.restore()}}
+
+/* ---------- Exercices interactifs ---------- */
+const d=v=>v*DEG;
+const EX=[
+ {type:'qcm',pts:1,vis:'sky',L:0,D:0,court:'Que se passe-t-il ?',
+  q:'Que se passe-t-il sur l’image du Soleil (à gauche) ?',ch:['La Lune cache le Soleil : c’est une éclipse solaire','La Terre cache le Soleil : c’est une éclipse lunaire','Un gros nuage passe devant le Soleil'],a:0,
+  ex:'C’est une éclipse solaire totale : la Lune passe exactement devant le Soleil et le cache. Le ciel devient sombre en plein jour et on voit la couronne du Soleil autour de la Lune.'},
+ {type:'moon',pts:2,vis:'orbit',L:0,start:d(110),target:0,tol:d(12),court:'Placer : éclipse solaire',
+  q:'Glisse la Lune autour de la Terre pour qu’il y ait une éclipse solaire.',
+  ex:'Pour une éclipse solaire, la Lune doit être entre le Soleil et la Terre : son ombre tombe alors sur la Terre.'},
+ {type:'qcm',pts:1,vis:'orbit',L:d(40),D:d(90),court:'L’ordre pour une éclipse solaire',
+  q:'Pendant une éclipse solaire, dans quel ordre les trois astres sont-ils alignés ?',ch:['Soleil – Terre – Lune','Soleil – Lune – Terre','Lune – Soleil – Terre'],a:1,
+  ex:'Soleil – Lune – Terre : la Lune est au milieu et bloque la lumière du Soleil.'},
+ {type:'moon',pts:2,vis:'orbit',L:Math.PI,start:d(250),target:Math.PI,tol:d(12),court:'Placer : éclipse lunaire',
+  q:'Glisse la Lune autour de la Terre pour qu’il y ait une éclipse lunaire.',
+  ex:'Pour une éclipse lunaire, la Terre doit être entre le Soleil et la Lune : la Lune entre dans l’ombre de la Terre.'},
+ {type:'qcm',pts:1,vis:'orbit',L:d(200),D:d(270),court:'Phase et éclipse lunaire',
+  q:'À quelle phase de la Lune une éclipse lunaire peut-elle se produire ?',ch:['À la nouvelle lune','Au premier quartier','À la pleine lune','Au dernier quartier'],a:2,
+  ex:'Seulement à la pleine lune : c’est le seul moment où la Terre est entre le Soleil et la Lune. (Et une éclipse solaire, seulement à la nouvelle lune.)'},
+ {type:'qcm',pts:1,vis:'side',L:0,D:0,court:'Où voir une éclipse totale ?',
+  q:'Où faut-il être sur la Terre pour voir une éclipse solaire totale ?',ch:['Dans l’ombre de la Lune (la partie la plus sombre)','Dans la pénombre de la Lune','N’importe où du côté de la Terre où il fait jour'],a:0,
+  ex:'Seulement dans l’ombre de la Lune, une toute petite zone. Dans la pénombre, autour, on voit une éclipse partielle : la Lune ne cache qu’une partie du Soleil.'},
+ {type:'qcm',pts:1,vis:'sky',L:0,D:Math.PI,court:'La couleur de la Lune',
+  q:'Pendant une éclipse lunaire totale, de quelle couleur la Lune devient-elle souvent ?',ch:['Elle devient noire et disparaît complètement','Rouge orangé','Bleu pâle'],a:1,
+  ex:'Rouge orangé ! Un peu de lumière du Soleil traverse l’atmosphère de la Terre et est déviée vers la Lune. C’est surtout la lumière rouge qui passe, comme lors d’un coucher de soleil.'},
+ {type:'qcm',pts:1,vis:'side',L:0,D:Math.PI,court:'Qui voit une éclipse lunaire ?',
+  q:'Qui peut voir une éclipse lunaire ?',ch:['Seulement les gens dans une petite zone de la Terre','Tous ceux pour qui la Lune est levée (côté nuit de la Terre)','Seulement les gens près de l’équateur'],a:1,
+  ex:'L’ombre de la Terre est bien plus grosse que la Lune : tous ceux qui voient la Lune à ce moment (côté nuit) voient l’éclipse. Une éclipse solaire totale, elle, n’est visible que dans une petite zone.'},
+ {type:'qcm',pts:1,vis:'orbit',L:d(90),D:0,court:'Nouvelle lune sans éclipse',
+  q:'C’est la nouvelle lune, mais il n’y a pas d’éclipse solaire. Pourquoi ?',ch:['La Lune est trop loin de la Terre','L’orbite de la Lune est inclinée : son ombre passe au-dessus ou au-dessous de la Terre','Le Soleil est caché par la Terre'],a:1,
+  ex:'L’orbite de la Lune penche d’environ 5°. La plupart des mois, à la nouvelle lune, la Lune passe un peu au-dessus ou au-dessous de la ligne Soleil-Terre : son ombre rate la Terre.'},
+ {type:'earth',pts:2,vis:'orbit',D:0,start:d(90),target:[0,Math.PI],tol:d(14),court:'Placer : une éclipse possible',
+  q:'La Lune est toujours à la nouvelle lune. Glisse la Terre sur son orbite jusqu’à une position où il y a une éclipse solaire.',
+  ex:'Il faut que la Lune soit dans le plan de l’orbite de la Terre au moment de la nouvelle lune. Cela arrive à deux périodes de l’année, de chaque côté du Soleil.'},
+ {type:'qcm',pts:1,vis:'orbit',L:d(90),D:0,inc:0,court:'Sans inclinaison',
+  q:'Si l’orbite de la Lune n’était pas inclinée (0°), comme ici, à quelle fréquence y aurait-il une éclipse solaire ?',ch:['Jamais','À chaque nouvelle lune, donc environ chaque mois','Une seule fois par année'],a:1,
+  ex:'La Lune resterait toujours dans le plan : à chaque nouvelle lune, son ombre tomberait sur la Terre. Il y aurait une éclipse solaire chaque mois (et une éclipse lunaire à chaque pleine lune).'},
+ {type:'qcm',pts:1,vis:'sky',L:d(-13.5),D:0,court:'Regarder une éclipse',
+  q:'Peut-on regarder une éclipse solaire partielle sans protection ?',ch:['Oui, la Lune bloque assez de lumière','Non, il faut des lunettes spéciales pour éclipse (des lunettes de soleil ne suffisent pas)','Oui, si on regarde moins de 10 secondes'],a:1,
+  ex:'Jamais sans lunettes spéciales pour éclipse ! Même une petite partie du Soleil visible peut brûler la rétine, sans douleur, et causer des dommages permanents aux yeux.'}
+];
+const TOTAL=EX.reduce((a,e)=>a+e.pts,0);
+let st=EX.map(()=>({done:false,ok:false,sel:null})),cur=0,summary=false,simSave=null;
+const VIS={orbit:['orbitWin','Le Soleil, la Terre et la Lune'],side:['sideWin','Vue rapprochée, de côté'],sky:['skyWin','Ce qu’on voit depuis la Terre']};
+const home={};for(const k in VIS){const el=$(VIS[k][0]);home[k]={el,parent:el.parentNode,next:el.nextSibling}}
+function showVis(k){for(const h of Object.values(home))h.parent.insertBefore(h.el,h.next);$('qVis').innerHTML='';if(k){$('qVis').append(home[k].el);$('qVisT').textContent=VIS[k][1]}else $('qVisT').textContent=''}
+const tg=e=>[].concat(e.target);
+const near=(a,b,tol)=>Math.abs(wrap(a-b))<=tol;
+const key=e=>e.type==='earth'?'L':'D';
+function setupEx(i){
+  cur=i;summary=false;$('exo').classList.remove('sum');const e=EX[i],r=st[i];s.goto=null;
+  setInc(e.inc??5.15);setView(e.view||'angle');
+  if(e.type==='moon'){s.L=e.L;s.D=r.done?tg(e)[0]:e.start}
+  else if(e.type==='earth'){s.D=e.D;s.L=r.done?tg(e)[0]:e.start}
+  else{s.L=e.L;s.D=e.D}
+  s.lock=!((e.type==='moon'||e.type==='earth')&&!r.done);
+  showVis(e.vis);renderEx();
+}
+const pts=()=>st.reduce((a,r,i)=>a+(r.ok?EX[i].pts:0),0);
+function renderNav(){
+  $('exNav').innerHTML=EX.map((e,i)=>`<li><button data-i="${i}" class="${st[i].done?(st[i].ok?'ok':'ko'):''}" aria-current="${!summary&&i===cur}"><span class="n">${st[i].done?(st[i].ok?'✓':'✗'):i+1}</span><span>${e.court}</span><small>${st[i].done?(st[i].ok?'+'+e.pts:'0')+' / '+e.pts:e.pts+' pt'+(e.pts>1?'s':'')}</small></button></li>`).join('');
+  $('pts').textContent=pts()+' / '+TOTAL+' points';$('pbar').style.width=(st.filter(r=>r.done).length/EX.length*100)+'%';
+}
+function renderEx(){
+  renderNav();const e=EX[cur],r=st[cur],LL='ABCD';
+  let body;
+  if(e.type==='qcm')body=`<div class="choices" role="group" aria-label="Choix de réponses">${e.ch.map((c,j)=>{const cls=r.done?(j===e.a?'good':j===r.sel?'bad':''):'';return `<button data-j="${j}" class="${cls}" aria-pressed="${r.sel===j}" ${r.done?'disabled':''}><span class="l">${LL[j]}</span><span>${c}</span></button>`}).join('')}</div>`;
+  else body=`<div class="howto inset">${r.done?(e.type==='moon'?'La Lune':'La Terre')+' est maintenant à la bonne position.':'Glisse '+(e.type==='moon'?'la Lune autour de la Terre':'la Terre sur son orbite')+' (à droite), puis clique sur « Vérifier ».'}</div>`;
+  const lastQ=cur===EX.length-1;
+  $('qCard').innerHTML=`<div class="qhead"><span class="qnum">Exercice ${cur+1} <span style="color:var(--mut);font-weight:600;font-size:15px">sur ${EX.length}</span></span><span class="tag">${e.type==='qcm'?'Choix de réponses':e.type==='moon'?'Place la Lune':'Place la Terre'}</span><span class="tag pts">${e.pts} point${e.pts>1?'s':''}</span></div>
+  <p class="qtext">${e.q}</p>${body}
+  <div class="qact"><button class="primary" id="qCheck" ${r.done||(e.type==='qcm'&&r.sel==null)?'disabled':''} ${r.done?'hidden':''}>Vérifier</button>
+  <button id="qNext" ${r.done?'class="primary"':''}>${lastQ?'Voir mon résultat':'Exercice suivant →'}</button></div>
+  <div class="fb ${r.ok?'ok':'ko'}" ${r.done?'':'hidden'}><b>${r.ok?'✓ Bonne réponse ! +'+e.pts+' point'+(e.pts>1?'s':''):'✗ Pas tout à fait… 0 point'}</b>${r.ok?'':(e.type==='qcm'?'La bonne réponse est '+LL[e.a]+'. ':'Regarde où '+(e.type==='moon'?'la Lune':'la Terre')+' aurait dû être. ')}${e.ex}</div>`;
+}
+function renderSummary(){
+  summary=true;$('exo').classList.add('sum');renderNav();showVis(null);const p=pts();
+  const msg=p===TOTAL?'Parfait ! Tu maîtrises les éclipses. 🌘':p>=TOTAL*.75?'Très bien ! Revois les exercices en rouge.':p>=TOTAL*.5?'Pas mal ! Retourne à la simulation pour revoir les notions.':'Continue ! Explore la simulation puis recommence.';
+  $('qCard').innerHTML=`<div class="qhead"><span class="qnum">Ton résultat</span></div><div class="big">${p} / ${TOTAL} points</div><p class="qtext">${msg}</p><p class="hint" style="display:block">${st.filter(r=>r.ok).length} bonne(s) réponse(s) sur ${EX.length} exercices.</p><div class="qact"><button class="primary" id="qRestart">Recommencer les exercices</button><button id="qSim">Retour à la simulation</button></div>`;
+  if(p>=TOTAL*.75)confetti();
+}
+$('qCard').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const e=EX[cur],r=st[cur];
+  if(b.id==='qRestart'){restartEx();return}if(b.id==='qSim'){setTab('sim');return}
+  if(b.dataset.j!=null&&!r.done){r.sel=+b.dataset.j;renderEx();return}
+  if(b.id==='qCheck'&&!r.done){
+    r.done=true;
+    if(e.type==='qcm')r.ok=r.sel===e.a;
+    else{const k=key(e);r.ok=tg(e).some(v=>near(s[k],v,e.tol));s.lock=true;
+      const best=tg(e).reduce((a,v)=>Math.abs(wrap(v-s[k]))<Math.abs(wrap(a-s[k]))?v:a);
+      setTimeout(()=>{if(cur===EX.indexOf(e))s.goto=[k,best]},r.ok?150:700)}
+    if(r.ok)confetti();renderEx();return}
+  if(b.id==='qNext'){if(cur===EX.length-1)renderSummary();else setupEx(cur+1)}
+});
+$('exNav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setupEx(+b.dataset.i)});
+function restartEx(){st=EX.map(()=>({done:false,ok:false,sel:null}));setupEx(0)}
+$('exReset').addEventListener('click',restartEx);
+function setTab(tab){
+  const exo=tab==='exo';if(exo===!!s.exo)return;
+  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+  document.querySelector('.app').classList.toggle('exo',exo);$('exo').hidden=!exo;
+  if(exo){simSave={L:s.L,D:s.D,inc:s.inc,view:s.view};s.exo=true;summary?renderSummary():setupEx(cur)}
+  else{s.exo=false;s.lock=false;s.goto=null;showVis(null);const v=simSave;s.L=v.L;s.D=v.D;setInc(v.inc);setView(v.view)}
+}
+$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setTab(b.dataset.tab)});
+
+refreshJump();updateUI();requestAnimationFrame(loop);
+</script>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
