@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les ondes mécaniques et le son</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Les ondes mécaniques et le son : 3e secondaire, thème « Le système nerveux » (les ondes mécaniques).
+   3 écrans : 1) onde mécanique (amplitude, fréquence, longueur d'onde, transversale/longitudinale)
+              2) onde sonore au ralenti, audible (Web Audio, seulement après un clic, volume prudent)
+              3) niveau sonore (dB) et durée d'exposition sans danger (85 dBA pendant 8 h, facteur 3 dB).
+   Style Liquid Glass, un seul écran. */
+:root{color-scheme:light dark;
+--ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
+--glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
+--accent:#11a3b8;--wave:#0f97ad;--red:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#c9eef4,#103a46) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#f6d5ec,#46173d) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 88%,light-dark(#dad8ff,#231f58) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#d5f3de,#123826) 0,transparent 70%) fixed,light-dark(#eef2f8,#0f1219);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between;padding:14px 22px 6px}
+h1{font-size:clamp(22px,2.5vw,34px);line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:800}
+.top p{margin:4px 0 0;color:var(--sub);font-size:15px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--gedge);border-radius:999px;padding:4px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 8px 24px var(--gshadow),inset 0 1px 0 var(--gedge)}
+.seg button{border:0;background:transparent;border-radius:999px;padding:0 16px;min-height:44px;font-weight:700;font-size:15.5px;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#27b9cc,#0d8197);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.seg button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;margin-right:7px;font-size:13px;background:rgba(128,128,128,.18)}
+.seg button[aria-pressed=true] .n{background:rgba(255,255,255,.28)}
+.seg.small button{min-height:38px;font-size:14.5px;padding:0 13px}
+.btn{min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+#play{min-width:132px;background:linear-gradient(180deg,#ffc24d,#eb9a10);color:#2a1800;border-color:rgba(255,255,255,.6)}
+#play.paused{background:linear-gradient(180deg,#5fbf7e,#2f8f52);color:#fff}
+#play[hidden]{display:none}
+#ecouter{min-width:150px;background:linear-gradient(180deg,#4fc7da,#0e8aa0);color:#fff;border-color:rgba(255,255,255,.6)}
+#ecouter.on{background:linear-gradient(180deg,#f0726f,#c93a3f)}
+/* Barre de contrôles de l'écran (en haut et en gros) */
+.bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:4px 22px 8px}
+.bar[hidden]{display:none}
+.sl{display:flex;align-items:center;gap:10px;padding:5px 16px 5px 14px;border-radius:999px;border:1px solid var(--gedge);background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 8px 24px var(--gshadow),inset 0 1px 0 var(--gedge);font-weight:700;min-height:54px}
+.sl label{font-size:14px;color:var(--sub);white-space:nowrap}
+.sl output{font-size:21px;font-weight:800;letter-spacing:-.02em;min-width:86px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl.big output{font-size:26px;min-width:100px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:clamp(120px,11vw,190px);height:12px;border-radius:6px;background:linear-gradient(90deg,#9adbe5,#0f97ad);outline:none;cursor:pointer}
+.sl.big input[type=range]{width:clamp(180px,18vw,300px);height:14px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#db{background:linear-gradient(90deg,#3fb36b 0%,#8fcf4a 50%,#f1c232 61%,#f08a3a 72%,#e5484d 86%,#9b1c3a 100%)}
+#freqS{background:linear-gradient(90deg,#7a6ad8 0%,#7a6ad8 12%,#0f97ad 12.5%,#9be0ea 74%,#c86fbf 74.5%,#c86fbf 100%)}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;cursor:pointer;padding:0 14px;min-height:46px;border-radius:999px;border:1px solid var(--gedge);background:var(--glass);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge)}
+.chk input{width:20px;height:20px;accent-color:#0f97ad}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:4px 22px 16px}
+.wrap[hidden]{display:none}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+aside .card{padding:13px 16px}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:14px;margin:0}
+.vals{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline}
+.vals span{font-weight:600;font-size:14.5px;color:var(--sub)}
+.vals b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.vals .eq{grid-column:1/-1;font-size:13.5px;color:var(--sub);margin-top:2px}
+ul.ret{margin:2px 0 0;padding-left:18px;font-size:13.8px;line-height:1.4}
+ul.ret li{margin:3px 0}
+.note{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(128,128,128,.12);font-size:13.5px}
+.tag{display:inline-block;border-radius:10px;padding:3px 10px;font-weight:800;font-size:13.5px;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);border-radius:999px;padding:5px 10px;font-weight:600;font-size:12.5px;cursor:pointer}
+.chips button:hover{background:rgba(15,151,173,.18)}
+#ouie{width:100%;height:118px;display:block}
+.flash{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(620px,90%);padding:9px 16px;border-radius:16px;background:light-dark(rgba(255,255,255,.94),rgba(40,46,62,.95));border:1px solid light-dark(rgba(60,90,140,.2),rgba(255,255,255,.18));box-shadow:0 8px 22px var(--gshadow);font-weight:600;font-size:15px;text-align:center;z-index:2;transition:opacity .4s}
+.flash.off{opacity:0;pointer-events:none}
+/* Écran 3 */
+.s3{display:grid;grid-template-rows:minmax(150px,42%) minmax(0,1fr);gap:14px;padding:14px}
+.s3 .scale{position:relative}
+.s3 .scale canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.s3 .bas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;min-height:0}
+.comp{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:12px 16px;border-radius:20px;background:rgba(128,128,128,.10)}
+.comp .emo{font-size:clamp(46px,6vw,74px);line-height:1}
+.comp .dbv{font-size:clamp(30px,3.4vw,46px);font-weight:900;letter-spacing:-.03em;margin-top:4px}
+.comp .lab{font-size:17px;font-weight:700;margin-top:2px}
+.comp .ratio{font-size:14px;color:var(--sub);margin-top:8px;max-width:420px}
+.cil{position:relative;border-radius:20px;background:rgba(128,128,128,.10);min-height:0}
+.cil canvas{position:absolute;inset:0;width:100%;height:100%}
+.gauge{height:14px;border-radius:7px;background:rgba(120,130,150,.22);overflow:hidden;margin:6px 0 4px;position:relative}
+.gauge i{display:block;height:100%;border-radius:7px;transition:width .2s,background .2s}
+.gauge::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.55}
+.verdict{font-size:17px;font-weight:800;margin:4px 0 2px}
+@media (max-height:800px){.top{padding-top:8px}.top p{display:none}.retour-selecteur{margin-bottom:6px!important}aside{gap:8px}aside .card{padding:10px 14px}ul.ret{font-size:13.2px}#ouie{height:104px}}
+@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:62vh}aside{overflow:visible}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>Les ondes mécaniques et le son</h1>
+    <p>Une onde transporte de l'énergie dans un milieu, sans transporter la matière.</p>
+  </div>
+  <div class="ctrl">
+    <div class="seg" role="group" aria-label="Écran">
+      <button data-e="1" aria-pressed="true"><span class="n">1</span>L'onde mécanique</button>
+      <button data-e="2" aria-pressed="false"><span class="n">2</span>L'onde sonore</button>
+      <button data-e="3" aria-pressed="false"><span class="n">3</span>Le niveau sonore</button>
+    </div>
+    <button class="btn" id="play">❚❚ Pause</button>
+  </div>
+</header>
+
+<!-- Contrôles écran 1 -->
+<div class="bar" id="bar1">
+  <div class="seg small" role="group" aria-label="Type d'onde">
+    <button data-t="trans" aria-pressed="true">Transversale (corde)</button>
+    <button data-t="long" aria-pressed="false">Longitudinale (ressort)</button>
+  </div>
+  <div class="sl"><label for="amp1">Amplitude</label><input type="range" id="amp1" min="0" max="50" step="1" value="25"><output id="amp1v"></output></div>
+  <div class="sl"><label for="f1">Fréquence</label><input type="range" id="f1" min="0.25" max="2.5" step="0.05" value="1"><output id="f1v"></output></div>
+  <div class="sl"><label for="l1">Longueur d'onde</label><input type="range" id="l1" min="0.5" max="3.5" step="0.05" value="1.5"><output id="l1v"></output></div>
+  <label class="chk"><input type="checkbox" id="lock" checked>Même milieu (vitesse constante)</label>
+  <label class="chk"><input type="checkbox" id="mes" checked>Mesures</label>
+</div>
+<!-- Contrôles écran 2 -->
+<div class="bar" id="bar2" hidden>
+  <button class="btn" id="ecouter">🔊 Écouter</button>
+  <div class="sl big"><label for="freqS">Fréquence (tonalité)</label><input type="range" id="freqS" min="0" max="1000" step="1" value="0"><output id="freqV"></output></div>
+  <div class="sl big"><label for="amp2">Amplitude (volume)</label><input type="range" id="amp2" min="0" max="100" step="1" value="35"><output id="amp2v"></output></div>
+</div>
+<!-- Contrôles écran 3 -->
+<div class="bar" id="bar3" hidden>
+  <div class="sl big"><label for="db">Niveau sonore</label><input type="range" id="db" min="0" max="140" step="1" value="60"><output id="dbv"></output></div>
+  <div class="sl big"><label for="duree">Durée d'écoute par jour</label><input type="range" id="duree" min="0" max="1000" step="1" value="0"><output id="dureeV"></output></div>
+</div>
+
+<!-- Écran 1 -->
+<main class="wrap" id="e1">
+  <section class="card stage" id="stage1">
+    <canvas id="cv1" role="img" aria-label="Une onde qui se propage le long d'une corde ou d'un ressort"></canvas>
+    <div class="flash off" id="flash1"></div>
+  </section>
+  <aside>
+    <div class="card">
+      <h2>Mesures de l'onde</h2>
+      <div class="vals">
+        <span>Amplitude (A)</span><b id="r1A"></b>
+        <span>Fréquence (f)</span><b id="r1f"></b>
+        <span>Longueur d'onde (λ)</span><b id="r1l"></b>
+        <span>Vitesse de l'onde</span><b id="r1v"></b>
+        <div class="eq" id="r1eq"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Compte les oscillations</h2>
+      <div class="vals">
+        <span>Oscillations de la source</span><b id="cOsc">0</b>
+        <span>Temps écoulé</span><b id="cT">0,0 s</b>
+        <div class="eq" id="cEq">Fréquence = nombre d'oscillations ÷ temps</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>À retenir</h2>
+      <ul class="ret" id="ret1"></ul>
+    </div>
+  </aside>
+</main>
+
+<!-- Écran 2 -->
+<main class="wrap" id="e2" hidden>
+  <section class="card stage" id="stage2">
+    <canvas id="cv2" role="img" aria-label="Haut-parleur et particules d'air : compressions et raréfactions au ralenti"></canvas>
+    <div class="flash off" id="flash2"></div>
+  </section>
+  <aside>
+    <div class="card">
+      <div class="vals">
+        <span>Fréquence</span><b id="r2f"></b>
+        <span>Tonalité</span><b id="r2t"></b>
+        <span>Longueur d'onde dans l'air</span><b id="r2l"></b>
+        <span>Intensité (illustrative)</span><b id="r2i"></b>
+        <div class="eq" id="r2r"></div>
+      </div>
+      <div style="margin-top:8px"><span class="tag" id="r2dom"></span></div>
+    </div>
+    <div class="card">
+      <h2>Essaie ces sons</h2>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="card">
+      <h2>Qui entend quoi?</h2>
+      <canvas id="ouie"></canvas>
+    </div>
+    <div class="card">
+      <h2>À retenir</h2>
+      <ul class="ret">
+        <li>Le son est une onde <b>longitudinale</b> : les particules d'air vont et viennent dans le même sens que l'onde.</li>
+        <li><b>Fréquence</b> plus grande → son plus <b>aigu</b>. Plus petite → plus <b>grave</b>.</li>
+        <li><b>Amplitude</b> plus grande → son plus <b>fort</b> (plus intense).</li>
+        <li>Le son a besoin d'un milieu : il ne voyage pas dans le vide. Dans l'air, il va à environ 343 m/s.</li>
+      </ul>
+      <div class="note">Baisse d'abord le volume de ton appareil. Les petits haut-parleurs reproduisent mal les sons très graves.</div>
+    </div>
+  </aside>
+</main>
+
+<!-- Écran 3 -->
+<main class="wrap" id="e3" hidden>
+  <section class="card stage s3">
+    <div class="scale"><canvas id="cv3" role="img" aria-label="Échelle des décibels avec des exemples de sons"></canvas></div>
+    <div class="bas">
+      <div class="comp">
+        <div class="emo" id="cEmo"></div>
+        <div class="dbv" id="cDb"></div>
+        <div class="lab" id="cLab"></div>
+        <div class="ratio" id="cRatio"></div>
+      </div>
+      <div class="cil"><canvas id="cv4" role="img" aria-label="Cellules ciliées de la cochlée"></canvas></div>
+    </div>
+  </section>
+  <aside>
+    <div class="card">
+      <h2>Est-ce trop fort?</h2>
+      <div class="vals">
+        <span>Durée maximale sans danger</span><b id="tmax"></b>
+        <span>Ton écoute</span><b id="tEcoute"></b>
+      </div>
+      <div class="gauge"><i id="gauge"></i></div>
+      <p class="muted" style="font-size:12.5px">Dose de bruit de la journée (la ligne = 100 %)</p>
+      <div class="verdict" id="verdict"></div>
+      <p class="muted" id="verdict2"></p>
+    </div>
+    <div class="card">
+      <h2>À retenir</h2>
+      <ul class="ret">
+        <li>Le <b>décibel (dB)</b> mesure le niveau sonore, c'est-à-dire l'intensité du son.</li>
+        <li>L'échelle n'est pas régulière : chaque <b>+10 dB</b>, le son est <b>10 fois plus intense</b> (et semble environ 2 fois plus fort).</li>
+        <li>Le danger dépend du niveau <b>et</b> de la durée. Limite : <b>85 dB pendant 8 h</b>. Chaque <b>+3 dB</b>, la durée permise est <b>divisée par 2</b>.</li>
+        <li>Trop de bruit détruit les <b>cellules ciliées</b> de la cochlée. Elles ne repoussent pas : la perte auditive est <b>permanente</b> (souvent avec des acouphènes).</li>
+      </ul>
+      <div class="note">Limite utilisée au Québec en milieu de travail depuis 2023 (CNESST) : 85 dBA pendant 8 h, facteur d'échange de 3 dB. Les niveaux des exemples sont approximatifs.</div>
+    </div>
+  </aside>
+</main>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fr=(n,d=0)=>n.toLocaleString("fr-CA",{minimumFractionDigits:d,maximumFractionDigits:d});
+const mqDark=matchMedia("(prefers-color-scheme: dark)");
+function pal(){const d=mqDark.matches;return{
+  d,ink:d?"#e9eef6":"#1b2230",sub:d?"#aab4c6":"#566176",grid:d?"rgba(255,255,255,.10)":"rgba(30,50,90,.10)",
+  wave:d?"#4fd1e4":"#0f8ea3",bead:d?"#bfeff6":"#0b6f80",red:"#e5484d",air:d?"rgba(190,220,240,.75)":"rgba(40,70,110,.65)",
+  comp:d?"#ff9e7a":"#d4572a",rare:d?"#8fb8ff":"#3567c9",panel:d?"rgba(255,255,255,.06)":"rgba(255,255,255,.45)"}}
+let P=pal();mqDark.addEventListener("change",()=>{P=pal();draw3()});
+
+/* ---------- Canvas utilitaires ---------- */
+function setupCanvas(cv){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return{c,W:r.width,H:r.height}}
+function arrow(c,x1,y1,x2,y2,col,both=true){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+  const head=(xa,ya,xb,yb)=>{const a=Math.atan2(yb-ya,xb-xa);c.beginPath();c.moveTo(xb,yb);c.lineTo(xb-9*Math.cos(a-.42),yb-9*Math.sin(a-.42));c.lineTo(xb-9*Math.cos(a+.42),yb-9*Math.sin(a+.42));c.closePath();c.fill()};
+  head(x1,y1,x2,y2);if(both)head(x2,y2,x1,y1)}
+function label(c,txt,x,y,col,size=14,align="center",bg=true){c.font=`700 ${size}px -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif`;
+  c.textAlign=align;c.textBaseline="middle";if(bg){const w=c.measureText(txt).width+12,x0=align==="center"?x-w/2:align==="left"?x-6:x-w+6;
+    c.fillStyle=P.d?"rgba(20,24,34,.82)":"rgba(255,255,255,.86)";c.beginPath();c.roundRect(x0,y-size*.75,w,size*1.5,8);c.fill()}
+  c.fillStyle=col;c.fillText(txt,x,y)}
+
+/* ---------- État général ---------- */
+let ecran=1,paused=false;
+const playBtn=$("#play");
+playBtn.onclick=()=>{paused=!paused;playBtn.textContent=paused?"▶ Reprendre":"❚❚ Pause";playBtn.classList.toggle("paused",paused)};
+document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>choisirEcran(+b.dataset.e));
+function choisirEcran(n){ecran=n;
+  document.querySelectorAll("[data-e]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n));
+  for(const i of [1,2,3]){$("#e"+i).hidden=i!==n;$("#bar"+i).hidden=i!==n}
+  playBtn.hidden=n===3;if(n!==2)stopSon();if(n===2)requestAnimationFrame(drawOuie);if(n===3)draw3()}
+function flash(id,txt){const el=$(id);el.textContent=txt;el.classList.remove("off");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.add("off"),4200)}
+
+/* =========================================================
+   ÉCRAN 1 : onde mécanique sur une corde (ou un ressort)
+   L'onde est produite par une source à gauche; chaque point de la corde
+   reproduit le mouvement de la source avec un retard x/v (mémoire du mouvement).
+   ========================================================= */
+const L1=5;               // longueur de la corde (m)
+const H1=1/120,NBUF=120*80;
+const buf=new Float32Array(NBUF);let bi=0,simT=0,acc=0,phase=0,Acur=.25;
+let type="trans",A1=.25,f1=1,lam1=1.5,v1=1.5,lock=true,mesures=true;
+let cntPhase=0,cntT=0,cntN=0,cntTN=0;
+function src(back){ // déplacement de la source il y a "back" secondes
+  const k=back/H1;if(k>=NBUF-2)return 0;const i0=Math.floor(k),fr_=k-i0;
+  const a=buf[(bi-i0+NBUF*2)%NBUF],b=buf[(bi-i0-1+NBUF*2)%NBUF];return a+(b-a)*fr_}
+function step1(dt){acc+=dt;while(acc>=H1){acc-=H1;simT+=H1;Acur+=(A1-Acur)*Math.min(1,H1*4);phase+=2*Math.PI*f1*H1;
+  bi=(bi+1)%NBUF;buf[bi]=Acur*Math.sin(phase);cntPhase+=2*Math.PI*f1*H1;cntT+=H1;const n_=Math.floor(cntPhase/(2*Math.PI));if(n_>cntN){cntN=n_;cntTN=cntT}}}
+function resetCompteur(){cntPhase=0;cntT=0;cntN=0;cntTN=0}
+const amp1=$("#amp1"),fS=$("#f1"),lS=$("#l1");
+let init=true;
+function maj1(src_){
+  A1=+amp1.value/100;lock=$("#lock").checked;mesures=$("#mes").checked;
+  if(src_==="f"){f1=+fS.value;if(lock){lam1=clamp(v1/f1,.5,3.5);f1=v1/lam1}}
+  else if(src_==="l"){lam1=+lS.value;if(lock){f1=clamp(v1/lam1,.25,2.5);lam1=v1/f1}}
+  if(!lock)v1=lam1*f1;
+  fS.value=f1;lS.value=lam1;
+  $("#amp1v").textContent=fr(A1*100)+" cm";$("#f1v").textContent=fr(f1,2)+" Hz";$("#l1v").textContent=fr(lam1,2)+" m";
+  $("#r1A").textContent=fr(A1*100)+" cm";$("#r1f").textContent=fr(f1,2)+" Hz";$("#r1l").textContent=fr(lam1,2)+" m";$("#r1v").textContent=fr(lam1*f1,2)+" m/s";
+  $("#r1eq").textContent=lock?"Même milieu : la vitesse ne change pas. Si la fréquence augmente, la longueur d'onde diminue.":"Milieu différent : la vitesse de l'onde change (vitesse = λ × f).";
+  if(src_==="f"&&lock&&!init)flash("#flash1","Fréquence plus grande → longueur d'onde plus petite (et l'inverse).");
+  if(src_==="lock"&&!lock)flash("#flash1","Sans « même milieu », changer λ change la vitesse : on change de corde.");
+  if(src_==="f"||src_==="l")resetCompteur();
+}
+amp1.oninput=()=>maj1("a");fS.oninput=()=>maj1("f");lS.oninput=()=>maj1("l");
+$("#lock").onchange=()=>{if($("#lock").checked){v1=1.5;maj1("f")}else maj1("lock")};$("#mes").onchange=()=>maj1("m");
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{type=b.dataset.t;
+  document.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b));ret1();
+  flash("#flash1",type==="trans"?"Transversale : chaque point bouge perpendiculairement à la direction de l'onde.":"Longitudinale : chaque spire va et vient dans la même direction que l'onde.")});
+function ret1(){$("#ret1").innerHTML=(type==="trans"?
+  `<li>Une <b>onde mécanique</b> est une perturbation qui se propage dans un milieu (corde, air, eau). Elle transporte de l'<b>énergie</b>, pas de matière : le point rouge reste sur place.</li>
+   <li>Onde <b>transversale</b> : le milieu bouge <b>perpendiculairement</b> à la direction de l'onde.</li>`:
+  `<li>Onde <b>longitudinale</b> : le milieu bouge <b>dans la même direction</b> que l'onde. Les spires se rapprochent (<b>compression</b>) puis s'éloignent (<b>raréfaction</b>). Le son est une onde longitudinale.</li>
+   <li>La spire rouge va et vient, mais ne voyage pas avec l'onde.</li>`)+
+  `<li><b>Amplitude</b> : distance entre la position d'équilibre et le point le plus éloigné (une crête). Plus elle est grande, plus l'onde transporte d'énergie.</li>
+   <li><b>Longueur d'onde (λ)</b> : longueur d'un cycle complet, par exemple d'une ${type==="trans"?"crête à la suivante":"compression à la suivante"}.</li>
+   <li><b>Fréquence</b> : nombre de cycles par seconde, en hertz (Hz).</li>`}
+
+function draw1(){
+  const {c,W,H}=setupCanvas($("#cv1"));c.clearRect(0,0,W,H);
+  const x0=92,x1=W-34,ppm=(x1-x0)/L1,yc=H*.5,vs=Math.min(ppm,(H*.33)/.5);
+  const v=lam1*f1;
+  // règle graduée
+  c.strokeStyle=P.grid;c.lineWidth=1;c.fillStyle=P.sub;c.font="600 12px Inter,system-ui,sans-serif";c.textAlign="center";c.textBaseline="top";
+  for(let m=0;m<=L1*2;m++){const x=x0+m*ppm/2;c.beginPath();c.moveTo(x,24);c.lineTo(x,H-34);c.stroke();
+    if(m%2===0)c.fillText(fr(m/2)+" m",x,H-28)}
+  // source (vibreur)
+  const us=src(0);
+  if(type==="trans"){
+    // position d'équilibre
+    c.setLineDash([6,6]);c.strokeStyle=P.sub;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,yc);c.lineTo(x1,yc);c.stroke();c.setLineDash([]);
+    label(c,"position d'équilibre",x0+4,yc+A1*vs+30,P.sub,12,"left",false);
+    // corde
+    const N=500,ys=[];for(let i=0;i<=N;i++){const xm=L1*i/N;ys.push(src(xm/v))}
+    c.strokeStyle=P.wave;c.lineWidth=4;c.lineJoin="round";c.beginPath();
+    for(let i=0;i<=N;i++){const x=x0+i/N*(x1-x0),y=yc-ys[i]*vs;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+    c.fillStyle=P.bead;for(let i=0;i<=N;i+=10){const x=x0+i/N*(x1-x0),y=yc-ys[i]*vs;c.beginPath();c.arc(x,y,3.2,0,7);c.fill()}
+    // vibreur
+    c.fillStyle=P.sub;c.fillRect(20,yc-vs*.55-14,14,vs*1.1+28);
+    c.fillStyle=P.d?"#3a4660":"#c9d3e3";c.strokeStyle=P.ink;c.lineWidth=1.5;c.beginPath();c.roundRect(34,yc-us*vs-16,x0-34,32,8);c.fill();c.stroke();
+    label(c,"source",(34+x0)/2,yc-us*vs,P.ink,11,"center",false);
+    // point rouge
+    const xr=2.5,ir=Math.round(xr/L1*N),xR=x0+ir/N*(x1-x0),yR=yc-ys[ir]*vs;
+    c.setLineDash([3,4]);c.strokeStyle=P.red;c.lineWidth=1.5;c.beginPath();c.moveTo(xR,yc-A1*vs-6);c.lineTo(xR,yc+A1*vs+6);c.stroke();c.setLineDash([]);
+    c.fillStyle=P.red;c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(xR,yR,8,0,7);c.fill();c.stroke();
+    // mesures : crêtes trouvées sur la corde
+    if(mesures&&Acur>.02){
+      const cr=[],cx=[];for(let i=3;i<N-1;i++){if(ys[i]>ys[i-1]&&ys[i]>=ys[i+1]&&ys[i]>Acur*.55)cr.push(i);if(ys[i]<ys[i-1]&&ys[i]<=ys[i+1]&&ys[i]<-Acur*.55)cx.push(i)}
+      if(cr.length){const i=cr[0],x=x0+i/N*(x1-x0),y=yc-ys[i]*vs;
+        arrow(c,x,yc,x,y,P.comp);label(c,"A = "+fr(A1*100)+" cm",x+10,(yc+y)/2,P.comp,13,"left");
+        label(c,"crête",x,y-18,P.ink,12);
+        if(cr.length>1){const j=cr[1],xj=x0+j/N*(x1-x0),yt=Math.min(y,yc-ys[j]*vs)-40;
+          c.strokeStyle=P.rare;c.setLineDash([3,3]);c.lineWidth=1.2;c.beginPath();c.moveTo(x,y-6);c.lineTo(x,yt);c.moveTo(xj,yc-ys[j]*vs-6);c.lineTo(xj,yt);c.stroke();c.setLineDash([]);
+          arrow(c,x,yt,xj,yt,P.rare);label(c,"λ = "+fr(lam1,2)+" m",(x+xj)/2,yt-15,P.rare,13)}
+        const k=cx.find(q=>q>i);if(k){const xk=x0+k/N*(x1-x0);label(c,"creux",xk,yc-ys[k]*vs+20,P.ink,12)}
+      }
+    }
+    label(c,"direction de l'onde →",x1-6,30,P.sub,13,"right",false);
+  }else{
+    // ressort : spires déplacées horizontalement
+    const N=64,hs=ppm*.5,top=yc-58,bot=yc+58;let xs=[],prev=-1e9;
+    for(let i=0;i<=N;i++){const xm=L1*i/N;let x=x0+xm*ppm+src(xm/v)*hs;x=Math.max(x,prev+2.5);xs.push(x);prev=x}
+    c.strokeStyle=P.wave;c.lineWidth=3;
+    for(let i=0;i<=N;i++){c.beginPath();c.ellipse(xs[i],yc,2.5,58,0,0,7);c.stroke()}
+    c.strokeStyle=P.wave;c.lineWidth=1.4;c.beginPath();c.moveTo(xs[0],top);for(let i=1;i<=N;i++)c.lineTo(xs[i],top);c.moveTo(xs[0],bot);for(let i=1;i<=N;i++)c.lineTo(xs[i],bot);c.stroke();
+    // source
+    const xsrc=xs[0];c.fillStyle=P.d?"#3a4660":"#c9d3e3";c.strokeStyle=P.ink;c.lineWidth=1.5;c.beginPath();c.roundRect(xsrc-26,yc-40,24,80,8);c.fill();c.stroke();
+    c.fillStyle=P.sub;c.fillRect(8,yc-6,xsrc-34,12);
+    // spire rouge
+    const ir=N/2|0,xr0=x0+2.5*ppm;
+    c.setLineDash([3,4]);c.strokeStyle=P.red;c.lineWidth=1.5;c.beginPath();c.moveTo(xr0-A1*hs-6,bot+16);c.lineTo(xr0+A1*hs+6,bot+16);c.stroke();c.setLineDash([]);
+    c.strokeStyle=P.red;c.lineWidth=4;c.beginPath();c.ellipse(xs[ir],yc,5,60,0,0,7);c.stroke();
+    if(mesures&&Acur>.02){
+      const gaps=[];for(let i=0;i<N;i++)gaps.push(xs[i+1]-xs[i]);const g0=L1/N*ppm;
+      const cp=[],rr=[];for(let i=2;i<N-2;i++){if(gaps[i]<gaps[i-1]&&gaps[i]<=gaps[i+1]&&gaps[i]<g0*.8)cp.push(i);if(gaps[i]>gaps[i-1]&&gaps[i]>=gaps[i+1]&&gaps[i]>g0*1.2)rr.push(i)}
+      cp.forEach((i,n)=>{if(n<6)label(c,n===0?"compression":"C",xs[i],top-18,P.comp,n===0?13:12)});
+      rr.forEach((i,n)=>{if(n<6)label(c,n===0?"raréfaction":"R",xs[i],bot+38,P.rare,n===0?13:12)});
+      if(cp.length>1){const xa=xs[cp[0]],xb=xs[cp[1]],y=top-46;arrow(c,xa,y,xb,y,P.comp);label(c,"λ = "+fr(lam1,2)+" m",(xa+xb)/2,y-15,P.comp,13)}
+      label(c,"A",xs[ir],bot+16,P.red,12);
+    }
+    label(c,"direction de l'onde →",x1-6,30,P.sub,13,"right",false);
+  }
+  $("#cOsc").textContent=fr(Math.floor(cntPhase/(2*Math.PI)));$("#cT").textContent=fr(cntT,1)+" s";
+  $("#cEq").textContent=cntN>0?`${fr(cntN)} oscillation${cntN>1?"s":""} complète${cntN>1?"s":""} en ${fr(cntTN,1)} s : ${fr(cntN)} ÷ ${fr(cntTN,1)} = ${fr(cntN/cntTN,2)} Hz`:"Fréquence = nombre d'oscillations ÷ temps";
+}
+
+/* =========================================================
+   ÉCRAN 2 : onde sonore au ralenti (et audible)
+   ========================================================= */
+const FMIN=5,FMAX=100000,VSON=343;
+const freqS=$("#freqS"),amp2=$("#amp2");
+let f2=440,A2=.35,ph2=0;
+const s2f=s=>FMIN*Math.pow(FMAX/FMIN,s/1000),f2s=f=>Math.round(1000*Math.log(f/FMIN)/Math.log(FMAX/FMIN));
+const tpos=()=>Math.log(f2/FMIN)/Math.log(FMAX/FMIN);
+const fVis=()=>.35+1.5*tpos();               // fréquence affichée (Hz à l'écran)
+const nOnd=()=>1.3+4.7*tpos();               // nombre de longueurs d'onde à l'écran
+function fmtF(f){return (f<10?fr(f,1):fr(Math.round(f>=1000?Math.round(f/10)*10:f)))+" Hz"}
+function fmtL(m){return m>=1?fr(m,2)+" m":m>=.01?fr(m*100,1)+" cm":fr(m*1000,1)+" mm"}
+function domaine(f){return f<20?["Infrason : inaudible pour l'humain","#7a6ad8"]:f>20000?["Ultrason : inaudible pour l'humain","#b85aa9"]:["Son audible pour l'humain","#2f9a5e"]}
+function tonalite(f){return f<20?"—":f<80?"très grave":f<300?"grave":f<2000?"médium":f<6000?"aiguë":f<=20000?"très aiguë":"—"}
+const CHIPS=[[10,"Infrason (10 Hz)"],[110,"Voix grave (≈ 110 Hz)"],[220,"Voix aiguë (≈ 220 Hz)"],[440,"La du diapason (440 Hz)"],[2500,"Sifflet (≈ 2 500 Hz)"],[17400,"Son « Mosquito » (17 400 Hz)"],[40000,"Ultrason (40 000 Hz)"]];
+$("#chips").innerHTML=CHIPS.map(([f,t])=>`<button data-f="${f}">${t}</button>`).join("");
+document.querySelectorAll("#chips button").forEach(b=>b.onclick=()=>{f2=+b.dataset.f;freqS.value=f2s(f2);maj2(true)});
+function maj2(chip){
+  if(!chip)f2=s2f(+freqS.value);A2=+amp2.value/100;
+  $("#freqV").textContent=fmtF(f2);$("#amp2v").textContent=fr(A2*100)+" %";
+  $("#r2f").textContent=fmtF(f2);$("#r2t").textContent=tonalite(f2);$("#r2l").textContent=fmtL(VSON/f2);
+  $("#r2i").textContent=A2>0?"≈ "+fr(Math.round(90+20*Math.log10(A2)))+" dB":"silence";
+  const k=f2/fVis();$("#r2r").textContent=`Vue au ralenti : ${fr(Math.round(k>=100?Math.round(k/10)*10:k))} fois plus lent que la réalité.`;
+  const [d,col]=domaine(f2);const t=$("#r2dom");t.textContent=d;t.style.background=col;
+  majSon();drawOuie();
+  if(son&&(f2<20||f2>20000))flash("#flash2","Fréquence hors de l'ouïe humaine : on n'entend rien, même si l'air vibre.");
+}
+freqS.oninput=()=>maj2();amp2.oninput=()=>maj2();
+
+// Son (Web Audio) : seulement après un clic, volume maximal prudent
+let actx=null,osc=null,gain=null,son=false;const GMAX=.12;
+function majSon(){if(!son||!actx)return;const now=actx.currentTime,ok=f2>=20&&f2<=20000&&f2<actx.sampleRate/2-50;
+  osc.frequency.setTargetAtTime(Math.min(f2,actx.sampleRate/2-50),now,.02);gain.gain.setTargetAtTime(ok?GMAX*A2*A2:0,now,.04)}
+function startSon(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();
+  osc=actx.createOscillator();osc.type="sine";gain=actx.createGain();gain.gain.value=0;osc.connect(gain).connect(actx.destination);osc.start();
+  son=true;$("#ecouter").textContent="🔇 Arrêter le son";$("#ecouter").classList.add("on");majSon();
+  if(f2<20||f2>20000)flash("#flash2","Cette fréquence est inaudible pour l'humain : choisis entre 20 Hz et 20 000 Hz.")}
+function stopSon(){if(!son)return;son=false;const now=actx.currentTime;gain.gain.setTargetAtTime(0,now,.03);const o=osc;setTimeout(()=>{try{o.stop();o.disconnect()}catch(e){}},250);
+  $("#ecouter").textContent="🔊 Écouter";$("#ecouter").classList.remove("on")}
+$("#ecouter").onclick=()=>son?stopSon():startSon();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopSon()});
+
+// particules d'air (positions de repos fixes)
+const AIR=[];for(let i=0;i<1900;i++)AIR.push({u:Math.random(),v:Math.random()});
+function draw2(){
+  const {c,W,H}=setupCanvas($("#cv2"));c.clearRect(0,0,W,H);
+  const xL=110,xR=W-24,top=46,airH=(H-top)*.56,gTop=top+airH+34,gH=H-gTop-30,gMid=gTop+gH/2;
+  const lamPx=(xR-xL)/nOnd(),kx=2*Math.PI/lamPx,Avis=A2*Math.min(26,.8*lamPx/(2*Math.PI));
+  const sAt=x=>Avis*Math.sin(ph2-kx*(x-xL));
+  // haut-parleur
+  const cone=sAt(xL);c.fillStyle=P.d?"#2b3142":"#d5dbe6";c.strokeStyle=P.ink;c.lineWidth=1.5;
+  c.beginPath();c.roundRect(18,top+airH/2-46,34,92,8);c.fill();c.stroke();
+  c.fillStyle=P.d?"#495470":"#aab6c8";c.beginPath();c.moveTo(52,top+airH/2-22);c.lineTo(80+cone,top+airH/2-58);c.lineTo(80+cone,top+airH/2+58);c.lineTo(52,top+airH/2+22);c.closePath();c.fill();c.stroke();
+  c.strokeStyle=P.ink;c.lineWidth=4;c.beginPath();c.moveTo(80+cone,top+airH/2-58);c.lineTo(80+cone,top+airH/2+58);c.stroke();
+  label(c,"haut-parleur",52,top+airH/2+76,P.sub,12,"center",false);
+  // particules d'air
+  for(const p of AIR){const x0=xL+12+p.u*(xR-xL-12),y=top+p.v*airH;const x=x0+sAt(x0);if(x<84+cone+3)continue;
+    const pr=A2*Math.cos(ph2-kx*(x0-xL));c.fillStyle=pr>.12?P.comp:pr<-.12?P.rare:P.air;c.globalAlpha=.45+.55*Math.min(1,Math.abs(pr)*2);
+    c.beginPath();c.arc(x,y,2.3,0,7);c.fill()}c.globalAlpha=1;
+  // particule rouge
+  const xr0=xL+lamPx*.75+12;c.setLineDash([3,4]);c.strokeStyle=P.red;c.lineWidth=1.4;c.beginPath();c.moveTo(xr0-Avis-5,top+airH*.5+12);c.lineTo(xr0+Avis+5,top+airH*.5+12);c.stroke();c.setLineDash([]);
+  c.fillStyle=P.red;c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(xr0+sAt(xr0),top+airH*.5,6,0,7);c.fill();c.stroke();
+  // repérer compressions / raréfactions (pression ∝ cos)
+  const cps=[],rrs=[];
+  const base=((ph2/kx)%lamPx+lamPx)%lamPx;
+  for(let x=xL+base;x<xR;x+=lamPx)cps.push(x);for(let x=xL+((base+lamPx/2)%lamPx);x<xR;x+=lamPx)rrs.push(x);
+  if(A2>.03){cps.forEach((x,i)=>{if(x>xL+20)label(c,i<2?"compression":"C",x,top-14,P.comp,i<2?12:11)});
+    rrs.forEach((x,i)=>{if(x>xL+20)label(c,i<2?"raréfaction":"R",x,top+airH+12,P.rare,i<2?12:11)})}
+  // graphique de la pression
+  c.fillStyle=P.panel;c.beginPath();c.roundRect(xL-6,gTop-14,xR-xL+12,gH+28,14);c.fill();
+  c.strokeStyle=P.sub;c.lineWidth=1;c.setLineDash([5,5]);c.beginPath();c.moveTo(xL,gMid);c.lineTo(xR,gMid);c.stroke();c.setLineDash([]);
+  label(c,"Pression de l'air",xL+4,gTop-2,P.sub,12,"left",false);
+  c.save();c.translate(14,gMid);c.rotate(-Math.PI/2);label(c,"+  pression  −",0,0,P.sub,11,"center",false);c.restore();
+  const gA=A2*gH*.45;c.strokeStyle=P.wave;c.lineWidth=3;c.beginPath();
+  for(let x=xL;x<=xR;x+=2){const y=gMid-gA*Math.cos(ph2-kx*(x-xL));x===xL?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();
+  if(A2>.05){const xa=cps.find(x=>x>xL+30),xb=xa+lamPx;
+    if(xa){arrow(c,xa,gMid,xa,gMid-gA,P.comp);label(c,"amplitude",xa+8,gMid-gA/2,P.comp,12,"left");
+      if(xb<xR){const y=gMid-gA-14;arrow(c,xa,y,xb,y,P.rare);label(c,"λ = "+fmtL(VSON/f2),(xa+xb)/2,y-13,P.rare,12)}}}
+  // barre d'échelle réelle
+  const mpp=(VSON/f2)/lamPx;let nice=[1e-3,2e-3,5e-3,.01,.02,.05,.1,.2,.5,1,2,5,10,20,50].find(v=>v/mpp>90)||50;const bw=nice/mpp;
+  c.strokeStyle=P.ink;c.lineWidth=2;c.beginPath();c.moveTo(xR-bw,H-12);c.lineTo(xR,H-12);c.moveTo(xR-bw,H-17);c.lineTo(xR-bw,H-7);c.moveTo(xR,H-17);c.lineTo(xR,H-7);c.stroke();
+  label(c,"échelle : "+fmtL(nice),xR-bw-8,H-12,P.sub,11.5,"right",false);
+  label(c,"Ralenti ×1/"+fr(Math.round(f2/fVis())),xL,H-12,P.sub,11.5,"left",false);
+}
+function drawOuie(){
+  const {c,W,H}=setupCanvas($("#ouie"));c.clearRect(0,0,W,H);
+  const lx=92,rx=W-8,lo=Math.log10(1),hi=Math.log10(200000),X=f=>lx+(Math.log10(f)-lo)/(hi-lo)*(rx-lx);
+  const R=[["Humain",20,20000,"#0f97ad"],["Chien",67,45000,"#e0913a"],["Chat",45,64000,"#c46a9c"],["Éléphant",14,12000,"#7a8aa0"],["Chauve-souris",2000,110000,"#7a6ad8"]];
+  const rh=(H-26)/R.length;
+  c.fillStyle="rgba(122,106,216,.12)";c.fillRect(lx,0,X(20)-lx,H-20);c.fillStyle="rgba(184,90,169,.12)";c.fillRect(X(20000),0,rx-X(20000),H-20);
+  R.forEach(([n,a,b,col],i)=>{const y=i*rh+rh/2;label(c,n,lx-6,y,P.ink,11.5,"right",false);c.fillStyle=col;c.beginPath();c.roundRect(X(a),y-rh*.28,X(b)-X(a),rh*.56,5);c.fill()});
+  c.fillStyle=P.sub;c.font="600 10.5px Inter,system-ui,sans-serif";c.textAlign="center";c.textBaseline="bottom";
+  [[10,"10"],[100,"100"],[1000,"1 k"],[10000,"10 k"],[100000,"100 k Hz"]].forEach(([f,t])=>c.fillText(t,X(f),H-2));
+  const x=X(f2);c.strokeStyle=P.red;c.lineWidth=2.5;c.beginPath();c.moveTo(x,0);c.lineTo(x,H-18);c.stroke();
+}
+
+/* =========================================================
+   ÉCRAN 3 : niveau sonore et durée d'exposition
+   ========================================================= */
+const EX=[[0,"👂","Seuil de l'audition"],[10,"🌬️","Respiration calme"],[20,"🍃","Bruissement de feuilles"],[30,"🤫","Chuchotement"],
+  [40,"📚","Bibliothèque tranquille"],[50,"🌧️","Pluie légère, réfrigérateur"],[60,"🗣️","Conversation normale"],[70,"🧹","Aspirateur"],
+  [80,"⏰","Réveille-matin, circulation"],[85,"🚚","Circulation très dense"],[90,"🌱","Tondeuse à gazon"],[95,"🏍️","Motocyclette"],
+  [100,"🎧","Écouteurs au volume maximal"],[105,"🏒","Foule dans un aréna (but!)"],[110,"🎸","Concert ou discothèque"],
+  [120,"🚑","Sirène d'ambulance tout près"],[130,"✈️","Avion à réaction qui décolle"],[140,"🎆","Pétard ou coup de feu tout près"]];
+const dbS=$("#db"),duS=$("#duree");
+let L3=60,T3=3600;
+const s2t=s=>Math.pow(86400,s/1000),t2s=t=>Math.round(1000*Math.log(t)/Math.log(86400));
+duS.value=t2s(3600);
+function fmtT(t){if(t<1)return fr(t,1)+" s";if(t<60)return fr(Math.round(t))+" s";if(t<3600){const m=Math.floor(t/60),s=Math.round(t%60);return m<10&&s?`${m} min ${s} s`:fr(Math.round(t/60))+" min"}
+  const h=Math.floor(t/3600),m=Math.round((t%3600)/60);return m?(m===60?`${h+1} h`:`${h} h ${m} min`):`${h} h`}
+const tMax=L=>28800/Math.pow(2,(L-85)/3);
+function nearest(L){let best=EX[0];for(const e of EX)if(Math.abs(e[0]-L)<=Math.abs(best[0]-L))best=e;return best}
+function maj3(){
+  L3=+dbS.value;T3=s2t(+duS.value);
+  if(T3>60)T3=T3<3600?Math.round(T3/60)*60:Math.round(T3/300)*300;
+  $("#dbv").textContent=L3+" dB";$("#dureeV").textContent=fmtT(T3);
+  const e=nearest(L3);$("#cEmo").textContent=e[1];$("#cDb").textContent=L3+" dB";
+  $("#cLab").textContent=(Math.abs(e[0]-L3)<=2?"":"≈ comme : ")+e[2]+(Math.abs(e[0]-L3)<=2?"":` (${e[0]} dB)`);
+  const r=Math.pow(10,(L3-60)/10);
+  $("#cRatio").innerHTML=L3===60?"C'est le niveau d'une conversation normale (60 dB).":
+    L3>60?`Environ <b>${fmtRatio(r)} fois plus intense</b> qu'une conversation (60 dB).<br>Ton oreille le perçoit environ ${fmtRatio(Math.pow(2,(L3-60)/10))} fois plus fort.`:
+    `Environ <b>${fmtRatio(1/r)} fois moins intense</b> qu'une conversation (60 dB).`;
+  const tm=tMax(L3),dose=T3/tm;
+  $("#tmax").textContent=tm>=86400?"aucune limite":fmtT(tm);$("#tEcoute").textContent=fmtT(T3);
+  const g=$("#gauge");g.style.width=Math.min(100,dose*50)+"%";
+  const col=dose<.5?"#3fb36b":dose<=1?"#e8b21f":dose<=4?"#f08a3a":"#d63a3f";g.style.background=col;
+  let v,v2;
+  if(tm>=86400||dose<.5){v="Sans danger";v2=tm>=86400?"À ce niveau, l'ouïe n'est pas en danger, même toute la journée.":"Pour cette durée, ce niveau ne cause pas de dommage."}
+  else if(dose<=1){v="Attention : près de la limite";v2="Encore un peu et l'ouïe risque d'être endommagée. Une pause ou des bouchons, c'est le temps."}
+  else if(dose<=4){v="Trop! Risque de dommage";v2=`C'est ${fr(dose,dose<10?1:0)} fois la dose permise. Bourdonnements et perte d'audition possibles.`}
+  else{v="Danger : dommages permanents";v2=`C'est ${fmtRatio(dose)} fois la dose permise. Des cellules ciliées sont détruites pour de bon.`}
+  if(L3>=140)v2+=" À ce niveau, même un instant peut causer une lésion immédiate.";
+  else if(L3>=120)v2+=" C'est aussi le seuil de la douleur : ça fait mal aux oreilles.";
+  $("#verdict").textContent=v;$("#verdict").style.color=col;$("#verdict2").textContent=v2;
+  dose3=dose;draw3();
+}
+function fmtRatio(r){return r<10?fr(r,r<2?1:0):fr(Number(r.toPrecision(2)))}
+dbS.oninput=maj3;duS.oninput=maj3;
+let dose3=0,tCil=0;
+// ordre aléatoire fixe dans lequel les cellules sont détruites
+const ORD=[7,2,11,4,9,0,13,5,1,10,6,12,3,8];
+function draw3(){
+  if(ecran!==3)return;
+  {const {c,W,H}=setupCanvas($("#cv3"));c.clearRect(0,0,W,H);
+    const x0=26,x1=W-26,X=L=>x0+L/140*(x1-x0),yb=H*.62,bh=22;
+    const gr=c.createLinearGradient(x0,0,x1,0);[[0,"#3fb36b"],[.5,"#8fcf4a"],[.607,"#f1c232"],[.714,"#f08a3a"],[.857,"#e5484d"],[1,"#9b1c3a"]].forEach(([o,cl])=>gr.addColorStop(o,cl));
+    c.fillStyle=gr;c.beginPath();c.roundRect(x0,yb-bh/2,x1-x0,bh,bh/2);c.fill();
+    c.fillStyle=P.sub;c.font="700 12px Inter,system-ui,sans-serif";c.textAlign="center";c.textBaseline="top";
+    for(let L=0;L<=140;L+=10){c.fillRect(X(L)-.5,yb+bh/2+2,1,6);c.fillText(L,X(L),yb+bh/2+10)}
+    c.textAlign="left";c.fillText("dB",x1-4,yb+bh/2+26);
+    // repères 85 et 120
+    [[85,"limite 8 h"],[120,"douleur"]].forEach(([L,t])=>{c.strokeStyle=P.ink;c.setLineDash([3,3]);c.lineWidth=1.2;c.beginPath();c.moveTo(X(L),yb-bh/2-4);c.lineTo(X(L),yb+bh/2+4);c.stroke();c.setLineDash([]);
+      label(c,t,X(L),yb+bh/2+(L===85?44:44),P.ink,11)});
+    // icônes
+    const sz=Math.max(16,Math.min(26,(x1-x0)/30));c.textAlign="center";c.textBaseline="middle";
+    const near=nearest(L3);
+    EX.forEach((e,i)=>{const up=i%2===0,y=yb-bh/2-(up?sz*.9:sz*2.2);const isN=e===near;
+      c.globalAlpha=isN?1:.55;c.font=`${isN?sz*1.35:sz}px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif`;c.fillText(e[1],X(e[0]),y);c.globalAlpha=1});
+    // curseur
+    const xc=X(L3);c.fillStyle=P.ink;c.beginPath();c.moveTo(xc,yb-bh/2-2);c.lineTo(xc-9,yb-bh/2-16);c.lineTo(xc+9,yb-bh/2-16);c.closePath();c.fill();
+    c.strokeStyle="#fff";c.lineWidth=3;c.beginPath();c.arc(xc,yb,bh/2+3,0,7);c.stroke();c.strokeStyle=P.ink;c.lineWidth=1.5;c.beginPath();c.arc(xc,yb,bh/2+5,0,7);c.stroke();
+    label(c,"Échelle des décibels (clique sur un exemple)",x0,16,P.sub,13,"left",false);
+  }
+  {const {c,W,H}=setupCanvas($("#cv4"));c.clearRect(0,0,W,H);
+    const n=14,dmg=dose3>1?Math.min(1,.12+Math.log2(dose3)/6):0,nd=Math.round(n*dmg)+(L3>=140?Math.max(0,4-Math.round(n*dmg)):0);
+    label(c,"Cellules ciliées de la cochlée",W/2,18,P.ink,13.5,"center",false);
+    const base=H*.78,cw=(W-40)/n,amp=.06+.45*Math.max(0,(L3-20)/120);
+    c.fillStyle=P.d?"rgba(255,255,255,.08)":"rgba(80,100,140,.12)";c.fillRect(14,base,W-28,H-base-26);
+    for(let i=0;i<n;i++){const x=20+cw*(i+.5),broken=ORD.indexOf(i)<nd;
+      const bw=cw*.5,bh=Math.min(H*.42,cw*2);
+      c.fillStyle=broken?(P.d?"#5a5f6b":"#b9bcc4"):(P.d?"#e7a3b8":"#f2b3c6");c.strokeStyle=broken?"#888":"#c0627e";c.lineWidth=1.2;
+      c.beginPath();c.roundRect(x-bw/2,base-bh,bw,bh,bw/2.5);c.fill();c.stroke();
+      c.fillStyle=broken?"#777":"#8a3e58";c.beginPath();c.arc(x,base-bh*.4,bw*.2,0,7);c.fill();
+      const sw=Math.sin(tCil*(4+L3/25)+i*.7)*amp;
+      for(let k=-1;k<=1;k++){const hl=bh*(.42+.12*(1-Math.abs(k)));c.strokeStyle=broken?"#8a8a8a":(P.d?"#ffd36e":"#c9861a");c.lineWidth=3;c.lineCap="round";c.beginPath();
+        const bx=x+k*bw*.25,by=base-bh;
+        if(broken){const a=1.25*(i%2?1:-1)+k*.25;c.moveTo(bx,by);c.lineTo(bx+Math.sin(a)*hl*.55,by-Math.cos(a)*hl*.55)}
+        else{c.moveTo(bx,by);c.lineTo(bx+Math.sin(sw)*hl,by-Math.cos(sw)*hl)}c.stroke()}
+    }
+    const msg=nd===0?(L3>=85?"Elles bougent fort, mais tiennent le coup… pour l'instant.":"Les cellules sont en santé : elles vibrent avec le son."):`${nd} cellules sur ${n} détruites : elles ne repoussent pas.`;
+    label(c,msg,W/2,H-13,nd?"#d63a3f":P.sub,12.5,"center",false);
+  }
+}
+$("#cv3").addEventListener("click",ev=>{const r=ev.currentTarget.getBoundingClientRect(),x=ev.clientX-r.left,x0=26,x1=r.width-26;
+  const L=clamp((x-x0)/(x1-x0)*140,0,140);dbS.value=nearest(L)[0];maj3()});
+
+/* ---------- Boucle ---------- */
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(ecran===1){if(!paused)step1(dt);draw1()}
+  else if(ecran===2){if(!paused)ph2+=2*Math.PI*fVis()*dt;draw2()}
+  else{tCil+=dt;draw3()}
+  requestAnimationFrame(frame)}
+addEventListener("resize",()=>{drawOuie();draw3()});
+ret1();maj1("f");init=false;freqS.value=f2s(440);maj2();maj3();
+requestAnimationFrame(frame);
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  .retour-selecteur:focus-visible { outline: 3px solid #93aaff; outline-offset: 2px; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<script>
+  // Si on arrive du sélectionneur, revenir en arrière garde le niveau choisi (ex. index.html#3e).
+  document.querySelector(".retour-selecteur").addEventListener("click", function (e) {
+    try {
+      var r = document.referrer ? new URL(document.referrer) : null;
+      if (r && r.origin === location.origin && /(\/|index\.html)$/.test(r.pathname) && history.length > 1) {
+        e.preventDefault(); history.back();
+      }
+    } catch (err) {}
+  });
+</script>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
