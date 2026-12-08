@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Animation</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0e1322; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+  .message {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px;
+    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif;
+    color: #fff; text-align: center;
+    background: radial-gradient(60% 60% at 30% 30%, #3b5bdb55, transparent), radial-gradient(60% 60% at 70% 70%, #e6498044, transparent), #0e1322;
+  }
+  .message div { max-width: 420px; padding: 26px 28px; border-radius: 22px; background: rgb(255 255 255 / 12%);
+    border: 1px solid rgb(255 255 255 / 30%); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  .message strong { display: block; font-size: 20px; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<script>
+  // Lecteur d'une animation partagée « en lien seul » (voir partage.js).
+  // L'adresse ressemble à  …/voir/#Xq3k…  : le code est le chemin de l'animation, brouillé.
+  // L'animation s'affiche dans un cadre plein écran; dans ce cadre, partage.js retire
+  // le bouton « Toutes les animations ». Aucune page de ce lecteur ne mène au sélectionneur.
+  (function () {
+    var MELANGE = "seq-lune-eclipse"; // doit être identique dans partage.js
+    function decoder(code) {
+      var b = code.replace(/-/g, "+").replace(/_/g, "/");
+      var bin = atob(b + "===".slice((b.length + 3) % 4));
+      var octets = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) {
+        octets[i] = bin.charCodeAt(i) ^ MELANGE.charCodeAt(i % MELANGE.length) ^ (i * 7 & 255);
+      }
+      return new TextDecoder("utf-8", { fatal: true }).decode(octets);
+    }
+
+    function erreur() {
+      document.title = "Lien invalide";
+      var m = document.createElement("div");
+      m.className = "message";
+      m.innerHTML = "<div><strong>Ce lien ne fonctionne pas.</strong>Vérifie que tu as copié le lien au complet, ou demande-le de nouveau à ton enseignant.</div>";
+      document.body.appendChild(m);
+    }
+
+    var chemin = null;
+    try { chemin = decoder(location.hash.slice(1)); } catch (e) {}
+    // Seulement une page d'animation de ce site (ex. « 1re secondaire/Titre.html »).
+    if (!chemin || !/^[1-5]e?r?e? secondaire\/[^\/\\]+\.html$/.test(chemin) || /\.\./.test(chemin)) return erreur();
+
+    var cadre = document.createElement("iframe");
+    cadre.src = "../" + chemin.split("/").map(encodeURIComponent).join("/");
+    cadre.allow = "fullscreen; clipboard-write";
+    cadre.setAttribute("allowfullscreen", "");
+    cadre.addEventListener("load", function () {
+      try {
+        var d = cadre.contentDocument;
+        if (!d || !d.querySelector("body *") || /404/.test(d.title)) return;
+        document.title = d.title || "Animation";
+        cadre.focus();
+      } catch (e) {}
+    });
+    document.body.appendChild(cadre);
+  })();
+</script>
+</body>
+</html>

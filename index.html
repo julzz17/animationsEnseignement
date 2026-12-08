@@ -363,6 +363,8 @@
       - description : (facultatif) petite ligne sous le titre
       - fichier : le chemin du fichier .html dans le dépôt, rangé dans le dossier de son niveau (ex. "3e secondaire/Mon animation.html")
       - icone : un symbole affiché si l'aperçu est absent
+      - masquee : (facultatif) mettre « masquee: true » pour cacher une animation pas encore dévoilée aux élèves.
+        Elle reste accessible par le lien « Lien seul » de son bouton « Partager ». Retirer la ligne pour la dévoiler.
       L'aperçu est l'image apercus/<même chemin que le fichier>.webp (ex. apercus/3e secondaire/Mon animation.webp). Pour une nouvelle animation,
       lance « python3 outils/generer-apercus.py » (ou demande-le à Claude).
       Un niveau sans animation peut rester avec "themes: []" : il affichera un message.
@@ -549,6 +551,11 @@
 
       contentEl.replaceChildren();
       const niveau = NIVEAUX.find(n => n.id === selection);
+      // Une animation marquée « masquee: true » n'est pas affichée ici (pas encore dévoilée);
+      // elle reste accessible par son lien de partage (bouton « Partager » de la page).
+      const themes = niveau ? niveau.themes
+        .map(t => ({ ...t, animations: t.animations.filter(a => !a.masquee) }))
+        .filter(t => t.animations.length) : [];
 
       aproposEl.replaceChildren();
       if (niveau && niveau.apropos) {
@@ -576,7 +583,7 @@
         return;
       }
 
-      if (!niveau.themes.length) {
+      if (!themes.length) {
         contentEl.append(el("div", { class: "empty verre" },
           el("div", { class: "empty-inner" },
             el("span", { class: "bulle", "aria-hidden": "true" }, "…"),
@@ -586,7 +593,7 @@
         return;
       }
 
-      niveau.themes.forEach((theme, i) => {
+      themes.forEach((theme, i) => {
         const n = theme.animations.length;
         contentEl.append(
           el("section", { class: "theme verre n" + Math.min(n, 3), style: `--i:${i}` },
