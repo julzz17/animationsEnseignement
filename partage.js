@@ -10,6 +10,13 @@
  *    sans lui, voir/ n'affiche qu'un message (aucun lien vers le sélectionneur).
  * 2. Quand l'animation est affichée par voir/ (dans un cadre), les boutons
  *    « Toutes les animations » et « Partager » sont retirés.
+ * 3. Niveau unique : si l'élève est arrivé par un lien « un seul niveau » (bouton
+ *    « Partager ce niveau » du sélectionneur), ce niveau est retenu pour l'onglet
+ *    (sessionStorage). « Toutes les animations » ramène alors à la page de ce niveau
+ *    seulement, et le bouton « Partager » est caché.
+ *
+ * Aussi inclus par index.html (sélectionneur), qui utilise window.Partage pour
+ * son bouton « Partager ce niveau ».
  */
 (function () {
   "use strict";
@@ -30,6 +37,12 @@
   function lienDePartage() {
     var chemin = decodeURIComponent(location.pathname.slice(racine.pathname.length));
     return new URL("voir/#" + coder(chemin), racine).toString();
+  }
+
+  // Niveau unique retenu pour cet onglet : { code, id, nom } (voir index.html).
+  var CLE_NIVEAU = "niveau-unique";
+  function niveauVerrouille() {
+    try { var v = JSON.parse(sessionStorage.getItem(CLE_NIVEAU)); return v && v.code ? v : null; } catch (e) { return null; }
   }
 
   // Ouverte par un lien de partage, l'animation est affichée dans voir/ (un cadre) :
@@ -76,7 +89,10 @@
     return u.toString();
   }
 
-  function ouvrirBoite(declencheur) {
+  // config (facultatif) : { titre, texte, lien } pour partager autre chose que cette animation
+  // (ex. un niveau complet depuis le sélectionneur). Sans config : la boîte habituelle avec « Lien seul ».
+  function ouvrirBoite(declencheur, config) {
+    styles();
     var seul = false;
     try { seul = localStorage.getItem("partage-lien-seul") === "1"; } catch (e) {}
     var lien = "";
@@ -84,29 +100,35 @@
     fond.className = "partage-fond";
     fond.innerHTML =
       '<div class="partage-boite" role="dialog" aria-modal="true" aria-labelledby="partage-titre">' +
-      '<h2 id="partage-titre">Partager cette animation</h2>' +
+      '<h2 id="partage-titre"></h2>' +
+      (config && config.texte ? '<p class="partage-texte"></p>' : "") +
       '<input class="partage-champ" type="text" readonly aria-label="Lien de partage">' +
+      (config ? "" :
       '<label class="partage-option"><input type="checkbox" class="partage-seul">' +
       "<span><strong>Lien seul</strong> : retirer l’accès aux autres animations" +
-      '<small>La personne voit seulement cette animation, sans le bouton « Toutes les animations ». Fonctionne même si l’animation n’apparaît pas (encore) dans le sélecteur.</small></span></label>' +
+      '<small>La personne voit seulement cette animation, sans le bouton « Toutes les animations ». Fonctionne même si l’animation n’apparaît pas (encore) dans le sélecteur.</small></span></label>') +
       '<div class="partage-actions">' +
       (navigator.share ? '<button type="button" data-action="partager">Partager…</button>' : "") +
       '<button type="button" data-action="fermer">Fermer</button>' +
       '<button type="button" class="principal" data-action="copier">Copier le lien</button>' +
       "</div>" +
       "</div>";
+    fond.querySelector("#partage-titre").textContent = config ? config.titre : "Partager cette animation";
+    if (config && config.texte) fond.querySelector(".partage-texte").textContent = config.texte;
     var champ = fond.querySelector(".partage-champ");
     var caseSeul = fond.querySelector(".partage-seul");
     function maj() {
-      lien = caseSeul.checked ? lienDePartage() : lienNormal();
+      lien = config ? config.lien : caseSeul.checked ? lienDePartage() : lienNormal();
       champ.value = lien;
     }
-    caseSeul.checked = seul;
-    caseSeul.addEventListener("change", function () {
-      try { localStorage.setItem("partage-lien-seul", caseSeul.checked ? "1" : "0"); } catch (e) {}
-      maj();
-      champ.select();
-    });
+    if (caseSeul) {
+      caseSeul.checked = seul;
+      caseSeul.addEventListener("change", function () {
+        try { localStorage.setItem("partage-lien-seul", caseSeul.checked ? "1" : "0"); } catch (e) {}
+        maj();
+        champ.select();
+      });
+    }
     maj();
 
     function fermer() {
@@ -124,7 +146,7 @@
       var a = b.getAttribute("data-action");
       if (a === "fermer") fermer();
       else if (a === "partager") {
-        navigator.share({ title: document.title, url: lien }).catch(function () {});
+        navigator.share({ title: config ? config.titre : document.title, url: lien }).catch(function () {});
       } else if (a === "copier") {
         var ok = function () { b.textContent = "Lien copié ✓"; setTimeout(function () { b.textContent = "Copier le lien"; }, 1800); };
         var secours = function () { champ.select(); try { document.execCommand("copy"); ok(); } catch (err) {} };
@@ -150,6 +172,15 @@
     }
     if (retour.hidden) return;
 
+    // Arrivé par un lien « un seul niveau » : le retour mène à la page de ce niveau seulement,
+    // et on ne propose pas de partager (l'élève n'a pas à fabriquer d'autres liens).
+    var verrou = niveauVerrouille();
+    if (verrou) {
+      retour.href = new URL("index.html#" + verrou.code, racine).toString();
+      if (verrou.nom) retour.title = "Retour aux animations de " + verrou.nom;
+      return;
+    }
+
     styles();
     var cs = getComputedStyle(retour);
     var barre = document.createElement("div");
@@ -172,6 +203,9 @@
     btn.addEventListener("click", function () { ouvrirBoite(btn); });
     barre.appendChild(btn);
   }
+
+  // Pour le sélectionneur (index.html).
+  window.Partage = { coder: coder, ouvrir: ouvrirBoite, icone: ICONE_PARTAGE, CLE_NIVEAU: CLE_NIVEAU };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installer);
   else installer();

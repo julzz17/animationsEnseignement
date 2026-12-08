@@ -153,6 +153,25 @@
     .level-btn[aria-pressed="true"] { color: #fff; background: transparent; }
     .level-btn:focus-visible { outline: 3px solid hsl(var(--h1) 80% 70%); outline-offset: 2px; }
 
+    /* ── Bouton « Partager ce niveau » (à droite du choix de niveau) ── */
+    .rangee-niveaux { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .partage-niveau {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      color: var(--ink);
+      font: inherit; font-size: .97rem; font-weight: 600;
+      cursor: pointer;
+      animation: apparait .5s cubic-bezier(.2, .9, .3, 1.2) both;
+      transition: color .3s ease, background-color .2s ease;
+    }
+    .partage-niveau[hidden] { display: none; }
+    .partage-niveau:hover { color: var(--accent); }
+    .partage-niveau:focus-visible { outline: 3px solid hsl(var(--h1) 80% 70%); outline-offset: 2px; }
+    .partage-niveau .partage-icone { width: .95em; height: 1.15em; flex: none; margin-top: -.15em; color: var(--accent); }
+    /* Niveau unique (lien partagé aux élèves) : seul le niveau partagé est affiché */
+    .verrouille .level-btn { cursor: default; }
+
     /* ── Menu « À propos » d'un niveau ── */
     .apropos { margin-top: 14px; max-width: 760px; border-radius: 22px; animation: apparait .5s cubic-bezier(.2, .9, .3, 1.2) both; }
     .apropos summary {
@@ -348,13 +367,17 @@
       <p class="eyebrow">Science et technologie · Secondaire</p>
       <h1>Animations pédagogiques</h1>
       <p class="intro">Choisissez un niveau, puis une animation pour explorer les phénomènes scientifiques de façon visuelle et interactive.</p>
-      <div class="levels verre" role="group" aria-label="Niveau scolaire" id="levels"><span class="pastille" id="pastille" aria-hidden="true"></span></div>
+      <div class="rangee-niveaux">
+        <div class="levels verre" role="group" aria-label="Niveau scolaire" id="levels"><span class="pastille" id="pastille" aria-hidden="true"></span></div>
+        <button type="button" class="partage-niveau verre" id="partage-niveau" hidden title="Obtenir un lien qui montre seulement les animations de ce niveau">Partager ce niveau</button>
+      </div>
       <div id="apropos"></div>
     </header>
 
     <div class="content" id="content" aria-live="polite"></div>
   </main>
 
+  <script src="partage.js"></script>
   <script>
     /*
       ───── POUR AJOUTER OU MODIFIER UNE ANIMATION ─────
@@ -497,7 +520,46 @@
     const pastille = document.getElementById("pastille");
     const contentEl = document.getElementById("content");
     const aproposEl = document.getElementById("apropos");
+    const partageBtn = document.getElementById("partage-niveau");
     let selection = null;
+
+    /*
+      NIVEAU UNIQUE (pour les élèves)
+      Le bouton « Partager ce niveau » donne un lien du genre  …/index.html#Xq3k…  où le code
+      brouillé (même brouillage que les liens « Lien seul ») contient « niveau:3e ».
+      Ouvert par ce lien, le sélectionneur montre seulement ce niveau, et le niveau est retenu
+      pour l'onglet (sessionStorage) : même si on retire le code de l'adresse ou qu'on revient
+      d'une animation, on reste sur ce niveau. Le bouton « Toutes les animations » des pages
+      ramène aussi à ce niveau (voir partage.js).
+    */
+    const P = window.Partage;
+    function decoderNiveau(code) {
+      // Le brouillage est symétrique : on refait l'opération inverse de Partage.coder.
+      try {
+        const MELANGE = "seq-lune-eclipse";
+        const b = code.replace(/-/g, "+").replace(/_/g, "/");
+        const bin = atob(b + "===".slice((b.length + 3) % 4));
+        const octets = Uint8Array.from(bin, (c, i) => c.charCodeAt(0) ^ MELANGE.charCodeAt(i % MELANGE.length) ^ (i * 7 & 255));
+        const m = /^niveau:(.+)$/.exec(new TextDecoder("utf-8", { fatal: true }).decode(octets));
+        return m && NIVEAUX.some(n => n.id === m[1]) ? m[1] : null;
+      } catch (e) { return null; }
+    }
+    function codeNiveau(id) { return P ? P.coder("niveau:" + id) : null; }
+    let verrou = null; // id du niveau unique, ou null
+    (function () {
+      const parLien = decoderNiveau(location.hash.slice(1));
+      let retenu = null;
+      try { retenu = JSON.parse(sessionStorage.getItem("niveau-unique")); } catch (e) {}
+      verrou = parLien || (retenu && decoderNiveau(retenu.code || "")) || null;
+      if (!verrou) return;
+      const niveau = NIVEAUX.find(n => n.id === verrou);
+      const code = codeNiveau(verrou);
+      try { sessionStorage.setItem("niveau-unique", JSON.stringify({ code, id: verrou, nom: niveau.nom })); } catch (e) {}
+      history.replaceState(null, "", "#" + code);
+      document.title = "Animations · " + niveau.nom;
+      document.documentElement.classList.add("verrouille");
+      document.querySelector(".intro").textContent = "Choisissez une animation pour explorer les phénomènes scientifiques de façon visuelle et interactive.";
+    })();
 
     function el(tag, attrs = {}, ...children) {
       const node = document.createElement(tag);
@@ -564,6 +626,7 @@
       }
       placerPastille(anime);
       teinter();
+      partageBtn.hidden = !selection || !!verrou || !P;
 
       contentEl.replaceChildren();
       const niveau = NIVEAUX.find(n => n.id === selection);
@@ -623,6 +686,7 @@
     }
 
     function choisir(id) {
+      if (verrou) return; // niveau unique : on ne change pas de niveau
       // Cliquer sur le niveau déjà choisi le désélectionne (toggle).
       selection = selection === id ? null : id;
       history.replaceState(null, "", selection ? "#" + selection : location.pathname + location.search);
@@ -630,6 +694,7 @@
     }
 
     for (const niveau of NIVEAUX) {
+      if (verrou && niveau.id !== verrou) continue;
       const btn = el("button", { type: "button", class: "level-btn", "aria-pressed": "false" }, niveau.nom);
       btn.dataset.id = niveau.id;
       btn.addEventListener("click", () => choisir(niveau.id));
@@ -662,8 +727,24 @@
     document.fonts && document.fonts.ready.then(() => placerPastille(false));
 
     // Permet un lien direct vers un niveau, ex. index.html#3e
-    const depuisLien = decodeURIComponent(location.hash.slice(1));
-    selection = NIVEAUX.some(n => n.id === depuisLien) ? depuisLien : null;
+    if (P) partageBtn.insertAdjacentHTML("afterbegin", P.icone);
+    partageBtn.addEventListener("click", () => {
+      const niveau = NIVEAUX.find(n => n.id === selection);
+      if (!niveau) return;
+      const u = new URL(location.href);
+      u.search = "";
+      u.hash = codeNiveau(niveau.id);
+      P.ouvrir(partageBtn, {
+        titre: "Partager « " + niveau.nom + " »",
+        texte: "Avec ce lien, les élèves voient seulement les animations de " + niveau.nom +
+          ". Le bouton « Toutes les animations » des animations les ramène à ce niveau, pas aux autres.",
+        lien: u.toString()
+      });
+    });
+
+    let depuisLien = "";
+    try { depuisLien = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    selection = verrou || (NIVEAUX.some(n => n.id === depuisLien) ? depuisLien : null);
     afficher(false);
   </script>
 </body>
