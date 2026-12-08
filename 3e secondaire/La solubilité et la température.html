@@ -78,10 +78,12 @@ aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
 .banner .choix{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .banner .choix .btn{font-size:17px;min-height:52px}
 .banner[hidden]{display:none}
-.bulle{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(620px,90%);padding:10px 16px;border-radius:18px;background:light-dark(rgba(255,255,255,.94),rgba(40,46,62,.95));border:1px solid light-dark(rgba(60,90,140,.2),rgba(255,255,255,.18));box-shadow:0 8px 22px var(--gshadow);font-weight:600;font-size:15.5px;text-align:center;z-index:2;transition:opacity .3s}
+.modele{position:absolute;left:14px;top:14px;max-width:230px;padding:9px 12px;border-radius:14px;background:light-dark(rgba(255,255,255,.82),rgba(40,46,62,.85));border:1px solid light-dark(rgba(60,90,140,.2),rgba(255,255,255,.18));box-shadow:0 4px 14px var(--gshadow);font-size:13px;line-height:1.35;z-index:2}
+.modele b{display:block;font-size:13.5px;margin-bottom:2px}
+.bulle{position:absolute;left:260px;right:14px;top:14px;margin:0 auto;max-width:620px;padding:10px 16px;border-radius:18px;background:light-dark(rgba(255,255,255,.94),rgba(40,46,62,.95));border:1px solid light-dark(rgba(60,90,140,.2),rgba(255,255,255,.18));box-shadow:0 8px 22px var(--gshadow);font-weight:600;font-size:15.5px;text-align:center;z-index:2;transition:opacity .3s}
 .bulle[hidden]{display:none}
 @media (max-height:780px){.top{padding-top:8px}.top p{display:none}.retour-selecteur{margin-bottom:6px!important}#graph{height:130px}aside{gap:8px}aside .card{padding:10px 14px}.expl ul{font-size:13.5px}}
-@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:62vh}aside,#pred{overflow:visible}}
+@media (max-width:1000px){.modele{max-width:none;right:14px;top:auto;bottom:14px}.bulle{left:14px}body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:62vh}aside,#pred{overflow:visible}}
 </style>
 </head>
 <body>
@@ -109,6 +111,7 @@ aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
 <main class="wrap">
   <section class="card stage" id="stage">
     <canvas id="cv" role="img" aria-label="Particules d'eau et de soluté dans un contenant"></canvas>
+    <div class="modele"><b>Ceci est un modèle</b>Les particules sont grossies et la dilatation du liquide est exagérée pour qu'on la voie.</div>
     <div class="bulle" id="bulle" hidden></div>
     <div class="card banner" id="banner" hidden>
       <div class="q">Prédiction</div>
@@ -153,7 +156,7 @@ const MODES={
     expl:[
       "<b>Solubilité</b> : quantité maximale de soluté qui peut se dissoudre dans un volume de solvant, à une température donnée. Au maximum, la solution est <b>saturée</b>.",
       "Plus chaudes, les particules d'eau s'agitent davantage : elles frappent le cristal plus fort et en détachent le sucre.",
-      "En s'agitant, elles s'éloignent les unes des autres : il reste <b>plus d'espace</b> pour les particules de sucre.",
+      "En s'agitant, elles s'éloignent un peu les unes des autres : le liquide se dilate (son niveau monte) et il reste <b>plus d'espace</b> pour les particules de sucre.",
       "Pour la plupart des solides, la solubilité <b>augmente</b> avec la température."
     ],
     vie:"<b>Dans la vraie vie :</b> on dissout beaucoup plus de sucre dans un thé chaud que dans un thé glacé. Si on refroidit un sirop très sucré, des cristaux de sucre réapparaissent au fond.",
@@ -183,8 +186,8 @@ const BULLES={
   solide:{
     froid:["Eau froide : les particules d'eau sont peu agitées et rapprochées. Il reste peu d'espace pour le sucre : la solution est vite saturée.",
            "L'eau est low energy, tout le monde est collé-collé. Zéro place pour le sucre : saturée, c'est fini, next."],
-    chaud:["Eau chaude : les particules d'eau, très agitées, détachent le sucre du cristal et laissent plus d'espace entre elles.",
-           "L'eau est en mode zoomies : elle arrache le sucre du cristal et fait de la place. Le sucre? Welcome, no cap."]
+    chaud:["Eau chaude : les particules d'eau, très agitées, détachent le sucre du cristal. Elles s'éloignent aussi un peu (dilatation) : plus d'espace pour le sucre.",
+           "L'eau est en mode zoomies : elle arrache le sucre du cristal et se dilate pour faire de la place. Le sucre? Welcome, no cap."]
   },
   gaz:{
     froid:["Eau froide : les particules d'eau sont calmes. Les particules de CO₂ se glissent facilement entre elles et restent dans le liquide.",
@@ -200,8 +203,17 @@ const BX0=250,BX1=750,BOT=612;
 let mode="solide",T=20,paused=false,genz=false;
 const etat={solide:{pred:null,verdict:false},gaz:{pred:null,verdict:false}};
 let parts=[],slots=[],flashes=[],trail=[],holdOk=0,trailT=0;
-const surf=()=>mode==="solide"?190:285;
-const topY=()=>mode==="solide"?118:150;
+const topY=()=>mode==="solide"?150:140;
+/* Modèle dense : les particules du liquide se touchent.
+   Quand la température monte, chaque particule prend un peu plus de place
+   (dilatation thermique, exagérée ici) : le niveau du liquide monte. */
+const R=8,XL=BX0+8,XR=BX1-8,LARG=XR-XL;
+const ecart=T=>1+.08*T/100;            // facteur d'éloignement des particules
+const diam=T=>2*R*ecart(T);
+const SLOT_A=16.5*14.5;                // place d'une particule du cristal
+const nLiq=()=>{let n=0;for(const p of parts)if(p.st==="liq"&&p.ret<0)n++;return n};
+const niveau=(T,n,f)=>BOT-4-(n*diam(T)**2*.93+f*SLOT_A)/LARG;
+let S=300;const surf=()=>S;
 
 /* vitesse d'agitation (px/s) */
 const vLiq=T=>28+3.1*T;
@@ -211,12 +223,12 @@ function buildSlots(){
   slots=[];
   const rows=[16,14,12,10,8,6,4];
   rows.forEach((n,r)=>{
-    const y=BOT-12-r*15;
+    const y=BOT-12-r*14.5;
     const idx=[...Array(n).keys()].sort((a,b)=>Math.abs(a-(n-1)/2)-Math.abs(b-(n-1)/2));
-    idx.forEach(i=>slots.push({x:500+(i-(n-1)/2)*17,y,full:false}));
+    idx.forEach(i=>slots.push({x:500+(i-(n-1)/2)*16.5,y,full:false}));
   });
 }
-function mk(k,x,y,st,sp){const a=rnd(0,6.283);const f=rnd(.6,1.4);return{k,x,y,vx:Math.cos(a)*sp*f,vy:Math.sin(a)*sp*f,f,r:k==="w"?6:7.5,st,ret:-1}}
+function mk(k,x,y,st,sp){const a=rnd(0,6.283);const f=rnd(.6,1.4);return{k,x,y,vx:Math.cos(a)*sp*f,vy:Math.sin(a)*sp*f,f,r:R,st,ret:-1}}
 function freeSpot(r,y0,y1){
   for(let t=0;t<400;t++){
     const x=rnd(BX0+10+r,BX1-10-r),y=rnd(y0+r,y1-r);
@@ -232,9 +244,16 @@ function reset(){
   parts=[];flashes=[];trail=[];holdOk=0;
   const M=MODES[mode];
   if(mode==="solide"){buildSlots();slots.forEach(s=>s.full=true)}else slots=[];
-  const nW=mode==="solide"?112:90;
-  for(let i=0;i<nW;i++){const[x,y]=freeSpot(6,surf(),BOT-4);parts.push(mk("w",x,y,"liq",vLiq(T)))}
-  if(mode==="gaz"){for(let i=0;i<M.total;i++){const[x,y]=freeSpot(7.5,topY()+6,surf()-4);parts.push(mk("g",x,y,"air",vAir(T)))}}
+  // eau : rangées serrées en partant du fond
+  const nW=540,d=diam(T);let n=0;
+  for(let row=0;n<nW&&row<200;row++){
+    const y=BOT-4-R-row*d*.87;
+    for(let x=XL+R+(row%2?d/2:0);x<=XR-R&&n<nW;x+=d){
+      if(slots.some(q=>q.full&&(q.x-x)**2+(q.y-y)**2<16**2))continue;
+      parts.push(mk("w",x+rnd(-.5,.5),y,"liq",vLiq(T)));n++}
+  }
+  S=niveau(T,nLiq(),auFond());
+  if(mode==="gaz"){for(let i=0;i<M.total;i++){const[x,y]=freeSpot(R,topY()+6,S-4);parts.push(mk("g",x,y,"air",vAir(T)))}}
   draw();ui();drawGraph();
 }
 const dissous=()=>parts.filter(p=>p.k!=="w"&&p.st==="liq"&&p.ret<0).length;
@@ -242,7 +261,8 @@ const auFond=()=>slots.filter(s=>s.full).length;
 
 /* ---------- Simulation ---------- */
 function step(dt){
-  const M=MODES[mode],C=M.cap(T),S=surf(),Y0=topY();
+  const M=MODES[mode],C=M.cap(T),Y0=topY();
+  S+=(niveau(T,nLiq(),auFond())-S)*Math.min(1,dt*2.5);
   let D=dissous();
   // Soluté solide : dissolution / recristallisation
   if(mode==="solide"){
@@ -290,16 +310,20 @@ function step(dt){
     }
   }
   parts=parts.filter(p=>!p.dead);
-  // collisions entre particules du liquide
-  const L=parts.filter(p=>p.st==="liq"&&p.ret<0);
-  for(let i=0;i<L.length;i++){const a=L[i];
-    for(let j=i+1;j<L.length;j++){const b=L[j];const dx=b.x-a.x,dy=b.y-a.y,m=a.r+b.r+2;
-      if(dx>m||dx<-m||dy>m||dy<-m)continue;const d2=dx*dx+dy*dy;if(d2>=m*m||d2===0)continue;
-      const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,o=(m-d)/2;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;
-      const va=a.vx*nx+a.vy*ny,vb=b.vx*nx+b.vy*ny;if(va-vb>0){a.vx+=(vb-va)*nx;a.vy+=(vb-va)*ny;b.vx+=(va-vb)*nx;b.vy+=(va-vb)*ny}}
-    for(const s of slots){if(!s.full)continue;const dx=a.x-s.x,dy=a.y-s.y,m=a.r+9;
-      if(dx>m||dx<-m||dy>m||dy<-m)continue;const d=Math.hypot(dx,dy)||1;if(d>=m)continue;
-      const nx=dx/d,ny=dy/d;a.x=s.x+nx*m;a.y=s.y+ny*m;const vn=a.vx*nx+a.vy*ny;if(vn<0){a.vx-=2*vn*nx;a.vy-=2*vn*ny}}
+  // collisions entre particules du liquide (grille spatiale)
+  const L=parts.filter(p=>p.st==="liq"&&p.ret<0),m=diam(T),CELL=m,grid=new Map();
+  for(const p of L){const k=Math.floor(p.x/CELL)*1000+Math.floor(p.y/CELL);let c=grid.get(k);if(!c)grid.set(k,c=[]);c.push(p)}
+  for(const a of L){const gx=Math.floor(a.x/CELL),gy=Math.floor(a.y/CELL);
+    for(let ix=gx-1;ix<=gx+1;ix++)for(let iy=gy-1;iy<=gy+1;iy++){const c=grid.get(ix*1000+iy);if(!c)continue;
+      for(const b of c){if(b===a||b.x<a.x||(b.x===a.x&&b.y<=a.y))continue;
+        const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>=m*m||d2===0)continue;
+        const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,o=(m-d)/2;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;
+        const va=a.vx*nx+a.vy*ny,vb=b.vx*nx+b.vy*ny;if(va-vb>0){a.vx+=(vb-va)*nx;a.vy+=(vb-va)*ny;b.vx+=(va-vb)*nx;b.vy+=(va-vb)*ny}}}
+    for(const q of slots){if(!q.full)continue;const dx=a.x-q.x,dy=a.y-q.y,mm=R+8.5;
+      if(dx>mm||dx<-mm||dy>mm||dy<-mm)continue;const d=Math.hypot(dx,dy)||1;if(d>=mm)continue;
+      const nx=dx/d,ny=dy/d;a.x=q.x+nx*mm;a.y=q.y+ny*mm;const vn=a.vx*nx+a.vy*ny;if(vn<0){a.vx-=2*vn*nx;a.vy-=2*vn*ny}}
+    // murs (après la correction)
+    if(a.x<XL+R)a.x=XL+R;if(a.x>XR-R)a.x=XR-R;if(a.y>BOT-4-R)a.y=BOT-4-R;if(a.k!=="g"&&a.y<S+R)a.y=S+R;
   }
   for(const f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<.45);
 }
@@ -339,12 +363,12 @@ function draw(){
   // surface
   cx.strokeStyle=dk?"rgba(140,190,255,.7)":"rgba(40,110,200,.55)";cx.lineWidth=2.5;cx.beginPath();cx.moveTo(BX0+6,S);cx.lineTo(BX1-6,S);cx.stroke();
   // cristal
-  for(const s of slots)if(s.full)dot(s.x,s.y,7.5,"#e8962a","#a8620f");
+  for(const s of slots)if(s.full)dot(s.x,s.y,R,"#e8962a","#a8620f");
   // particules
   for(const p of parts){
     if(p.k==="w"){
-      const v=Math.hypot(p.vx,p.vy),L=Math.min(18,v*.05);
-      if(L>2){cx.strokeStyle=dk?"rgba(120,180,255,.35)":"rgba(60,130,220,.3)";cx.lineWidth=4;cx.lineCap="round";cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx/v*L,p.y-p.vy/v*L);cx.stroke()}
+      const v=Math.hypot(p.vx,p.vy),L=Math.min(10,v*.03);
+      if(L>2){cx.strokeStyle=dk?"rgba(120,180,255,.35)":"rgba(60,130,220,.3)";cx.lineWidth=3;cx.lineCap="round";cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx/v*L,p.y-p.vy/v*L);cx.stroke()}
       dot(p.x,p.y,p.r,dk?"#5aa8f5":"#4a9be8",dk?"#2d6fb8":"#2a74c4");
     }else if(p.k==="s")dot(p.x,p.y,p.r,"#e8962a","#a8620f");
     else{
@@ -365,20 +389,32 @@ function draw(){
     cx.fillStyle=sub;cx.font=`600 14px ${FONT}`;cx.textAlign="left";cx.fillText("Bouteille fermée",BX0-14,Y0-34);
     cx.textAlign="right";cx.font=`600 15px ${FONT}`;cx.fillText("Air + CO₂",BX0-14,Y0+40);
   }
+  // repère : niveau qu'aurait le même liquide à 20 °C (dilatation thermique)
+  const S20=niveau(20,nLiq(),auFond());
+  if(Math.abs(S20-S)>3){
+    cx.setLineDash([8,6]);cx.strokeStyle=ink;cx.globalAlpha=.6;cx.lineWidth=2;cx.beginPath();cx.moveTo(BX0-30,S20);cx.lineTo(BX1+6,S20);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;
+    cx.fillStyle=sub;cx.font=`600 13.5px ${FONT}`;cx.textAlign="right";cx.fillText("Niveau à 20 °C",BX0-34,S20+5);
+    const up=S<S20;cx.fillStyle=up?"#e8583a":"#3d8bf0";cx.font=`700 14px ${FONT}`;
+    if(Math.abs(S20-S)>16)cx.fillText(up?"Dilatation ↑":"Contraction ↓",BX0-34,S+5);
+    else cx.fillText(up?"Dilatation ↑":"Contraction ↓",BX0-34,S20+(up?-16:26));
+  }
   // étiquettes
-  cx.fillStyle=sub;cx.font=`600 15px ${FONT}`;cx.textAlign="right";cx.fillText("Eau",BX0-14,S+30);
+  cx.fillStyle=sub;cx.font=`600 15px ${FONT}`;cx.textAlign="right";cx.fillText("Eau",BX0-14,Math.max(S,S20)+60);
   // thermomètre
   thermo(870,ink,sub,dk);
   // légende
   cx.textAlign="left";cx.font=`600 15px ${FONT}`;
   let ly=470;
-  dot(60,ly,6,"#4a9be8","#2a74c4");cx.fillStyle=ink;cx.fillText("Particule d'eau",76,ly+5);ly+=30;
-  if(mode==="solide"){dot(60,ly,7.5,"#e8962a","#a8620f");cx.fillStyle=ink;cx.fillText("Particule de sucre",76,ly+5)}
-  else{dot(60,ly,7.5,"#9b72f5","#5f35c2");cx.fillStyle=ink;cx.fillText("Particule de CO₂",76,ly+5)}
+  dot(60,ly,R,"#4a9be8","#2a74c4");cx.fillStyle=ink;cx.fillText("Particule d'eau",76,ly+5);ly+=30;
+  if(mode==="solide"){dot(60,ly,R,"#e8962a","#a8620f");cx.fillStyle=ink;cx.fillText("Particule de sucre",76,ly+5)}
+  else{dot(60,ly,R,"#9b72f5","#5f35c2");cx.fillStyle=ink;cx.fillText("Particule de CO₂",76,ly+5)}
   ly+=30;cx.strokeStyle="rgba(60,130,220,.45)";cx.lineWidth=4;cx.lineCap="round";cx.beginPath();cx.moveTo(44,ly);cx.lineTo(62,ly);cx.stroke();
   cx.fillStyle=sub;cx.font=`500 13.5px ${FONT}`;cx.fillText("Trait = agitation",76,ly+5);
 }
-function dot(x,y,r,c,e){cx.beginPath();cx.arc(x,y,r,0,6.283);const g=cx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,"#fff");g.addColorStop(.25,c);g.addColorStop(1,e);cx.fillStyle=g;cx.fill()}
+const SPR={};
+function dot(x,y,r,c,e){const k=c+e;let im=SPR[k];
+  if(!im){im=SPR[k]=document.createElement("canvas");im.width=im.height=64;const g2=im.getContext("2d"),g=g2.createRadialGradient(32-11,32-13,3,32,32,32);g.addColorStop(0,"#fff");g.addColorStop(.25,c);g.addColorStop(1,e);g2.fillStyle=g;g2.beginPath();g2.arc(32,32,31.5,0,6.283);g2.fill()}
+  cx.drawImage(im,x-r,y-r,2*r,2*r)}
 function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 function thermo(x,ink,sub,dk){
   const y0=170,y1=540,lvl=lerp(y1,y0,T/100),col=T<35?"#3d8bf0":T<60?"#f2a43a":"#e8583a";
