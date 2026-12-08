@@ -45,6 +45,7 @@
       ".barre-retour-partage{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:fit-content}",
       ".barre-retour-partage>.retour-selecteur{margin:0!important}",
       "button.partage-btn{cursor:pointer;-webkit-appearance:none;appearance:none}",
+      ".partage-icone{width:.95em;height:1.15em;flex:none;margin-top:-.15em}",
       ".partage-fond{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgb(10 14 30 / 45%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}",
       ".partage-boite{width:min(520px,100%);box-sizing:border-box;padding:22px 22px 18px;border-radius:22px;color:#14192b;background:rgb(255 255 255 / 88%);border:1px solid rgb(255 255 255 / 70%);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 20px 60px rgb(0 0 0 / 35%),inset 0 1px 0 rgb(255 255 255 / 80%);font:15px/1.45 -apple-system,BlinkMacSystemFont,\"SF Pro Display\",\"SF Pro Text\",Inter,system-ui,sans-serif;text-align:left}",
       ".partage-boite h2{margin:0 0 12px;font-size:19px;font-weight:700;color:#14192b}",
@@ -61,6 +62,13 @@
     ].join("\n");
     document.head.appendChild(s);
   }
+
+  // Icône dessinée à l'image de « square.and.arrow.up » (SF Symbols) : carré ouvert en haut et flèche vers le haut.
+  // (Les SF Symbols ne peuvent pas être intégrés à une page web; ce dessin est le même partout.)
+  var ICONE_PARTAGE =
+    '<svg class="partage-icone" aria-hidden="true" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M7 9.5H5.5a2.2 2.2 0 0 0-2.2 2.2v8.1a2.2 2.2 0 0 0 2.2 2.2h9a2.2 2.2 0 0 0 2.2-2.2v-8.1a2.2 2.2 0 0 0-2.2-2.2H13"/>' +
+    '<path d="M10 15.2V2.2M6.6 5.5 10 2.1l3.4 3.4"/></svg>';
 
   function lienNormal() {
     var u = new URL(location.href);
@@ -156,7 +164,7 @@
     btn.type = "button";
     btn.className = "retour-selecteur partage-btn";
     btn.title = "Obtenir un lien vers cette animation seulement";
-    btn.innerHTML = '<span aria-hidden="true">🔗</span> Partager';
+    btn.innerHTML = ICONE_PARTAGE + " Partager";
     // Même allure que « Toutes les animations », même si la page a un style général pour <button>.
     ["minHeight", "height", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "fontFamily", "fontSize",
      "fontWeight", "lineHeight", "letterSpacing", "textTransform", "borderRadius", "borderTopWidth", "borderRightWidth",
