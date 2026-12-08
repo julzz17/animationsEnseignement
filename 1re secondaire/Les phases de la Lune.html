@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les phases de la Lune</title>
+<meta name="claude:search" content="Animation interactive pour la 1re secondaire : la Lune tourne autour de la Terre et sa moitié éclairée par le Soleil est toujours tournée vers le Soleil. Vue en angle ou du dessus, les 8 phases (nouvelle lune, croissants, quartiers, gibbeuses, pleine lune), la Lune telle qu'on la voit du Québec, le cycle lunaire de 29,5 jours. Onglet « Exercices interactifs » : questions à choix de réponses et Lune à placer, avec points. Interface Liquid Glass sur un seul écran.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, clair, pour une classe de 1re secondaire.
+   IDEA: même petit planétarium en verre que « L'axe de la Terre et les saisons » : la Lune autour de la Terre au centre, la Lune vue du Québec et le cycle des phases à droite.
+   COLOUR and TYPE: verre dépoli translucide sur dégradés; espace sombre dans les fenêtres; SF Pro / Inter.
+   LAYOUT: un seul écran : contrôles | orbite et mesures | Lune vue du Québec et cycle. */
+:root{color-scheme:dark;
+--ink:light-dark(#141821,#eef1f6);--mut:light-dark(#4c5566,#b3bccb);
+--glass:rgba(16,20,46,.3);--glass2:rgba(80,88,140,.42);
+--well:light-dark(rgba(20,30,60,.07),rgba(0,0,0,.25));--edge:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.16));
+--shadow:light-dark(rgba(40,50,90,.16),rgba(0,0,0,.45));
+--vio:light-dark(#6a32e0,#b89aff);--vio2:light-dark(#b23ce6,#d98bff);
+--grn:light-dark(#2e7d36,#86d98d);--warn:light-dark(#c4361f,#ff8f78);--sun:light-dark(#b86a00,#ffc65a);--bgc:#11141b}
+*{box-sizing:border-box;min-width:0}
+html{background:#05060f}
+body{margin:0;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em;overflow-x:clip;min-height:100vh;position:relative;isolation:isolate;
+background:radial-gradient(38vw 30vw at 14% 78%,rgba(196,60,170,.6) 0,transparent 70%),radial-gradient(34vw 28vw at 30% 62%,rgba(110,60,220,.5) 0,transparent 70%),radial-gradient(40vw 32vw at 86% 72%,rgba(40,140,200,.5) 0,transparent 70%),radial-gradient(30vw 24vw at 70% 88%,rgba(240,110,90,.35) 0,transparent 70%),radial-gradient(60vw 50vw at 50% 40%,#101532 0,transparent 80%),linear-gradient(#04050c,#0a0b1f 60%,#120a22);background-attachment:fixed}
+/* étoiles */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.9;
+background-image:radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 27% 42%,#cfe3ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 44% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 63% 33%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 81% 22%,#ffe9c4 50%,transparent 51%),radial-gradient(1px 1px at 92% 47%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 7% 63%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 36% 81%,#d9ccff 50%,transparent 51%),radial-gradient(1px 1px at 57% 69%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 74% 91%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 19% 94%,#cfe3ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 51% 52%,#fff 50%,transparent 51%);
+background-size:320px 300px;animation:twinkle 6s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.5}}
+/* aurore boréale */
+body::after{content:"";position:fixed;left:-10%;right:-10%;top:-12%;height:62%;z-index:-1;pointer-events:none;filter:blur(34px);opacity:1;mix-blend-mode:screen;
+background:radial-gradient(28% 40% at 18% 55%,rgba(60,255,170,.75),transparent 70%),radial-gradient(30% 34% at 42% 40%,rgba(40,220,200,.6),transparent 70%),radial-gradient(26% 42% at 66% 50%,rgba(120,255,150,.6),transparent 70%),radial-gradient(24% 36% at 88% 36%,rgba(170,90,255,.6),transparent 70%);
+transform-origin:50% 0;animation:aurora 18s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translateX(-3%) skewX(-8deg) scaleY(1)}50%{transform:translateX(2%) skewX(6deg) scaleY(1.15)}100%{transform:translateX(4%) skewX(-4deg) scaleY(.92)}}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+.raised{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);border:1px solid var(--edge);box-shadow:0 10px 30px var(--shadow),inset 0 1px 0 var(--edge),inset 0 -1px 0 light-dark(rgba(255,255,255,.25),rgba(255,255,255,.04))}
+.inset{background:var(--well);border:1px solid light-dark(rgba(255,255,255,.5),rgba(255,255,255,.06));box-shadow:inset 0 1px 3px light-dark(rgba(20,30,60,.12),rgba(0,0,0,.4))}
+.app{max-width:1680px;margin:0 auto;padding:14px clamp(12px,1.6vw,24px);display:grid;gap:14px;grid-template-columns:minmax(250px,280px) minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+h1{font-size:26px;line-height:1.1;margin:0 0 0 4px;font-weight:800;letter-spacing:-.03em}
+h2{font-size:16px;margin:0;font-weight:700}
+.retour-selecteur{display:flex;width:fit-content;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:600;font-size:13px;line-height:1.2;color:inherit;text-decoration:none;opacity:.9;background:var(--glass2);border:1px solid var(--edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px var(--shadow),inset 0 1px 0 var(--edge)}
+.retour-selecteur[hidden]{display:none}
+.retour-selecteur:hover{background:rgb(128 128 128 / 26%);opacity:1}
+.retour-selecteur:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media print{.retour-selecteur{display:none}}
+.pill{padding:9px 16px;border-radius:999px;font-weight:700;white-space:nowrap;font-size:14px}
+#season{color:#fff;transition:background .4s}
+.col{display:flex;flex-direction:column;gap:14px}
+.panel{padding:14px 16px;border-radius:24px}
+.panel>h2{margin-bottom:8px}
+.bhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}.bhead h2{margin-right:auto}
+.lbl{font-size:13px;font-weight:700;color:var(--mut);margin:10px 0 6px}
+.panel>h2+.lbl{margin-top:0}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0;line-height:1.35}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+.seg button[aria-pressed=true],.timebar button,.jump button,.mini{background:var(--glass2);border:1px solid var(--edge);box-shadow:0 3px 10px var(--shadow),inset 0 1px 0 var(--edge)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:16px}
+.seg button{min-height:38px;border-radius:12px;font-size:13.5px;font-weight:600;color:var(--mut);border:1px solid transparent;line-height:1.15;padding:3px 6px}
+.seg button[aria-pressed=true]{color:var(--bgc);background:var(--ink);border-color:transparent}
+.jump{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.jump button{min-height:40px;border-radius:14px;padding:5px 9px;font-size:13px;font-weight:600;line-height:1.15;text-align:start;display:flex;flex-direction:column}
+.jump button small{font-weight:500;color:var(--mut);font-size:12px}
+.jump button:hover,.timebar button:hover,.mini:hover{background:light-dark(rgba(255,255,255,.85),rgba(90,96,120,.6))}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.range{display:flex;align-items:center;gap:10px}
+.range[hidden]{display:none}.range output{font-weight:800;font-size:16px;white-space:nowrap;width:3.6em;text-align:right}
+input[type=range]{flex:1;appearance:none;height:12px;border-radius:99px;background:linear-gradient(90deg,#8fb3d9,#b89aff);box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+input[type=range]:disabled{opacity:.4}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:22px;border-radius:99px;background:rgba(255,255,255,.8);border:1px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 1px 0 #fff}
+input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;background:rgba(255,255,255,.8);border:1px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.timebar{display:flex;gap:6px;flex-wrap:wrap}
+.timebar button{min-height:40px;padding:0 14px;border-radius:99px;font-weight:700;font-size:13.5px}
+.timebar button[aria-pressed=true]{color:var(--bgc);background:var(--ink);border-color:transparent}
+#pause{min-width:8em}#reset{font-size:18px;padding:0 13px}
+#pause.paused{color:#fff;background:#e0742a;border-color:transparent}
+.mini{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
+/* fenêtres sombres (espace) */
+.win{position:relative;flex:1;min-height:200px;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,rgba(27,35,64,.6),rgba(6,8,20,.72));box-shadow:inset 0 1px 6px rgba(0,0,0,.6)}
+.win canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#orbitWin canvas{cursor:grab;touch-action:none}#orbitWin canvas.drag{cursor:grabbing}
+.vpanel{display:flex;flex-direction:column}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.stat{padding:8px 12px;border-radius:16px}
+.stat i{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--mut);line-height:1.2}
+.stat b{display:block;font-size:20px;font-weight:800;line-height:1.2;white-space:nowrap}
+.stat small{display:block;font-size:12px;color:var(--mut);line-height:1.2}
+details{font-size:13px;margin-top:10px}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:99px;margin-right:auto}
+.tabs button{min-height:36px;padding:0 16px;border-radius:99px;font-weight:700;font-size:14px;color:var(--mut)}
+.tabs button[aria-pressed=true]{color:var(--bgc);background:var(--ink)}
+.app.exo .col,.app.exo #date,.app.exo #season,.app.exo #speed{display:none}
+.exo{grid-column:1/-1;display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,1.1fr);gap:14px}
+.exo[hidden]{display:none}
+.exlist{display:flex;flex-direction:column;gap:10px}
+.pbar{height:10px;border-radius:99px;position:relative;overflow:hidden}.pbar span{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#34c759,#7be495);border-radius:99px;transition:width .4s}
+.exnav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;overflow:auto}
+.exnav button{width:100%;display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;text-align:start;font-size:13px;line-height:1.2;border:1px solid transparent}
+.exnav button:hover{background:var(--glass2)}
+.exnav button[aria-current=true]{background:var(--glass2);border-color:var(--edge);box-shadow:0 0 0 2px var(--ink)}
+.exnav .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12.5px;background:var(--well);color:var(--mut)}
+.exnav .ok .n{background:#34c759;color:#fff}.exnav .ko .n{background:#e5484d;color:#fff}
+.exnav small{font-weight:700;color:var(--mut);font-size:11.5px;white-space:nowrap}
+.qcard{display:flex;flex-direction:column;gap:12px;overflow:auto}
+.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qnum{font-size:20px;font-weight:800;margin-right:auto}
+.tag{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--well)}
+.tag.pts{color:#ffd76a}
+.qtext{font-size:18px;font-weight:600;line-height:1.4;margin:0}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choices button{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:start;padding:10px 12px;border-radius:16px;font-size:15.5px;font-weight:600;line-height:1.3;background:var(--glass2);border:1px solid var(--edge);box-shadow:0 3px 10px var(--shadow)}
+.choices button:hover:not(:disabled){background:rgba(120,128,190,.5)}
+.choices button:disabled{cursor:default}
+.choices .l{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--well)}
+.choices button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}.choices button[aria-pressed=true] .l{background:var(--ink);color:var(--bgc)}
+.choices button.good{background:rgba(52,199,89,.28);box-shadow:0 0 0 2px #34c759}.choices button.good .l{background:#34c759;color:#fff}
+.choices button.bad{background:rgba(229,72,77,.25);box-shadow:0 0 0 2px #e5484d}.choices button.bad .l{background:#e5484d;color:#fff}
+.howto{padding:12px 14px;border-radius:16px;font-size:15px;color:var(--mut)}
+.qact{display:flex;flex-wrap:wrap;gap:8px}
+.qact button{min-height:44px;padding:0 20px;border-radius:99px;font-weight:800;font-size:15px;background:var(--glass2);border:1px solid var(--edge)}
+.qact button.primary{color:var(--bgc);background:var(--ink);border-color:transparent;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.qact button:disabled{opacity:.4;cursor:default}
+.qact button[hidden]{display:none}
+.fb{padding:12px 14px;border-radius:16px;font-size:15px;line-height:1.4}
+.fb[hidden]{display:none}
+.fb b{display:block;font-size:18px;margin-bottom:2px}
+.fb.ok{background:rgba(52,199,89,.2);border:1px solid rgba(52,199,89,.6)}.fb.ok b{color:#7be495}
+.fb.ko{background:rgba(229,72,77,.18);border:1px solid rgba(229,72,77,.6)}.fb.ko b{color:#ff8f92}
+.qvis{display:flex;flex-direction:column}
+.vslot{flex:1;display:flex;min-height:300px}.vslot>.win{flex:1}
+.exo.sum .qvis{display:none}.exo.sum .qcard{grid-column:2/-1}
+.vslot:empty::after{content:"";flex:1;border-radius:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='14' fill='%23ffc83a'/%3E%3C/svg%3E") center/120px no-repeat}
+.big{font-size:44px;font-weight:800;line-height:1.1}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+summary{cursor:pointer;font-weight:700}
+dl{margin:6px 0 0;display:grid;gap:4px}dt{font-weight:700}dd{margin:0 0 2px;color:var(--mut)}
+.score{font-size:13px;font-weight:700;color:var(--grn)}
+@media(min-width:1100px) and (min-height:640px){
+ .app{height:100vh}
+ .exo,.exo>*{min-height:0}
+ .col{min-height:0}.vpanel{min-height:0;flex:1}
+ .colA .grow{flex:1;min-height:0;overflow:auto}
+}
+@media(min-width:1100px) and (max-width:1420px){h1{font-size:21px}.tabs button{padding:0 12px;font-size:13px}.top .pill{padding:8px 12px;font-size:13px}.timebar button{padding:0 11px;font-size:13px}.stat b{font-size:17px}}
+@media(min-width:1100px) and (max-height:820px){.panel{padding:11px 14px}.lbl{margin:7px 0 5px}.hint{display:none}.stat{padding:6px 10px}.stat b{font-size:17px}}
+@media(max-width:1099px){.exo{grid-template-columns:230px minmax(0,1fr)}.qvis{grid-column:1/-1}.vslot{min-height:420px}.app{grid-template-columns:minmax(250px,290px) minmax(0,1fr)}.colC{grid-column:1/-1;flex-direction:row}.colC>.panel{flex:1}.win{min-height:320px}#orbitWin{min-height:460px}}
+@media(max-width:700px){.app{grid-template-columns:1fr}.exo{grid-template-columns:1fr}.top{order:-2}.colB{order:-1}.colC{flex-direction:column}h1{font-size:22px;width:100%}.win{min-height:300px}}
+.app.exo #phase{display:none}
+.toggles{display:flex;flex-direction:column;gap:6px}
+.tog{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;font-size:13.5px;font-weight:600;text-align:start;background:var(--well);border:1px solid transparent}
+.tog .sw{flex:none;width:34px;height:20px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;transition:background .2s}
+.tog .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:left .2s}
+.tog[aria-pressed=true] .sw{background:#34c759}.tog[aria-pressed=true] .sw::after{left:16px}
+.jump{grid-template-columns:1fr 1fr}
+.jump button{min-height:36px;padding:4px 9px;font-size:12.5px}
+.jump button small{font-size:11.5px}
+.jump button[aria-current=true]{box-shadow:0 0 0 2px var(--ink)}
+#moonWin{background:radial-gradient(120% 100% at 50% 100%,rgba(40,60,120,.55),rgba(5,8,22,.85))}
+#cycleWin{min-height:150px}
+#cycleWin canvas{cursor:pointer}
+.colC .vpanel:first-child{flex:1.9}
+@media(min-width:1100px) and (max-height:820px){.jump button{min-height:32px}.toggles .tog{padding:5px 9px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <a id="retour" class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+  <h1>Les phases de la Lune</h1>
+  <nav class="tabs raised" id="tabs" aria-label="Écrans"><button aria-pressed="true" data-tab="sim">Simulation</button><button aria-pressed="false" data-tab="exo">Exercices interactifs</button></nav>
+  <div class="timebar" id="speed">
+    <button id="pause" aria-pressed="false" title="Barre d’espace">❚❚ Pause</button>
+    <button data-s="1" aria-pressed="true">×1</button><button data-s="3" aria-pressed="false">×3</button><button data-s="10" aria-pressed="false">×10</button>
+    <button id="reset" title="Réinitialiser" aria-label="Réinitialiser">↺</button>
+  </div>
+</header>
+
+<div class="col colA">
+  <section class="panel raised" aria-labelledby="hVue">
+    <h2 id="hVue">Point de vue</h2>
+    <div class="seg inset" id="viewSeg">
+      <button aria-pressed="true" data-v="angle">En angle</button><button aria-pressed="false" data-v="top">Du dessus</button>
+    </div>
+    <div class="lbl">Afficher</div>
+    <div class="toggles" id="togs">
+      <button class="tog" data-k="halves" aria-pressed="true"><span class="sw"></span>Les deux moitiés de la Lune</button>
+      <button class="tog" data-k="appear" aria-pressed="false"><span class="sw"></span>La Lune vue de la Terre</button>
+      <button class="tog" data-k="names" aria-pressed="true"><span class="sw"></span>Le nom des phases</button>
+    </div>
+    <div class="lbl">Aller à…</div>
+    <div class="jump" id="jump"></div>
+    <p class="hint">Tu peux aussi glisser la Lune sur son orbite.</p>
+    <details>
+      <summary>Mots clés</summary>
+      <dl>
+        <dt>Phase</dt><dd>Forme de la partie éclairée de la Lune que l’on voit de la Terre.</dd>
+        <dt>Moitié éclairée</dt><dd>Le Soleil éclaire toujours la moitié de la Lune qui lui fait face. La Lune ne produit pas de lumière : elle la réfléchit.</dd>
+        <dt>Cycle lunaire</dt><dd>Environ 29,5 jours d’une nouvelle lune à la suivante (à peu près un mois).</dd>
+        <dt>Croissante / décroissante</dt><dd>Après la nouvelle lune, la partie éclairée visible grandit (croissante) jusqu’à la pleine lune, puis rapetisse (décroissante).</dd>
+        <dt>Croissant, quartier, gibbeuse</dt><dd>Croissant : moins de la moitié du disque est éclairée. Quartier : la moitié. Gibbeuse : plus de la moitié.</dd>
+        <dt>Toujours la même face</dt><dd>La Lune tourne sur elle-même pendant qu’elle fait le tour de la Terre, au même rythme : on voit toujours la même face.</dd>
+        <dt>Truc : la Lune menteuse</dt><dd>Au Québec, quand elle a la forme d’un C, elle décroît; quand elle forme un D (avec une barre), elle croît.</dd>
+        <dt>Et l’ombre de la Terre ?</dt><dd>Elle ne cause pas les phases. L’orbite de la Lune est un peu inclinée (5°) : à la pleine lune, la Lune passe habituellement au-dessus ou au-dessous de l’ombre. Quand elle y entre, c’est une éclipse de Lune.</dd>
+      </dl>
+    </details>
+  </section>
+</div>
+
+<div class="col colB">
+  <section class="panel raised vpanel" aria-labelledby="hOrb">
+    <div class="bhead"><h2 id="hOrb">La Lune autour de la Terre</h2><div class="pill" id="phase" style="padding:5px 12px;font-size:13px">Premier croissant</div></div>
+    <div class="win" id="orbitWin">
+      <canvas id="orbit" aria-label="La Lune autour de la Terre, éclairée par le Soleil. Glisser pour déplacer la Lune."></canvas>
+    </div>
+    <div class="stats">
+      <div class="stat inset"><i>Jour du cycle lunaire</i><b id="sJ">jour 3</b><small>sur 29,5 jours</small></div>
+      <div class="stat inset"><i>Partie éclairée que l’on voit</i><b id="sP">20 %</b><small id="sPs">du disque de la Lune</small></div>
+      <div class="stat inset"><i>Partie de la Lune éclairée par le Soleil</i><b>50 %</b><small>toujours la moitié</small></div>
+    </div>
+  </section>
+</div>
+
+<div class="col colC">
+  <section class="panel raised vpanel" aria-labelledby="hMoon">
+    <div class="bhead"><h2 id="hMoon">La Lune vue du Québec</h2></div>
+    <div class="win" id="moonWin"><canvas id="moon" aria-label="La Lune telle qu’on la voit de la Terre"></canvas></div>
+  </section>
+  <section class="panel raised vpanel" aria-labelledby="hCyc">
+    <div class="bhead"><h2 id="hCyc">Le cycle des phases (29,5 jours)</h2></div>
+    <div class="win" id="cycleWin"><canvas id="cycle" aria-label="Les huit phases de la Lune dans l’ordre. Cliquer sur une phase pour y aller."></canvas></div>
+  </section>
+</div>
+<section class="exo" id="exo" hidden aria-label="Exercices interactifs">
+  <aside class="panel raised exlist">
+    <div class="bhead" style="margin:0"><h2>Exercices</h2><span class="score" id="pts">0 / 16 points</span></div>
+    <div class="pbar inset"><span id="pbar" style="width:0"></span></div>
+    <ol class="exnav" id="exNav"></ol>
+    <button class="mini" id="exReset" style="align-self:flex-start">Recommencer les exercices</button>
+  </aside>
+  <section class="panel raised qcard" id="qCard" aria-live="polite"></section>
+  <section class="panel raised qvis"><div class="bhead"><h2 id="qVisT">Illustration</h2></div><div class="vslot" id="qVis"></div></section>
+</section>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+const $=id=>document.getElementById(id);
+const DEG=Math.PI/180, P=29.53;
+const FONT='-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';
+const fnt=(w,sz)=>w+' '+sz+'px '+FONT;
+const fmt=(n,d=1)=>n.toFixed(d).replace('.',',');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Phases ---------- */
+// âge (jours depuis la nouvelle lune), nom, nom court (2 lignes)
+const PH=[[0,'Nouvelle lune','Nouvelle|lune'],[3.69,'Premier croissant','Premier|croissant'],[7.38,'Premier quartier','Premier|quartier'],[11.07,'Gibbeuse croissante','Gibbeuse|croissante'],
+          [14.77,'Pleine lune','Pleine|lune'],[18.46,'Gibbeuse décroissante','Gibbeuse|décroiss.'],[22.15,'Dernier quartier','Dernier|quartier'],[25.84,'Dernier croissant','Dernier|croissant']];
+function phaseName(a){
+  if(a<1||a>P-1)return PH[0][1];if(a<6.38)return PH[1][1];if(a<8.38)return PH[2][1];if(a<13.77)return PH[3][1];
+  if(a<15.77)return PH[4][1];if(a<21.15)return PH[5][1];if(a<23.15)return PH[6][1];return PH[7][1];
+}
+const phi=a=>2*Math.PI*a/P;                       // angle de phase
+const litFrac=a=>(1-Math.cos(phi(a)))/2;           // partie du disque éclairée vue de la Terre
+const theta=a=>Math.PI+phi(a);                     // position sur l'orbite (Soleil à gauche)
+const ageOf=t=>{const a=(t-Math.PI)/(2*Math.PI)*P;return ((a%P)+P)%P};
+const wrap=d=>((d%P)+P*1.5)%P-P/2;
+const near=(a,t,tol)=>Math.abs(wrap(a-t))<=tol;
+
+/* ---------- État ---------- */
+const s={a:3.69,speed:1,paused:false,view:'angle',alpha:30*DEG,halves:true,appear:false,names:true,drag:false,goto:null,exo:false,lock:false};
+
+/* ---------- Canevas ---------- */
+const cv={};
+function setup(id){const c=$(id),x=c.getContext('2d');cv[id]={c,x,w:0,h:0};new ResizeObserver(()=>{const r=c.getBoundingClientRect(),p=devicePixelRatio||1;c.width=Math.max(1,Math.round(r.width*p));c.height=Math.max(1,Math.round(r.height*p));Object.assign(cv[id],{w:r.width,h:r.height,p});x.setTransform(p,0,0,p,0,0);draw()}).observe(c)}
+['orbit','moon','cycle'].forEach(setup);
+const STARS=Array.from({length:140},()=>[Math.random(),Math.random(),Math.random()*1.2+.3,Math.random()]);
+function stars(x,w,h){for(const[a,b,r,t]of STARS){x.fillStyle=`rgba(255,255,255,${.25+.5*t})`;x.beginPath();x.arc(a*w,b*h,r*.8,0,7);x.fill()}}
+
+/* ---------- La Lune vue de la Terre (image calculée, mise en cache) ---------- */
+// mers lunaires (taches sombres) : toujours la même face
+// u vers la droite, v vers le bas (face visible de la Lune, à peu près comme la vraie)
+const MARIA=[[-.3,-.38,.24],[-.12,-.5,.12],[.12,-.33,.15],[.27,-.1,.17],[.12,-.15,.1],[.6,-.28,.11],[.5,.06,.14],[.36,.26,.09],[-.55,-.08,.28],[-.45,.18,.22],[-.62,.28,.12],[-.2,.36,.15],[-.42,.4,.09],[0,-.1,.09],[-.3,-.62,.08],[0,-.64,.08],[.22,-.6,.07],[-.05,.15,.1]];
+const sstep=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+function mariaAt(u,v){let m=0;for(const[a,b,r]of MARIA){const d=Math.hypot(u-a+.05*Math.sin(v*11),v-b+.05*Math.sin(u*9))/r;m=Math.max(m,sstep((1.3-d)/.75))}return m}
+function moonTone(u,v){const m=mariaAt(u,v),n=Math.sin(u*7+v*3)*Math.sin(v*9-u*2)*.05+Math.sin(u*23+1)*Math.sin(v*19+2)*.025;
+  let c=(214-62*m)*(1+n);const ty=Math.hypot(u+.1,v-.7);if(ty<.045)c+=40;else if(ty<.3)c+=10*(1-ty/.3)*(Math.abs(Math.sin(Math.atan2(v-.7,u+.1)*9))>.7);return c}
+const mcache=new Map();
+function moonImg(a,r,p){
+  const R=Math.max(2,Math.round(r*p)),f=Math.round(((a%P)+P)%P*40)/40,key=f+'_'+R;
+  if(mcache.has(key))return mcache.get(key);
+  if(mcache.size>80)mcache.clear();
+  const size=2*R+2,c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d'),img=x.createImageData(size,size),D=img.data;
+  const ph=phi(f),Lx=Math.sin(ph),Lz=-Math.cos(ph);
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+    const u=(i+.5-size/2)/R,v=(j+.5-size/2)/R,q=u*u+v*v;if(q>1)continue;const w=Math.sqrt(1-q);
+    const li=u*Lx+w*Lz;
+    const base=moonTone(u,v)*(.82+.18*w),day=Math.min(1,Math.max(0,(li+.03)/.08)),k=.075+.925*day*(.72+.28*Math.max(li,0));
+    const o=(j*size+i)*4;D[o]=base*k;D[o+1]=base*k*.99;D[o+2]=base*k*.94;D[o+3]=Math.min(255,(1-Math.sqrt(q))*R*255);
+  }
+  x.putImageData(img,0,0);mcache.set(key,c);return c;
+}
+function drawMoonFace(x,cx,cy,r,a,p){const im=moonImg(a,r,p);x.drawImage(im,cx-im.width/2/p,cy-im.height/2/p,im.width/p,im.height/p)}
+
+/* ---------- Orbite ---------- */
+let O={};
+function proj(X,Y,Z){const sa=Math.sin(s.alpha),ca=Math.cos(s.alpha);return [O.cx+O.k*X,O.cy-O.k*(Y*sa+Z*ca),-Y*ca+Z*sa]}
+const tmp=document.createElement('canvas'),tmx=tmp.getContext('2d');
+function landAt(lat,lon){return Math.sin(3*lon+.4)*Math.cos(2.2*lat)+.6*Math.sin(5*lon+1.3)*Math.sin(3*lat+.7)+.35*Math.cos(7*lon-2*lat)>.62}
+// boule éclairée par le Soleil (à gauche : direction -X)
+function ball(x,cx,cy,r,colorFn){
+  const p=O.p,R=Math.ceil(r*p),size=2*R+2;tmp.width=tmp.height=size;
+  const img=tmx.createImageData(size,size),D=img.data,sa=Math.sin(s.alpha),ca=Math.cos(s.alpha);
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+    const u=(i+.5-size/2)/(r*p),v=-(j+.5-size/2)/(r*p),q=u*u+v*v;if(q>1)continue;const w=Math.sqrt(1-q);
+    const N=[u,v*sa-w*ca,v*ca+w*sa],li=-N[0],c=colorFn(N);
+    const day=Math.min(1,Math.max(0,(li+.05)/.12)),k=.13+.87*day*(.55+.45*Math.max(li,0));
+    const o=(j*size+i)*4;D[o]=c[0]*k;D[o+1]=c[1]*k;D[o+2]=c[2]*k;D[o+3]=Math.min(255,(1-Math.sqrt(q))*r*p*255);
+  }
+  tmx.putImageData(img,0,0);x.drawImage(tmp,cx-size/2/p,cy-size/2/p,size/p,size/p);
+}
+const earthCol=N=>{const lat=Math.asin(Math.max(-1,Math.min(1,N[2]))),lon=Math.atan2(N[1],N[0]);return Math.abs(lat)>78*DEG?[226,234,244]:landAt(lat,lon)?[86,150,82]:[40,104,196]};
+function moonCol(F){const G=[-F[1],F[0],0];return N=>{const f=N[0]*F[0]+N[1]*F[1],g=N[0]*G[0]+N[1]*G[1];const c=f>0?moonTone(-g,-N[2])*.95:200;return [c,c,c*.96]}}
+function ghost(x,X,Y,r){ // petite Lune : moitié gauche (côté Soleil) éclairée
+  x.fillStyle='rgba(60,70,100,.75)';x.beginPath();x.arc(X,Y,r,0,7);x.fill();
+  x.fillStyle='rgba(225,228,240,.8)';x.beginPath();x.arc(X,Y,r,Math.PI/2,Math.PI*1.5);x.fill();
+}
+function drawOrbit(){
+  const o=cv.orbit;if(!o||!o.w)return;const{x,w,h,p}=o;x.clearRect(0,0,w,h);stars(x,w,h);
+  const sa=Math.sin(s.alpha),ca=Math.cos(s.alpha),showN=s.names&&!s.exo,showA=s.appear&&!s.exo;
+  const pad=showA?(showN?120:44):showN?82:16;
+  const k=Math.max(40,Math.min(w/2-12-pad*(w<500?.75:1),(h/2-46-pad*.85)/(sa+.25*ca)));
+  O={cx:w/2+12,cy:h/2+4,k,p};
+  // lumière du Soleil (à gauche)
+  const g=x.createRadialGradient(-60,O.cy,0,-60,O.cy,h*.9);g.addColorStop(0,'rgba(255,214,110,.55)');g.addColorStop(1,'rgba(255,170,40,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.strokeStyle='rgba(255,215,106,.22)';x.lineWidth=1.2;
+  for(let yy=O.cy-h*.42;yy<=O.cy+h*.42;yy+=h*.105){x.beginPath();x.moveTo(6,yy);x.lineTo(w-6,yy);x.stroke();for(let xx=60;xx<w;xx+=Math.max(120,w/4)){x.beginPath();x.moveTo(xx+7,yy);x.lineTo(xx,yy-4);x.moveTo(xx+7,yy);x.lineTo(xx,yy+4);x.stroke()}}
+  x.font=fnt(700,13);x.fillStyle='#ffd76a';x.textAlign='left';x.fillText('Lumière du Soleil →',12,22);
+  x.font=fnt(600,11.5);x.fillStyle='rgba(200,210,240,.6)';x.fillText('Tailles et distances pas à l’échelle',12,38);
+  // orbite
+  x.lineWidth=1.6;x.strokeStyle='rgba(180,200,255,.5)';x.beginPath();
+  for(let i=0;i<=200;i++){const t=i/200*2*Math.PI,[X,Y]=proj(Math.cos(t),Math.sin(t),0);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();
+  const rE=Math.max(16,Math.min(46,k*.2)),rM=Math.max(8,Math.min(22,k*.09));
+  // positions des 8 phases
+  if(!s.exo)for(const[a,nm,sh]of PH){const t=theta(a),[X,Y]=proj(Math.cos(t),Math.sin(t),0);ghost(x,X,Y,rM*.55);
+    let dx=X-O.cx,dy=Y-O.cy;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
+    const ri=Math.max(10,rM*.8);let ox=X+dx*(rM+8),oy=Y+dy*(rM+8);
+    if(showA){drawMoonFace(x,ox+dx*ri,oy+dy*ri,ri,a,p);ox+=dx*(2*ri+6);oy+=dy*(2*ri+6)}
+    if(showN){const side=Math.abs(dx)>.55;x.textAlign=side?(dx>0?'left':'right'):'center';x.font=fnt(600,11.5);x.fillStyle='rgba(230,236,255,.88)';const[l1,l2]=sh.split('|');
+      const ty=side?oy-2:dy>0?oy+8:oy-18;x.fillText(l1,ox,ty);x.fillText(l2,ox,ty+13)}
+  }
+  // Terre et Lune dans le bon ordre
+  const t=theta(s.a),mp=[Math.cos(t),Math.sin(t),0],[mx,my,mz]=proj(...mp),[ex,ey]=proj(0,0,0);
+  const rm=rM*(1+.12*mz*(1-Math.max(0,(s.alpha/DEG-55)/35)));
+  const F=[-mp[0],-mp[1],0];
+  const drawE=()=>ball(x,ex,ey,rE,earthCol);
+  const drawM=()=>{ball(x,mx,my,rm,moonCol(F));
+    if(s.halves&&!s.exo){
+      x.lineWidth=3;x.lineCap='round';
+      x.strokeStyle='#ffd23f';x.beginPath();x.arc(mx,my,rm+4,Math.PI/2,Math.PI*1.5);x.stroke();
+      const ae=Math.atan2(ey-my,ex-mx);x.strokeStyle='#5fd4ff';x.beginPath();x.arc(mx,my,rm+9,ae-Math.PI/2,ae+Math.PI/2);x.stroke();x.lineCap='butt';
+    }};
+  if(s.halves&&!s.exo){x.setLineDash([5,5]);x.strokeStyle='rgba(95,212,255,.55)';x.lineWidth=1.4;x.beginPath();x.moveTo(ex,ey);x.lineTo(mx,my);x.stroke();x.setLineDash([])}
+  if(mz<0){drawM();drawE()}else{drawE();drawM()}
+  // légende des deux moitiés
+  if(s.halves&&!s.exo){x.textAlign='left';x.font=fnt(600,12);const ly=h-12;
+    x.lineWidth=3;x.strokeStyle='#ffd23f';x.beginPath();x.moveTo(12,ly-16);x.lineTo(28,ly-16);x.stroke();x.fillStyle='rgba(235,240,255,.9)';x.fillText('Moitié éclairée par le Soleil',34,ly-12);
+    x.strokeStyle='#5fd4ff';x.beginPath();x.moveTo(12,ly);x.lineTo(28,ly);x.stroke();x.fillText('Moitié tournée vers la Terre (celle qu’on voit)',34,ly+4);}
+}
+
+/* ---------- Lune vue du Québec ---------- */
+function drawMoon(){
+  const o=cv.moon;if(!o||!o.w)return;const{x,w,h,p}=o;x.clearRect(0,0,w,h);stars(x,w,h);
+  const r=Math.min(w*.3,h*.33,150),cx=w/2,cy=h*.46;
+  const L=litFrac(s.a);
+  if(L>.05){const g=x.createRadialGradient(cx,cy,r*.9,cx,cy,r*1.7);g.addColorStop(0,`rgba(220,230,255,${.25*L})`);g.addColorStop(1,'rgba(220,230,255,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*1.7,0,7);x.fill()}
+  drawMoonFace(x,cx,cy,r,s.a,p);
+  // horizon
+  x.fillStyle='rgba(8,14,30,.9)';x.beginPath();x.moveTo(0,h);for(let i=0;i<=20;i++){const X=i/20*w;x.lineTo(X,h-14-8*Math.sin(i*1.7)-5*Math.sin(i*.6))}x.lineTo(w,h);x.fill();
+  if(!s.exo){x.textAlign='center';x.font=fnt(800,18);x.fillStyle='#fff';x.fillText(phaseName(s.a),cx,Math.min(h-26,cy+r+30));
+    x.font=fnt(600,12.5);x.fillStyle='rgba(225,232,255,.8)';
+    const cr=wrap(s.a-14.77)<0&&s.a>.4?'croissante : la partie éclairée grandit':s.a>15.2&&s.a<P-.4?'décroissante : la partie éclairée rapetisse':'';
+    if(cr&&!/quartier|Pleine|Nouvelle/.test(phaseName(s.a)))x.fillText('Lune '+cr,cx,Math.min(h-8,cy+r+48));
+    else if(cr)x.fillText(cr[0].toUpperCase()+cr.slice(1),cx,Math.min(h-8,cy+r+48));
+    x.textAlign='left';x.font=fnt(600,11.5);x.fillStyle='rgba(200,210,240,.6)';x.fillText('Hémisphère Nord',10,18)}
+}
+
+/* ---------- Cycle ---------- */
+let CY={};
+function drawCycle(){
+  const o=cv.cycle;if(!o||!o.w)return;const{x,w,h,p}=o;x.clearRect(0,0,w,h);
+  const m=24,X=a=>m+(w-2*m)*a/P,ty=h*.5,r=Math.max(9,Math.min(20,(w-2*m)/P*1.6,h*.13));CY={X,ty,r,m};
+  // flèches croissante / décroissante
+  x.font=fnt(700,11.5);x.textAlign='center';
+  const ay=ty-r-14;
+  x.strokeStyle='rgba(126,228,149,.8)';x.fillStyle='rgba(126,228,149,.95)';x.lineWidth=1.6;x.beginPath();x.moveTo(X(.5),ay);x.lineTo(X(14.2),ay);x.lineTo(X(14.2)-6,ay-4);x.moveTo(X(14.2),ay);x.lineTo(X(14.2)-6,ay+4);x.stroke();x.fillText('croissante (grandit)',X(7.38),ay-5);
+  x.strokeStyle='rgba(255,170,120,.8)';x.fillStyle='rgba(255,180,130,.95)';x.beginPath();x.moveTo(X(15.3),ay);x.lineTo(X(29),ay);x.lineTo(X(29)-6,ay-4);x.moveTo(X(29),ay);x.lineTo(X(29)-6,ay+4);x.stroke();x.fillText('décroissante (rapetisse)',X(22.15),ay-5);
+  // piste
+  x.strokeStyle='rgba(180,200,255,.35)';x.lineWidth=2;x.beginPath();x.moveTo(X(0),ty);x.lineTo(X(P),ty);x.stroke();
+  // curseur
+  const cxx=X(s.a);x.strokeStyle='#ffd23f';x.lineWidth=2;x.beginPath();x.moveTo(cxx,ty-r-6);x.lineTo(cxx,ty+r+6);x.stroke();
+  for(const[a,nm,sh]of PH.concat([[P,'Nouvelle lune','Nouvelle|lune']])){const cx=X(a),cur=phaseName(s.a)===nm&&(a<P||s.a>P-1)&&(a>0||s.a<1)||(a===0&&s.a<1);
+    if(cur){x.fillStyle='rgba(255,210,63,.25)';x.beginPath();x.arc(cx,ty,r+5,0,7);x.fill()}
+    x.fillStyle='#0b1020';x.beginPath();x.arc(cx,ty,r,0,7);x.fill();
+    drawMoonFace(x,cx,ty,r,a,p);x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;x.beginPath();x.arc(cx,ty,r,0,7);x.stroke();
+    if(!s.exo||true){x.font=fnt(cur?700:600,10.5);x.fillStyle=cur?'#ffd76a':'rgba(225,232,255,.8)';const[l1,l2]=sh.split('|');
+      if(w>420||a%7.38<.1||a===P){x.fillText(l1,cx,ty+r+14);x.fillText(l2,cx,ty+r+26);
+      x.font=fnt(600,10);x.fillStyle='rgba(200,210,240,.55)';x.fillText('jour '+fmt(a,a%1?1:0),cx,ty+r+39)}}
+  }
+}
+
+const fx=$('fx'),fxx=fx.getContext('2d');let conf=[];
+function confetti(){if(RM)return;const o={w:innerWidth,h:innerHeight};const cols=['#ffd23f','#ff6b6b','#6ee7a8','#8cc2ec','#d98bff'];for(let i=0;i<90;i++)conf.push({x:o.w/2,y:o.h*.35,vx:(Math.random()-.5)*9,vy:-Math.random()*7-2,c:cols[i%5],r:Math.random()*6.28,l:90+Math.random()*40})}
+function confettiDraw(){const x=fxx,p0=devicePixelRatio||1;if(fx.width!==innerWidth*p0){fx.width=innerWidth*p0;fx.height=innerHeight*p0}x.setTransform(p0,0,0,p0,0,0);x.clearRect(0,0,innerWidth,innerHeight);conf=conf.filter(p=>p.l>0);for(const p of conf){p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.vx*=.99;p.r+=.2;p.l--;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.min(1,p.l/30);x.fillRect(-4,-2,8,4);x.restore()}}
+
+/* ---------- Mise à jour ---------- */
+function updateUI(){
+  const nm=phaseName(s.a),pf=$('phase');pf.textContent=nm;
+  pf.style.background=/Nouvelle/.test(nm)?'#3b4256':/Pleine/.test(nm)?'#b08a1e':s.a<14.77?'#2f8a4a':'#b0562b';
+  $('sJ').textContent='jour '+fmt(s.a);$('sP').textContent=Math.round(litFrac(s.a)*100)+' %';
+  $('jump').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',PH[+b.dataset.i][1]===nm));
+}
+function draw(){drawOrbit();drawMoon();drawCycle()}
+let last=performance.now();
+function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;
+  if(s.goto!=null){const df=wrap(s.goto-s.a);if(Math.abs(df)<.05){s.a=s.goto;s.goto=null}else s.a=((s.a+df*Math.min(1,dt*4))%P+P)%P}
+  else if(!s.paused&&!s.drag&&!s.exo)s.a=(s.a+dt*1.5*s.speed)%P;
+  const target=(s.view==='top'?90:30)*DEG;s.alpha+=(target-s.alpha)*Math.min(1,dt*(RM?60:5));
+  updateUI();draw();confettiDraw();requestAnimationFrame(loop)}
+
+/* ---------- Contrôles ---------- */
+$('jump').innerHTML=PH.map(([a,nm],i)=>`<button data-i="${i}">${nm}<small>jour ${fmt(a,a%1?1:0)}</small></button>`).join('');
+function press(seg,btn){seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn))}
+function setView(v){s.view=v;$('viewSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+$('viewSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setView(b.dataset.v)});
+$('togs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const k=b.dataset.k;s[k]=!s[k];b.setAttribute('aria-pressed',s[k])});
+$('jump').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){s.goto=PH[+b.dataset.i][0];setPause(true)}});
+function setPause(p){s.paused=p;$('pause').textContent=p?'▶ Reprendre':'❚❚ Pause';$('pause').classList.toggle('paused',p);$('pause').setAttribute('aria-pressed',p)}
+$('pause').addEventListener('click',()=>setPause(!s.paused));
+$('speed').addEventListener('click',ev=>{const b=ev.target.closest('button[data-s]');if(!b)return;s.speed=+b.dataset.s;$('speed').querySelectorAll('button[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+function setTogs(){$('togs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',s[b.dataset.k]))}
+$('reset').addEventListener('click',()=>{s.a=3.69;s.goto=null;setView('angle');s.halves=true;s.appear=false;s.names=true;setTogs();s.speed=1;$('speed').querySelectorAll('button[data-s]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='1'));setPause(false)});
+document.addEventListener('keydown',ev=>{if(ev.code==='Space'&&ev.target.tagName!=='INPUT'&&ev.target.tagName!=='BUTTON'){ev.preventDefault();setPause(!s.paused)}});
+// glisser la Lune
+const oc=$('orbit');
+function pick(ev){if(s.lock)return;s.goto=null;const r=oc.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top,sa=Math.sin(s.alpha);const X=(mx-O.cx)/O.k,Y=(O.cy-my)/O.k/Math.max(sa,.05);s.a=ageOf(Math.atan2(Y,X))}
+oc.addEventListener('pointerdown',ev=>{if(s.lock)return;s.drag=true;oc.classList.add('drag');oc.setPointerCapture(ev.pointerId);pick(ev)});
+oc.addEventListener('pointermove',ev=>{if(s.drag)pick(ev)});
+const endDrag=()=>{s.drag=false;oc.classList.remove('drag')};oc.addEventListener('pointerup',endDrag);oc.addEventListener('pointercancel',endDrag);
+// cliquer sur une phase du cycle
+$('cycle').addEventListener('click',ev=>{if(s.exo)return;const r=$('cycle').getBoundingClientRect(),mx=ev.clientX-r.left;let best=0,bd=1e9;for(const[a]of PH.concat([[P]])){const d=Math.abs(CY.X(a)-mx);if(d<bd){bd=d;best=a%P}}s.goto=best;setPause(true)});
+
+try{if(window.self!==window.top)$('retour').hidden=true}catch(e){$('retour').hidden=true}
+$('retour').addEventListener('click',ev=>{try{const r=new URL(document.referrer);if(r.origin===location.origin&&/\/(index\.html)?$/.test(r.pathname)&&history.length>1){ev.preventDefault();history.back()}}catch(e){}});
+
+/* ---------- Exercices interactifs ---------- */
+const EX=[
+ {type:'qcm',pts:1,vis:'orbit',d:5,court:'La partie éclairée',
+  q:'Quelle partie de la Lune est éclairée par le Soleil ?',ch:['Toujours la moitié qui fait face au Soleil','Toujours la moitié qui fait face à la Terre','Seulement la partie qu’on voit de la Terre','Ça change selon la phase'],a:0,
+  ex:'Comme une balle sous une lampe, la Lune a toujours une moitié éclairée : celle qui fait face au Soleil. Ce qui change, c’est la partie de cette moitié que l’on voit de la Terre.'},
+ {type:'place',pts:2,vis:'orbit',start:9,target:14.77,tol:1.6,court:'Placer : pleine lune',
+  q:'Place la Lune à la position de la pleine lune.',
+  ex:'À la pleine lune, la Lune est de l’autre côté de la Terre par rapport au Soleil. Sa moitié éclairée est entièrement tournée vers nous.'},
+ {type:'qcm',pts:1,vis:'moon',d:7.38,court:'Nommer : une moitié',
+  q:'Comment s’appelle cette phase ?',ch:['Premier croissant','Premier quartier','Pleine lune','Nouvelle lune'],a:1,
+  ex:'C’est un quartier : on voit la moitié du disque éclairée. Celui-ci forme un D : la Lune est croissante, c’est le premier quartier.'},
+ {type:'place',pts:2,vis:'orbit',start:20,target:0,tol:1.6,court:'Placer : nouvelle lune',
+  q:'Place la Lune à la position de la nouvelle lune, quand on ne la voit presque pas.',
+  ex:'À la nouvelle lune, la Lune est entre la Terre et le Soleil. Sa moitié éclairée est tournée vers le Soleil, à l’opposé de nous.'},
+ {type:'qcm',pts:1,vis:'moon',d:3.2,court:'Nommer : moins de la moitié',
+  q:'Quel genre de phase vois-tu ici ?',ch:['Un croissant','Un quartier','Une gibbeuse','La pleine lune'],a:0,
+  ex:'Moins de la moitié du disque est éclairée : c’est un croissant.'},
+ {type:'qcm',pts:1,vis:'moon',d:11.4,court:'Nommer : plus de la moitié',
+  q:'Et cette phase-ci ?',ch:['Un croissant','Un quartier','Une gibbeuse','La nouvelle lune'],a:2,
+  ex:'Plus de la moitié du disque est éclairée, mais pas tout : c’est une lune gibbeuse.'},
+ {type:'qcm',pts:1,vis:'orbit',d:0,court:'Pourquoi on ne la voit pas',
+  q:'Pourquoi ne voit-on presque pas la Lune à la nouvelle lune ?',ch:['La Terre lui fait de l’ombre','Sa moitié éclairée est tournée vers le Soleil, à l’opposé de nous','La Lune ne reçoit plus de lumière','Elle est cachée par le Soleil'],a:1,
+  ex:'La Lune est entre la Terre et le Soleil. Elle est éclairée… mais de l’autre côté ! Nous voyons sa moitié sombre.'},
+ {type:'place',pts:2,vis:'orbit',start:12,target:[7.38,22.15],tol:1.6,court:'Placer : un quartier',
+  q:'Place la Lune à une position où l’on voit exactement la moitié de son disque éclairée (un quartier).',
+  ex:'Il y a deux quartiers : le premier quartier et le dernier quartier. La Lune est alors « sur le côté » : on voit la moitié de sa moitié éclairée.'},
+ {type:'qcm',pts:1,vis:'cycle',d:3.69,court:'Durée du cycle',
+  q:'Combien de temps faut-il pour passer d’une nouvelle lune à la suivante ?',ch:['1 jour','Environ 7 jours','Environ 29,5 jours','365 jours'],a:2,
+  ex:'Le cycle lunaire dure environ 29,5 jours, à peu près un mois. D’ailleurs, le mot « mois » vient de la Lune !'},
+ {type:'qcm',pts:1,vis:'moon',d:14.77,court:'Où est la pleine lune ?',
+  q:'Lors de la pleine lune, où se trouve la Lune ?',ch:['Entre la Terre et le Soleil','De l’autre côté de la Terre, à l’opposé du Soleil','Juste à côté du Soleil','Ça peut être n’importe où'],a:1,
+  ex:'La Terre est entre le Soleil et la Lune (pas tout à fait alignés). Toute la moitié éclairée de la Lune est tournée vers nous.'},
+ {type:'qcm',pts:1,vis:'orbit',d:5,court:'Ce qui cause les phases',
+  q:'Qu’est-ce qui cause les phases de la Lune ?',ch:['L’ombre de la Terre qui cache une partie de la Lune','La Lune change de position autour de la Terre : on voit une plus ou moins grande partie de sa moitié éclairée','Des nuages sur la Lune','La Lune s’éloigne et se rapproche de la Terre'],a:1,
+  ex:'Ce n’est pas l’ombre de la Terre ! Pendant que la Lune tourne autour de la Terre, on voit une partie plus ou moins grande de sa moitié éclairée. L’ombre de la Terre sur la Lune, c’est une éclipse de Lune, et c’est rare.'},
+ {type:'qcm',pts:1,vis:'moon',d:18.5,court:'Toujours la même face',
+  q:'Pourquoi voit-on toujours la même face de la Lune (les mêmes taches) ?',ch:['La Lune ne tourne pas sur elle-même','Elle tourne sur elle-même pendant qu’elle fait le tour de la Terre, au même rythme','La Terre cache l’autre face','L’autre face est toujours dans le noir'],a:1,
+  ex:'La Lune fait un tour sur elle-même pendant qu’elle fait un tour autour de la Terre : elle nous montre donc toujours la même face. Et l’autre face n’est pas toujours sombre : elle est éclairée à la nouvelle lune !'},
+ {type:'qcm',pts:1,vis:'cycle',d:3.69,court:'Après la nouvelle lune',
+  q:'Dans les jours qui suivent la nouvelle lune, la partie éclairée que l’on voit…',ch:['grandit','rapetisse','reste pareille'],a:0,
+  ex:'Après la nouvelle lune, la Lune est croissante : la partie éclairée grandit jusqu’à la pleine lune, puis elle rapetisse (décroissante).'}
+];
+const TOTAL=EX.reduce((a,e)=>a+e.pts,0);
+let st=EX.map(()=>({done:false,ok:false,sel:null})),cur=0,summary=false,simSave=null;
+const VIS={orbit:['orbitWin','La Lune autour de la Terre'],moon:['moonWin','La Lune vue du Québec'],cycle:['cycleWin','Le cycle des phases']};
+const home={};for(const k in VIS){const el=$(VIS[k][0]);home[k]={el,parent:el.parentNode,next:el.nextSibling}}
+function showVis(k){for(const h of Object.values(home))h.parent.insertBefore(h.el,h.next);$('qVis').innerHTML='';if(k){$('qVis').append(home[k].el);$('qVisT').textContent=VIS[k][1]}else $('qVisT').textContent=''}
+const tg=e=>[].concat(e.target),best=e=>tg(e).reduce((a,b)=>Math.abs(wrap(b-s.a))<Math.abs(wrap(a-s.a))?b:a);
+function setupEx(i){
+  cur=i;summary=false;$('exo').classList.remove('sum');const e=EX[i],r=st[i];s.goto=null;
+  s.view=e.view||'angle';
+  s.a=e.type==='place'?(r.done?tg(e)[0]:e.start):e.d;
+  s.lock=!(e.type==='place'&&!r.done);
+  showVis(e.vis);renderEx();
+}
+const pts=()=>st.reduce((a,r,i)=>a+(r.ok?EX[i].pts:0),0);
+function renderNav(){
+  $('exNav').innerHTML=EX.map((e,i)=>`<li><button data-i="${i}" class="${st[i].done?(st[i].ok?'ok':'ko'):''}" aria-current="${!summary&&i===cur}"><span class="n">${st[i].done?(st[i].ok?'✓':'✗'):i+1}</span><span>${e.court}</span><small>${st[i].done?(st[i].ok?'+'+e.pts:'0')+' / '+e.pts:e.pts+' pt'+(e.pts>1?'s':'')}</small></button></li>`).join('');
+  $('pts').textContent=pts()+' / '+TOTAL+' points';$('pbar').style.width=(st.filter(r=>r.done).length/EX.length*100)+'%';
+}
+function renderEx(){
+  renderNav();const e=EX[cur],r=st[cur],L='ABCD';
+  let body;
+  if(e.type==='qcm')body=`<div class="choices" role="group" aria-label="Choix de réponses">${e.ch.map((c,j)=>{const cls=r.done?(j===e.a?'good':j===r.sel?'bad':''):'';return `<button data-j="${j}" class="${cls}" aria-pressed="${r.sel===j}" ${r.done?'disabled':''}><span class="l">${L[j]}</span><span>${c}</span></button>`}).join('')}</div>`;
+  else body=`<div class="howto inset">${r.done?'La Lune est maintenant à la bonne position.':'Glisse la Lune sur son orbite (à droite), puis clique sur « Vérifier ». Les noms des phases sont cachés : à toi de trouver !'}</div>`;
+  const lastQ=cur===EX.length-1;
+  $('qCard').innerHTML=`<div class="qhead"><span class="qnum">Exercice ${cur+1} <span style="color:var(--mut);font-weight:600;font-size:15px">sur ${EX.length}</span></span><span class="tag">${e.type==='qcm'?'Choix de réponses':'Place la Lune'}</span><span class="tag pts">${e.pts} point${e.pts>1?'s':''}</span></div>
+  <p class="qtext">${e.q}</p>${body}
+  <div class="qact"><button class="primary" id="qCheck" ${r.done||(e.type==='qcm'&&r.sel==null)?'disabled':''} ${r.done?'hidden':''}>Vérifier</button>
+  <button id="qNext" ${r.done?'class="primary"':''}>${lastQ?'Voir mon résultat':'Exercice suivant →'}</button></div>
+  <div class="fb ${r.ok?'ok':'ko'}" ${r.done?'':'hidden'}><b>${r.ok?'✓ Bonne réponse ! +'+e.pts+' point'+(e.pts>1?'s':''):'✗ Pas tout à fait… 0 point'}</b>${r.ok?'':(e.type==='qcm'?'La bonne réponse est '+L[e.a]+'. ':'Regarde où la Lune aurait dû être. ')}${e.ex}</div>`;
+}
+function renderSummary(){
+  summary=true;$('exo').classList.add('sum');renderNav();showVis(null);const p=pts();
+  const msg=p===TOTAL?'Parfait ! Tu maîtrises les phases de la Lune. 🌙':p>=TOTAL*.75?'Très bien ! Revois les exercices en rouge.':p>=TOTAL*.5?'Pas mal ! Retourne à la simulation pour revoir les notions.':'Continue ! Explore la simulation puis recommence.';
+  $('qCard').innerHTML=`<div class="qhead"><span class="qnum">Ton résultat</span></div><div class="big">${p} / ${TOTAL} points</div><p class="qtext">${msg}</p><p class="hint" style="display:block">${st.filter(r=>r.ok).length} bonne(s) réponse(s) sur ${EX.length} exercices.</p><div class="qact"><button class="primary" id="qRestart">Recommencer les exercices</button><button id="qSim">Retour à la simulation</button></div>`;
+  if(p>=TOTAL*.75)confetti();
+}
+$('qCard').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const e=EX[cur],r=st[cur];
+  if(b.id==='qRestart'){restartEx();return}if(b.id==='qSim'){setTab('sim');return}
+  if(b.dataset.j!=null&&!r.done){r.sel=+b.dataset.j;renderEx();return}
+  if(b.id==='qCheck'&&!r.done){
+    r.done=true;r.ok=e.type==='qcm'?r.sel===e.a:tg(e).some(v=>near(s.a,v,e.tol));
+    if(e.type==='place'){s.lock=true;if(!r.ok)setTimeout(()=>{if(cur===EX.indexOf(e))s.goto=best(e)},700)}
+    if(r.ok)confetti();renderEx();return}
+  if(b.id==='qNext'){if(cur===EX.length-1)renderSummary();else setupEx(cur+1)}
+});
+$('exNav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setupEx(+b.dataset.i)});
+function restartEx(){st=EX.map(()=>({done:false,ok:false,sel:null}));setupEx(0)}
+$('exReset').addEventListener('click',restartEx);
+function setTab(tab){
+  const exo=tab==='exo';if(exo===!!s.exo)return;
+  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+  document.querySelector('.app').classList.toggle('exo',exo);$('exo').hidden=!exo;
+  if(exo){simSave={a:s.a,view:s.view};s.exo=true;summary?renderSummary():setupEx(cur)}
+  else{s.exo=false;s.lock=false;s.goto=null;showVis(null);s.a=simSave.a;setView(simSave.view)}
+}
+$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setTab(b.dataset.tab)});
+
+updateUI();requestAnimationFrame(loop);
+</script>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
