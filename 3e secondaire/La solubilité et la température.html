@@ -312,6 +312,8 @@ function step(dt){
   parts=parts.filter(p=>!p.dead);
   // collisions entre particules du liquide (grille spatiale)
   const L=parts.filter(p=>p.st==="liq"&&p.ret<0),m=diam(T),CELL=m,grid=new Map();
+  // ordre mélangé à chaque pas : sinon les dernières particules traitées dérivent vers la gauche
+  for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=L[i];L[i]=L[j];L[j]=t}
   for(const p of L){const k=Math.floor(p.x/CELL)*1000+Math.floor(p.y/CELL);let c=grid.get(k);if(!c)grid.set(k,c=[]);c.push(p)}
   for(const a of L){const gx=Math.floor(a.x/CELL),gy=Math.floor(a.y/CELL);
     for(let ix=gx-1;ix<=gx+1;ix++)for(let iy=gy-1;iy<=gy+1;iy++){const c=grid.get(ix*1000+iy);if(!c)continue;
@@ -324,6 +326,19 @@ function step(dt){
       const nx=dx/d,ny=dy/d;a.x=q.x+nx*mm;a.y=q.y+ny*mm;const vn=a.vx*nx+a.vy*ny;if(vn<0){a.vx-=2*vn*nx;a.vy-=2*vn*ny}}
     // murs (après la correction)
     if(a.x<XL+R)a.x=XL+R;if(a.x>XR-R)a.x=XR-R;if(a.y>BOT-4-R)a.y=BOT-4-R;if(a.k!=="g"&&a.y<S+R)a.y=S+R;
+  }
+  // Diffusion dans un liquide dense : une particule de soluté échange sa place avec une
+  // particule d'eau voisine. Plus l'eau est agitée, plus ces échanges sont fréquents.
+  const taux=4+22*T/100,gazTrop=mode==="gaz"&&dissous()>C;
+  for(const a of L){if(a.k==="w"||Math.random()>=dt*taux)continue;
+    const gx=Math.floor(a.x/CELL),gy=Math.floor(a.y/CELL),vois=[];
+    for(let ix=gx-1;ix<=gx+1;ix++)for(let iy=gy-1;iy<=gy+1;iy++){const c=grid.get(ix*1000+iy);if(c)for(const b of c)if(b.k==="w"&&(b.x-a.x)**2+(b.y-a.y)**2<(m*1.35)**2)vois.push(b)}
+    if(!vois.length)continue;
+    // gaz en surplus : il remonte vers la surface (comme les bulles)
+    // direction tirée au hasard (aucune direction privilégiée), ou vers le haut pour le gaz en surplus
+    const th=gazTrop?-Math.PI/2+rnd(-1,1):rnd(0,6.283),ux=Math.cos(th),uy=Math.sin(th);
+    let b=null,best=-2;for(const v of vois){const dx=v.x-a.x,dy=v.y-a.y,c=(dx*ux+dy*uy)/(Math.hypot(dx,dy)||1);if(c>best){best=c;b=v}}
+    const x=a.x,y=a.y;a.x=b.x;a.y=b.y;b.x=x;b.y=y;
   }
   for(const f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<.45);
 }
