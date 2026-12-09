@@ -123,6 +123,9 @@ figcaption{font-size:14px;color:var(--mut);margin-top:10px}
 .bigarrow{width:70px;height:auto;display:block;margin:0 auto}
 #v-defi .duo{margin-top:18px}
 #d-res{margin-top:20px}
+.dwarn{margin-top:12px;padding:14px;border-radius:18px;background:rgba(255,160,148,.16);border:1px solid rgba(255,160,148,.45);font-size:14px;text-align:center}
+.dwarn div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.dwarn .go{min-height:44px;padding:8px 16px;font-size:15px}.dwarn .cache{margin-top:0}
 .recap.rd li{grid-template-columns:8.5em 9em minmax(0,1fr)}
 .recap.rd b{white-space:nowrap}
 </style>
@@ -134,7 +137,8 @@ figcaption{font-size:14px;color:var(--mut);margin-top:10px}
       <div class="mid">
         <svg class="bigarrow" viewBox="0 0 22 16" aria-hidden="true"><path d="M0 8h18M12 2l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
         <button class="cache" id="d-rev" aria-pressed="false">Dévoiler le modèle</button>
-        <p class="hint">Le modèle montre ce que les globules rouges portent à leur surface et les anticorps du plasma.</p>
+        <div class="dwarn" id="d-warn" role="alertdialog" aria-label="Avertissement" hidden><p><b>Attention :</b> si tu dévoiles le modèle, ta bonne réponse vaudra 1 point au lieu de 2.</p><div><button class="go" id="d-warn-ok">Dévoiler quand même</button><button class="cache" id="d-warn-no">Annuler</button></div></div>
+        <p class="hint">Le modèle montre ce que les globules rouges portent à leur surface et les anticorps du plasma. Bonne réponse sans le modèle : 2 points; avec le modèle : 1 point.</p>
       </div>
       <article class="side" id="d-rec"></article>
     </div>
@@ -314,36 +318,36 @@ function transfuse(){
   $('#t-msg').innerHTML=verdictHTML(d,r)}
 
 /* ---------- Mode « Défi transfusion » ---------- */
-const DN=10,D={list:[],i:0,score:0,res:[],rev:0,used:0,choice:null,done:0,n:0};
+const DN=8,MAX=DN*2,D={list:[],i:0,score:0,res:[],rev:0,used:0,choice:null,done:0,n:0};
 const pick=()=>GROUPS[Math.floor(Math.random()*8)];
 function dSeries(){D.list=[];let prev='';
   for(let i=0;i<DN;i++){const want=Math.random()<.5;let d,r,k;
     do{d=pick();r=pick();k=name(d)+name(r)}while(compat(d,r)!==want||k===prev);D.list.push({d,r});prev=k}
-  D.i=0;D.score=0;D.res=[];$('#d-end').hidden=true;$('#d-main').hidden=false;dStart()}
+  D.i=0;D.score=0;D.res=[];D.warned=0;$('#d-end').hidden=true;$('#d-main').hidden=false;dStart()}
 function dSide(w){const s=D.list[D.i],g=s[w==='don'?'d':'r'],abs=anti(g);
   $('#d-'+w).innerHTML=`<div class="role">${w==='don'?'Donneur':'Receveur'}</div><div class="gl wide">${lab(g)}</div>${D.rev?cardSVG(g,abs):hiddenSVG()}
   ${D.rev?`<p class="pl-t">Antigènes sur les globules : <b>${TYPES.filter(t=>g[t]).join(', ')||'aucun'}</b><br>Anticorps dans le plasma : <b>${abs.length?abs.map(t=>'anti-'+t).join(', '):'aucun'}</b></p>`:''}`}
 function dStart(){D.rev=0;D.used=0;D.choice=null;D.done=0;
   $('#d-title').textContent=`Situation ${D.i+1} sur ${DN}`;
   $('#d-dots').innerHTML=D.list.map((_,i)=>`<i class="${i<D.res.length?(D.res[i].ok?'y':'n'):''} ${i===D.i?'cur':''}"></i>`).join('');
-  $('#d-score').textContent=`Score : ${D.score}`;
-  $('#d-res').hidden=true;$('#d-rev').hidden=false;dRev();dChoices()}
+  $('#d-score').textContent=`Score : ${D.score} / ${MAX}`;
+  $('#d-res').hidden=true;$('#d-rev').hidden=false;$('#d-warn').hidden=true;dRev();dChoices()}
 function dRev(){$('#d-rev').setAttribute('aria-pressed',!!D.rev);$('#d-rev').textContent=D.rev?'Cacher le modèle':'Dévoiler le modèle';dSide('don');dSide('rec')}
 function dChoices(){const c=compat(D.list[D.i].d,D.list[D.i].r);
   $('#d-choices').innerHTML=[[1,'Oui, elle fonctionne'],[0,'Non, il y a agglutination']].map(([v,t])=>`<button class="ch ${D.done&&v===+c?'right':''} ${D.done&&v===D.choice&&v!==+c?'wrong':''}" data-yn="${v}" aria-pressed="${D.choice===v}" ${D.done?'disabled':''}>${t}</button>`).join('');
   $('#d-ok').disabled=D.done||D.choice===null;$('#d-ok').hidden=!!D.done;
   $('#d-need').textContent=D.done||D.choice!==null?'':'Choisis une réponse.'}
-function dValidate(){const {d,r}=D.list[D.i],c=compat(d,r),ok=D.choice===+c;if(ok)D.score++;
-  D.res.push({d,r,ok,used:D.used});D.done=1;D.rev=1;$('#d-rev').hidden=true;dRev();dChoices();
-  $('#d-score').textContent=`Score : ${D.score}`;
+function dValidate(){const {d,r}=D.list[D.i],c=compat(d,r),ok=D.choice===+c,pts=ok?(D.used?1:2):0;D.score+=pts;
+  D.res.push({d,r,ok,used:D.used,pts});D.done=1;D.rev=1;$('#d-rev').hidden=true;$('#d-warn').hidden=true;dRev();dChoices();
+  $('#d-score').textContent=`Score : ${D.score} / ${MAX}`;
   const abs=anti(r),react=abs.filter(t=>d[t]);D.n++;
   $('#d-res').hidden=false;drop($('#d-drop'),0,react.length>0,D.n+500,1);micro($('#d-micro'),d,abs,react,D.n+500);
-  $('#d-fb').innerHTML=`<p style="font-weight:800;font-size:19px;margin-bottom:8px" class="${ok?'ok':'bad'}">${ok?'Bonne réponse !':'Ce n’est pas ça.'}</p>${verdictHTML(d,r)}<p style="margin-top:16px"><button class="go" id="d-next">${D.i<DN-1?'Situation suivante':'Voir mon résultat'}</button></p>`;
+  $('#d-fb').innerHTML=`<p style="font-weight:800;font-size:19px;margin-bottom:8px" class="${ok?'ok':'bad'}">${ok?`Bonne réponse ! +${pts} point${pts>1?'s':''}${D.used?' (modèle dévoilé)':''}`:'Ce n’est pas ça.'}</p>${verdictHTML(d,r)}<p style="margin-top:16px"><button class="go" id="d-next">${D.i<DN-1?'Situation suivante':'Voir mon résultat'}</button></p>`;
   $('#d-res').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function dEnd(){$('#d-main').hidden=true;const e=$('#d-end');e.hidden=false;
-  const m=D.score===DN?'Parfait ! Tu maîtrises les transfusions.':D.score>=8?'Très bien ! Revois les situations ratées.':D.score>=5?'Pas mal. Dévoile le modèle pour comprendre tes erreurs, puis réessaie.':'Continue de t’exercer : compare les antigènes du donneur aux anticorps du receveur.';
+  const m=D.score===MAX?'Parfait ! Tu maîtrises les transfusions.':D.score>=12?'Très bien ! Revois les situations ratées.':D.score>=8?'Pas mal. Sans le modèle, chaque bonne réponse vaut 2 points.':'Continue de t’exercer : compare les antigènes du donneur aux anticorps du receveur.';
   const nu=D.res.filter(x=>x.used).length;
-  e.innerHTML=`<h2 class="big">${D.score} / ${DN}</h2><p style="margin-top:10px;font-size:18px">${m}${nu?` <span style="color:var(--mut)">(Modèle dévoilé ${nu} fois.)</span>`:''}</p><ol class="recap rd">${D.res.map((x,i)=>`<li><span>Situation ${i+1}</span><b class="wide">${lab(x.d)} → ${lab(x.r)}</b><span class="${x.ok?'ok':'bad'}">${x.ok?'✓ Réussi':'✗ Raté'}${x.used?' <span style="color:var(--mut)">(modèle dévoilé)</span>':''}</span></li>`).join('')}</ol><button class="go" id="d-new">Nouvelle série</button>`}
+  e.innerHTML=`<h2 class="big">${D.score} / ${MAX}</h2><p style="margin-top:10px;font-size:18px">${m}${nu?` <span style="color:var(--mut)">(Modèle dévoilé ${nu} fois.)</span>`:''}</p><ol class="recap rd">${D.res.map((x,i)=>`<li><span>Situation ${i+1}</span><b class="wide">${lab(x.d)} → ${lab(x.r)}</b><span class="${x.ok?'ok':'bad'}">${x.ok?`✓ +${x.pts}`:'✗ 0'}${x.used?' <span style="color:var(--mut)">(modèle dévoilé)</span>':''}</span></li>`).join('')}</ol><button class="go" id="d-new">Nouvelle série</button>`}
 
 /* ---------- Mode « Quel est ce groupe ? » ---------- */
 const Q={list:[],i:0,score:0,res:[],wells:[[],[],[]],sel:null,choice:null,done:0,focus:0,salt:1};
@@ -405,7 +409,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.dataset.w){const w=b.dataset.w;T[w][b.dataset.t]^=1;side(w);idle();return}
   if(b.id==='go')return transfuse();
   if(b.id==='t-hide'){T.hide^=1;b.setAttribute('aria-pressed',!!T.hide);b.textContent=T.hide?'Montrer globules et anticorps':'Cacher globules et anticorps';side('don');side('rec');idle();return}
-  if(b.id==='d-rev'){if(D.done)return;D.rev^=1;if(D.rev)D.used=1;dRev();return}
+  if(b.id==='d-rev'){if(D.done)return;if(!D.rev&&!D.used&&!D.warned){$('#d-warn').hidden=false;$('#d-rev').hidden=true;$('#d-warn-ok').focus();return}D.rev^=1;if(D.rev)D.used=1;dRev();return}
+  if(b.id==='d-warn-ok'||b.id==='d-warn-no'){$('#d-warn').hidden=true;$('#d-rev').hidden=false;if(b.id==='d-warn-ok'){D.warned=1;D.rev=1;D.used=1;dRev()}return}
   if(b.dataset.yn&&!D.done){D.choice=+b.dataset.yn;dChoices();return}
   if(b.id==='d-ok')return dValidate();
   if(b.id==='d-next'){D.i++;if(D.i>=DN)dEnd();else{dStart();window.scrollTo({top:$('#v-defi').offsetTop-10,behavior:'smooth'})}return}
