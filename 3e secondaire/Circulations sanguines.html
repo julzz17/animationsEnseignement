@@ -133,7 +133,7 @@ h1{font-weight:800;letter-spacing:-.03em}
 <script src="../commun/entete.js"></script>
 <style>:root{--ae-accent1:#5d6b7c;--ae-accent2:#2e3a48}.ae-entete,.ae-barre{max-width:1500px;margin:0 auto;padding-inline:max(3vw,16px);box-sizing:border-box}
 .ae-onglets button[data-m=pulm][aria-pressed=true]{background:linear-gradient(180deg,#4a8ad0,#2a619c)}.ae-onglets button[data-m=sys][aria-pressed=true]{background:linear-gradient(180deg,#e56676,#bd3a4d)}
-.ae-barre #trace[aria-pressed=true]{background:linear-gradient(180deg,#ffc24d,#eb9a10);color:#1d1400}</style>
+.ae-outils #trace[aria-pressed=true]{background:linear-gradient(180deg,#ffc24d,#eb9a10);color:#1d1400}</style>
 </head>
 <body>
 <header class="ae-entete">
@@ -148,6 +148,11 @@ h1{font-weight:800;letter-spacing:-.03em}
       <button type="button" data-m="pulm" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v7m0 0-3 2m3-2 3 2"/><path d="M9 8C6 8 4 13 4 17c0 2 1.5 3 3 2.6S9 18 9 16z"/><path d="M15 8c3 0 5 5 5 9 0 2-1.5 3-3 2.6S15 18 15 16z"/></svg>Pulmonaire</button>
       <button type="button" data-m="sys" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7m-5-5 5 1.5L17 9M9 21l3-7 3 7"/></svg>Systémique</button>
     </div>
+    <div class="ae-seg ae-outils" role="group" aria-label="Explorer">
+      <button type="button" id="trace" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-3 4.2-6 7.3-6 10.6A6 6 0 0 0 18 13.6C18 10.3 15 7.2 12 3z"/></svg>Suivre une goutte</button>
+      <button type="button" id="zA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5M10.5 8v5"/></svg>Zoom : alvéoles</button>
+      <button type="button" id="zT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5M10.5 8v5"/></svg>Zoom : tissus</button>
+    </div>
     <div class="ae-temps" role="group" aria-label="Contrôles">
       <button type="button" class="ae-rond pause" id="play"></button>
       <span class="sep" aria-hidden="true"></span>
@@ -155,15 +160,6 @@ h1{font-weight:800;letter-spacing:-.03em}
     </div>
   </div>
 </header>
-<nav class="ae-barre" aria-label="Explorer">
-  <div class="ae-groupe"><span class="ae-etiq">Explorer</span>
-    <div class="ae-seg petit">
-      <button type="button" id="trace" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-3 4.2-6 7.3-6 10.6A6 6 0 0 0 18 13.6C18 10.3 15 7.2 12 3z"/></svg>Suivre une goutte</button>
-      <button type="button" id="zA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5M10.5 8v5"/></svg>Zoom : alvéoles</button>
-      <button type="button" id="zT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5M10.5 8v5"/></svg>Zoom : tissus</button>
-    </div>
-  </div>
-</nav>
 <main class="wrap">
   <section>
     <div class="scroll">
