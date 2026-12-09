@@ -587,7 +587,7 @@ const end=()=>{drag=null};cv.addEventListener('pointerup',end);cv.addEventListen
 
 /* ---------- Mode Exercices ---------- */
 const sampR=(T,S)=>rho(T,S);
-const cntFor=R=>{const r=33-13*cl((R-1022.5)/5.5,0,1);return Math.round(10000/(.866*r*r))};
+const cntFor=R=>Math.max(4,Math.round(6+(R-1021.5)*3));/* boîtes des exercices : plus dense = plus de particules dans le même volume */
 /* Petites boîtes de même volume, remplies selon la masse volumique (même règle que la coupe) */
 function miniBoxes(c,items){
  const dark=matchMedia('(prefers-color-scheme: dark)').matches,ink=dark?'#e6eef6':'#0f2238',r=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=W*.36;
