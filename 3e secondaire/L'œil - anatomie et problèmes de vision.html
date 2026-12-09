@@ -199,6 +199,7 @@ canvas.carre.petit{width:min(100%,24vh)}
   <button class="btn" id="sansLentille">Sans lentille</button>
 </div>
 <div class="bar" id="bar5" hidden>
+  <div class="seg small" role="group" aria-label="Choix du défi" id="choixDefi"><button data-defi="anatomie" aria-pressed="true">Anatomie</button><button data-defi="accommodation" aria-pressed="false">Accommodation</button><button data-defi="lentilles" aria-pressed="false">Lentilles correctrices</button></div>
   <div class="score" id="score">Score : 0 / 14</div>
   <button class="btn" id="recommencer">↺ Recommencer</button>
 </div>
@@ -733,7 +734,7 @@ $("suiv").onclick=()=>{auto=false;majSuivre();allerEtape(etape+1)};
 document.querySelectorAll("#pred [data-p]").forEach(b=>b.onclick=()=>{predite=b.dataset.p;$("pred").hidden=true;auto=true;majSuivre();allerEtape(0)});
 
 /* ---------- Écran 3 : défi ---------- */
-const QUESTIONS=[
+const DEFI_ANAT=[
   {type:"clic",q:"Clique sur la tunique qui protège l'œil.",r:"sclerotique"},
   {type:"clic",q:"Clique sur la partie qui contrôle la quantité de lumière qui entre dans l'œil.",r:"iris"},
   {type:"choix",q:"Il fait presque noir dans ta chambre. Quelles cellules de la rétine te permettent encore de voir (en gris)?",c:["Les bâtonnets","Les cônes"],r:0,ex:"Les bâtonnets réagissent même à une lumière faible, mais ils ne voient pas les couleurs."},
@@ -749,20 +750,68 @@ const QUESTIONS=[
   {type:"choix",q:"L'image d'un objet qui se forme sur la rétine est…",c:["À l'endroit","À l'envers"],r:1,ex:"L'image est inversée sur la rétine; le cerveau la remet à l'endroit."},
   {type:"clic",q:"Clique sur le liquide transparent situé entre la cornée et le cristallin.",r:"aqueuse"}
 ];
+// Défi 2 : l'accommodation (réglages : l'élève ajuste le cristallin puis valide)
+const DEFI_ACCO=[
+  {type:"choix",q:"Qu'est-ce que l'accommodation?",c:["Le cristallin change de forme pour faire la mise au point","La pupille change de grandeur","L'œil change de longueur"],r:0,ex:"L'accommodation, c'est le cristallin qui se bombe ou s'aplatit pour que l'image soit nette sur la rétine."},
+  {type:"regle",mode:"cris",d:0.25,depart:0,q:"Le tableau est à 25 cm de l'œil. Règle le cristallin pour que l'image soit nette sur la rétine, puis valide."},
+  {type:"choix",q:"Tu regardes un objet très loin. Ton cristallin est…",c:["Plat (au repos)","Très bombé"],r:0,ex:"De loin, les rayons arrivent presque parallèles : le cristallin n'a pas besoin de se bomber."},
+  {type:"regle",mode:"cris",d:Infinity,depart:3.2,q:"Le tableau est maintenant très loin. Règle le cristallin pour une image nette, puis valide."},
+  {type:"choix",q:"Un objet se rapproche de ton œil. Pour garder l'image nette, le cristallin doit…",c:["Se bomber davantage","S'aplatir","Rester pareil"],r:0,ex:"Plus l'objet est proche, plus le cristallin doit se bomber pour faire converger les rayons."},
+  {type:"choix",q:"Si ton cristallin restait plat pendant que tu lis de près, les rayons se rejoindraient…",c:["Devant la rétine","Sur la rétine","Derrière la rétine"],r:2,ex:"Les rayons d'un objet proche arrivent en s'écartant : sans accommodation, ils se rejoindraient derrière la rétine."},
+  {type:"regle",mode:"cris",d:1,depart:3.5,q:"Le tableau est à 1 m. Règle le cristallin pour une image nette, puis valide."},
+  {type:"choix",q:"Un cristallin plus bombé fait converger la lumière…",c:["Davantage","Moins"],r:0,ex:"Plus une lentille est bombée, plus elle fait converger la lumière."},
+  {type:"choix",q:"Avec l'âge, le cristallin devient moins souple et on voit mal de près. Comment s'appelle ce problème?",c:["La myopie","L'hypermétropie","La presbytie"],r:2,ex:"La presbytie vient du cristallin moins souple : il n'arrive plus à se bomber assez."},
+  {type:"regle",mode:"cris",d:0.4,depart:0,q:"Le tableau est à 40 cm. Règle le cristallin pour une image nette, puis valide."}
+];
+// Défi 3 : les lentilles correctrices
+const DEFI_LENT=[
+  {type:"choix",q:"Une personne myope voit flou…",c:["De loin","De près"],r:0,ex:"La personne myope voit bien de près, mais flou de loin."},
+  {type:"choix",q:"Chez une personne myope, l'œil est…",c:["Trop long","Trop court"],r:0,ex:"L'œil myope est trop long : les rayons se rejoignent en avant de la rétine."},
+  {type:"regle",mode:"lent",defaut:"myopie",d:Infinity,depart:0,q:"Cet œil est myope et regarde un objet loin. Choisis la lentille qui rend l'image nette, puis valide."},
+  {type:"choix",q:"Quelle lentille corrige la myopie?",c:["Une lentille divergente (concave)","Une lentille convergente (convexe)"],r:0,ex:"La lentille divergente écarte un peu les rayons pour que l'image recule jusqu'à la rétine."},
+  {type:"choix",q:"Chez une personne hypermétrope, sans lentille, les rayons d'un objet proche se rejoindraient…",c:["Devant la rétine","Derrière la rétine"],r:1,ex:"L'œil hypermétrope est trop court : l'image se formerait derrière la rétine."},
+  {type:"regle",mode:"lent",defaut:"hyper",d:0.25,depart:0,q:"Cet œil est hypermétrope et regarde un objet proche. Choisis la lentille qui rend l'image nette, puis valide."},
+  {type:"choix",q:"Quelle lentille corrige l'hypermétropie?",c:["Une lentille divergente (concave)","Une lentille convergente (convexe)"],r:1,ex:"La lentille convergente rapproche les rayons pour que l'image se forme plus tôt, sur la rétine."},
+  {type:"choix",q:"Une lentille divergente est plus… au centre.",c:["Mince","Épaisse"],r:0,ex:"Divergente = concave : mince au centre, épaisse sur les bords. Convergente = convexe : épaisse au centre."},
+  {type:"regle",mode:"lent",defaut:"presbytie",d:0.25,depart:0,q:"Cet œil est presbyte et regarde un livre de près. Choisis la lentille qui rend l'image nette, puis valide."},
+  {type:"choix",q:"Grand-papa met ses lunettes pour lire, mais les enlève pour regarder au loin. Il a probablement…",c:["De la myopie","De la presbytie"],r:1,ex:"La presbytie gêne de près seulement : les lunettes de lecture (convergentes) servent à lire."}
+];
+const DEFIS={anatomie:DEFI_ANAT,accommodation:DEFI_ACCO,lentilles:DEFI_LENT};
+let QUESTIONS=DEFI_ANAT,defiCourant="anatomie",scen=null;
+document.querySelectorAll("[data-defi]").forEach(b=>b.onclick=()=>{defiCourant=b.dataset.defi;QUESTIONS=DEFIS[defiCourant];
+  document.querySelectorAll("[data-defi]").forEach(x=>x.setAttribute("aria-pressed",x===b));recommencer()});
 let qi=0,score=0,repondu=false,ordreRep=[];
+function texteLentille(v){return v===0?"aucune":(v<0?"divergente ":"convergente ")+"("+(v>0?"+":"−")+Math.abs(v).toFixed(1).replace(".",",")+")"}
+function texteCris(v){return v<0.4?"plat":v<2.6?"un peu bombé":"très bombé"}
+function preparerScene(Q){
+  fx.innerHTML="";raysG.innerHTML="";$("image").innerHTML="";$("objet").innerHTML="";axe=null;
+  if(Q&&Q.type==="regle"){scen={mode:Q.mode,d:Q.d,defaut:Q.defaut||"normal",val:Q.depart};sxCible=DEFAUTS[scen.defaut].sx;$("eye").setAttribute("viewBox","40 85 900 470");rpCible=40}
+  else{scen=null;sxCible=1;lensCible=30;$("eye").setAttribute("viewBox","0 0 1000 640");rpCible=rpDe(lum)}}
 function verdictTxt(ok){return ok?"Bonne réponse!":"Ce n'est pas ça."}
 function defiHTML(){
   const d=$("defi");$("score").textContent=`Score : ${score} / ${QUESTIONS.length}`;
-  if(qi>=QUESTIONS.length){surligner(null);d.innerHTML=`<div class="q">Défi terminé!</div><p style="font-size:30px;font-weight:900;margin:10px 0">${score} / ${QUESTIONS.length}</p><p class="muted">${score>=12?"Excellent! Tu maîtrises l'anatomie de l'œil.":score>=8?"Bien! Retourne explorer les parties que tu as manquées.":"Retourne à l'écran 1 pour explorer chaque partie, puis recommence."}</p><button class="btn prim" id="rejouer" style="margin-top:10px">↺ Recommencer</button>`;$("rejouer").onclick=recommencer;return}
-  const Q=QUESTIONS[qi];
+  if(qi>=QUESTIONS.length){surligner(null);d.innerHTML=`<div class="q">Défi terminé!</div><p style="font-size:30px;font-weight:900;margin:10px 0">${score} / ${QUESTIONS.length}</p><p class="muted">${score>=QUESTIONS.length*0.85?"Excellent!":score>=QUESTIONS.length*0.6?"Bien! Retourne explorer ce que tu as manqué, puis recommence.":"Retourne explorer les écrans 1 à 4, puis recommence."}</p><button class="btn prim" id="rejouer" style="margin-top:10px">↺ Recommencer</button>`;$("rejouer").onclick=recommencer;return}
+  const Q=QUESTIONS[qi];preparerScene(Q);
   let h=`<p class="muted">Question ${qi+1} sur ${QUESTIONS.length}</p><div class="q">${Q.q}</div>`;
+  if(Q.type==="regle"){const c=Q.mode==="cris";
+    h+=`<div class="sl" style="margin-top:12px"><label for="regl">${c?"Cristallin":"Lentille"}</label><input type="range" id="regl" min="${c?0:-4}" max="4" step="${c?0.05:0.5}" value="${Q.depart}" class="${c?"cris":"lentille"}" style="flex:1;width:auto"><output id="reglv" style="min-width:${c?96:130}px;font-size:16px"></output></div>
+    <button class="btn prim" id="valider" style="margin-top:10px">Valider</button>`}
   if(Q.type==="clic")h+=`<span class="consigne">👆 Clique directement dans l'œil</span>`;
   if(Q.type==="choix")h+=`<div class="choix">${Q.c.map((c,i)=>`<button data-c="${i}">${c}</button>`).join("")}</div>`;
   if(Q.type==="ordre"){const mel=["vitree","cornee","cristallin","aqueuse"];h+=`<div class="choix">${mel.map(id=>{const k=ordreRep.indexOf(id);return`<button data-o="${id}" ${k>=0?"disabled":""}>${k>=0?`<span class="ord">${k+1}</span>`:""}${P[id].nom}</button>`}).join("")}</div>`}
   h+=`<div id="fb"></div>`;d.innerHTML=h;
   d.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>repondreChoix(+b.dataset.c));
   d.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>repondreOrdre(b.dataset.o));
+  if(Q.type==="regle"){const r=$("regl"),out=$("reglv"),maj=()=>{scen.val=+r.value;out.textContent=Q.mode==="cris"?texteCris(scen.val):texteLentille(scen.val)};
+    r.oninput=()=>{if(!repondu)maj()};maj();$("valider").onclick=repondreRegle}
 }
+function repondreRegle(){
+  if(repondu)return;const Q=QUESTIONS[qi],st=etatOptique(),ok=Math.abs(st.e)<0.35;
+  $("regl").disabled=true;$("valider").remove();
+  let txt;
+  if(Q.mode==="cris")txt=ok?"Les rayons se rejoignent sur la rétine : l'image est nette.":st.e>0?"Le cristallin est trop bombé : les rayons se rejoignent devant la rétine.":"Le cristallin n'est pas assez bombé : les rayons se rejoindraient derrière la rétine.";
+  else{const df=DEFAUTS[Q.defaut];txt=(ok?"Les rayons se rejoignent sur la rétine : l'image est nette. ":st.e>0?"Les rayons se rejoignent encore devant la rétine. ":"Les rayons se rejoindraient encore derrière la rétine. ")+df.corr}
+  feedback(ok,txt)}
 function feedback(ok,txt){
   repondu=true;if(ok)score++;$("score").textContent=`Score : ${score} / ${QUESTIONS.length}`;
   $("fb").innerHTML=`<div class="verdict ${ok?"ok":"bad"}">${verdictTxt(ok)}</div><p style="margin:2px 0 10px;font-size:14.5px">${txt}</p><button class="btn prim" id="next">Question suivante →</button>`;
@@ -812,6 +861,9 @@ const trouves={};
 const distDe=v=>v>=100?Infinity:0.25*Math.pow(32,v/99);
 function etatOptique(){
   let d,Pc=0,D=0,amax=4,aj=true;
+  if(ecran===5&&scen){const df=DEFAUTS[scen.defaut];d=scen.d;const V=isFinite(d)?1/d:0;D=-196*(df.sx-1)/KPX;
+    let A;if(scen.mode==="cris"){A=scen.val;Pc=0}else{Pc=scen.val;A=clamp(D+V-Pc,0,df.amax)}
+    return{d,V,Pc,A,amax:df.amax,e:A+Pc-V-D,xObj:isFinite(d)?(scen.mode==="lent"?120:Math.round(70+120*Math.min(1,(V-0.125)/3.875))):null,aj:false}}
   if(ecran===3){d=distDe(+$("dist").value);aj=$("ajuste3").checked;
     if(!aj){const V0=isFinite(d)?1/d:0;const A=+$("bomb").value;return{d,V:V0,Pc:0,A,amax:4,e:A-V0,xObj:isFinite(d)?Math.round(70+120*Math.min(1,(V0-0.125)/3.875)):null,aj,manuel:true}}}
   else{const df=DEFAUTS[defaut];d=objet4==="loin"?Infinity:0.25;Pc=pc;amax=df.amax;D=-196*(df.sx-1)/KPX}
@@ -819,7 +871,7 @@ function etatOptique(){
   const A=aj?clamp(D+V-Pc,0,amax):0, e=A+Pc-V-D;
   const xObj=isFinite(d)?(ecran===4?120:Math.round(70+120*Math.min(1,(V-0.125)/3.875))):null;
   return{d,V,Pc,A,amax,e,xObj,aj}}
-function optiqueFrame(){const st=etatOptique();lensCible=30+st.A*2.5;
+function optiqueFrame(){const st=etatOptique();lensCible=30+st.A*2.5;if(ecran===5)return;
   if(ecran===3&&st.aj)$("bomb").value=st.A;
   if(ecran===3)$("bombv").textContent=st.A<0.4?"plat":st.A<2.6?"un peu bombé":"très bombé";
   const cle=[ecran,defaut,objet4,pc,$("dist").value,$("ajuste3").checked,$("bomb").value,st.e.toFixed(2)].join("|");
@@ -870,19 +922,20 @@ function effets34(){
   let S=null;
   if(st.xObj!==null){objetCarte(ob,st.xObj);S=[st.xObj,CY]}
   else{const tx=mk("text",{x:60,y:CY-60,class:"petit"},ob);tx.textContent="objet très loin →"}
-  if(ecran===4&&pc!==0)lentilleSVG(ob,pc);
+  if(st.Pc)lentilleSVG(ob,st.Pc);
+  const cache=ecran===5&&!repondu; // pendant un défi : aucun verdict avant de valider
   const hs=[-32,-20,-8,8,20,32];
-  dessinerRayons(hs.map(h=>rayonCorr(S,h,F,ecran===4?pc:0)));
+  dessinerRayons(hs.map(h=>rayonCorr(S,h,F,st.Pc)));
   const net=Math.abs(st.e)<0.3;
   if(!net&&F[0]>back-2){ // point de convergence derrière la rétine : prolongement en pointillé
-    for(const h of[-20,20]){const r=rayonCorr(S,h,F,ecran===4?pc:0);const e=r.pts[r.pts.length-1];
+    for(const h of[-20,20]){const r=rayonCorr(S,h,F,st.Pc);const e=r.pts[r.pts.length-1];
       mk("line",{x1:e[0],y1:e[1],x2:F[0],y2:F[1],stroke:"#ffcf3a","stroke-width":2,"stroke-dasharray":"4 5",opacity:.8},fx)}}
-  mk("circle",{cx:F[0],cy:F[1],r:7,fill:"none",stroke:net?"#2f9e5b":"#d9434a","stroke-width":3.5},fx);
+  mk("circle",{cx:F[0],cy:F[1],r:7,fill:"none",stroke:cache?"#e0a800":net?"#2f9e5b":"#d9434a","stroke-width":3.5},fx);
   const lab=mk("text",{x:Math.min(F[0],back)-14,y:CY+34,"text-anchor":"end",class:"petit"},fx);
-  lab.textContent=net?"image nette":"rencontre des rayons";
-  if(ecran===4){const tx=mk("text",{x:CX,y:CY+252,"text-anchor":"middle",class:"petit"},fx);
+  lab.textContent=cache?"rencontre des rayons":net?"image nette":"rencontre des rayons";
+  if(ecran===4||(ecran===5&&scen&&scen.mode==="lent")){const tx=mk("text",{x:CX,y:CY+252,"text-anchor":"middle",class:"petit"},fx);
     tx.textContent=sx>1.05?"œil trop long":sx<0.95?"œil trop court":"longueur normale"}
-  dessinerImage($(ecran===3?"img3":"img4"),st);
+  if(ecran<5)dessinerImage($(ecran===3?"img3":"img4"),st);
 }
 /* L'image sur la rétine : un tableau de lettres, flou selon l'erreur de mise au point */
 const CARTE=(()=>{const c=document.createElement("canvas");c.width=c.height=320;const g=c.getContext("2d");
@@ -945,11 +998,11 @@ function frame(now){
   if(Math.abs(rp-rpCible)>.05){rp+=(rpCible-rp)*k;geo=true}
   if(Math.abs(lensRx-lensCible)>.05){lensRx+=(lensCible-lensRx)*k;geo=true;if(Math.abs(lensRx-lensCible)<.3){lensRx=lensCible;if(sel==="cristallin")ficheHTML()}}
   if(Math.abs(sx-sxCible)>.001){sx+=(sxCible-sx)*(1-Math.exp(-dt*3));geo=true}
-  if(ecran===3||ecran===4)optiqueFrame();
+  if(ecran===3||ecran===4||(ecran===5&&scen))optiqueFrame();
   if(Math.abs(vit-vitCible)>.002){vit+=(vitCible-vit)*(1-Math.exp(-dt*2.5));geo=true}
   if(geo){construire();dessinerLabels()}
   if(!paused)majPoussieres(dt);
-  if(ecran===3||ecran===4)effets34();
+  if(ecran===3||ecran===4||(ecran===5&&scen))effets34();
   if(ecran===1)effets1();else if(ecran===2){effets2();
     if(auto&&predite!==null&&!paused){autoT+=dt;if(autoT>3.2){if(etape<ETAPES.length-1)allerEtape(etape+1);else{auto=false;majSuivre()}}}}
   if(ecran===1&&sel==="retine"&&$("zoom1")){dessinerZoom($("zoom1"),dt);const z=$("zoom1t");const tx=texteZoom();if(z.textContent!==tx)z.textContent=tx}
