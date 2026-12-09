@@ -90,12 +90,31 @@ button[aria-pressed=true],.seg button[aria-pressed=true]{background:linear-gradi
 .notes{border-top:0;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:28px;padding:24px 28px}
 .notes h2{font-weight:700}
 </style>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<style>:root{--ae-accent1:#3f7fd6;--ae-accent2:#1f4f9c}header.ae-entete{margin:0 auto;max-width:1280px;padding:10px max(3vw,14px) 4px;background:none;border:0;box-shadow:none;border-radius:0;color:var(--ae-ink);-webkit-backdrop-filter:none;backdrop-filter:none;box-sizing:border-box}
+header.ae-entete h1{font-weight:800}.wrap{padding-top:14px}</style>
 </head>
 <body>
-<header>
-<a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
-<h1>Respiration : volume, collisions et pression</h1>
-<p>Chaque bille représente une particule d'air. Fais varier le volume des poumons et observe : quand le volume diminue, les particules frappent les parois plus souvent, donc la pression augmente.</p>
+<header class="ae-entete">
+ <div class="ae-titre">
+  <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+  <h1>Respiration : volume, collisions et pression</h1>
+  <p class="ae-libelle">Chaque bille représente une particule d'air. Quand le volume des poumons diminue, les particules frappent les parois plus souvent : la pression augmente.</p>
+ </div>
+ <div class="ae-actions">
+  <div class="ae-seg ae-onglets" role="group" aria-label="Trachée">
+   <button type="button" id="mClosed" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v6"/><path d="M8.5 9.5h7"/><path d="M9 11C6 11 4 15 4 18c0 1.7 1.3 2.6 2.8 2.2S9 19 9 17z"/><path d="M15 11c3 0 5 4 5 7 0 1.7-1.3 2.6-2.8 2.2S15 19 15 17z"/></svg>Trachée bouchée</button>
+   <button type="button" id="mOpen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v8m0 0-2.5-2.5M12 10l2.5-2.5"/><path d="M9 11C6 11 4 15 4 18c0 1.7 1.3 2.6 2.8 2.2S9 19 9 17z"/><path d="M15 11c3 0 5 4 5 7 0 1.7-1.3 2.6-2.8 2.2S15 19 15 17z"/></svg>Trachée ouverte</button>
+  </div>
+  <div class="ae-temps" role="group" aria-label="Contrôles">
+   <button type="button" class="ae-rond pause" id="bPause"></button>
+   <span class="sep" aria-hidden="true"></span>
+   <button type="button" class="ae-rond" id="spLent" aria-pressed="false" title="Ralenti">×½</button><button type="button" class="ae-rond" id="spNorm" aria-pressed="true" title="Vitesse normale">×1</button>
+   <span class="sep" aria-hidden="true"></span>
+   <button type="button" class="ae-rond" id="bReset" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
+  </div>
+ </div>
 </header>
 
 <main class="wrap">
@@ -127,26 +146,20 @@ button[aria-pressed=true],.seg button[aria-pressed=true]{background:linear-gradi
 
 <div class="card">
 <h2>Commandes</h2>
-<div class="seg" role="group" aria-label="Trachée">
-<button id="mClosed" aria-pressed="true">Trachée bouchée</button>
-<button id="mOpen" aria-pressed="false">Trachée ouverte</button>
-</div>
 <div class="row">
 <button id="bIn">Inspiration</button>
 <button id="bOut">Expiration</button>
 </div>
 <div class="row">
 <button id="bAuto" aria-pressed="true">Respiration automatique</button>
-<button id="bPause">Pause</button>
 </div>
 <label class="sl" for="vol">Volume des poumons (diaphragme)</label>
 <input type="range" id="vol" min="0" max="100" value="50">
 <div class="checks">
 <label><input type="checkbox" id="cHits" checked> Montrer les collisions sur les parois</label>
 <label><input type="checkbox" id="cFol"> Suivre une particule</label>
-<label><input type="checkbox" id="cSlow"> Ralenti</label>
+<input type="checkbox" id="cSlow" hidden>
 </div>
-<div class="row"><button id="bReset">Réinitialiser</button></div>
 </div>
 
 <div class="card">
@@ -337,7 +350,7 @@ function ui(){
   if(key!==lastStory){lastStory=key;$('story').innerHTML=open?(ph==='st'?STORY.stO:STORY[ph]+STORY[ph+'O']):STORY[ph]}
   const sl=$('vol');if(document.activeElement!==sl)sl.value=Math.round(s*100);
   $('cStat').textContent=count?`Comptage en cours… ${fmt(Math.max(0,count.t),1)} s · ${count.h} collisions`:'';
-  $('bAuto').setAttribute('aria-pressed',auto);$('bPause').textContent=paused?'Lecture':'Pause';
+  $('bAuto').setAttribute('aria-pressed',auto);AE.pause($('bPause'),!paused);
 }
 function renderLog(){$('log').innerHTML=LOG.map(r=>`<tr><td>${r.o?'ouverte':'bouchée'}</td><td class="n">${fmt(r.v,1)} L</td><td class="n">${r.h}</td></tr>`).join('')}
 
@@ -359,7 +372,7 @@ function frame(ts){const rdt=Math.min(.05,(ts-last)/1000);last=ts;
   draw();drawChart();if(ts-lastUI>150){lastUI=ts;ui()}
   requestAnimationFrame(frame)}
 
-function fit(){const d=devicePixelRatio||1;for(const c of[cv,gv]){const b=c.getBoundingClientRect();c.width=Math.max(1,Math.round(b.width*d));c.height=Math.max(1,Math.round(b.height*d))}}
+function fit(){/* case de l'animation : laisse voir le haut du graphique dessous (≈90 px) */{const sb=$('simBox'),cb=$('chartBox');if(matchMedia('(max-width:900px)').matches){sb.style.width=cb.style.width=''}else{const t=sb.getBoundingClientRect().top+scrollY,avail=innerHeight-t-90,w=Math.min(sb.parentElement.clientWidth,Math.max(320,avail)*760/600)+'px';sb.style.width=cb.style.width=w;sb.style.marginInline=cb.style.marginInline='auto'}}const d=devicePixelRatio||1;for(const c of[cv,gv]){const b=c.getBoundingClientRect();c.width=Math.max(1,Math.round(b.width*d));c.height=Math.max(1,Math.round(b.height*d))}}
 const ro=new ResizeObserver(fit);ro.observe($('simBox'));ro.observe($('chartBox'));
 
 function setMode(o){open=o;if(!o){for(const p of P)p.m=0;for(const p of O)p.m=0}flowAcc=0;entered=exited=0;
@@ -372,6 +385,7 @@ $('vol').oninput=e=>{auto=false;sT=e.target.value/100};
 $('cHits').onchange=e=>{showHits=e.target.checked};
 $('cFol').onchange=e=>{follow=e.target.checked;fol=null;trail=[]};
 $('cSlow').onchange=e=>{slow=e.target.checked};
+const setLent=v=>{slow=v;$('cSlow').checked=v;$('spLent').setAttribute('aria-pressed',v);$('spNorm').setAttribute('aria-pressed',!v)};$('spLent').onclick=()=>setLent(true);$('spNorm').onclick=()=>setLent(false);
 $('bReset').onclick=()=>{fillP(Math.round(NREF*area(s)));fillO();emaRate=ref;emaHits=ref*wallLen();entered=exited=0;HIST=[];fol=null;trail=[]};
 $('bCount').onclick=()=>{if(count)return;auto=false;sT=s;paused=false;count={t:5,h:0,v:vol(),o:open}};
 $('bClear').onclick=()=>{LOG=[];renderLog()};

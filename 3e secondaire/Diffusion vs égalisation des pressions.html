@@ -40,8 +40,6 @@ h1{font-size:clamp(22px,2.4vw,32px);line-height:1.05;letter-spacing:-.03em;margi
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .btn.on{background:linear-gradient(180deg,#4fb875,#2f8f52);color:#fff;border-color:rgba(255,255,255,.6)}
 .btn.stop{background:linear-gradient(180deg,#f08a4b,#d0602a);color:#fff;border-color:rgba(255,255,255,.6)}
-#play{min-width:120px;background:linear-gradient(180deg,#ffc24d,#eb9a10);color:#2a1800;border-color:rgba(255,255,255,.6)}
-#play.paused{background:linear-gradient(180deg,#5fbf7e,#2f8f52);color:#fff}
 #genz[aria-pressed=true]{background:linear-gradient(180deg,#9b6cf0,#6a3fd0);color:#fff;border-color:rgba(255,255,255,.6)}
 .barre{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:0 22px 8px}
 .ctrl2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -110,26 +108,33 @@ table.m tr+tr td{border-top:1px solid rgba(128,128,128,.18)}
 @media (max-height:800px){.top{padding-top:8px}.retour-selecteur{margin-bottom:6px!important}#graph{height:110px}aside{gap:8px}aside .card{padding:10px 14px}#tableau table{font-size:12.5px}#tableau td{padding:3px 6px}}
 @media (max-width:1050px){.modele{max-width:none;right:14px;top:auto;bottom:14px}.bulle{left:14px}body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:66vh}aside,#pred{overflow:visible}}
 </style>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<style>:root{--ae-accent1:#4f97f0;--ae-accent2:#2565c9}.ae-entete{padding:8px 22px 4px}</style>
 </head>
 <body>
-<header class="top">
-  <div>
+<header class="ae-entete">
+  <div class="ae-titre">
     <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
     <h1>Diffusion vs égalisation des pressions</h1>
+    <p class="ae-libelle">Comment l'air entre dans les poumons, et comment l'O₂ et le CO₂ traversent la paroi de l'alvéole.</p>
   </div>
-  <div class="ctrl">
-    <div class="seg" role="group" aria-label="Écran">
-      <button data-e="1" aria-pressed="true"><span class="n">1</span>Égalisation des pressions</button>
-      <button data-e="2" aria-pressed="false"><span class="n">2</span>Diffusion</button>
-      <button data-e="3" aria-pressed="false"><span class="n">3</span>Comparer</button>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écran">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h11m0 0-3-3m3 3-3 3M20 17H9m0 0 3-3m-3 3 3 3"/></svg>Égalisation des pressions</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="8" r="1.6" fill="currentColor"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="5" cy="18" r="1.6" fill="currentColor"/><circle cx="17" cy="7" r="1.6" fill="currentColor"/><path d="M12 4v16" stroke-dasharray="2 2.4"/><path d="M14 14h6m0 0-2-2m2 2-2 2"/></svg>Diffusion</button>
+      <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/><path d="M10 12h4"/></svg>Comparer</button>
+    </div>
+    <div class="ae-temps" role="group" aria-label="Contrôles">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" id="reset" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
     </div>
   </div>
 </header>
 <div class="barre">
   <div class="ctrl2" id="ctrl2"></div>
   <div class="ctrl">
-    <button class="btn" id="play">❚❚ Pause</button>
-    <button class="btn" id="reset">↺ Recommencer</button>
     <button class="btn" id="genz" aria-pressed="false">Mode Gen Z</button>
   </div>
 </div>
@@ -605,7 +610,9 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{setEcran(+b.dataset.e);legend();drawGraph()});
-$("#play").onclick=()=>{paused=!paused;$("#play").classList.toggle("paused",paused);$("#play").textContent=paused?"▶ Reprendre":"❚❚ Pause"};
+$("#play").onclick=()=>{paused=!paused;AE.pause($("#play"),!paused)};AE.pause($("#play"),!paused);
+/* Tablette : la scène laisse voir le haut des panneaux du dessous */
+AE.hauteur($("#stage"),{reserve:90,min:360,actif:()=>matchMedia("(max-width:1050px)").matches});addEventListener("resize",()=>requestAnimationFrame(()=>requestAnimationFrame(fit)));requestAnimationFrame(()=>fit());
 addEventListener("keydown",e=>{if(e.code==="Space"&&!/INPUT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();$("#play").click()}});
 $("#reset").onclick=()=>{resetEcran(ecran);buildCtrl2();ui();drawGraph()};
 $("#genz").onclick=e=>{genz=!genz;e.currentTarget.setAttribute("aria-pressed",genz);ui();bulle()};

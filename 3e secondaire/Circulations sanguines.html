@@ -129,27 +129,41 @@ h1{font-weight:800;letter-spacing:-.03em}
 #trl text{fill:light-dark(#fff,#18202a)}
 .retour-selecteur{background:var(--glass2)!important;border-color:var(--gedge)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px var(--gshadow),inset 0 1px 0 var(--gedge);font-family:inherit!important}
 </style>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<style>:root{--ae-accent1:#5d6b7c;--ae-accent2:#2e3a48}.ae-entete,.ae-barre{max-width:1500px;margin:0 auto;padding-inline:max(3vw,16px);box-sizing:border-box}
+.ae-onglets button[data-m=pulm][aria-pressed=true]{background:linear-gradient(180deg,#4a8ad0,#2a619c)}.ae-onglets button[data-m=sys][aria-pressed=true]{background:linear-gradient(180deg,#e56676,#bd3a4d)}
+.ae-barre #trace[aria-pressed=true]{background:linear-gradient(180deg,#ffc24d,#eb9a10);color:#1d1400}</style>
 </head>
 <body>
-<header class="top">
-  <div>
+<header class="ae-entete">
+  <div class="ae-titre">
     <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
     <h1>Les deux circulations sanguines</h1>
-    <p>Modèle du trajet du sang : du cœur aux poumons, puis du cœur au reste du corps.</p>
+    <p class="ae-libelle">Modèle du trajet du sang : du cœur aux poumons, puis du cœur au reste du corps.</p>
   </div>
-  <div class="ctrl">
-    <div class="seg" role="group" aria-label="Circulation à mettre en évidence">
-      <button data-m="both" aria-pressed="true">Les deux</button>
-      <button data-m="pulm" aria-pressed="false">Pulmonaire</button>
-      <button data-m="sys" aria-pressed="false">Systémique</button>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" id="modes" role="group" aria-label="Circulation à mettre en évidence">
+      <button type="button" data-m="both" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Les deux</button>
+      <button type="button" data-m="pulm" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v7m0 0-3 2m3-2 3 2"/><path d="M9 8C6 8 4 13 4 17c0 2 1.5 3 3 2.6S9 18 9 16z"/><path d="M15 8c3 0 5 5 5 9 0 2-1.5 3-3 2.6S15 18 15 16z"/></svg>Pulmonaire</button>
+      <button type="button" data-m="sys" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7m-5-5 5 1.5L17 9M9 21l3-7 3 7"/></svg>Systémique</button>
     </div>
-    <button class="btn" id="trace" aria-pressed="false">Suivre une goutte</button>
-    <button class="btn" id="zA">Zoom : alvéoles</button>
-    <button class="btn" id="zT">Zoom : tissus</button>
-    <button class="btn" id="play">Pause</button>
-    <label class="spd" for="spd">Vitesse <input type="range" id="spd" min="0.25" max="2" step="0.25" value="1"></label>
+    <div class="ae-temps" role="group" aria-label="Contrôles">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" data-sp="0.5" aria-pressed="false" title="Vitesse ×½">×½</button><button type="button" class="ae-rond" data-sp="1" aria-pressed="true" title="Vitesse normale">×1</button><button type="button" class="ae-rond" data-sp="2" aria-pressed="false" title="Vitesse ×2">×2</button>
+    </div>
   </div>
 </header>
+<nav class="ae-barre" aria-label="Explorer">
+  <div class="ae-groupe"><span class="ae-etiq">Explorer</span>
+    <div class="ae-seg petit">
+      <button type="button" id="trace" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-3 4.2-6 7.3-6 10.6A6 6 0 0 0 18 13.6C18 10.3 15 7.2 12 3z"/></svg>Suivre une goutte</button>
+      <button type="button" id="zA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5M10.5 8v5"/></svg>Zoom : alvéoles</button>
+      <button type="button" id="zT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5M10.5 8v5"/></svg>Zoom : tissus</button>
+    </div>
+  </div>
+</nav>
 <main class="wrap">
   <section>
     <div class="scroll">
@@ -335,11 +349,11 @@ function applyFocus(){
 $('#lists').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;focusId=focusId===b.dataset.id?null:b.dataset.id;applyFocus();});
 function setMode(m){
   mode=m;focusId=null;
-  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   svg.classList.toggle('m-pulm',m==='pulm');svg.classList.toggle('m-sys',m==='sys');
   renderLists();applyFocus();
 }
-document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(zoom)closeZoom();setMode(b.dataset.m);});
+document.querySelector('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(zoom)closeZoom();setMode(b.dataset.m);});
 
 /* ---------- suivre une goutte ---------- */
 const seq=[];for(let i=0;i<6;i++)seq.push(hR,P[i%3],hL,(i%2?U:L)[(i+1)%3]);
@@ -353,9 +367,10 @@ $('#trace').addEventListener('click',()=>{
 
 /* ---------- lecture / vitesse ---------- */
 let run=!reduce,speed=1;
-const playB=$('#play');playB.textContent=run?'Pause':'Lecture';
-playB.addEventListener('click',()=>{run=!run;playB.textContent=run?'Pause':'Lecture';});
-$('#spd').addEventListener('input',e=>speed=+e.target.value);
+const playB=$('#play');AE.pause(playB,run);
+playB.addEventListener('click',()=>{run=!run;AE.pause(playB,run);});
+document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+{const fig=$('#fig'),hint=document.querySelector('.hint');const fit=()=>{if(matchMedia('(max-width:980px)').matches){fig.style.width='';fig.style.minWidth='';fig.style.marginInline='';return}const t=fig.getBoundingClientRect().top+scrollY,avail=innerHeight-t-16-hint.offsetHeight-8;fig.style.minWidth='0';fig.style.width=Math.min(fig.parentElement.clientWidth,Math.max(420,avail)*1100/720)+'px';fig.style.marginInline='auto'};addEventListener('resize',()=>requestAnimationFrame(fit));fit();requestAnimationFrame(fit)}
 
 /* ---------- zoom ---------- */
 const FULL=[0,0,1100,720],ZT={alv:[350,47,420,275],tisL:[300,470,520,340],tisU:[300,-100,520,340]};

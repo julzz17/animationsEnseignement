@@ -30,6 +30,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pop{animation:pop .8s ease-out both;transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<style>/* Groupes sanguins garde sa police (Archivo + DM Serif Display, assortie au diaporama) */
+:root{--ae-font:Archivo,system-ui,sans-serif;--ae-accent1:#5a7096;--ae-accent2:#3e5272}
+.wrap:has(>.ae-entete){padding-top:10px;padding-bottom:12px}.wrap>.ae-entete{padding:0}.wrap>.legend{margin-top:12px}
+.ae-titre h1{font:400 clamp(36px,5vw,52px)/1.05 "DM Serif Display",Georgia,serif;letter-spacing:0;margin-top:10px}
+.ae-libelle{max-width:62ch}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -50,17 +57,19 @@ h1{font:400 clamp(36px,5vw,52px)/1.05 "DM Serif Display",Georgia,serif}
 .legend .ag-i{width:16px;height:16px}
 </style>
 <div class="wrap">
-<header>
-  <div>
+<header class="ae-entete">
+  <div class="ae-titre">
     <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
     <h1>Groupes sanguins</h1>
-    <p class="sub">Choisis les antigènes des globules, transfuse et observe s’il y a agglutination. Relève le défi des transfusions, ou joue au technicien de laboratoire et identifie des échantillons mystères.</p>
+    <p class="ae-libelle">Choisis les antigènes des globules, transfuse et observe s’il y a agglutination. Relève le défi des transfusions, ou joue au technicien de laboratoire et identifie des échantillons mystères.</p>
   </div>
-  <nav class="tabs" role="tablist" aria-label="Mode">
-    <button class="tab" role="tab" data-v="transfusion" aria-selected="true">Transfusion</button>
-    <button class="tab" role="tab" data-v="defi" aria-selected="false">Défi transfusion</button>
-    <button class="tab" role="tab" data-v="devine" aria-selected="false">Quel est ce groupe ?</button>
-  </nav>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" id="onglets" role="group" aria-label="Mode">
+      <button type="button" data-v="transfusion" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="13" rx="3"/><path d="M6 8h12M12 16v5M9 21h6"/></svg>Transfusion</button>
+      <button type="button" data-v="defi" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg>Défi transfusion</button>
+      <button type="button" data-v="devine" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>Quel est ce groupe ?</button>
+    </div>
+  </div>
 </header>
 <div class="legend" id="legend"></div>
 </div>
@@ -403,7 +412,7 @@ function end(){$('#q-main').hidden=true;const e=$('#q-end');e.hidden=false;
 /* ---------- Navigation et clics ---------- */
 function route(){const h=location.hash.slice(1),v=['devine','defi'].includes(h)?h:'transfusion';
   ['transfusion','defi','devine'].forEach(k=>$('#v-'+k).hidden=k!==v);
-  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))}
+  document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.v){if(location.hash!=='#'+b.dataset.v)location.hash=b.dataset.v;route();return}
   if(b.dataset.w){const w=b.dataset.w;T[w][b.dataset.t]^=1;side(w);idle();return}
