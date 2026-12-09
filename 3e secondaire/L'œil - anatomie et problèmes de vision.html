@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'œil : anatomie et problèmes de vision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* L'œil : anatomie et problèmes de vision. Les 3 tuniques, l'ouverture et les milieux transparents (couleurs et icônes du diaporama de Julien).
+   5 écrans : 1) explorer chaque partie (fiche + petite expérience)
+              2) le trajet de la lumière, étape par étape (prédiction d'abord : image à l'endroit ou à l'envers?)
+              3) l'accommodation en grand (distance de l'objet, cristallin qui s'ajuste ou non, image sur la rétine)
+              4) les problèmes de vision (myopie, hypermétropie, presbytie) et la lentille qui les corrige
+              5) défi (14 points), sans indice avant la réponse.
+   Optique simplifiée en dioptries : image sur la rétine quand A + lentille − 1/distance = défaut de l'œil.
+   Style Liquid Glass, un seul écran. */
+:root{color-scheme:light dark;
+--ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
+--glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
+--accent:#3f9fb0;--ok:#2f9e5b;--bad:#d9434a;--lum:#ffcf3a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#cdeef2,#0f3a42) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#f6d6e3,#4a1a33) 0,transparent 70%),radial-gradient(48vw 44vw at 72% 90%,light-dark(#ead9d4,#3a2420) 0,transparent 70%),radial-gradient(44vw 44vw at 10% 94%,light-dark(#d8e6ef,#1a2c3c) 0,transparent 70%) fixed,light-dark(#eef2f6,#10131b);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between;padding:14px 22px 6px}
+h1{font-size:clamp(22px,2.5vw,34px);line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:800}
+.top p{margin:4px 0 0;color:var(--sub);font-size:15px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--gedge);border-radius:999px;padding:4px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 8px 22px var(--gshadow),inset 0 1px 0 var(--gedge)}
+.seg button{border:0;background:transparent;border-radius:999px;padding:0 16px;min-height:44px;font-weight:700;font-size:15.5px;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#5cc0cf,#2c8796);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.seg button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;margin-right:7px;font-size:13px;background:rgba(128,128,128,.18)}
+.seg button[aria-pressed=true] .n{background:rgba(255,255,255,.28)}
+.seg.small button{min-height:38px;font-size:14.5px;padding:0 13px}
+.btn{min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 6px 16px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+#play{min-width:132px;background:linear-gradient(180deg,#ffc24d,#eb9a10);color:#2a1800;border-color:rgba(255,255,255,.6)}
+#play.paused{background:linear-gradient(180deg,#5fbf7e,#2f8f52);color:#fff}
+.btn.prim{background:linear-gradient(180deg,#5cc0cf,#2c8796);color:#fff;border-color:rgba(255,255,255,.6)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:4px 22px 8px;min-height:58px}
+.bar[hidden]{display:none}
+.sl{display:flex;align-items:center;gap:10px;padding:5px 16px 5px 14px;border-radius:999px;border:1px solid var(--gedge);background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 4px 14px var(--gshadow)}
+.sl label{font-size:14px;color:var(--sub);white-space:nowrap}
+.sl output{font-size:20px;font-weight:800;letter-spacing:-.02em;min-width:64px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:clamp(160px,16vw,260px);height:14px;border-radius:7px;background:linear-gradient(90deg,#2a2f3a,#7d6a3a 45%,#ffd85a);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;cursor:pointer;padding:0 14px;min-height:46px;border-radius:999px;border:1px solid var(--gedge);background:var(--glass);box-shadow:0 4px 14px var(--gshadow)}
+.chk input{width:20px;height:20px;accent-color:#2c8796}
+.score{font-size:20px;font-weight:800;padding:0 16px;min-height:46px;display:flex;align-items:center;border-radius:999px;border:1px solid var(--gedge);background:var(--glass)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;padding:4px 22px 16px}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:26px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+aside .card{padding:13px 16px}
+aside .pan{display:flex;flex-direction:column;gap:12px}
+aside .pan[hidden]{display:none}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:14px;margin:0}
+/* Légende par groupes (comme le diaporama) */
+.groupes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.groupes h3{margin:0 0 5px;font-size:12.5px;font-weight:800;line-height:1.15;text-align:center}
+.groupes .col{display:flex;flex-direction:column;gap:5px}
+.pill{display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:10px;padding:6px 4px;font-weight:700;font-size:12.5px;line-height:1.1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12);transition:transform .12s,box-shadow .12s;text-align:center}
+.pill svg{width:15px;height:15px;flex:none}
+.pill:hover{transform:translateY(-1px)}
+.pill[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink),0 4px 10px rgba(0,0,0,.2)}
+/* Fiche au style du diaporama */
+.tile{border-radius:14px;padding:8px 12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tile .ic svg{width:26px;height:26px}
+.tile .nom{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.tile .fp{font-size:12.5px;font-style:italic;font-weight:600;margin-bottom:3px;opacity:.92}
+.tile .fn{display:flex;align-items:center;justify-content:center;gap:10px;font-size:18.5px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.tile .fn svg{width:26px;height:26px;flex:none}
+.tile .fn+.fn{margin-top:6px}
+.fiche{display:flex;flex-direction:column;gap:7px}
+.cells{display:flex;gap:8px;padding:8px;border-radius:14px}
+.cells span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;color:#111;border-radius:10px;padding:5px 6px;font-weight:800;font-size:14px}
+.cells i{display:inline-block;width:11px;height:11px;border-radius:3px}
+.exp{border-top:1px solid rgba(128,128,128,.25);padding-top:9px;margin-top:2px}
+.exp h4{margin:0 0 6px;font-size:14px;font-weight:800}
+.exp p{margin:6px 0 0;font-size:14px}
+.exp .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.exp input[type=range]{width:100%}
+.face{display:flex;align-items:center;gap:12px}
+.face svg{width:96px;height:96px;flex:none}
+canvas.zoom{width:100%;height:136px;display:block;border-radius:14px;background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.25))}
+/* Étapes de la lumière */
+ol.etapes{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+ol.etapes li{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:12px;font-size:14px;font-weight:600;color:var(--sub);cursor:pointer}
+ol.etapes li b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;flex:none;color:#fff}
+ol.etapes li.on{background:rgba(92,192,207,.22);color:var(--ink)}
+ol.etapes li.fait{color:var(--ink)}
+.desc{font-size:14.5px;margin:8px 0 0;min-height:44px}
+/* Défi */
+.q{font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+.choix{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.choix button{min-height:46px;border-radius:14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:700;font-size:15.5px;cursor:pointer;text-align:left;padding:8px 14px}
+.choix button.ok{background:rgba(47,158,91,.25);border-color:var(--ok)}
+.choix button.bad{background:rgba(217,67,74,.22);border-color:var(--bad)}
+.choix button:disabled{cursor:default}
+.choix button .ord{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;margin-right:8px;background:var(--ink);color:var(--glass2);font-size:13px}
+.verdict{font-size:17px;font-weight:800;margin:12px 0 2px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.consigne{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:10px;background:rgba(128,128,128,.14);font-size:13.5px;font-weight:700}
+/* SVG de l'œil */
+#eye [data-s]{cursor:pointer;transition:opacity .25s}
+#eye.defi-fini [data-s]{cursor:default}
+#eye .dim{opacity:.28}
+#eye .sel>.vis{filter:drop-shadow(0 0 5px rgba(255,214,80,.95)) drop-shadow(0 0 2px rgba(255,214,80,.95))}
+#eye [data-s]:hover>.vis{filter:drop-shadow(0 0 4px rgba(92,192,207,.95))}
+#eye .hit{fill:none;stroke:transparent;stroke-width:7;pointer-events:stroke}
+#eye .lbl rect{fill:light-dark(rgba(255,255,255,.88),rgba(30,36,50,.88));stroke:light-dark(rgba(0,0,0,.12),rgba(255,255,255,.2))}
+#eye .lbl text{font-size:17px;font-weight:700;fill:var(--ink)}
+#eye .lbl line{stroke:var(--ink);stroke-width:1.3;opacity:.55}
+#eye .lbl.on rect{stroke:#e0a800;stroke-width:2.5}
+#eye text.petit{font-size:15px;font-weight:700;fill:var(--sub)}
+.bulle{position:absolute;right:18px;bottom:16px;max-width:min(480px,58%);padding:10px 15px;border-radius:18px 18px 6px 18px;background:light-dark(rgba(255,255,255,.9),rgba(40,46,62,.92));border:1px solid var(--gedge);box-shadow:0 10px 26px var(--gshadow);font-size:15px;font-weight:600;transition:opacity .3s}
+.bulle.off{opacity:0;pointer-events:none}
+.pred{position:absolute;inset:0;display:grid;place-items:center;background:light-dark(rgba(238,242,246,.55),rgba(16,19,27,.55));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pred[hidden]{display:none}
+.pred .box{width:min(520px,90%);padding:20px 22px;text-align:center}
+.pred .box h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+.pred .box .row{display:flex;gap:12px;justify-content:center;margin-top:14px}
+.verdictImg{margin-top:8px;padding:9px 12px;border-radius:14px;font-size:14px;font-weight:600;background:rgba(128,128,128,.12)}
+.verdictImg[hidden]{display:none}
+.verdictImg b.ok{color:var(--ok)}.verdictImg b.bad{color:var(--bad)}
+.neutre{background:linear-gradient(90deg,#d590ab,#a7d8df)!important}
+input.cris{background:linear-gradient(90deg,#a9c2cc,#46636e)!important}
+input.lentille{background:linear-gradient(90deg,#66b87c,#e9edf1 50%,#52b2d6)!important}
+canvas.carre{width:min(100%,38vh);aspect-ratio:1;display:block;margin:0 auto;border-radius:16px;background:#4a2836}
+canvas.carre.petit{width:min(100%,24vh)}
+.ovimg{position:absolute;right:14px;top:14px;width:min(250px,28%);padding:10px 12px}
+.ovimg[hidden]{display:none}
+.ovimg h2{margin:0 0 6px;font-size:14px}.ovimg .net{font-size:13.5px;margin:6px 0 0}
+.net{margin:8px 0 4px;font-weight:800;font-size:16px;text-align:center}
+.net.ok{color:var(--ok)}.net.bad{color:var(--bad)}
+.chk.mini{min-height:36px;font-size:13px;box-shadow:none;justify-content:center}
+.gauge{height:14px;border-radius:7px;background:rgba(120,130,150,.22);overflow:hidden;margin:4px 0 8px}
+.gauge i{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,#6f8f9b,#46636e);transition:width .2s}
+.defauts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dtile{border:0;border-radius:16px;padding:12px 6px;font-weight:800;font-size:16px;letter-spacing:-.01em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 4px 14px rgba(0,0,0,.14);transition:transform .12s}
+.dtile svg{width:38px;height:30px}
+.dtile:hover{transform:translateY(-1px)}
+.dtile[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink),0 4px 14px rgba(0,0,0,.2)}
+#expl4 p{margin:4px 0;font-size:14px}
+#expl4 .bravo{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(47,158,91,.16);font-size:14px}
+@media (max-height:800px){canvas.carre{width:min(100%,30vh)}canvas.carre.petit{width:min(100%,17vh)}#pan4 .net{font-size:13.5px;margin:4px 0 0}.dtile{padding:8px 6px;font-size:14px;flex-direction:row;justify-content:center;gap:6px}.dtile svg{height:20px;width:26px}#expl4 p{font-size:13px}.top{padding-top:8px}.top p{display:none}.retour-selecteur{margin-bottom:6px!important}aside{gap:8px}aside .card{padding:10px 14px}.tile .nom{font-size:21px}.tile .fn{font-size:16.5px}canvas.zoom{height:100px}ol.etapes{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px}ol.etapes li{font-size:13px}.pill{font-size:11.5px}.cells{padding:5px}.exp p.muted{display:none}.exp p{font-size:13.5px;margin-top:4px}aside h2{font-size:15px;margin-bottom:4px}.tile .ic{display:none}.groupes h3{font-size:11.5px}.pill{padding:5px 4px}ol.etapes li{padding:3px 8px}.desc{min-height:0}.bar{min-height:50px}}
+@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:62vh}aside{overflow:visible}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>L'œil : anatomie et problèmes de vision</h1>
+    <p>Les parties de l'œil, le trajet de la lumière, l'accommodation et les problèmes de vision.</p>
+  </div>
+  <div class="ctrl">
+    <div class="seg" role="group" aria-label="Écran">
+      <button data-e="1" aria-pressed="true"><span class="n">1</span>Explorer</button>
+      <button data-e="2" aria-pressed="false"><span class="n">2</span>Trajet de la lumière</button>
+      <button data-e="3" aria-pressed="false"><span class="n">3</span>Accommodation</button>
+      <button data-e="4" aria-pressed="false"><span class="n">4</span>Problèmes de vision</button>
+      <button data-e="5" aria-pressed="false"><span class="n">5</span>Défi</button>
+    </div>
+    <button class="btn" id="play">❚❚ Pause</button>
+  </div>
+</header>
+
+<div class="bar" id="bar1">
+  <label class="chk"><input type="checkbox" id="noms1" checked>Noms des parties</label>
+  <div class="sl"><label for="lum1">Luminosité</label><input type="range" id="lum1" min="0" max="100" step="1" value="55"><output id="lum1v"></output></div>
+  <span class="muted">Clique sur une partie de l'œil (ou dans la légende).</span>
+</div>
+<div class="bar" id="bar2" hidden>
+  <button class="btn prim" id="suivre">▶ Suivre la lumière</button>
+  <button class="btn" id="prec" aria-label="Étape précédente">◀</button>
+  <button class="btn" id="suiv" aria-label="Étape suivante">▶</button>
+  <div class="sl"><label for="lum2">Luminosité</label><input type="range" id="lum2" min="0" max="100" step="1" value="55"><output id="lum2v"></output></div>
+  <label class="chk"><input type="checkbox" id="noms2" checked>Noms</label>
+</div>
+<div class="bar" id="bar3" hidden>
+  <div class="sl"><label for="dist">Distance de l'objet</label><input type="range" id="dist" min="0" max="100" step="1" value="100" class="neutre"><output id="distv" style="min-width:120px"></output></div>
+  <div class="sl"><label for="bomb">Cristallin</label><input type="range" id="bomb" min="0" max="4" step="0.05" value="0" class="cris"><output id="bombv" style="min-width:82px"></output></div>
+  <label class="chk"><input type="checkbox" id="ajuste3">S'ajuste tout seul</label>
+</div>
+<div class="bar" id="bar4" hidden>
+  <div class="seg small" role="group" aria-label="Objet regardé"><button data-o4="loin" aria-pressed="true">Objet loin</button><button data-o4="pres" aria-pressed="false">Objet proche</button></div>
+  <div class="sl"><label for="pc">Lentille correctrice</label><input type="range" id="pc" min="-4" max="4" step="0.5" value="0" class="lentille"><output id="pcv" style="min-width:150px"></output></div>
+  <button class="btn" id="sansLentille">Sans lentille</button>
+</div>
+<div class="bar" id="bar5" hidden>
+  <div class="score" id="score">Score : 0 / 14</div>
+  <button class="btn" id="recommencer">↺ Recommencer</button>
+</div>
+
+<main class="wrap">
+  <section class="card stage" id="stage">
+    <svg id="eye" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Coupe de l'œil humain : on peut cliquer sur chaque partie">
+      <defs>
+        <radialGradient id="gCris" cx="40%" cy="40%" r="70%"><stop offset="0" stop-color="#6f8f9b"/><stop offset="1" stop-color="#3e5a65"/></radialGradient>
+        <radialGradient id="gVit" cx="45%" cy="45%" r="65%"><stop offset="0" stop-color="#eef1f2"/><stop offset="1" stop-color="#d9dfe2"/></radialGradient>
+        <marker id="fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0a800"/></marker>
+      </defs>
+      <g id="objet"></g>
+      <g id="globe"></g>
+      <g id="fx"></g>
+      <g id="rays"></g>
+      <g id="image"></g>
+      <g id="labels"></g>
+    </svg>
+    <div class="bulle off" id="bulle"></div>
+    <div class="pred" id="pred" hidden>
+      <div class="card box">
+        <h2>Avant de commencer</h2>
+        <p class="muted" style="font-size:15.5px">Une flèche pointe vers le haut devant l'œil. Selon toi, l'image de cette flèche qui se forme sur la rétine est…</p>
+        <div class="row"><button class="btn" data-p="endroit">À l'endroit ↑</button><button class="btn" data-p="envers">À l'envers ↓</button></div>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <!-- Écran 1 -->
+    <div class="pan" id="pan1">
+      <div class="card">
+        <div class="groupes" id="groupes"></div>
+      </div>
+      <div class="card fiche" id="fiche"></div>
+    </div>
+    <!-- Écran 2 -->
+    <div class="pan" id="pan2" hidden>
+      <div class="card">
+        <h2>Le trajet de la lumière</h2>
+        <ol class="etapes" id="etapes"></ol>
+        <p class="desc" id="desc"></p>
+        <div class="verdictImg" id="verdictImg" hidden></div>
+      </div>
+      <div class="card">
+        <h2>Zoom sur la rétine</h2>
+        <canvas class="zoom" id="zoom2"></canvas>
+        <p class="muted" id="zoom2t" style="margin-top:6px"></p>
+      </div>
+    </div>
+    <!-- Écran 3 -->
+    <div class="pan" id="pan3" hidden>
+      <div class="card">
+        <h2>L'image sur la rétine</h2>
+        <canvas class="carre" id="img3"></canvas>
+        <p class="net" id="net3"></p>
+        <label class="chk mini"><input type="checkbox" class="endroit">Voir à l'endroit (comme le cerveau)</label>
+      </div>
+      <div class="card">
+        <h2>Le cristallin</h2>
+        <div class="gauge"><i id="g3"></i></div>
+        <p class="muted" id="exp3" style="font-size:14px"></p>
+      </div>
+    </div>
+    <div class="pan" id="pan4" hidden>
+      <div class="card"><div class="defauts" id="defauts"></div></div>
+      <div class="card" id="expl4"></div>
+      <div class="card">
+        <h2>L'image sur la rétine</h2>
+        <canvas class="carre petit" id="img4"></canvas>
+        <p class="net" id="net4"></p>
+      </div>
+    </div>
+    <div class="pan" id="pan5" hidden>
+      <div class="card" id="defi"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rad=d=>d*Math.PI/180;
+const CX=540,CY=320;
+
+/* ---------- Icônes (comme le diaporama) ---------- */
+const IC={
+  pointille:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="1.2 2.3" stroke-linecap="round"/>',
+  cercle:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  retine:'<path d="M12 3.5a8.5 8.5 0 1 1-8.2 6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.8 9.8A8.5 8.5 0 0 1 12 3.5" fill="none" stroke="currentColor" stroke-width="2" opacity=".35"/>',
+  cible:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/>',
+  pupille:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="4.4" fill="currentColor"/>',
+  cornee:'<path d="M12 3.5a8.5 8.5 0 1 1-6 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6 6a8.5 8.5 0 0 1 6-2.5" fill="none" stroke="currentColor" stroke-width="2" opacity=".3"/>',
+  demi:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" opacity=".85"/>',
+  quart:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".6"/><path d="M11 6.5a5.5 5.5 0 0 0 0 11z" fill="currentColor"/>',
+  trois:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".6"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
+  bouclier:'<path d="M12 3 4.5 5.8v5.7c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V5.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
+  goutte:'<path d="M12 3.2s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
+  influx:'<g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v3.5"/><path d="M12 17.5V21" opacity=".55"/><path d="M3 12h3.5" opacity=".75"/><path d="M17.5 12H21" opacity=".4"/><path d="m5.6 5.6 2.5 2.5" opacity=".9"/><path d="m15.9 15.9 2.5 2.5" opacity=".45"/><path d="m5.6 18.4 2.5-2.5" opacity=".65"/><path d="m15.9 8.1 2.5-2.5" opacity=".3"/></g>',
+  soleil:'<circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.2"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></g>',
+  converge:'<path d="M12 21v-8.5M12 12.5 6.5 6M12 12.5 17.5 6M12 3.2 9.8 6M12 3.2l2.2 2.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3.2v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  sphere:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.4"/>',
+  pression:'<circle cx="8" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.3 15V9.2h2.2a1.6 1.6 0 0 1 0 3.2H6.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 12h7M19.5 8.8 22.5 12l-3 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  oeilN:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".55"/><ellipse cx="7" cy="12" rx="1.5" ry="2.8" fill="currentColor"/>',
+  oeilLong:'<ellipse cx="12" cy="12" rx="10.5" ry="7" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".55"/><ellipse cx="5" cy="12" rx="1.5" ry="2.8" fill="currentColor"/>',
+  oeilCourt:'<ellipse cx="12" cy="12" rx="6.5" ry="8.5" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".55"/><ellipse cx="8.6" cy="12" rx="1.5" ry="2.8" fill="currentColor"/>',
+  lumiere:'<circle cx="12" cy="12" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21"/></g>'
+};
+const ico=(k,vb="0 0 24 24")=>`<svg viewBox="${vb}" aria-hidden="true">${IC[k]}</svg>`;
+
+/* ---------- Les parties (couleurs du diaporama) ---------- */
+const P={
+  sclerotique:{nom:"La sclérotique",g:0,bg:"#efedef",fg:"#121a2b",ic:"pointille",fns:[["bouclier","Protéger l'œil"]],
+    sci:"La sclérotique, c'est le « blanc de l'œil » : une enveloppe solide et opaque qui protège l'œil."},
+  choroide:{nom:"La choroïde",g:0,bg:"#8d6661",fg:"#ffffff",ic:"cercle",fns:[["goutte","Nutrition de la rétine"]],
+    sci:"La choroïde est remplie de vaisseaux sanguins : ils apportent nutriments et oxygène à la rétine."},
+  retine:{nom:"La rétine",g:0,bg:"#d590ab",fg:"#ffffff",ic:"retine",fns:[["influx","Transformer les stimuli lumineux en influx nerveux"]],cells:true,
+    sci:"La rétine contient les bâtonnets et les cônes, qui transforment la lumière en influx nerveux."},
+  iris:{nom:"L'iris",g:1,bg:"#a7d8df",fg:"#121a2b",ic:"cible",fns:[["soleil","Contrôler la quantité de lumière qui entre"]],
+    sci:"L'iris est un muscle coloré : il agrandit ou rapetisse la pupille selon la luminosité."},
+  pupille:{nom:"La pupille",g:1,bg:"#383838",fg:"#ffffff",ic:"pupille",fns:null,
+    note:"C'est l'ouverture au centre de l'iris : la lumière entre par là. Elle paraît noire parce que la lumière qui entre n'en ressort presque pas.",
+    sci:"La pupille n'est pas un tissu : c'est un trou au centre de l'iris par lequel la lumière entre."},
+  cornee:{nom:"La cornée",g:2,bg:"#dde9f0",fg:"#3b5467",ic:"cornee",fns:[["converge","Converger la lumière vers la rétine"]],
+    sci:"La cornée est transparente et bombée : elle fait converger la lumière vers la rétine."},
+  aqueuse:{nom:"L'humeur aqueuse",g:2,bg:"#c3eefc",fg:"#4b7da0",ic:"quart",fns:null,
+    note:"Liquide transparent entre la cornée et le cristallin. La lumière la traverse; elle nourrit aussi la cornée et le cristallin, qui n'ont pas de vaisseaux sanguins.",
+    sci:"L'humeur aqueuse est un liquide transparent entre la cornée et le cristallin."},
+  cristallin:{nom:"Le cristallin",g:2,bg:"#46636e",fg:"#ffffff",ic:"quart",fns:[["converge","Permettre l'accommodation"]],
+    sci:"Le cristallin change de forme pour faire la mise au point sur l'objet regardé : c'est l'accommodation."},
+  vitree:{nom:"L'humeur vitrée",g:2,bg:"#e1e5e7",fg:"#587789",ic:"trois",fns:[["sphere","Forme sphérique de l'œil"],["pression","Maintenir en place la rétine grâce à la pression exercée"]],
+    sci:"L'humeur vitrée est un gel transparent : elle garde l'œil rond et pousse la rétine contre la paroi."}
+};
+const GROUPES=[["Les 3 tuniques",["sclerotique","choroide","retine"]],["L'ouverture",["iris","pupille"]],["Les milieux transparents",["cornee","aqueuse","cristallin","vitree"]]];
+const ORDRE_LUM=["cornee","aqueuse","cristallin","vitree"];
+
+/* ---------- État ---------- */
+let ecran=1,sel=null,paused=false,t=0;
+let lum=55;                 // luminosité 0–100
+let rp=30, rpCible=30;      // rayon de la pupille
+let lensRx=30, lensCible=30;// épaisseur du cristallin
+let vit=0, vitCible=0;      // 0 = humeur vitrée en place, 1 = retirée
+let pres=true;              // cristallin : objet loin (false) ou près (true)
+let ajuste=true;            // le cristallin s'ajuste
+let etape=0, auto=false, autoT=0, predite=null;
+let poussieres=[];
+const rpDe=L=>60-0.45*L;
+
+/* ---------- Géométrie de l'œil ---------- */
+function bump(th,c,w){const d=Math.abs(th-c);if(d>=w)return 0;const k=Math.cos(d/w*Math.PI/2);return k*k}
+function dent(th){return 1-vit*0.13*bump(th,-55,60)-vit*0.05*bump(th,55,45)}
+let sx=1,sxCible=1;          // longueur de l'œil (arrière étiré : myopie > 1, hypermétropie < 1)
+function pt(th,r){const k=dent(th),c=Math.cos(rad(th));return[CX+r*k*c*(c>0?sx:1),CY+r*k*Math.sin(rad(th))]}
+function detache(th){return vit*36*bump(th,55,32)}
+function band(a,b,r1,r2,inner){ // anneau de a à b (degrés)
+  let s="",i=0;
+  for(let th=a;th<=b+.01;th+=2,i++){const p=pt(th,r2);s+=(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}
+  for(let th=b;th>=a-.01;th-=2){const r=inner?inner(th):r1;const p=pt(th,r);s+="L"+p[0].toFixed(1)+" "+p[1].toFixed(1)}
+  return s+"Z"}
+const rInRet=th=>196-detache(th)+5*bump(th,0,5);
+function retinePath(){
+  let s="",i=0;
+  const seg=(a,b)=>{let o="",j=0;
+    for(let th=a;th<=b+.01;th+=2,j++){const r=206-detache(th);const p=pt(th,r);o+=(j?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}
+    for(let th=b;th>=a-.01;th-=2){const p=pt(th,rInRet(th));o+="L"+p[0].toFixed(1)+" "+p[1].toFixed(1)}
+    return o+"Z"};
+  return seg(-132,8)+seg(20,132)}
+function vitreePath(){
+  let s="",i=0;
+  for(let th=-132;th<=132.01;th+=2,i++){const p=pt(th,rInRet(th)-.5);s+=(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}
+  return s+"L401 459L401 181Z"}
+function nerfPath(){
+  const a=pt(8,196),b=pt(8,232),c=pt(20,232),d=pt(20,196);
+  return `M${a}L${b}C${b[0]+40} ${b[1]+8} 860 352 990 352L990 410C860 410 ${c[0]+30} ${c[1]+12} ${c}L${d}Z`}
+const NERF_AXE=()=>{const m=pt(14,214);return `M${m}C${m[0]+50} ${m[1]+10} 860 381 990 381`};
+
+/* Construction du globe : un <g data-s> par partie, avec un contour « hit » pour cliquer facilement */
+const globe=$("globe");
+const parts={};
+function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function part(id,fill,stroke,sw){const g=mk("g",{"data-s":id},globe);const v=mk("path",{class:"vis",fill,stroke,"stroke-width":sw||1.2,"stroke-linejoin":"round"},g);const h=mk("path",{class:"hit"},g);parts[id]={g,v,h};return g}
+// ordre de dessin : du fond vers l'avant
+part("vitree","url(#gVit)","#b8c3c9");
+const nerf=mk("g",{"data-s":"nerf"},globe);const nerfV=mk("path",{class:"vis",fill:"#f1e3c2",stroke:"#bda97a","stroke-width":1.2},nerf);
+const nerfFib=mk("path",{fill:"none",stroke:"#d8c38f","stroke-width":2,"stroke-dasharray":"10 6"},nerf);
+part("aqueuse","#c3eefc","#7fc3dc");
+part("retine","#d590ab","#a85d7c");
+part("choroide","#8d6661","#5f403c");
+const vaisseaux=mk("g",{"pointer-events":"none"},parts.choroide.g);
+const ciliaire=mk("path",{class:"vis",fill:"#8d6661",stroke:"#5f403c","stroke-width":1.2},parts.choroide.g);
+const zonules=mk("g",{stroke:"#9b7a74","stroke-width":1,"pointer-events":"none"},globe);
+part("sclerotique","#f3f1f3","#a9a1a9",1.4);
+part("cristallin","url(#gCris)","#2d434b");
+part("iris","#a7d8df","#3f8f9b");
+part("pupille","rgba(30,30,30,.0)","none");
+part("cornee","rgba(221,233,240,.92)","#7d9fb4",1.4);
+const fovea=mk("text",{class:"petit",x:0,y:0,"text-anchor":"start","pointer-events":"none"},globe);
+
+function construire(){
+  parts.sclerotique.v.setAttribute("d",band(-142,142,216,230));
+  parts.choroide.v.setAttribute("d",band(-136,136,206,216));
+  parts.retine.v.setAttribute("d",retinePath());
+  parts.vitree.v.setAttribute("d",vitreePath());
+  nerfV.setAttribute("d",nerfPath());nerfFib.setAttribute("d",NERF_AXE());
+  // corps ciliaire (fait partie de la tunique vasculaire, comme la choroïde)
+  ciliaire.setAttribute("d","M370 187L385 170L392 177L404 200L402 214L384 209Z M370 453L385 470L392 463L404 440L402 426L384 431Z");
+  // cornée (bombée) et humeur aqueuse
+  parts.cornee.v.setAttribute("d","M358.8 178.4A161.4 161.4 0 0 0 358.8 461.6L370 453A148.1 148.1 0 0 1 370 187Z");
+  parts.aqueuse.v.setAttribute("d","M372 186A148.1 148.1 0 0 0 372 454L384 431L402 426L402 214L384 209Z");
+  // cristallin
+  const ry=80-(lensRx-30)*0.6,lx=415+(lensRx-30)*0.6;
+  parts.cristallin.v.setAttribute("d",`M${lx-lensRx} 320A${lensRx} ${ry} 0 1 0 ${lx+lensRx} 320A${lensRx} ${ry} 0 1 0 ${lx-lensRx} 320Z`);
+  parts.vitree.v.setAttribute("opacity",(1-vit*.85).toFixed(2));
+  // iris : deux parties (haut, bas), la pupille est le trou au centre
+  const x1=366,x2=378;
+  parts.iris.v.setAttribute("d",`M${x1} 205L${x2} 207L${x2} ${320-rp}Q${x1+6} ${320-rp-3} ${x1} ${320-rp}Z M${x1} 435L${x2} 433L${x2} ${320+rp}Q${x1+6} ${320+rp+3} ${x1} ${320+rp}Z`);
+  parts.pupille.v.setAttribute("d",`M${x1-4} ${320-rp}H${x2+4}V${320+rp}H${x1-4}Z`);
+  // zonules
+  zonules.innerHTML="";const ly=ry;
+  for(const s of[-1,1])for(let k=0;k<4;k++){mk("line",{x1:398-k*4,y1:320+s*(110+k*5),x2:lx-4+k*3,y2:320+s*(ly-3-k*2)},zonules)}
+  // contours « hit »
+  for(const id in parts)parts[id].h.setAttribute("d",parts[id].v.getAttribute("d"));
+  const f=pt(0,193);fovea.setAttribute("x",f[0]-58);fovea.setAttribute("y",f[1]-16);
+}
+
+/* ---------- Étiquettes ---------- */
+const LBL=[
+  ["sclerotique",()=>pt(-68,223),[655,42]],
+  ["choroide",()=>pt(-42,211),[830,118]],
+  ["retine",()=>pt(-18,201),[895,212]],
+  ["vitree",null,[600,420]],
+  ["cristallin",()=>[422,262],[480,92]],
+  ["iris",()=>[372,236],[318,110]],
+  ["cornee",()=>[281,262],[168,186]],
+  ["aqueuse",()=>[332,398],[168,496]],
+  ["pupille",()=>[372,320+rp*.6],[318,575]],
+  ["nerf",null,[905,445]]
+];
+const NOMS={...Object.fromEntries(Object.entries(P).map(([k,v])=>[k,v.nom.replace(/^(La |Le |L')/,"").replace(/^./,c=>c.toUpperCase())])),nerf:"Nerf optique"};
+const labels=$("labels");
+function dessinerLabels(){
+  labels.innerHTML="";
+  const show=(ecran===1&&$("noms1").checked)||(ecran===2&&$("noms2").checked);
+  if(!show)return;
+  for(const[id,anc,pos]of LBL){
+    const g=mk("g",{class:"lbl"+(((ecran===1&&sel===id)||(ecran===2&&predite!==null&&ETAPES[etape].id===id))?" on":"")},labels);
+    if(anc){const a=anc();mk("line",{x1:a[0],y1:a[1],x2:pos[0],y2:pos[1]},g);mk("circle",{cx:a[0],cy:a[1],r:3,fill:"var(--ink)"},g)}
+    const r=mk("rect",{rx:10},g);const tx=mk("text",{x:pos[0],y:pos[1]+6,"text-anchor":"middle"},g);tx.textContent=NOMS[id];
+    const bb=tx.getBBox();r.setAttribute("x",bb.x-9);r.setAttribute("y",bb.y-4);r.setAttribute("width",bb.width+18);r.setAttribute("height",bb.height+8);
+    if(id!=="nerf"){g.style.cursor="pointer";g.addEventListener("click",()=>clicPartie(id))}
+  }
+}
+
+/* ---------- Rayons lumineux ---------- */
+const xCorFront=h=>436-Math.sqrt(Math.max(0,161.4*161.4-h*h));
+function dedans(x,y){let dx=x-CX;if(dx>0)dx/=sx;return Math.hypot(dx,y-CY)<196}
+function surRetine(p0,p1){ // demi-droite p0→p1 : point où elle atteint la rétine
+  const dx=p1[0]-p0[0],dy=p1[1]-p0[1],n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n;
+  let s=0;while(dedans(p0[0]+ux*s,p0[1]+uy*s)&&s<2000)s+=4;
+  let a=Math.max(0,s-4),b=s;for(let i=0;i<18;i++){const m=(a+b)/2;if(dedans(p0[0]+ux*m,p0[1]+uy*m))a=m;else b=m}
+  return[p0[0]+ux*a,p0[1]+uy*a]}
+// un rayon : source S (x,y) ou null (rayons parallèles), hauteur h sur la cornée, point de convergence F
+function rayon(S,h,F){
+  const yc=CY+h,xc=xCorFront(h);
+  const start=S?[S[0],S[1]]:[30,yc];
+  const dir=S?(yc-S[1])/(xc-S[0]):0;
+  return suite([start],h,dir,F)}
+function suite(pre,h,dir,F){
+  const yc=CY+h,xc=xCorFront(h);
+  // après la cornée : les rayons se rapprochent de l'axe
+  const hL=(h+dir*(386-xc)*0.55)*0.86;           // hauteur au cristallin
+  const hI=h+(hL-h)*((372-xc)/(386-xc));          // hauteur à l'iris
+  const pts=pre.concat([[xc,yc]]);
+  if(Math.abs(hI)>rp-1.5){pts.push([372,CY+hI]);return{pts,bloque:true}}
+  pts.push([386,CY+hL]);
+  const lb=[444,CY+hL*0.9];pts.push(lb);
+  pts.push(surRetine(lb,F));
+  return{pts,bloque:false}}
+function clip(pts,xmax){const o=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(b[0]<=xmax){o.push(b)}else{if(a[0]<xmax){const k=(xmax-a[0])/(b[0]-a[0]);o.push([xmax,a[1]+(b[1]-a[1])*k])}break}}return o}
+const raysG=$("rays");
+function dessinerRayons(liste,xmax){
+  const op=0.25+0.75*lum/100;
+  for(const r of liste){
+    const pts=xmax?clip(r.pts,xmax):r.pts;if(pts.length<2)continue;
+    const d="M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");
+    mk("path",{d,fill:"none",stroke:r.col||"#ffcf3a","stroke-width":2.2,opacity:(op*.55).toFixed(2),"stroke-linecap":"round"},raysG);
+    mk("path",{d,fill:"none",stroke:r.col||"#ffcf3a","stroke-width":3.2,opacity:op.toFixed(2),"stroke-dasharray":"7 15","stroke-dashoffset":(-t*70).toFixed(1),"stroke-linecap":"round"},raysG);
+    if(r.bloque&&(!xmax||xmax>=372)){const e=pts[pts.length-1];mk("circle",{cx:e[0]-3,cy:e[1],r:3.5,fill:"#ff8a3a",opacity:op},raysG)}
+  }}
+const HAUTEURS=[-66,-52,-38,-24,-10,10,24,38,52,66];
+function rayonsParalleles(F){return HAUTEURS.map(h=>rayon(null,h,F))}
+
+/* Influx nerveux le long du nerf optique */
+const fx=$("fx");let axe=null;
+function influx(){
+  if(!axe){axe=mk("path",{fill:"none",stroke:"none"},fx)}
+  axe.setAttribute("d",NERF_AXE());fx.appendChild(axe);
+  const L=axe.getTotalLength(),n=5;
+  for(let i=0;i<n;i++){const s=((t*0.35+i/n)%1)*L;const p=axe.getPointAtLength(s);
+    mk("circle",{cx:p.x,cy:p.y,r:5.5,fill:"#fff36b",stroke:"#e0a800","stroke-width":1.5,opacity:lum<2?0:1},fx)}
+  const fin=mk("text",{x:985,y:338,"text-anchor":"end",class:"petit"},fx);fin.textContent="vers le cerveau →";
+}
+
+/* ---------- Écran 1 : effets propres à chaque partie ---------- */
+function effets1(){
+  fx.innerHTML="";axe=null;raysG.innerHTML="";$("image").innerHTML="";$("objet").innerHTML="";
+  if(!sel)return;
+  const fovea=[CX+196,CY];
+  if(["cornee","aqueuse","iris","pupille","retine"].includes(sel)){
+    dessinerRayons(rayonsParalleles(fovea));
+    if(sel==="retine")influx();
+  }
+  if(sel==="cristallin"){
+    // source ponctuelle : loin (rayons parallèles) ou près (rayons qui divergent)
+    const bon=pres?40:30;const focusX=CX+196+(lensRx-bon)*-9.5;
+    const F=[focusX,CY];
+    let liste;
+    if(pres){const S=[150,CY];liste=HAUTEURS.map(h=>rayon(S,h*.9,F));mk("circle",{cx:150,cy:CY,r:9,fill:"#ffcf3a",stroke:"#b8860b","stroke-width":2},$("objet"));
+      const tx=mk("text",{x:150,y:CY-18,"text-anchor":"middle",class:"petit"},$("objet"));tx.textContent="objet proche"}
+    else{liste=rayonsParalleles(F);const tx=mk("text",{x:40,y:CY-80,class:"petit"},$("objet"));tx.textContent="objet loin →"}
+    dessinerRayons(liste);
+    // point de convergence
+    mk("circle",{cx:focusX,cy:CY,r:6,fill:"none",stroke:Math.abs(focusX-(CX+196))<4?"#2f9e5b":"#d9434a","stroke-width":3},fx);
+  }
+  if(sel==="choroide"){
+    for(let i=0;i<34;i++){const th=-134+((i*8+t*14)%268);const p=pt(th,211);
+      mk("circle",{cx:p[0],cy:p[1],r:3.2,fill:"#d8333b",stroke:"#7a1218","stroke-width":.6},fx)}
+    for(let i=0;i<7;i++){const th=-110+i*35;const a=pt(th,205),b=pt(th,192);const k=(t*0.8+i*0.37)%1;
+      const p=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];mk("circle",{cx:p[0],cy:p[1],r:2.6,fill:"#ffb238",opacity:(1-k).toFixed(2)},fx)}
+  }
+  if(sel==="sclerotique"){
+    for(const d of poussieres){mk("circle",{cx:d.x,cy:d.y,r:d.r,fill:"#8a6a3a",opacity:d.a.toFixed(2)},fx)}
+  }
+  if(sel==="vitree"&&vit>.5){
+    const p=pt(64,262);const tx=mk("text",{x:p[0]+10,y:p[1]+6,"text-anchor":"start",class:"petit",fill:"#d9434a"},fx);tx.textContent="rétine décollée!";tx.style.fill="#d9434a"
+  }
+}
+function majPoussieres(dt){
+  if(sel!=="sclerotique")return;
+  for(const d of poussieres){
+    d.x+=d.vx*dt;d.y+=d.vy*dt;
+    const dx=d.x-CX,dy=d.y-CY,dist=Math.hypot(dx,dy);
+    if(!d.rebond&&dist<232+d.r){const nx=dx/dist,ny=dy/dist,v=d.vx*nx+d.vy*ny;d.vx-=2*v*nx;d.vy-=2*v*ny;d.vx*=.7;d.vy*=.7;d.rebond=true}
+    if(d.rebond)d.a-=dt*.5}
+  poussieres=poussieres.filter(d=>d.a>0&&d.x>-50&&d.x<1050&&d.y>-50&&d.y<700)}
+function lancerPoussieres(){
+  for(let i=0;i<9;i++){const tgt=pt(-100+i*12+Math.random()*6,230);const sx=980-Math.random()*120,sy=-20-Math.random()*60;
+    const dx=tgt[0]-sx,dy=tgt[1]-sy,n=Math.hypot(dx,dy),v=260+Math.random()*80;
+    poussieres.push({x:sx,y:sy,vx:dx/n*v,vy:dy/n*v,r:3+Math.random()*3,a:1,rebond:false})}}
+
+/* ---------- Écran 2 : trajet de la lumière ---------- */
+const ETAPES=[
+  {id:"cornee",t:"La cornée",x:292,d:"La lumière entre par la cornée, qui la fait converger : les rayons se rapprochent."},
+  {id:"aqueuse",t:"L'humeur aqueuse",x:368,d:"Elle traverse l'humeur aqueuse, un liquide transparent."},
+  {id:"pupille",t:"La pupille",x:380,d:"Elle passe par la pupille. L'iris règle la grandeur de la pupille selon la luminosité."},
+  {id:"cristallin",t:"Le cristallin",x:446,d:"Le cristallin la fait converger encore et fait la mise au point (accommodation)."},
+  {id:"vitree",t:"L'humeur vitrée",x:700,d:"Elle traverse l'humeur vitrée, le gel transparent qui remplit l'œil."},
+  {id:"retine",t:"La rétine",x:1000,d:"L'image se forme sur la rétine… à l'envers! Les bâtonnets et les cônes la transforment en influx nerveux."},
+  {id:"nerf",t:"Le nerf optique",x:1000,d:"L'influx nerveux voyage par le nerf optique jusqu'au cerveau, qui « redresse » l'image."}
+];
+const OBJ={x:110,h:-92};
+const IMG_H=34; // hauteur de l'image sur la rétine (inversée)
+function effets2(){
+  fx.innerHTML="";axe=null;raysG.innerHTML="";const img=$("image");img.innerHTML="";const ob=$("objet");ob.innerHTML="";
+  // l'objet : une flèche vers le haut
+  mk("line",{x1:OBJ.x,y1:CY,x2:OBJ.x,y2:CY+OBJ.h+12,stroke:"#ff7a2f","stroke-width":7,"stroke-linecap":"round"},ob);
+  mk("path",{d:`M${OBJ.x-15} ${CY+OBJ.h+18}L${OBJ.x} ${CY+OBJ.h-4}L${OBJ.x+15} ${CY+OBJ.h+18}Z`,fill:"#ff7a2f"},ob);
+  const tx=mk("text",{x:OBJ.x,y:CY+28,"text-anchor":"middle",class:"petit"},ob);tx.textContent="objet";
+  if(predite===null)return;
+  const e=ETAPES[etape],xmax=e.x;
+  const yImg=CY+IMG_H,xImg=CX+Math.sqrt(196*196-IMG_H*IMG_H);
+  const tip=[OBJ.x,CY+OBJ.h],base=[OBJ.x+.01,CY];
+  const hs=[-40,-24,-8,8,24,40];
+  const rt=hs.map(h=>Object.assign(rayon(tip,h,[xImg,yImg]),{col:"#ff9a3a"}));
+  const rb=hs.map(h=>Object.assign(rayon(base,h,[CX+196,CY]),{col:"#ffd84a"}));
+  dessinerRayons(rb.concat(rt),xmax);
+  if(etape>=5){
+    // image inversée sur la rétine
+    const p1=pt(0,196),p2=[xImg,yImg];
+    mk("line",{x1:p1[0]-3,y1:p1[1],x2:p2[0]-2,y2:p2[1]-8,stroke:"#ff7a2f","stroke-width":5,"stroke-linecap":"round"},img);
+    mk("path",{d:`M${p2[0]-9} ${p2[1]-12}L${p2[0]-1} ${p2[1]+4}L${p2[0]+6} ${p2[1]-12}Z`,fill:"#ff7a2f"},img);
+  }
+  if(etape>=6)influx();
+}
+
+/* Zoom sur la rétine : bâtonnets (gris) et cônes (rouge, vert, bleu) */
+const TYPES="rRrrGrBrrGrRrBr";
+const CONE={R:"#e4572e",G:"#5fb36a",B:"#3f74c9"};
+let photons=[];
+function dessinerZoom(cv,dt){
+  const r=cv.getBoundingClientRect();if(!r.width)return;
+  const dpr=devicePixelRatio||1;if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);const W=r.width,H=r.height;c.clearRect(0,0,W,H);
+  const dark=matchMedia("(prefers-color-scheme: dark)").matches;
+  const zw=W-104,n=TYPES.length,cw=zw/n;
+  const aR=lum<2?0:Math.min(1,lum/18), aC=lum<32?0:Math.min(1,(lum-32)/30);
+  // photons
+  if(!paused){const taux=lum/100*60;if(Math.random()<taux*dt)photons.push({x:6+Math.random()*(zw-12),y:-4});
+    for(const p of photons)p.y+=120*dt;photons=photons.filter(p=>p.y<H*.24-2)}
+  for(const p of photons){c.fillStyle="#ffcf3a";c.beginPath();c.arc(p.x,p.y,2.6,0,7);c.fill()}
+  // cellules
+  for(let i=0;i<n;i++){
+    const ty=TYPES[i],x=i*cw+cw/2,top=Math.round(H*.24),ch=Math.min(52,H-34-top);
+    const act=ty==="r"?aR:aC;const puls=act>0?.55+.45*Math.sin(t*8+i):0;
+    c.lineWidth=1.2;
+    if(ty==="r"){
+      c.fillStyle=act>0?`rgba(${Math.round(60+150*act*puls)},${Math.round(60+150*act*puls)},${Math.round(60+150*act*puls)},1)`:"#555";
+      c.strokeStyle="#222";c.beginPath();c.roundRect(x-4,top,8,ch,4);c.fill();c.stroke();
+    }else{
+      const col=CONE[ty];c.fillStyle=col;c.globalAlpha=act>0?.55+.45*puls:.28;
+      c.strokeStyle="#222";c.beginPath();c.moveTo(x-6,top+ch*.35);c.lineTo(x+6,top+ch*.35);c.lineTo(x+3,top+ch);c.lineTo(x-3,top+ch);c.closePath();c.fill();c.globalAlpha=1;c.stroke();
+    }
+    // fibre vers le nerf optique
+    c.strokeStyle=dark?"rgba(255,255,255,.25)":"rgba(0,0,0,.25)";c.beginPath();c.moveTo(x,top+ch);c.lineTo(x,H-22);c.stroke();
+    if(act>0){const k=((t*1.4+i*.27)%1);c.fillStyle="#fff36b";c.strokeStyle="#e0a800";c.beginPath();c.arc(x,top+ch+2+k*(H-24-top-ch-2),2.8,0,7);c.fill();c.stroke()}
+  }
+  c.fillStyle=dark?"#f1e3c2":"#d9c48f";c.fillRect(0,H-22,zw,8);
+  c.fillStyle=dark?"#aab4c6":"#566176";c.font="600 11px Inter,system-ui,sans-serif";c.fillText("vers le nerf optique",4,H-1);
+  // ce qui est perçu
+  const px=zw+12,pw=88;
+  c.fillStyle=dark?"#aab4c6":"#566176";c.font="700 11px Inter,system-ui,sans-serif";c.fillText("Tu perçois :",px,14);
+  const bright=Math.min(1,lum/45);
+  c.fillStyle=`rgb(${Math.round(20+200*bright)},${Math.round(22+200*bright)},${Math.round(28+200*bright)})`;c.beginPath();c.roundRect(px,22,pw,H-34,10);c.fill();
+  const fruits=[[px+26,62,15,[228,70,50]],[px+60,70,13,[95,179,106]],[px+40,98,12,[63,116,201]],[px+66,104,9,[240,190,40]]];
+  for(const[fx_,fy,fr,rgb]of fruits){const g=(rgb[0]*.3+rgb[1]*.59+rgb[2]*.11);
+    const mix=rgb.map(v=>Math.round((g+(v-g)*aC)*(0.15+0.85*Math.min(1,lum/30))));
+    c.fillStyle=`rgb(${mix})`;c.beginPath();c.arc(fx_,fy*(H/150),fr,0,7);c.fill()}
+}
+function texteZoom(){
+  if(lum<2)return"Noir total : aucune cellule ne réagit, tu ne vois rien.";
+  if(lum<32)return"Lumière faible : seuls les bâtonnets réagissent. Tu vois en noir, gris et blanc, sans couleurs.";
+  return"Bonne lumière : les cônes réagissent aussi. Ils te permettent de voir les couleurs.";
+}
+
+/* ---------- Fiche (écran 1) ---------- */
+function groupesHTML(){
+  $("groupes").innerHTML=GROUPES.map(([titre,ids])=>`<div class="col"><h3>${titre}</h3>${ids.map(id=>{const p=P[id];
+    return`<button class="pill" data-id="${id}" aria-pressed="false" style="background:${p.bg};color:${p.fg}">${ico(p.ic)}${NOMS[id]}</button>`}).join("")}</div>`).join("");
+  $("groupes").querySelectorAll(".pill").forEach(b=>b.onclick=()=>choisir(b.dataset.id===sel?null:b.dataset.id));
+}
+function ficheHTML(){
+  const f=$("fiche");
+  if(!sel){f.innerHTML=`<h2>Clique sur une partie de l'œil</h2><p class="muted">Tu verras son nom, sa fonction principale et une petite expérience pour la voir en action.</p>
+    <p class="muted" style="margin-top:6px">Indice : la lumière arrive par la gauche.</p>`;return}
+  const p=P[sel];
+  let h=`<div class="tile" style="background:${p.bg};color:${p.fg}"><div class="ic">${ico(p.ic)}</div><div class="nom">${p.nom}</div></div>`;
+  if(p.fns)h+=`<div class="tile" style="background:${p.bg};color:${p.fg}"><div class="fp">${p.fns.length>1?"Fonctions principales":"Fonction principale"}</div>${p.fns.map(([i,tx])=>`<div class="fn">${ico(i)}<span>${tx}</span></div>`).join("")}</div>`;
+  else h+=`<div class="tile" style="background:${p.bg};color:${p.fg};text-align:left;font-size:14.5px;font-weight:600">${p.note}</div>`;
+  if(p.cells)h+=`<div class="cells" style="background:${p.bg}"><span><i style="background:#111"></i><i style="background:#888"></i><i style="background:#ccc"></i>Bâtonnets</span><span><i style="background:#e4572e"></i><i style="background:#5fb36a"></i><i style="background:#3f74c9"></i>Cônes</span></div>`;
+  h+=`<div class="exp">${experience(sel)}</div>`;
+  f.innerHTML=h;
+  // liaisons des contrôles de l'expérience
+  const q=s=>f.querySelector(s);
+  if(q("#bPous"))q("#bPous").onclick=()=>{lancerPoussieres()};
+  if(q("#bVit"))q("#bVit").onclick=()=>{vitCible=vitCible?0:1;ficheHTML()};
+  f.querySelectorAll("[data-dist]").forEach(b=>b.onclick=()=>{pres=b.dataset.dist==="pres";majCristallin();ficheHTML()});
+  if(q("#chkAj"))q("#chkAj").onchange=e=>{ajuste=e.target.checked;majCristallin();ficheHTML()};
+}
+function experience(id){
+  switch(id){
+    case"sclerotique":return`<h4>Expérience</h4><div class="row"><button class="btn" id="bPous">💨 Lancer des poussières</button></div><p>La sclérotique est solide : les poussières rebondissent sans entrer dans l'œil. À l'avant, elle devient transparente : c'est la cornée.</p>`;
+    case"choroide":return`<h4>Observe</h4><p>Le sang circule dans la choroïde (points rouges). Les nutriments et l'oxygène (points orange) passent vers la rétine. La partie brune près du cristallin retient celui-ci par de petits filaments.</p>`;
+    case"retine":return`<h4>Zoom sur la rétine</h4><canvas class="zoom" id="zoom1"></canvas><p id="zoom1t"></p><p class="muted">Change la luminosité en haut.</p>`;
+    case"iris":case"pupille":return`<h4>Vue de face</h4><div class="face"><svg viewBox="0 0 100 100" id="face"></svg><p style="margin:0">Change la luminosité en haut : ${id==="iris"?"l'iris rapetisse la pupille quand il y a beaucoup de lumière et l'agrandit dans le noir.":"la pupille rapetisse au soleil et s'agrandit dans le noir. Les rayons qui frappent l'iris (points orange) n'entrent pas."}</p></div>`;
+    case"cornee":return`<h4>Observe</h4><p>La cornée est bombée : en la traversant, les rayons de lumière se rapprochent les uns des autres. Elle fait le plus gros du travail de convergence; le cristallin termine la mise au point.</p>`;
+    case"aqueuse":return`<h4>Observe</h4><p>Les rayons la traversent sans être bloqués : c'est un milieu transparent. Elle remplit l'espace entre la cornée et le cristallin.</p>`;
+    case"cristallin":{const ok=(pres&&lensCible===40)||(!pres&&lensCible===30);
+      return`<h4>Expérience : l'accommodation</h4><div class="row"><div class="seg small" role="group" aria-label="Distance de l'objet"><button data-dist="loin" aria-pressed="${!pres}">Objet loin</button><button data-dist="pres" aria-pressed="${pres}">Objet proche</button></div></div>
+      <label class="chk" style="margin-top:8px;min-height:40px"><input type="checkbox" id="chkAj" ${ajuste?"checked":""}>Le cristallin s'ajuste</label>
+      <p>${ok?`<b style="color:var(--ok)">Image nette</b> : les rayons se rejoignent sur la rétine. Le cristallin est ${pres?"plus bombé (objet proche)":"plus plat (objet loin)"}.`:`<b style="color:var(--bad)">Image floue</b> : les rayons ne se rejoignent pas sur la rétine. Coche « Le cristallin s'ajuste ».`}</p>`}
+    case"vitree":return`<h4>Expérience</h4><div class="row"><button class="btn" id="bVit">${vitCible?"↺ Remettre l'humeur vitrée":"Retirer l'humeur vitrée"}</button></div>
+      <p>${vitCible?"Sans la pression de l'humeur vitrée, l'œil perd sa forme ronde et la rétine se décolle de la paroi. (Ceci est un modèle exagéré.)":"Le gel pousse sur la paroi de l'œil : l'œil reste rond et la rétine reste collée contre la choroïde."}</p>`;
+  }return""}
+function majCristallin(){lensCible=ajuste?(pres?40:30):30}
+function dessinerFace(){
+  const s=$("face");if(!s)return;const r=8+rp*0.36;let h=`<circle cx="50" cy="50" r="48" fill="#f3f1f3" stroke="#a9a1a9"/><circle cx="50" cy="50" r="33" fill="#a7d8df" stroke="#3f8f9b" stroke-width="1.5"/>`;
+  for(let i=0;i<36;i++){const a=i*10*Math.PI/180;h+=`<line x1="${50+r*Math.cos(a)}" y1="${50+r*Math.sin(a)}" x2="${50+32*Math.cos(a)}" y2="${50+32*Math.sin(a)}" stroke="#5fb0bd" stroke-width="1"/>`}
+  h+=`<circle cx="50" cy="50" r="${r}" fill="#1c1c1c"/><circle cx="${50-r*.35}" cy="${50-r*.4}" r="${Math.max(1.5,r*.18)}" fill="#fff" opacity=".8"/>`;
+  s.innerHTML=h}
+
+/* ---------- Sélection ---------- */
+function choisir(id){
+  sel=id;
+  document.querySelectorAll("#groupes .pill").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===sel));
+  if(sel!=="vitree"&&vitCible){vitCible=0}
+  if(sel!=="cristallin"){lensCible=30}else majCristallin();
+  poussieres=[];
+  surligner(sel?[sel]:null);
+  ficheHTML();dessinerLabels();bulle();
+}
+function surligner(ids){
+  const all=[...Object.keys(parts),"nerf"];
+  for(const id of all){const g=id==="nerf"?nerf:parts[id].g;
+    g.classList.toggle("sel",!!ids&&ids.includes(id));g.classList.toggle("dim",!!ids&&!ids.includes(id))}
+  zonules.classList.toggle("dim",!!ids&&!ids.includes("choroide"));
+}
+function clicPartie(id){
+  if(ecran===1){if(id==="nerf")return;choisir(id===sel?null:id)}
+  else if(ecran===2){const i=ETAPES.findIndex(e=>e.id===(id==="iris"?"pupille":id));if(i>=0&&predite!==null){auto=false;majSuivre();allerEtape(i)}}
+  else if(ecran===5)repondreClic(id);
+}
+for(const id in parts)parts[id].g.addEventListener("click",()=>clicPartie(id));
+nerf.addEventListener("click",()=>clicPartie("nerf"));
+
+/* ---------- Bulle ---------- */
+function texteBulle(){
+  let id=null;
+  if(ecran===1)id=sel;else if(ecran===2&&predite!==null){id=ETAPES[etape].id;if(id==="nerf")return"Le cerveau interprète l'influx nerveux : c'est là qu'on « voit »."}
+  if(!id||!P[id])return null;
+  return P[id].sci}
+function bulle(){const b=$("bulle"),tx=texteBulle();if(!tx||ecran>2){b.classList.add("off");return}b.textContent=tx;b.classList.remove("off")}
+
+/* ---------- Écran 2 : contrôles ---------- */
+function etapesHTML(){
+  $("etapes").innerHTML=ETAPES.map((e,i)=>{const id=e.id==="nerf"?null:e.id;const col=id?P[id].bg:"#d9c48f";const fg=id?P[id].fg:"#1b2230";
+    return`<li data-i="${i}" class="${predite!==null&&i===etape?"on":predite!==null&&i<etape?"fait":""}"><b style="background:${col};color:${fg}">${i+1}</b>${e.t}</li>`}).join("");
+  $("etapes").querySelectorAll("li").forEach(li=>li.onclick=()=>{if(predite===null)return;auto=false;majSuivre();allerEtape(+li.dataset.i)});
+  $("desc").textContent=predite===null?"Fais ta prédiction pour commencer.":ETAPES[etape].d;
+  $("prec").disabled=predite===null||etape===0;$("suiv").disabled=predite===null||etape===ETAPES.length-1;$("suivre").disabled=predite===null;
+}
+function allerEtape(i){etape=clamp(i,0,ETAPES.length-1);autoT=0;const id=ETAPES[etape].id;
+  surligner(id==="pupille"?["pupille","iris"]:[id]);etapesHTML();dessinerLabels();bulle();
+  if(etape>=5&&predite!==null)montrerVerdict()}
+function montrerVerdict(){const v=$("verdictImg");const bon=predite==="envers";
+  v.innerHTML=`<b class="${bon?"ok":"bad"}">${bon?"Bonne prédiction!":"Surprise!"}</b> L'image sur la rétine est à l'envers : les rayons venant du haut de la flèche arrivent en bas de la rétine. Le cerveau la remet à l'endroit.`;v.hidden=false}
+function majSuivre(){$("suivre").textContent=auto?"❚❚ Arrêter":"▶ Suivre la lumière"}
+$("suivre").onclick=()=>{if(predite===null)return;auto=!auto;if(auto&&etape===ETAPES.length-1)allerEtape(0);autoT=0;majSuivre()};
+$("prec").onclick=()=>{auto=false;majSuivre();allerEtape(etape-1)};
+$("suiv").onclick=()=>{auto=false;majSuivre();allerEtape(etape+1)};
+document.querySelectorAll("#pred [data-p]").forEach(b=>b.onclick=()=>{predite=b.dataset.p;$("pred").hidden=true;auto=true;majSuivre();allerEtape(0)});
+
+/* ---------- Écran 3 : défi ---------- */
+const QUESTIONS=[
+  {type:"clic",q:"Clique sur la tunique qui protège l'œil.",r:"sclerotique"},
+  {type:"clic",q:"Clique sur la partie qui contrôle la quantité de lumière qui entre dans l'œil.",r:"iris"},
+  {type:"choix",q:"Il fait presque noir dans ta chambre. Quelles cellules de la rétine te permettent encore de voir (en gris)?",c:["Les bâtonnets","Les cônes"],r:0,ex:"Les bâtonnets réagissent même à une lumière faible, mais ils ne voient pas les couleurs."},
+  {type:"clic",q:"Clique sur le premier milieu transparent que traverse la lumière.",r:"cornee"},
+  {type:"clic",q:"Clique sur la tunique qui assure la nutrition de la rétine.",r:"choroide"},
+  {type:"choix",q:"Tu sors d'un cinéma sombre en plein soleil. Que fait ta pupille?",c:["Elle rapetisse","Elle s'agrandit","Elle ne change pas"],r:0,ex:"L'iris rapetisse la pupille pour laisser entrer moins de lumière."},
+  {type:"clic",q:"Clique sur le milieu transparent qui permet l'accommodation.",r:"cristallin"},
+  {type:"clic",q:"Clique sur l'ouverture par laquelle la lumière entre dans l'œil.",r:"pupille"},
+  {type:"ordre",q:"Dans quel ordre la lumière traverse-t-elle les milieux transparents? Clique-les dans l'ordre.",r:ORDRE_LUM},
+  {type:"clic",q:"Clique sur la tunique qui transforme les stimuli lumineux en influx nerveux.",r:"retine"},
+  {type:"choix",q:"Tu regardes ton téléphone de près. Comment devient ton cristallin?",c:["Plus bombé","Plus plat","Il ne change pas"],r:0,ex:"Pour voir de près, le cristallin se bombe : c'est l'accommodation."},
+  {type:"clic",q:"Clique sur le milieu transparent qui donne à l'œil sa forme sphérique.",r:"vitree"},
+  {type:"choix",q:"L'image d'un objet qui se forme sur la rétine est…",c:["À l'endroit","À l'envers"],r:1,ex:"L'image est inversée sur la rétine; le cerveau la remet à l'endroit."},
+  {type:"clic",q:"Clique sur le liquide transparent situé entre la cornée et le cristallin.",r:"aqueuse"}
+];
+let qi=0,score=0,repondu=false,ordreRep=[];
+function verdictTxt(ok){return ok?"Bonne réponse!":"Ce n'est pas ça."}
+function defiHTML(){
+  const d=$("defi");$("score").textContent=`Score : ${score} / ${QUESTIONS.length}`;
+  if(qi>=QUESTIONS.length){surligner(null);d.innerHTML=`<div class="q">Défi terminé!</div><p style="font-size:30px;font-weight:900;margin:10px 0">${score} / ${QUESTIONS.length}</p><p class="muted">${score>=12?"Excellent! Tu maîtrises l'anatomie de l'œil.":score>=8?"Bien! Retourne explorer les parties que tu as manquées.":"Retourne à l'écran 1 pour explorer chaque partie, puis recommence."}</p><button class="btn prim" id="rejouer" style="margin-top:10px">↺ Recommencer</button>`;$("rejouer").onclick=recommencer;return}
+  const Q=QUESTIONS[qi];
+  let h=`<p class="muted">Question ${qi+1} sur ${QUESTIONS.length}</p><div class="q">${Q.q}</div>`;
+  if(Q.type==="clic")h+=`<span class="consigne">👆 Clique directement dans l'œil</span>`;
+  if(Q.type==="choix")h+=`<div class="choix">${Q.c.map((c,i)=>`<button data-c="${i}">${c}</button>`).join("")}</div>`;
+  if(Q.type==="ordre"){const mel=["vitree","cornee","cristallin","aqueuse"];h+=`<div class="choix">${mel.map(id=>{const k=ordreRep.indexOf(id);return`<button data-o="${id}" ${k>=0?"disabled":""}>${k>=0?`<span class="ord">${k+1}</span>`:""}${P[id].nom}</button>`}).join("")}</div>`}
+  h+=`<div id="fb"></div>`;d.innerHTML=h;
+  d.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>repondreChoix(+b.dataset.c));
+  d.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>repondreOrdre(b.dataset.o));
+}
+function feedback(ok,txt){
+  repondu=true;if(ok)score++;$("score").textContent=`Score : ${score} / ${QUESTIONS.length}`;
+  $("fb").innerHTML=`<div class="verdict ${ok?"ok":"bad"}">${verdictTxt(ok)}</div><p style="margin:2px 0 10px;font-size:14.5px">${txt}</p><button class="btn prim" id="next">Question suivante →</button>`;
+  $("next").onclick=()=>{qi++;repondu=false;ordreRep=[];surligner(null);defiHTML()}}
+function repondreClic(id){
+  const Q=QUESTIONS[qi];if(!Q||Q.type!=="clic"||repondu)return;
+  if(id==="nerf")return;
+  const ok=id===Q.r||(Q.r==="pupille"&&id==="pupille");
+  surligner(ok?[Q.r]:[Q.r,id]);
+  const p=P[Q.r];feedback(ok,`${ok?"":`Tu as cliqué sur ${P[id].nom.toLowerCase()}. `}La bonne réponse : <b>${p.nom.toLowerCase()}</b>${p.fns?` (${p.fns.map(f=>f[1].toLowerCase()).join(", ")})`:""}.`)}
+function repondreChoix(i){
+  const Q=QUESTIONS[qi];if(repondu)return;const ok=i===Q.r;
+  $("defi").querySelectorAll("[data-c]").forEach(b=>{b.disabled=true;const k=+b.dataset.c;if(k===Q.r)b.classList.add("ok");else if(k===i)b.classList.add("bad")});
+  feedback(ok,Q.ex)}
+function repondreOrdre(id){
+  if(repondu)return;ordreRep.push(id);const fb=$("fb");defiHTML();
+  if(ordreRep.length===4){const ok=ordreRep.every((x,k)=>x===ORDRE_LUM[k]);
+    $("defi").querySelectorAll("[data-o]").forEach(b=>{const k=ordreRep.indexOf(b.dataset.o);b.classList.add(ORDRE_LUM[k]===b.dataset.o?"ok":"bad")});
+    surligner(ORDRE_LUM);feedback(ok,"L'ordre : <b>cornée → humeur aqueuse → cristallin → humeur vitrée</b>, puis la lumière atteint la rétine.")}}
+function recommencer(){qi=0;score=0;repondu=false;ordreRep=[];surligner(null);defiHTML()}
+$("recommencer").onclick=recommencer;
+
+
+/* ---------- Écrans 3 et 4 : optique simplifiée ---------- */
+// Vergences en dioptries : l'image est sur la rétine quand A + Pc − Vobj = D
+// (A : accommodation du cristallin, Pc : lentille correctrice, Vobj = 1/distance, D : défaut de longueur de l'œil).
+const KPX=15.68, LX=215;
+const DEFAUTS={
+  normal:{nom:"L'œil normal",sx:1,amax:4,bg:"#e9edf1",fg:"#2a3646",ic:"oeilN",
+    cause:"La longueur de l'œil et la puissance de la cornée et du cristallin sont bien assorties.",
+    effet:"Image nette de loin comme de près : le cristallin s'ajuste.",corr:null},
+  myopie:{nom:"La myopie",sx:1.2,amax:4,bg:"#66b87c",fg:"#ffffff",ic:"oeilLong",
+    cause:"L'œil est trop long : les rayons se rejoignent en avant de la rétine.",
+    effet:"Vision floue de loin, nette de près.",
+    corr:"Une lentille divergente (concave) écarte un peu les rayons : ils se rejoignent plus loin, sur la rétine."},
+  hyper:{nom:"L'hypermétropie",sx:0.8,amax:4,bg:"#52b2d6",fg:"#ffffff",ic:"oeilCourt",
+    cause:"L'œil est trop court : les rayons se rejoindraient derrière la rétine.",
+    effet:"Vision floue de près. De loin, le cristallin doit forcer pour compenser.",
+    corr:"Une lentille convergente (convexe) rapproche les rayons : ils se rejoignent plus tôt, sur la rétine."},
+  presbytie:{nom:"La presbytie",sx:1,amax:0.6,bg:"#c9a25a",fg:"#ffffff",ic:"oeilN",
+    cause:"Avec l'âge, le cristallin devient moins souple : il n'arrive plus à se bomber.",
+    effet:"Vision nette de loin, floue de près.",
+    corr:"Des lunettes de lecture (lentille convergente) aident à voir de près. De loin, on les enlève!"}
+};
+let defaut="normal",objet4="loin",pc=0,cleOpt="";
+const trouves={};
+const distDe=v=>v>=100?Infinity:0.25*Math.pow(32,v/99);
+function etatOptique(){
+  let d,Pc=0,D=0,amax=4,aj=true;
+  if(ecran===3){d=distDe(+$("dist").value);aj=$("ajuste3").checked;
+    if(!aj){const V0=isFinite(d)?1/d:0;const A=+$("bomb").value;return{d,V:V0,Pc:0,A,amax:4,e:A-V0,xObj:isFinite(d)?Math.round(70+120*Math.min(1,(V0-0.125)/3.875)):null,aj,manuel:true}}}
+  else{const df=DEFAUTS[defaut];d=objet4==="loin"?Infinity:0.25;Pc=pc;amax=df.amax;D=-196*(df.sx-1)/KPX}
+  const V=isFinite(d)?1/d:0;
+  const A=aj?clamp(D+V-Pc,0,amax):0, e=A+Pc-V-D;
+  const xObj=isFinite(d)?(ecran===4?120:Math.round(70+120*Math.min(1,(V-0.125)/3.875))):null;
+  return{d,V,Pc,A,amax,e,xObj,aj}}
+function optiqueFrame(){const st=etatOptique();lensCible=30+st.A*2.5;
+  if(ecran===3&&st.aj)$("bomb").value=st.A;
+  if(ecran===3)$("bombv").textContent=st.A<0.4?"plat":st.A<2.6?"un peu bombé":"très bombé";
+  const cle=[ecran,defaut,objet4,pc,$("dist").value,$("ajuste3").checked,$("bomb").value,st.e.toFixed(2)].join("|");
+  if(cle!==cleOpt){cleOpt=cle;textesOptique(st)}}
+function texteDist(d){if(!isFinite(d))return"∞ (très loin)";return d<1?Math.round(d*100)+" cm":(d.toFixed(1).replace(".",","))+" m"}
+function textesOptique(st){
+  const net=Math.abs(st.e)<0.3;
+  const verdict=net?"Image nette : les rayons se rejoignent sur la rétine.":st.e>0?"Image floue : les rayons se rejoignent en avant de la rétine.":"Image floue : les rayons se rejoindraient derrière la rétine.";
+  if(ecran===3){
+    $("distv").textContent=texteDist(st.d);
+    const n3=$("net3");n3.textContent=verdict;n3.className="net "+(net?"ok":"bad");
+    $("g3").style.width=(st.A/4*100)+"%";
+    let ex;
+    if(st.manuel)ex=Math.abs(st.e)<0.3?"Bravo! Le cristallin a la bonne forme pour cette distance : l'image est nette.":st.e>0?"Le cristallin est trop bombé : il fait converger les rayons trop tôt. Rends-le plus plat.":"Le cristallin n'est pas assez bombé : les rayons se rejoindraient derrière la rétine. Bombe-le davantage.";
+    else if(st.V<0.15)ex="Objet loin : le cristallin est plat, au repos.";
+    else ex=`Objet à ${texteDist(st.d)} : le cristallin se bombe pour faire converger davantage la lumière. C'est l'accommodation.`+(st.V>3?" Plus près que 25 cm, il ne peut plus se bomber assez.":"");
+    $("exp3").textContent=ex}
+  else{
+    $("pcv").textContent=pc===0?"aucune":(pc<0?"divergente ":"convergente ")+"("+(pc>0?"+":"−")+Math.abs(pc).toFixed(1).replace(".",",")+")";
+    const n4=$("net4");n4.textContent=verdict;n4.className="net "+(net?"ok":"bad");
+    const df=DEFAUTS[defaut];
+    if(net&&pc!==0&&df.corr)trouves[defaut+objet4]=true;
+    const ok=Object.keys(trouves).some(k=>k.startsWith(defaut));
+    $("expl4").innerHTML=`<h2>${df.nom}</h2><p><b>Cause :</b> ${df.cause}</p><p><b>Effet :</b> ${df.effet}</p>`+
+      (df.corr?(ok?`<div class="bravo"><b>Correction trouvée!</b> ${df.corr}</div>`:`<p class="muted" style="margin-top:8px">Regarde un objet loin, puis proche. Quand c'est flou, déplace le curseur « Lentille correctrice » pour rendre l'image nette.</p>`):`<p class="muted" style="margin-top:8px">Compare avec les problèmes de vision ci-dessus.</p>`)}}
+function defautsHTML(){
+  $("defauts").innerHTML=Object.entries(DEFAUTS).map(([k,d])=>`<button class="dtile" data-d="${k}" aria-pressed="${k===defaut}" style="background:${d.bg};color:${d.fg}">${ico(d.ic)}${d.nom}</button>`).join("");
+  $("defauts").querySelectorAll(".dtile").forEach(b=>b.onclick=()=>{defaut=b.dataset.d;sxCible=DEFAUTS[defaut].sx;pc=0;$("pc").value=0;defautsHTML();cleOpt=""})}
+document.querySelectorAll("[data-o4]").forEach(b=>b.onclick=()=>{objet4=b.dataset.o4;document.querySelectorAll("[data-o4]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("pc").oninput=e=>{pc=+e.target.value};
+$("sansLentille").onclick=()=>{pc=0;$("pc").value=0};
+function rayonCorr(S,h,F,Pc){
+  if(!Pc){const dir=S?h/(xCorFront(h)-S[0]):0;return suite([S?[S[0],S[1]]:[30,CY+h]],h,dir,F)}
+  const st=S?[S[0],S[1]]:[30,CY+h];const dIn=S?h/(LX-S[0]):0;const dir=dIn-Pc*h*0.0011;
+  const hc=h+dir*(xCorFront(h)-LX);return suite([st,[LX,CY+h]],hc,dir,F)}
+function objetCarte(g,x){
+  mk("rect",{x:x-20,y:CY-26,width:40,height:52,rx:6,fill:"#fffdf6",stroke:"#8a7a5a","stroke-width":2},g);
+  const e=mk("text",{x:x,y:CY+12,"text-anchor":"middle","font-size":34,"font-weight":900,fill:"#111"},g);e.textContent="E"}
+function lentilleSVG(g,P){
+  const k=Math.abs(P);
+  if(P>0)mk("path",{d:`M${LX} ${CY-78}Q${LX+10+k*4} ${CY} ${LX} ${CY+78}Q${LX-10-k*4} ${CY} ${LX} ${CY-78}Z`,fill:"rgba(170,215,245,.5)",stroke:"#3f7fa6","stroke-width":2},g);
+  else{const w=5+k*2.2;mk("path",{d:`M${LX-w} ${CY-78}L${LX+w} ${CY-78}Q${LX+1} ${CY} ${LX+w} ${CY+78}L${LX-w} ${CY+78}Q${LX-1} ${CY} ${LX-w} ${CY-78}Z`,fill:"rgba(170,215,245,.5)",stroke:"#3f7fa6","stroke-width":2},g)}
+  const tx=mk("text",{x:LX,y:CY-90,"text-anchor":"middle",class:"petit"},g);tx.textContent=P>0?"lentille convergente":"lentille divergente"}
+function effets34(){
+  fx.innerHTML="";axe=null;raysG.innerHTML="";$("image").innerHTML="";const ob=$("objet");ob.innerHTML="";
+  const st=etatOptique();
+  const back=CX+196*sx, F=[back-st.e*KPX,CY];
+  let S=null;
+  if(st.xObj!==null){objetCarte(ob,st.xObj);S=[st.xObj,CY]}
+  else{const tx=mk("text",{x:60,y:CY-60,class:"petit"},ob);tx.textContent="objet très loin →"}
+  if(ecran===4&&pc!==0)lentilleSVG(ob,pc);
+  const hs=[-32,-20,-8,8,20,32];
+  dessinerRayons(hs.map(h=>rayonCorr(S,h,F,ecran===4?pc:0)));
+  const net=Math.abs(st.e)<0.3;
+  if(!net&&F[0]>back-2){ // point de convergence derrière la rétine : prolongement en pointillé
+    for(const h of[-20,20]){const r=rayonCorr(S,h,F,ecran===4?pc:0);const e=r.pts[r.pts.length-1];
+      mk("line",{x1:e[0],y1:e[1],x2:F[0],y2:F[1],stroke:"#ffcf3a","stroke-width":2,"stroke-dasharray":"4 5",opacity:.8},fx)}}
+  mk("circle",{cx:F[0],cy:F[1],r:7,fill:"none",stroke:net?"#2f9e5b":"#d9434a","stroke-width":3.5},fx);
+  const lab=mk("text",{x:Math.min(F[0],back)-14,y:CY+34,"text-anchor":"end",class:"petit"},fx);
+  lab.textContent=net?"image nette":"rencontre des rayons";
+  if(ecran===4){const tx=mk("text",{x:CX,y:CY+252,"text-anchor":"middle",class:"petit"},fx);
+    tx.textContent=sx>1.05?"œil trop long":sx<0.95?"œil trop court":"longueur normale"}
+  dessinerImage($(ecran===3?"img3":"img4"),st);
+}
+/* L'image sur la rétine : un tableau de lettres, flou selon l'erreur de mise au point */
+const CARTE=(()=>{const c=document.createElement("canvas");c.width=c.height=320;const g=c.getContext("2d");
+  g.fillStyle="#fffdf6";g.fillRect(0,0,320,320);g.fillStyle="#111";g.textAlign="center";g.textBaseline="middle";
+  const L=[["E",120,78],["F  P",58,168],["T  O  Z",38,226],["L P E D",26,270],["P E C F D",17,302]];
+  for(const[tx,sz,y]of L){g.font=`900 ${sz}px Inter,system-ui,sans-serif`;g.fillText(tx,160,y)}return c})();
+function dessinerImage(cv,st){
+  if(!cv)return;const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.width*dpr)}
+  const c=cv.getContext("2d"),W=cv.width;c.setTransform(1,0,0,1,0,0);
+  const fond=c.createRadialGradient(W/2,W/2,W*.1,W/2,W/2,W*.7);fond.addColorStop(0,"#b86a86");fond.addColorStop(1,"#4a2836");
+  c.fillStyle=fond;c.fillRect(0,0,W,W);
+  const taille=st.V>0?0.6+0.4*Math.min(1,st.V/4):0.5;
+  const flou=Math.min(7,Math.abs(st.e)*2.2)*W/300;
+  const endroit=document.querySelector("#pan3 .endroit");const env=ecran===3&&endroit&&endroit.checked;
+  c.save();c.translate(W/2,W/2);if(!env)c.rotate(Math.PI);c.scale(taille*W/320,taille*W/320);
+  c.filter=flou>0.2?`blur(${flou}px)`:"none";c.globalAlpha=.95;c.drawImage(CARTE,-160,-160);c.restore();c.filter="none";
+  c.fillStyle="rgba(255,255,255,.85)";c.font=`600 ${Math.round(W*.04)}px Inter,system-ui,sans-serif`;c.textAlign="left";
+  c.fillText(env?"remise à l'endroit par le cerveau":"à l'envers, comme sur la rétine",W*.04,W*.06)}
+document.querySelector("#pan3 .endroit").onchange=()=>{cleOpt=""};
+
+/* ---------- Écrans ---------- */
+function changerEcran(n){
+  ecran=n;document.querySelectorAll(".seg[aria-label=Écran] button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n));
+  for(const k of[1,2,3,4,5]){$("bar"+k).hidden=k!==n;$("pan"+k).hidden=k!==n}
+  const grand=n===3||n===4;$("eye").setAttribute("viewBox",grand?"40 85 900 470":"0 0 1000 640");
+  rpCible=grand?40:rpDe(lum);sxCible=n===4?DEFAUTS[defaut].sx:1;cleOpt="";
+  $("verdictImg").hidden=true;$("pred").hidden=!(n===2&&predite===null);
+  vitCible=0;lensCible=30;poussieres=[];
+  fx.innerHTML="";raysG.innerHTML="";$("image").innerHTML="";$("objet").innerHTML="";axe=null;
+  if(n===1){choisir(sel)}
+  else if(n===2){surligner(predite!==null?[ETAPES[etape].id]:null);etapesHTML();if(predite!==null&&etape>=5)montrerVerdict()}
+  else if(grand){surligner(null);if(n===4)defautsHTML()}
+  else{recommencer()}
+  dessinerLabels();bulle();
+}
+document.querySelectorAll(".seg[aria-label=Écran] button").forEach(b=>b.onclick=()=>changerEcran(+b.dataset.e));
+$("bomb").oninput=()=>{$("ajuste3").checked=false};
+$("noms1").onchange=dessinerLabels;$("noms2").onchange=dessinerLabels;
+function majLum(v){lum=+v;$("lum1").value=lum;$("lum2").value=lum;$("lum1v").textContent=$("lum2v").textContent=lum+" %";if(ecran<3)rpCible=rpDe(lum)}
+$("lum1").oninput=e=>majLum(e.target.value);$("lum2").oninput=e=>majLum(e.target.value);
+$("play").onclick=()=>{paused=!paused;$("play").textContent=paused?"▶ Lecture":"❚❚ Pause";$("play").classList.toggle("paused",paused)};
+
+/* ---------- Boucle ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!paused)t+=dt;
+  // transitions douces
+  const k=1-Math.exp(-dt*5);
+  let geo=false;
+  if(Math.abs(rp-rpCible)>.05){rp+=(rpCible-rp)*k;geo=true}
+  if(Math.abs(lensRx-lensCible)>.05){lensRx+=(lensCible-lensRx)*k;geo=true;if(Math.abs(lensRx-lensCible)<.3){lensRx=lensCible;if(sel==="cristallin")ficheHTML()}}
+  if(Math.abs(sx-sxCible)>.001){sx+=(sxCible-sx)*(1-Math.exp(-dt*3));geo=true}
+  if(ecran===3||ecran===4)optiqueFrame();
+  if(Math.abs(vit-vitCible)>.002){vit+=(vitCible-vit)*(1-Math.exp(-dt*2.5));geo=true}
+  if(geo){construire();dessinerLabels()}
+  if(!paused)majPoussieres(dt);
+  if(ecran===3||ecran===4)effets34();
+  if(ecran===1)effets1();else if(ecran===2){effets2();
+    if(auto&&predite!==null&&!paused){autoT+=dt;if(autoT>3.2){if(etape<ETAPES.length-1)allerEtape(etape+1);else{auto=false;majSuivre()}}}}
+  if(ecran===1&&sel==="retine"&&$("zoom1")){dessinerZoom($("zoom1"),dt);const z=$("zoom1t");const tx=texteZoom();if(z.textContent!==tx)z.textContent=tx}
+  if(ecran===2){dessinerZoom($("zoom2"),dt);const tx=texteZoom();if($("zoom2t").textContent!==tx)$("zoom2t").textContent=tx}
+  if(ecran===1&&(sel==="iris"||sel==="pupille"))dessinerFace();
+  requestAnimationFrame(frame)}
+groupesHTML();majLum(55);rp=rpCible;construire();changerEcran(1);
+requestAnimationFrame(frame);
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  .retour-selecteur:focus-visible { outline: 3px solid #93aaff; outline-offset: 2px; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
