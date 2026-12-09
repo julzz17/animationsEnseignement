@@ -12,7 +12,7 @@
    L'élève change la longueur d'onde d'une lumière visible et voit quels cônes (S, M, L) de la rétine sont les plus excités,
    selon les spectres de sensibilité normalisée des cônes humains (après filtrage par le cristallin et la macula) :
    « cone fundamentals » 2° de Stockman et Sharpe (2000), données CVRL, au nanomètre (390 à 700 nm).
-   2 écrans : 1) Explorer (curseur, balayage, graphique cliquable)  2) Défi (11 questions, réponse avant tout indice).
+   Un écran : curseur, balayage, graphique cliquable.
    Style Liquid Glass, un seul écran. */
 :root{color-scheme:light dark;
 --ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
@@ -80,19 +80,6 @@ aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
 ul.ret{margin:2px 0 0;padding-left:18px;font-size:13.8px;line-height:1.4}
 ul.ret li{margin:3px 0}
 .note{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(128,128,128,.12);font-size:13px}
-/* Défi */
-.q{font-size:16.5px;font-weight:700;margin:2px 0 10px;line-height:1.35}
-.opts{display:flex;flex-direction:column;gap:8px}
-.opts button{text-align:left;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);border-radius:16px;padding:10px 14px;font-weight:700;font-size:15px;cursor:pointer;min-height:46px;transition:transform .12s,background .2s}
-.opts button:hover:not(:disabled){transform:translateY(-1px);background:rgba(122,92,240,.16)}
-.opts button:disabled{cursor:default}
-.opts button.ok{background:rgba(47,158,91,.22);border-color:var(--good)}
-.opts button.ko{background:rgba(217,67,74,.2);border-color:var(--bad)}
-.retro{margin-top:10px;font-size:14.2px;line-height:1.4}
-.retro b.v{color:var(--good)}.retro b.x{color:var(--bad)}
-#suivant{margin-top:10px;width:100%;background:linear-gradient(180deg,#9479ff,#5b3fd6);color:#fff;border-color:rgba(255,255,255,.6)}
-.fin{font-size:15px}
-.fin .gros{font-size:34px;font-weight:900;letter-spacing:-.03em}
 @media (max-height:800px){.top{padding-top:8px}.top p{display:none}.retour-selecteur{margin-bottom:6px!important}aside{gap:8px}aside .card{padding:10px 14px}ul.ret{font-size:13.2px}.sl{min-height:50px}}
 @media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:68vh}aside{overflow:visible}}
 </style>
@@ -105,10 +92,6 @@ ul.ret li{margin:3px 0}
     <p>La rétine a trois types de cônes. Le cerveau compare leurs signaux pour percevoir la couleur.</p>
   </div>
   <div class="ctrl">
-    <div class="seg" role="group" aria-label="Écran">
-      <button data-e="1" aria-pressed="true"><span class="n">1</span>Explorer</button>
-      <button data-e="2" aria-pressed="false"><span class="n">2</span>Défi</button>
-    </div>
     <button class="btn" id="play">❚❚ Pause</button>
   </div>
 </header>
@@ -117,12 +100,6 @@ ul.ret li{margin:3px 0}
   <div class="sl"><label for="lam">Longueur d'onde</label><input type="range" id="lam" min="390" max="700" step="1" value="530"><output id="lamv"></output></div>
   <button class="btn" id="scan">▶ Balayer le spectre</button>
   <div class="chips" id="chips"></div>
-  <label class="chk"><input type="checkbox" id="genz">Mode Gen Z</label>
-</div>
-<div class="bar" id="bar2" hidden>
-  <div class="pill">Question <b id="qnum">1</b>&nbsp;/ <span id="qtot"></span></div>
-  <div class="pill">Points <b id="score">0</b></div>
-  <button class="btn" id="recom">↺ Recommencer</button>
 </div>
 
 <main class="wrap">
@@ -132,9 +109,9 @@ ul.ret li{margin:3px 0}
     <div class="card" id="cExc">
       <h2>Excitation des cônes</h2>
       <div class="barres">
-        <span class="nom" style="color:var(--S)">S<small>courtes λ</small></span><div class="jauge"><i id="jS" style="background:var(--S)"></i></div><b id="vS"></b>
-        <span class="nom" style="color:var(--M)">M<small>moyennes λ</small></span><div class="jauge"><i id="jM" style="background:var(--M)"></i></div><b id="vM"></b>
-        <span class="nom" style="color:var(--L)">L<small>longues λ</small></span><div class="jauge"><i id="jL" style="background:var(--L)"></i></div><b id="vL"></b>
+        <span class="nom" style="color:var(--S)">Bleu (S)</span><div class="jauge"><i id="jS" style="background:var(--S)"></i></div><b id="vS"></b>
+        <span class="nom" style="color:var(--M)">Vert (M)</span><div class="jauge"><i id="jM" style="background:var(--M)"></i></div><b id="vM"></b>
+        <span class="nom" style="color:var(--L)">Rouge (L)</span><div class="jauge"><i id="jL" style="background:var(--L)"></i></div><b id="vL"></b>
       </div>
       <div class="gagnant" id="gagnant"></div>
     </div>
@@ -146,19 +123,11 @@ ul.ret li{margin:3px 0}
     <div class="card" id="cRet">
       <h2>À retenir</h2>
       <ul class="ret">
-        <li>Les <b>cônes</b> de la rétine permettent de voir les couleurs. Il y en a 3 types : <b style="color:var(--S)">S</b>, <b style="color:var(--M)">M</b> et <b style="color:var(--L)">L</b>, chacun avec son maximum.</li>
+        <li>Les <b>cônes</b> de la rétine permettent de voir les couleurs. Il y en a 3 types : <b style="color:var(--S)">bleu (S)</b>, <b style="color:var(--M)">vert (M)</b> et <b style="color:var(--L)">rouge (L)</b>, chacun avec son maximum.</li>
         <li>Une même lumière excite souvent <b>plusieurs</b> types de cônes. Le cerveau compare leurs signaux : c'est ce qui donne la couleur.</li>
         <li>Longueur d'onde plus courte = fréquence plus grande (même vitesse : 300 000 km/s).</li>
       </ul>
-      <p class="note">Ceci est un modèle. On surnomme les cônes « bleus, verts, rouges », mais le maximum du cône L est dans le jaune-vert (≈ 569 nm).</p>
-    </div>
-    <!-- Défi -->
-    <div class="card" id="cQ" hidden>
-      <h2 id="qtitre">Question</h2>
-      <div class="q" id="qtexte"></div>
-      <div class="opts" id="opts"></div>
-      <div class="retro" id="retro"></div>
-      <button class="btn" id="suivant" hidden>Question suivante →</button>
+      <p class="note">Ceci est un modèle. S, M et L : courtes, moyennes et longues longueurs d'onde. Le maximum du cône rouge (L) est en fait dans le jaune-vert (≈ 569 nm).</p>
     </div>
   </aside>
 </main>
@@ -173,11 +142,11 @@ const val=(k,l)=>{l=Math.max(L0,Math.min(L1,l));const i=Math.floor(l-L0),f=l-L0-
 const couleur=l=>COUL[Math.round(Math.max(L0,Math.min(L1,l)))-L0];
 const PIC={};for(const k of "SML"){let m=0;D[k].forEach((v,i)=>{if(v>D[k][m])m=i});PIC[k]=L0+m}
 function nomCouleur(l){if(l<450)return"violet";if(l<485)return"bleu";if(l<500)return"bleu-vert";if(l<555)return"vert";if(l<570)return"jaune-vert";if(l<590)return"jaune";if(l<620)return"orange";return"rouge"}
-const NOMS={S:"S",M:"M",L:"L"},CC={S:"#3d6bff",M:"#22a85a",L:"#e5484d"};
+const NOMS={S:"Bleu (S)",M:"Vert (M)",L:"Rouge (L)"},CC={S:"#3d6bff",M:"#22a85a",L:"#e5484d"};
 
 /* ── État ── */
-let ecran=1,paused=false,scan=false,scanDir=1,phase=0,lam=530,genz=false,tBulle=0,varBulle=0;
-let reveal=true; // en mode Défi, faux tant que l'élève n'a pas répondu
+let ecran=1,paused=false,scan=false,scanDir=1,phase=0,lam=530;
+const reveal=true;
 const $=id=>document.getElementById(id);
 const cv=$("cv"),ctx=cv.getContext("2d");
 const lamS=$("lam");
@@ -190,7 +159,6 @@ $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;setScan(f
 lamS.oninput=()=>{setScan(false);setLam(+lamS.value)};
 $("scan").onclick=()=>setScan(!scan);
 function setScan(on){scan=on;$("scan").classList.toggle("on",on);$("scan").textContent=on?"■ Arrêter le balayage":"▶ Balayer le spectre";if(on&&paused)togglePause()}
-$("genz").onchange=()=>{genz=$("genz").checked;tBulle=0;varBulle=0;majBulle()};
 function togglePause(){paused=!paused;$("play").classList.toggle("paused",paused);$("play").textContent=paused?"▶ Reprendre":"❚❚ Pause"}
 $("play").onclick=togglePause;
 
@@ -203,8 +171,8 @@ function majPanneau(){
   for(const k of "SML"){const v=val(k,l);$("j"+k).style.width=(v*100)+"%";$("v"+k).textContent=pct(v)}
   const r=rang(l);let g;
   if(r[0][1]<.03)g="Presque aucun cône n'est excité : la lumière est à peine visible.";
-  else if(r[0][1]-r[1][1]<.04)g=`Les cônes <b style="color:${CC[r[0][0]]}">${r[0][0]}</b> et <b style="color:${CC[r[1][0]]}">${r[1][0]}</b> sont presque à égalité.`;
-  else g=`Cône le plus excité : <b style="color:${CC[r[0][0]]}">${r[0][0]}</b>, puis <b style="color:${CC[r[1][0]]}">${r[1][0]}</b>.`;
+  else if(r[0][1]-r[1][1]<.04)g=`Les cônes <b style="color:${CC[r[0][0]]}">${NOMS[r[0][0]]}</b> et <b style="color:${CC[r[1][0]]}">${NOMS[r[1][0]]}</b> sont presque à égalité.`;
+  else g=`Cône le plus excité : <b style="color:${CC[r[0][0]]}">${NOMS[r[0][0]]}</b>, puis <b style="color:${CC[r[1][0]]}">${NOMS[r[1][0]]}</b>.`;
   $("gagnant").innerHTML=g;
   const c=couleur(l);$("patch").style.background=c;$("patch").style.setProperty("--glow",c+"aa");
   $("coul").textContent=nomCouleur(l).replace(/^./,m=>m.toUpperCase());
@@ -212,82 +180,11 @@ function majPanneau(){
   majBulle();
 }
 function niveauSci(v){return v>=.8?"fort":v>=.4?"moyen":v>=.1?"faible":"presque nul"}
-function niveauGZ(v){return v>=.8?"full send 🔥":v>=.4?"chill":v>=.1?"low-key réveillés":"AFK 💤"}
 function majBulle(){
   const S=val("S",lam),M=val("M",lam),L=val("L",lam),n=nomCouleur(lam),r=rang(lam);
-  let t;
-  if(!genz){
-    t=r[0][1]<.03?"Signaux presque nuls : je ne vois presque rien.":`Cônes S : ${niveauSci(S)}. M : ${niveauSci(M)}. L : ${niveauSci(L)}. En comparant les trois, je perçois du ${n}.`;
-  }else{
-    const v=[
-      `Les cônes S sont ${niveauGZ(S)}, les M sont ${niveauGZ(M)}, les L sont ${niveauGZ(L)}. Verdict : ${n}, no cap.`,
-      r[0][1]<.03?"Les trois cônes sont AFK. Y'a rien à voir ici, bestie 👀":`POV : t'es un cône ${r[0][0]} pis t'es le main character 💅 Le cerveau dit : ${n}.`,
-      `J'ai check les vibes des trois cônes… it's giving ${n} ✨`
-    ];t=v[varBulle%3];
-  }
+  const t=r[0][1]<.03?"Signaux presque nuls : je ne vois presque rien.":`Cône bleu (S) : ${niveauSci(S)}. Vert (M) : ${niveauSci(M)}. Rouge (L) : ${niveauSci(L)}. En comparant les trois, je perçois du ${n}.`;
   $("bulle").textContent=t;
 }
-
-/* ── Défi : 11 questions. Aucun indice visible avant la réponse. ── */
-const QS=[
-  {t:"Une lumière de <b>450 nm</b> entre dans l'œil. Quel type de cône est le plus excité ?",o:["S","M","L"],b:0,l:450,
-   e:"À 450 nm, le cône S est près de son maximum (≈ 95 %), alors que M et L répondent à moins de 10 %."},
-  {t:"Une lumière de <b>530 nm</b> entre dans l'œil. Quel type de cône est le plus excité ?",o:["S","M","L"],b:1,l:530,
-   e:"À 530 nm, le cône M répond à ≈ 94 %. Le cône L suit de près (≈ 77 %) : deux types de cônes sont excités en même temps."},
-  {t:"Une lumière de <b>610 nm</b> entre dans l'œil. Quel type de cône est le plus excité ?",o:["S","M","L"],b:2,l:610,
-   e:"À 610 nm, le cône L répond à ≈ 70 %, le M à ≈ 21 % et le S pas du tout."},
-  {t:"Une lumière de <b>490 nm</b> (bleu-vert) entre dans l'œil. Quel type de cône est le plus excité ?",o:["S","M","L"],b:1,l:490,
-   e:"Piège ! À 490 nm, les trois cônes répondent faiblement, mais M (≈ 30 %) dépasse un peu S (≈ 21 %) et L (≈ 19 %)."},
-  {t:"Une lumière de <b>600 nm</b> entre dans l'œil. Quel type de cône est le <b>moins</b> excité ?",o:["S","M","L"],b:0,l:600,
-   e:"Le cône S ne répond plus du tout au-delà de ≈ 550 nm. À 600 nm : L ≈ 83 %, M ≈ 33 %, S ≈ 0 %."},
-  {t:"Les cônes répondent ainsi : <b>S ≈ 99 %</b>, M ≈ 7 %, L ≈ 4 %. Quelle est la longueur d'onde de la lumière ?",o:["440 nm","540 nm","640 nm"],b:0,l:440,
-   e:"Seul le cône S est fortement excité : c'est une courte longueur d'onde, vers 440 nm (bleu-violet)."},
-  {t:"Les cônes répondent ainsi : S ≈ 0 %, <b>M ≈ 65 %</b>, <b>L ≈ 97 %</b>. Quelle est la longueur d'onde de la lumière ?",o:["480 nm","580 nm","680 nm"],b:1,l:580,
-   e:"L très fort, M assez fort et S nul : c'est vers 580 nm. Le cerveau perçoit du jaune."},
-  {t:"À quelle longueur d'onde les cônes <b>L et M</b> sont-ils excités presque autant l'un que l'autre ?",o:["460 nm (bleu)","555 nm (jaune-vert)","650 nm (rouge)"],b:1,l:555,
-   e:"Vers 555 nm, L et M répondent tous deux à ≈ 96 %. C'est aussi la région du spectre où notre œil est le plus sensible."},
-  {t:"Le maximum du cône L est vers 569 nm (jaune-vert). Pourquoi une lumière de 650 nm paraît-elle quand même <b>rouge</b> ?",o:["Le cône L est excité à 100 % à 650 nm.","Le cône L est beaucoup plus excité que le cône M, et le cerveau compare les deux.","Il existe un 4e type de cône spécialisé pour le rouge."],b:1,l:650,
-   e:"À 650 nm, L ne répond qu'à ≈ 17 %, mais M presque pas (≈ 2 %). Ce n'est pas la force d'un seul cône qui compte : c'est la comparaison entre les cônes."},
-  {t:"Deux lumières de même intensité : une de <b>620 nm</b> et une de <b>680 nm</b>. Laquelle excite le plus les cônes ?",o:["620 nm","680 nm","Les deux autant"],b:0,l:620,
-   e:"À 620 nm, L ≈ 55 %. À 680 nm, L ≈ 3 % seulement : cette lumière rouge foncé paraît beaucoup plus sombre."},
-  {t:"Quand on passe du rouge (700 nm) au violet (400 nm), la longueur d'onde diminue. Que fait la fréquence ?",o:["Elle augmente.","Elle diminue.","Elle ne change pas."],b:0,l:400,
-   e:"La vitesse de la lumière est la même pour toutes ces ondes. Si la longueur d'onde est plus courte, il passe plus d'ondes chaque seconde : la fréquence augmente (≈ 430 THz à 700 nm, ≈ 750 THz à 400 nm)."}
-];
-let qi=0,score=0,repondu=false;
-$("qtot").textContent=QS.length;
-function afficherQ(){
-  repondu=false;reveal=false;
-  const q=QS[qi];$("qnum").textContent=qi+1;$("score").textContent=score;
-  $("qtitre").textContent="Question "+(qi+1);
-  $("qtexte").innerHTML=q.t;
-  $("opts").innerHTML=q.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join("");
-  $("retro").innerHTML="";$("suivant").hidden=true;
-}
-$("opts").onclick=e=>{
-  const b=e.target.closest("button");if(!b||repondu)return;
-  repondu=true;const q=QS[qi],i=+b.dataset.i,bon=i===q.b;
-  if(bon)score++;$("score").textContent=score;
-  [...$("opts").children].forEach((x,j)=>{x.disabled=true;if(j===q.b)x.classList.add("ok");else if(j===i)x.classList.add("ko")});
-  $("retro").innerHTML=(bon?'<b class="v">Bonne réponse !</b> ':'<b class="x">Pas tout à fait.</b> ')+q.e;
-  lam=q.l;reveal=true;
-  $("suivant").hidden=false;$("suivant").textContent=qi<QS.length-1?"Question suivante →":"Voir mon résultat";
-};
-$("suivant").onclick=()=>{
-  if(qi<QS.length-1){qi++;afficherQ();return}
-  $("qtitre").textContent="Résultat";
-  const p=score/QS.length;
-  $("qtexte").innerHTML=`<div class="fin"><div class="gros">${score} / ${QS.length}</div>${p>=.9?"Excellent ! Tu sais lire les courbes des cônes comme un·e pro.":p>=.6?"Bien joué ! Retourne explorer les courbes pour les questions manquées.":"Retourne à l'écran Explorer et observe les barres des cônes, puis réessaie."}</div>`;
-  $("opts").innerHTML="";$("retro").innerHTML="";$("suivant").hidden=true;
-};
-$("recom").onclick=()=>{qi=0;score=0;afficherQ()};
-
-document.querySelectorAll(".seg [data-e]").forEach(b=>b.onclick=()=>{
-  ecran=+b.dataset.e;document.querySelectorAll(".seg [data-e]").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  $("bar1").hidden=ecran!==1;$("bar2").hidden=ecran!==2;
-  for(const id of["cExc","cPercu","cRet"])$(id).hidden=ecran!==1;
-  $("cQ").hidden=ecran!==2;
-  if(ecran===2){setScan(false);afficherQ()}else{reveal=true;setLam(+lamS.value)}
-});
 
 /* ── Dessin ── */
 let W=0,H=0,DPR=1;
@@ -375,7 +272,7 @@ function scene(x0,y0,w,h,dt){
     ctx.strokeStyle=hexA("#ffffff",.35);ctx.lineWidth=1;
     for(let s=.44;s<.95;s+=.08){const xx=x1+len*s,hh=gap*.22*(1-(s-.36)/.64);ctx.beginPath();ctx.moveTo(xx,y-hh);ctx.lineTo(xx,y+hh);ctx.stroke()}
     ctx.fillStyle="#fff";ctx.font="800 15px Inter,system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(k,x1+len*.22,y+1);ctx.textBaseline="alphabetic";
-    ctx.fillStyle=ink();ctx.font="800 13px Inter,system-ui,sans-serif";ctx.fillText(vis?pct(v):"?",x1+len*.62,y-gap*.3);
+    ctx.fillStyle=ink();ctx.font="800 13px Inter,system-ui,sans-serif";ctx.fillText(NOMS[k]+" : "+(vis?pct(v):"?"),x1+len*.62,y-gap*.3);
   });
   ctx.restore();
   ctx.strokeStyle=sub();ctx.lineWidth=2;ctx.beginPath();ctx.arc(zx,zy,zr,0,Math.PI*2);ctx.stroke();
@@ -408,7 +305,7 @@ function graphe(x0,y0,w,h){
     ctx.beginPath();for(let l=L0;l<=L1;l++){const p=[X(l),Y(D[k][l-L0])];l===L0?ctx.moveTo(...p):ctx.lineTo(...p)}
     ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke();
     ctx.fillStyle=col;ctx.font="800 13px Inter,system-ui,sans-serif";ctx.textAlign="center";
-    const pk=PIC[k],dx=k==="M"?-14:k==="L"?14:0;ctx.fillText(k+" ("+pk+" nm)",X(pk)+dx*2.2,Y(1)-7);
+    const pk=PIC[k],dx=k==="M"?-14:k==="L"?14:0;ctx.fillText(NOMS[k]+" "+pk+" nm",X(pk)+dx*3.4,Y(1)-7);
   }
   if(!reveal){const tx="Réponds à la question pour voir la longueur d'onde sur le graphique.";ctx.font="700 14px Inter,system-ui,sans-serif";const tw=ctx.measureText(tx).width;ctx.fillStyle=sombre.matches?"rgba(25,30,42,.9)":"rgba(255,255,255,.92)";ctx.beginPath();ctx.roundRect(gx+gw/2-tw/2-16,gy+gh*.55-22,tw+32,34,17);ctx.fill();ctx.fillStyle=ink();ctx.textAlign="center";ctx.fillText(tx,gx+gw/2,gy+gh*.55);return}
   // ligne verticale
@@ -423,9 +320,11 @@ function graphe(x0,y0,w,h){
   // étiquettes sans chevauchement
   const lab=["S","M","L"].map(k=>({k,v:val(k,lam),y:Y(val(k,lam))})).sort((a,b)=>a.y-b.y);
   for(let i=1;i<lab.length;i++)if(lab[i].y-lab[i-1].y<17)lab[i].y=lab[i-1].y+17;
+  if(lab[0].y<gy+16){const d=gy+16-lab[0].y;for(const o of lab)o.y+=d}
+  for(let i=1;i<lab.length;i++)if(lab[i].y-lab[i-1].y<17)lab[i].y=lab[i-1].y+17;
   const bas=gy+gh-4,dep=lab[2].y-bas;if(dep>0)for(const o of lab)o.y-=dep;
   const droite=xl<gx+gw-90;ctx.font="800 13px Inter,system-ui,sans-serif";ctx.textAlign=droite?"left":"right";
-  for(const o of lab){ctx.fillStyle=CC[o.k];ctx.fillText(o.k+" "+pct(o.v),xl+(droite?13:-13),o.y+4)}
+  for(const o of lab){ctx.fillStyle=CC[o.k];ctx.fillText(NOMS[o.k]+" "+pct(o.v),xl+(droite?13:-13),o.y+4)}
 }
 let grapheGeo=null;
 function lamDepuis(e){const g=grapheGeo;if(!g)return null;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
@@ -440,7 +339,6 @@ function frame(now){
   if(!W){requestAnimationFrame(frame);return}
   if(!paused){phase+=dt*2*Math.PI*.9;
     if(scan&&ecran===1){let l=lam+scanDir*dt*22;if(l>=L1){l=L1;scanDir=-1}if(l<=L0){l=L0;scanDir=1}setLam(l)}}
-  if(genz&&ecran===1){tBulle+=dt;if(tBulle>3){tBulle=0;varBulle++;majBulle()}}
   ctx.clearRect(0,0,W,H);
   const hs=Math.max(170,H*.46);
   scene(0,0,W,hs,dt);
