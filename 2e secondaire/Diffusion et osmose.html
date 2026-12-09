@@ -149,6 +149,37 @@ body.mode-scn .graph{display:none}
 }
 @media (max-width:1180px){.haut{flex-direction:column-reverse;align-items:stretch}.ctrl{align-self:flex-end}}
 @media (max-width:640px){.mesures{grid-template-columns:minmax(0,1fr)}}
+
+/* Mode sombre (suit le réglage de l'appareil) */
+@media (prefers-color-scheme: dark){
+  :root{color-scheme:dark;--ink:#eef2fb;--mut:#a9b6cb;--edge:rgba(255,255,255,.14);
+    --glass:rgba(28,34,58,.55);--gedge:rgba(255,255,255,.14);--gshadow:rgba(0,0,0,.4);--A:#8b8dff;--B:#f29a4a;--ok:#3fcf8e}
+  html{background:#0c1020}
+  body{background:radial-gradient(40vw 40vw at 4% 8%,#1d2c63 0,transparent 70%),radial-gradient(42vw 40vw at 96% 4%,#4a1a3c 0,transparent 70%),radial-gradient(48vw 44vw at 74% 80%,#0f3348 0,transparent 70%),radial-gradient(44vw 44vw at 10% 92%,#2c2140 0,transparent 70%) fixed,#0c1020}
+  .glass{box-shadow:0 10px 28px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.12)}
+  .fig{background:linear-gradient(180deg,rgba(30,40,70,.62),rgba(18,24,46,.55));box-shadow:0 14px 36px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.1)}
+  .top p{color:#e4dcff}
+  .bulle{background:rgba(36,44,74,.9);border-color:rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .bulle::before{border-right-color:rgba(36,44,74,.9)}
+  .bulle b{color:#b8b0ff}
+  .pill{background:rgba(40,48,80,.72);border-color:rgba(255,255,255,.16);box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+  .pill:hover{background:rgba(56,66,104,.9)}
+  .vit{background:rgba(40,48,80,.6);border-color:rgba(255,255,255,.16);box-shadow:0 6px 16px rgba(0,0,0,.3)}
+  .barre{background:rgba(255,255,255,.12)}
+  .rng output.vide{color:#b8a8ff}
+  .memb button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+  .memb button:hover{background:rgba(255,255,255,.12)}
+  .memb button[aria-pressed=true]{background:rgba(107,79,216,.28);border-color:#9d86ff;box-shadow:0 6px 18px rgba(90,76,240,.35)}
+  .chip{background:rgba(255,255,255,.07)}
+  .chip[aria-pressed=true]{background:rgba(107,79,216,.3);border-color:rgba(157,134,255,.7);box-shadow:0 0 0 2px rgba(157,134,255,.35)}
+  .scn .o{color:#6fa8ff}.scn .d{color:#ff7fa8}
+  .choix button{background:rgba(255,255,255,.07)}
+  .choix button:hover:not(:disabled){background:rgba(255,255,255,.14);border-color:rgba(157,134,255,.6)}
+  .choix button.bon{background:rgba(20,145,90,.28);border-color:#3fcf8e}
+  .choix button.mauvais{background:rgba(196,58,108,.28);border-color:#ff7fa8}
+  .retro{background:rgba(255,255,255,.07)}
+  .retro b.oups{color:#ff7fa8}
+}
 </style>
 </head>
 <body>
@@ -438,6 +469,11 @@ function etape(dt) {
 /* ---------- Dessin ---------- */
 const POLICE = getComputedStyle(document.body).fontFamily;
 function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+// Mode sombre : suit le réglage de l'appareil (aussi pour le dessin du canevas)
+const mqSombre = matchMedia("(prefers-color-scheme: dark)");
+let SOMBRE = mqSombre.matches;
+mqSombre.addEventListener("change", e => { SOMBRE = e.matches; });
+const T = (clair, sombre) => SOMBRE ? sombre : clair;
 function mel(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
 
 function dessiner() {
@@ -447,27 +483,27 @@ function dessiner() {
   if (scenario) dessinerScene(g, sc); else {
   // ombre du bécher
   ctx.save(); ctx.shadowColor = "rgba(30,60,120,.18)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
-  rrect(g.x0 - 8, g.y0 - 10, g.x1 - g.x0 + 16, g.ih + 18, [6, 6, 26, 26]); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fill(); ctx.restore();
+  rrect(g.x0 - 8, g.y0 - 10, g.x1 - g.x0 + 16, g.ih + 18, [6, 6, 26, 26]); ctx.fillStyle = T("rgba(255,255,255,.35)", "rgba(255,255,255,.06)"); ctx.fill(); ctx.restore();
   // liquide de chaque côté
   for (const c of [0, 1]) {
     const xa = c ? g.mid + g.demi : g.x0, xb = c ? g.x1 : g.mid - g.demi, top = g.y1 - niv[c];
     const k = Math.min(1, affC[c] / 100);
     const grad = ctx.createLinearGradient(0, top, 0, g.y1);
-    grad.addColorStop(0, `rgba(150,205,255,.42)`); grad.addColorStop(1, `rgba(90,165,245,.5)`);
+    grad.addColorStop(0, T(`rgba(150,205,255,.42)`, `rgba(60,120,220,.32)`)); grad.addColorStop(1, T(`rgba(90,165,245,.5)`, `rgba(40,95,200,.45)`));
     ctx.save();
     rrect(g.x0, g.y0, g.x1 - g.x0, g.ih, [0, 0, 20, 20]); ctx.clip();
     ctx.fillStyle = grad; ctx.fillRect(xa, top, xb - xa, g.y1 - top);
     ctx.fillStyle = mel(solCouleur, 0.05 + 0.4 * k); ctx.fillRect(xa, top, xb - xa, g.y1 - top);
     // surface
-    ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.fillRect(xa, top - 1, xb - xa, 3);
+    ctx.fillStyle = T("rgba(255,255,255,.65)", "rgba(190,220,255,.5)"); ctx.fillRect(xa, top - 1, xb - xa, 3);
     // repère de niveau de départ
     const h0 = g.y1 - hauteurPour(EAU0);
-    ctx.setLineDash([6, 6]); ctx.strokeStyle = "rgba(30,60,110,.28)"; ctx.lineWidth = 1.2;
+    ctx.setLineDash([6, 6]); ctx.strokeStyle = T("rgba(30,60,110,.28)", "rgba(200,220,255,.35)"); ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(xa + 6, h0); ctx.lineTo(xb - 6, h0); ctx.stroke(); ctx.setLineDash([]);
     ctx.restore();
   }
   // graduations sur les côtés
-  ctx.fillStyle = "rgba(30,60,110,.45)"; ctx.font = `500 ${11 * sc}px ${POLICE}`; ctx.textBaseline = "middle";
+  ctx.fillStyle = T("rgba(30,60,110,.45)", "rgba(200,220,255,.5)"); ctx.font = `500 ${11 * sc}px ${POLICE}`; ctx.textBaseline = "middle";
   for (let i = 1; i <= 4; i++) {
     const y = g.y1 - hauteurPour(EAU0 * 0.5 * i);
     ctx.fillRect(g.x0, y, 10, 1.5); ctx.fillRect(g.x1 - 10, y, 10, 1.5);
@@ -477,7 +513,7 @@ function dessiner() {
   for (const p of parts) {
     if (p.type === "e") {
       if (!voirEau) continue;
-      ctx.fillStyle = "rgba(47,140,255,.85)";
+      ctx.fillStyle = T("rgba(47,140,255,.85)", "rgba(90,170,255,.9)");
       ctx.beginPath(); ctx.arc(p.x, p.y, rayon("e"), 0, 7); ctx.fill();
     }
   }
@@ -493,7 +529,7 @@ function dessiner() {
   if (scenario) paroiScene(g, sc); else {
   const pores = membrane === "eau" ? 3 : membrane === "solute" ? 11 : 0;
   const pas = 18 * sc;
-  ctx.fillStyle = "#6b4fd8";
+  ctx.fillStyle = T("#6b4fd8", "#9d86ff");
   for (let y = g.y0; y < g.y1; y += pas) {
     rrect(g.mid - g.demi, y + pores / 2, g.demi * 2, Math.max(2, pas - pores), 3); ctx.fill();
   }
@@ -507,14 +543,14 @@ function dessiner() {
   }
   // contour du bécher
   if (scenario) { ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3; rrect(g.x0, g.y0, g.x1 - g.x0, g.ih, 22); ctx.stroke(); ctx.strokeStyle = "rgba(60,90,140,.3)"; ctx.lineWidth = 1.2; ctx.stroke(); } else {
-  ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3;
+  ctx.strokeStyle = T("rgba(255,255,255,.95)", "rgba(220,232,255,.55)"); ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(g.x0, g.y0 - 10); ctx.lineTo(g.x0, g.y1 - 20); ctx.quadraticCurveTo(g.x0, g.y1, g.x0 + 20, g.y1);
   ctx.lineTo(g.x1 - 20, g.y1); ctx.quadraticCurveTo(g.x1, g.y1, g.x1, g.y1 - 20); ctx.lineTo(g.x1, g.y0 - 10); ctx.stroke();
-  ctx.strokeStyle = "rgba(60,90,140,.35)"; ctx.lineWidth = 1.2; ctx.stroke(); }
+  ctx.strokeStyle = T("rgba(60,90,140,.35)", "rgba(255,255,255,.2)"); ctx.lineWidth = 1.2; ctx.stroke(); }
   // étiquettes de membrane et des milieux
   ctx.textAlign = "center"; ctx.textBaseline = "bottom";
-  ctx.font = `600 ${12.5 * sc}px ${POLICE}`; ctx.fillStyle = "#6b4fd8";
-  if (scenario) { ctx.fillStyle = "#8a2b4a"; ctx.fillText(scenario.paroi, g.mid, g.y0 - 8); ctx.font = `500 ${11 * sc}px ${POLICE}`; ctx.fillStyle = "rgba(30,50,80,.55)"; ctx.textAlign = "right"; ctx.fillText("vue très agrandie 🔍", g.x1 - 4, g.y0 - 8); } else
+  ctx.font = `600 ${12.5 * sc}px ${POLICE}`; ctx.fillStyle = T("#6b4fd8", "#b8a8ff");
+  if (scenario) { ctx.fillStyle = T("#8a2b4a", "#ff9cbc"); ctx.fillText(scenario.paroi, g.mid, g.y0 - 8); ctx.font = `500 ${11 * sc}px ${POLICE}`; ctx.fillStyle = T("rgba(30,50,80,.55)", "rgba(220,230,250,.6)"); ctx.textAlign = "right"; ctx.fillText("vue très agrandie 🔍", g.x1 - 4, g.y0 - 8); } else
   ctx.fillText(membrane ? "membrane : laisse passer " + (membrane === "eau" ? "l'eau seulement" : "le " + solNom + " seulement") : "membrane : que laisse-t-elle passer ? 🤔", g.mid, g.y0 - 14);
   for (const c of [0, 1]) {
     const cx = c ? (g.mid + g.x1) / 2 : (g.x0 + g.mid) / 2;
@@ -522,8 +558,8 @@ function dessiner() {
     ctx.textAlign = "center"; ctx.font = `700 ${14 * sc}px ${POLICE}`;
     const tw = ctx.measureText(txt).width + 22, th = 26 * sc, y = g.y1 - 12 * sc - th;
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,.12)"; ctx.shadowBlur = 8;
-    rrect(cx - tw / 2, y, tw, th, th / 2); ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.fill(); ctx.restore();
-    ctx.fillStyle = c ? "#b3570c" : "#3f3fc8"; ctx.textBaseline = "middle"; ctx.textAlign = "center";
+    rrect(cx - tw / 2, y, tw, th, th / 2); ctx.fillStyle = T("rgba(255,255,255,.88)", "rgba(30,38,66,.88)"); ctx.fill(); ctx.restore();
+    ctx.fillStyle = SOMBRE ? (c ? "#f6a65a" : "#a3a5ff") : (c ? "#b3570c" : "#3f3fc8"); ctx.textBaseline = "middle"; ctx.textAlign = "center";
     ctx.fillText(txt, cx, y + th / 2 + 1);
   }
   fleches(g, sc);
@@ -539,7 +575,7 @@ function fleche(x, y, dir, coul, txt, sc) {
   ctx.lineTo(L / 2 + 4, 0); ctx.lineTo(L / 2 - e, e * 1.25); ctx.lineTo(L / 2 - e, e / 2); ctx.lineTo(-L / 2, e / 2); ctx.closePath(); ctx.fill();
   ctx.restore();
   ctx.save(); ctx.font = `700 ${12.5 * sc}px ${POLICE}`; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
-  ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.strokeText(txt, x, y - e * 1.4);
+  ctx.lineWidth = 4; ctx.strokeStyle = T("rgba(255,255,255,.9)", "rgba(12,16,32,.85)"); ctx.strokeText(txt, x, y - e * 1.4);
   ctx.fillStyle = coul; ctx.fillText(txt, x, y - e * 1.4); ctx.restore();
 }
 function fleches(g, sc) {
@@ -678,15 +714,15 @@ function dessinerGraphe() {
   const w = gr.clientWidth, h = gr.clientHeight;
   gx.setTransform(dpr, 0, 0, dpr, 0, 0); gx.clearRect(0, 0, w, h);
   const pg = 26, pd = 6, ph = 6, pb = 16;
-  gx.font = `500 10.5px ${POLICE}`; gx.fillStyle = "#6a7a8f"; gx.textAlign = "right"; gx.textBaseline = "middle";
+  gx.font = `500 10.5px ${POLICE}`; gx.fillStyle = T("#6a7a8f", "#9aa8bd"); gx.textAlign = "right"; gx.textBaseline = "middle";
   for (const v of [0, 50, 100]) {
     const y = ph + (h - ph - pb) * (1 - v / 100);
     gx.fillText(v, pg - 5, y);
-    gx.strokeStyle = "rgba(16,50,90,.1)"; gx.lineWidth = 1; gx.beginPath(); gx.moveTo(pg, y); gx.lineTo(w - pd, y); gx.stroke();
+    gx.strokeStyle = T("rgba(16,50,90,.1)", "rgba(255,255,255,.1)"); gx.lineWidth = 1; gx.beginPath(); gx.moveTo(pg, y); gx.lineTo(w - pd, y); gx.stroke();
   }
   gx.textAlign = "center"; gx.textBaseline = "alphabetic"; gx.fillText("temps →", (w + pg) / 2, h - 3);
   const N = 300;
-  for (const [i, coul] of [[0, "#5a5cf0"], [1, "#e2791d"]]) {
+  for (const [i, coul] of [[0, T("#5a5cf0", "#8b8dff")], [1, T("#e2791d", "#f29a4a")]]) {
     gx.strokeStyle = coul; gx.lineWidth = 2.4; gx.lineJoin = "round"; gx.beginPath();
     hist.forEach((pt, j) => {
       const x = pg + (w - pg - pd) * j / (N - 1), y = ph + (h - ph - pb) * (1 - Math.min(110, pt[i]) / 100);
