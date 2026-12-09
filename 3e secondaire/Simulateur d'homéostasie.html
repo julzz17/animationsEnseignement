@@ -158,8 +158,9 @@ body.guided .give,body.guided #speed [data-s],body.guided #reset{display:none}
 .modes{display:flex;gap:3px;padding:3px;border-radius:99px}
 .modes button{min-height:36px;padding:0 14px;border-radius:99px;font-weight:700;font-size:13.5px;color:var(--mut)}
 .modes button[aria-pressed=true]{color:var(--bgc);background:var(--ink)}
-.scs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.scs button{min-height:40px;border-radius:12px;padding:6px 9px;font-size:13px;font-weight:600;text-align:start;line-height:1.2;background:var(--glass2);border:1px solid var(--edge);box-shadow:0 3px 10px var(--shadow)}
+.scs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.scs button{display:flex;align-items:center;gap:7px;min-width:0;hyphens:auto;overflow-wrap:anywhere;min-height:40px;border-radius:12px;padding:6px 9px;font-size:13px;font-weight:600;text-align:start;line-height:1.2;background:var(--glass2);border:1px solid var(--edge);box-shadow:0 3px 10px var(--shadow)}
+.scs svg{flex:none;width:20px;height:20px}
 .scs button[aria-pressed=true]{color:var(--bgc);background:var(--ink);border-color:transparent}
 .stepcard{margin-top:12px;padding:12px 14px;border-radius:16px}
 .stepn{font-size:12.5px;font-weight:800;color:var(--mut)}
@@ -194,7 +195,7 @@ svg .org.hl{opacity:1;filter:drop-shadow(0 0 7px #f2a12a) drop-shadow(0 0 3px #f
 <header class="top">
   <a id="retour" class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
   <h1>Simulateur d'homéostasie</h1>
-  <div class="modes inset" id="modes" role="tablist"><button data-m="libre" aria-pressed="true">Libre</button><button data-m="learn" aria-pressed="false">Apprentissage</button><button data-m="quiz" aria-pressed="false">Exercice</button></div>
+  <div class="modes inset" id="modes" role="tablist"><button data-m="learn" aria-pressed="false">Apprentissage</button><button data-m="quiz" aria-pressed="false">Exercice</button><button data-m="libre" aria-pressed="true">Libre</button></div>
   <div class="pill raised ok" id="status">Homéostasie maintenue</div>
   <div class="pill inset" id="clock">Temps simulé : 0 min</div>
   <div class="timebar" id="speed">
@@ -735,7 +736,12 @@ setInterval(()=>{
 
 /* Apprentissage */
 let lsc=null,lstep=0;
-$('scList').innerHTML=SC.map(sc=>`<button data-sc="${sc.id}" aria-pressed="false">${sc.t}</button>`).join('');
+const evIco=a=>{const b=document.querySelector(`#events [data-a="${a}"] svg`);return b?b.outerHTML:''};
+const SCICO={eau:evIco('boire'),sel:evIco('sodium'),hemo:evIco('hemorragie'),hyper:evIco('hyper'),
+ sueur:'<svg viewBox="0 0 24 24" fill="none" stroke="#e8902a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="#f5b544"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>',
+ effort:'<svg viewBox="0 0 24 24" fill="none" stroke="#d2553c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.5" cy="4" r="2" fill="#d2553c" stroke="none"/><path d="M13.5 7.5l-3 4.5 3.5 2.5-1.5 6M10.5 12l-4 1M13.5 7.5l3 3 3-1M14 14.5l4.5 1.5"/></svg>',
+ froid:'<svg viewBox="0 0 24 24" fill="none" stroke="#5aa9e6" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4l2.5 2.5L14.5 4M9.5 20l2.5-2.5 2.5 2.5"/></svg>'};
+$('scList').innerHTML=SC.map(sc=>`<button data-sc="${sc.id}" aria-pressed="false">${SCICO[sc.id]||''}${sc.t}</button>`).join('');
 $('scList').addEventListener('click',ev=>{const b=ev.target.closest('[data-sc]');if(!b)return;
  lsc=SC.find(x=>x.id===b.dataset.sc);for(const x of $('scList').children)x.setAttribute('aria-pressed',x===b);
  startSc(lsc);lstep=0;$('stepCard').hidden=false;showStep(true)});
@@ -848,6 +854,8 @@ $('modes').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');i
  if(mode==='learn'){lsc=null;$('stepCard').hidden=true;for(const x of $('scList').children)x.setAttribute('aria-pressed',false);startSc(SC[0]);addLog("Mode apprentissage : choisis un scénario.",5)}
  if(mode==='quiz'){newQuiz()}
 });
+/* À l'ouverture : mode Apprentissage */
+$('modes').querySelector('[data-m="learn"]').click();
 }
 </script>
 <!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
