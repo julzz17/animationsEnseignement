@@ -45,6 +45,14 @@ h1{font-size:clamp(19px,1.75vw,26px);line-height:1.08;margin:0;font-weight:700}
 .seg button svg{width:18px;height:18px;flex:none}
 .seg.big button{min-height:42px;font-size:15px;padding:4px 16px}
 .sw{display:inline-block;width:22px;height:10px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.legend{flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:4px 10px 2px;font-size:13px;border-top:1px solid var(--edge)}
+.legend .lt{font-weight:700}
+.legend .le{color:var(--mut);font-weight:600;font-size:12.5px}
+.lgbar{position:relative;flex:1 1 260px;max-width:560px;height:12px;border-radius:99px;margin:2px 22px 16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.lgbar span{position:absolute;top:15px;transform:translateX(-50%);font-size:11.5px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lgbar span::before{content:"";position:absolute;left:50%;top:-5px;width:1px;height:4px;background:var(--mut)}
+.legend .salt{margin-left:auto;font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.legend .salt i{width:14px;height:14px;border-radius:50%;background:#2f7bff;position:relative;box-shadow:0 0 0 3px rgba(255,255,255,.9)}
 .timebar{display:flex;align-items:center;gap:6px;margin-left:auto}
 .menubar .timebar .btn{padding:8px 13px}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
@@ -89,7 +97,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 370px;
 .ch{display:flex;align-items:center;gap:9px;font-weight:650;font-size:14.5px;margin-bottom:6px}
 .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff;box-shadow:0 3px 8px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
 .ic svg{width:18px;height:18px}
-.ch output{margin-left:auto;font:700 15px var(--sf);font-variant-numeric:tabular-nums;padding:4px 11px;border-radius:99px;background:var(--glass2);border:1px solid var(--gedge);box-shadow:0 2px 6px var(--gshadow);min-width:4.6em;text-align:center}
+.ch output{white-space:nowrap;margin-left:auto;font:700 15px var(--sf);font-variant-numeric:tabular-nums;padding:4px 11px;border-radius:99px;background:var(--glass2);border:1px solid var(--gedge);box-shadow:0 2px 6px var(--gshadow);min-width:4.6em;text-align:center}
 .ch small{display:block;font-weight:500;font-size:12px;color:var(--mut);line-height:1.15}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:99px;margin:8px 0 4px;background:var(--trk);box-shadow:inset 0 1px 3px rgba(0,0,0,.3);cursor:pointer;outline-offset:4px}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:34px;height:26px;border-radius:99px;background:rgba(255,255,255,.88);border:1px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3),inset 0 1px 0 #fff,inset 0 -2px 4px rgba(16,50,90,.12)}
@@ -97,8 +105,9 @@ input[type=range]::-moz-range-thumb{width:32px;height:24px;border-radius:99px;ba
 #air{--trk:linear-gradient(90deg,#1e4fb0,#5aa9e6 35%,#bfe3f7 50%,#ffc37a 75%,#ff7a3c)}
 #melt{--trk:linear-gradient(90deg,#f2f8ff,#9fdcf2 45%,#2a9fd6)}
 .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
-.scen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.scen button{display:flex;align-items:center;gap:9px;text-align:left;font:650 14px/1.15 var(--sf);color:var(--ink);padding:8px 10px;border-radius:16px;border:1px solid var(--gedge);background:var(--glass2);box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 var(--gedge);cursor:pointer;transition:transform .15s}
+.scen{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.scen .yr{display:block;font-size:15px;font-weight:700}
+.scen button{display:block;text-align:center;font:650 14px/1.15 var(--sf);color:var(--ink);padding:8px 10px;border-radius:16px;border:1px solid var(--gedge);background:var(--glass2);box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 var(--gedge);cursor:pointer;transition:transform .15s}
 .scen button:hover{transform:translateY(-1px)}
 .scen button small{display:block;font-weight:500;font-size:11.5px;color:var(--mut);margin-top:2px}
 .scen button[aria-pressed=true]{border-color:#4b86ea;box-shadow:0 0 0 2px #4b86ea,0 6px 16px rgba(33,96,201,.3)}
@@ -204,6 +213,7 @@ canvas.mini{width:100%;display:block;border-radius:14px;margin-top:8px}
   <div class="seg" role="group" aria-label="Vitesse"><button type="button" id="sp1" aria-pressed="true">×1</button><button type="button" id="sp3" aria-pressed="false">×4</button></div>
   <button type="button" class="btn" id="reset">↺ Recommencer</button>
  </div>
+ <div class="legend" id="legend" aria-live="polite"></div>
 </nav>
 
 <main>
@@ -217,23 +227,25 @@ canvas.mini{width:100%;display:block;border-radius:14px;margin-top:8px}
   <section class="pan" id="pClim">
    <h2>Le climat</h2>
    <div class="ctl">
-    <div class="ch"><span class="ic" style="background:linear-gradient(180deg,#5aa9e6,#1e4fb0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></svg></span><span><label for="air">Air au-dessus du pôle</label></span><output id="airV" for="air"></output></div>
-    <input type="range" id="air" min="-3" max="6" step=".5" value="-2">
-    <div class="ends"><span>❄ Très froid</span><span>Doux</span></div>
+    <div class="ch"><span class="ic" style="background:linear-gradient(180deg,#5aa9e6,#1e4fb0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></svg></span><span><label for="air">Réchauffement de l'Arctique</label><small>par rapport à 1900</small></span><output id="airV" for="air"></output></div>
+    <input type="range" id="air" min="0" max="8" step=".5" value="2.5">
+    <div class="ends"><span>❄ Comme en 1900</span><span>+8 °C</span></div>
    </div>
    <div class="ctl">
-    <div class="ch"><span class="ic" style="background:linear-gradient(180deg,#7fd8f0,#2a8cc0)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c3 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.5 6-11z"/></svg></span><span><label for="melt">Fonte des glaciers</label></span><output id="meltV" for="melt"></output></div>
-    <input type="range" id="melt" min="0" max="100" value="0">
-    <div class="ends"><span>Aucune</span><span>Très forte</span></div>
+    <div class="ch"><span class="ic" style="background:linear-gradient(180deg,#7fd8f0,#2a8cc0)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c3 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.5 6-11z"/></svg></span><span><label for="melt">Fonte des glaciers du Groenland</label><small>eau douce ajoutée à l'océan</small></span><output id="meltV" for="melt"></output></div>
+    <input type="range" id="melt" min="0" max="1200" step="10" value="270">
+    <div class="ends"><span id="meltMin"></span><span>1 200 Gt/an</span></div>
    </div>
-   <div class="scen">
-    <button type="button" id="pNow"><span class="ic" style="background:linear-gradient(180deg,#6fb6ff,#2160c9)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg></span><span>Climat actuel<small>−2 °C, pas de fonte</small></span></button>
-    <button type="button" id="pWarm"><span class="ic" style="background:linear-gradient(180deg,#ffb36b,#d2550f)"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span>Réchauffement<small>3 °C, forte fonte</small></span></button>
+   <div class="scen" role="group" aria-label="Scénarios">
+    <button type="button" data-sc="0"><span class="yr">1900</span><small>référence</small></button>
+    <button type="button" data-sc="1"><span class="yr">Aujourd'hui</span><small>+2,5 °C · 270 Gt/an</small></button>
+    <button type="button" data-sc="2"><span class="yr">Vers 2050</span><small>émissions élevées</small></button>
    </div>
    <div class="meters">
     <div class="meter"><div class="mh"><span>Force de la boucle</span><b id="vU"></b></div><div class="bar"><i id="gU"></i></div></div>
     <div class="meter"><div class="mh"><span>Chaleur vers le nord</span><b id="vT"></b></div><div class="bar"><i id="gT"></i></div></div>
    </div>
+   <p class="ends" style="margin-top:4px">Le petit trait = aujourd'hui (100 %)</p>
   </section>
 
   <section class="pan" id="pSec">
@@ -280,84 +292,80 @@ const fmtR=r=>(r/1000).toFixed(4).replace('.',',');
 const FS='-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';
 const fmt1=v=>v.toFixed(1).replace('.',',');
 
-/* ---------- Modèle de la coupe ---------- */
-let K=.3;const N=1050,CS=44,GX=Math.ceil(WW/CS),GY=Math.ceil(WH/CS);
-const head=new Int32Array(GX*GY),NMAX=1900,nxt=new Int32Array(NMAX);
+/* ---------- Modèle de la coupe ----------
+   1) Un champ (grille) de température et de salinité est transporté par le courant de la boucle,
+      réchauffé à l'équateur, refroidi au pôle, salé par l'évaporation et la banquise, adouci par la fonte des glaciers.
+   2) Un nombre FIXE de particules montre l'eau : chaque particule prend la température et la salinité de l'endroit où elle est,
+      et sa « taille » (l'espace qu'elle occupe) dépend de la masse volumique. Elles se poussent entre elles :
+      là où l'eau est légère, elles s'écartent; là où elle est dense, elles se tassent. Aucune particule n'apparaît ni ne disparaît. */
+let K=.36;const N=1000,CS=40,GX=Math.ceil(WW/CS),GY=Math.ceil(WH/CS);
+const head=new Int32Array(GX*GY),nxt=new Int32Array(N);
 const P=[];
-const M={air:-2,melt:0,U:1,mode:'T',salt:true,loop:true,Tarr:6,ice:1};
+const M={w:2.5,gt:270,air:-1.25,melt:.225,U:1,mode:'T',salt:true,loop:true,Tarr:6,ice:1};
 const probes=[{x:110,y:64,s:100,c:'#ffd23f',T:0,S:0,R:0,n:0},{x:720,y:72,s:100,c:'#ffffff',T:0,S:0,R:0,n:0}];
-/* Espacement des particules selon la masse volumique : eau légère (chaude ou douce) = particules espacées; eau dense (froide, salée) = particules tassées.
-   Un même volume contient donc plus de particules quand l'eau est plus dense. Écart très exagéré pour être visible. */
-const rTarget=p=>33-13*cl((rho(p.T,p.S)-1022.5)/5.5,0,1);
+/* Espace occupé par une particule selon la masse volumique (écart exagéré pour être visible : c'est un modèle) */
+const rTarget=p=>33-13*cl((rho(p.T,p.S)-1022.8)/5,0,1);
 const LX=XR,LY=FLOOR-SURF;
 function flow(x,y){
  const X=cl(x/LX,0,1),Y=cl((y-SURF)/LY,0,1),g=X**1.8,gp=1.8*X**.8/LX,A=M.U*9000;
  return[A*Math.sin(Math.PI*g)*Math.PI*Math.cos(Math.PI*Y)/LY,-A*Math.PI*gp*Math.cos(Math.PI*g)*Math.sin(Math.PI*Y)];
 }
-function boxR(x0,x1,y0,y1){let s=0,n=0;for(const p of P)if(p.x>=x0&&p.x<x1&&p.y>=y0&&p.y<y1){s+=rho(p.T,p.S);n++}return n?s/n:1025}
+/* Grille du champ T,S */
+const FC=20,FX=Math.ceil(XR/FC),FY=Math.ceil(LY/FC),FT=new Float32Array(FX*FY),FSa=new Float32Array(FX*FY),FT2=new Float32Array(FX*FY),FS2=new Float32Array(FX*FY);
+function samp(F,x,y){const gx=cl((x/FC)-.5,0,FX-1.001),gy=cl(((y-SURF)/FC)-.5,0,FY-1.001),i=gx|0,j=gy|0,a=gx-i,b=gy-j,k=j*FX+i;
+ return F[k]*(1-a)*(1-b)+F[k+1]*a*(1-b)+F[k+FX]*(1-a)*b+F[k+FX+1]*a*b}
+function stepField(dt){
+ // transport par le courant (semi-lagrangien)
+ for(let j=0;j<FY;j++)for(let i=0;i<FX;i++){const x=(i+.5)*FC,y=SURF+(j+.5)*FC,[u,v]=flow(x,y),k=j*FX+i;FT2[k]=samp(FT,x-u*dt,y-v*dt);FS2[k]=samp(FSa,x-u*dt,y-v*dt)}
+ FT.set(FT2);FSa.set(FS2);
+ const iceX=XR-230*M.ice,fresh=M.gt/1000;
+ for(let j=0;j<FY;j++)for(let i=0;i<FX;i++){const k=j*FX+i,x=(i+.5)*FC,d=(j+.5)*FC,sf=d<120?1-d/120:0,wE=cl(1-x/480,0,1),wP=cl((x-560)/300,0,1);
+  if(sf>0){
+   FT[k]+=sf*(wE*2*(28-FT[k])+wP*1.4*(M.air-FT[k]))*dt;                 // Soleil à l'équateur, air froid au pôle
+   FSa[k]+=sf*(wE*.12*(36.8-FSa[k])+.03*(35-FSa[k]))*dt;                    // évaporation sous les tropiques
+   if(x>iceX&&M.ice>0){FSa[k]+=sf*.12*M.ice*(35.6-FSa[k])*dt;FT[k]+=sf*1.2*(-1.8-FT[k])*dt} // sel laissé par la banquise
+   if(fresh>0){const wM=cl((x-700)/200,0,1);FSa[k]+=sf*wM*fresh*.9*(30-FSa[k])*dt}          // eau douce des glaciers
+  }else{FT[k]+=.004*(2-FT[k])*dt;FSa[k]+=.004*(34.9-FSa[k])*dt}
+  FT[k]=cl(FT[k],-1.9,30)}
+}
+function fieldR(x0,x1,y0,y1){let s=0,n=0;for(let j=0;j<FY;j++)for(let i=0;i<FX;i++){const x=(i+.5)*FC,y=SURF+(j+.5)*FC;if(x>=x0&&x<x1&&y>=y0&&y<y1){s+=rho(FT[j*FX+i],FSa[j*FX+i]);n++}}return n?s/n:1025}
 function stepSec(dt){
- for(let i=P.length-1;i>=0;i--){const p=P[i];if(p.die){p.a=(p.a??1)-dt*3;if(p.a<=0){P[i]=P[P.length-1];P.pop()}}else if(p.a<1)p.a=Math.min(1,p.a+dt*3)}
- for(const p of P)p.r+=(rTarget(p)-p.r)*.08;
- const n=P.length;
+ stepField(dt);
+ for(const p of P){p.T=samp(FT,p.x,p.y);p.S=samp(FSa,p.x,p.y);p.r+=(rTarget(p)-p.r)*.1}
  head.fill(-1);
- for(let i=0;i<n;i++){const p=P[i],c=cl(p.y/CS|0,0,GY-1)*GX+cl(p.x/CS|0,0,GX-1);nxt[i]=head[c];head[c]=i}
- const damp=Math.exp(-8*dt);
- for(let i=0;i<n;i++){
+ for(let i=0;i<N;i++){const p=P[i],c=cl(p.y/CS|0,0,GY-1)*GX+cl(p.x/CS|0,0,GX-1);nxt[i]=head[c];head[c]=i}
+ const damp=Math.exp(-7*dt);
+ for(let i=0;i<N;i++){
   const p=P[i],ri=p.r,cx=p.x/CS|0,cy=p.y/CS|0;let fx=0,fy=0;
   for(let gy=cy-1;gy<=cy+1;gy++){if(gy<0||gy>=GY)continue;
    for(let gx=cx-1;gx<=cx+1;gx++){if(gx<0||gx>=GX)continue;
     for(let j=head[gy*GX+gx];j>=0;j=nxt[j]){if(j===i)continue;const q=P[j],dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy,rr=(ri+q.r)/2;
-     if(d2<rr*rr&&d2>1e-6){const d=Math.sqrt(d2),f=2600*(1-d/rr)/d;fx+=dx*f;fy+=dy*f}}}}
-  const a=320*(.2+cl(p.T,0,28)/28),an=rnd()*6.2832;fx+=Math.cos(an)*a;fy+=Math.sin(an)*a;
+     if(d2<rr*rr&&d2>1e-6){const d=Math.sqrt(d2),f=3200*(1-d/rr)/d;fx+=dx*f;fy+=dy*f}}}}
+  // bords : l'eau pousse aussi contre les parois
+  const w0=p.r*.5;if(p.x<w0)fx+=3200*(1-p.x/w0);if(p.x>XR-w0)fx-=3200*(1-(XR-p.x)/w0);if(p.y<SURF+w0)fy+=3200*(1-(p.y-SURF)/w0);if(p.y>FLOOR-w0)fy-=3200*(1-(FLOOR-p.y)/w0);
+  const a=260*(.25+cl(p.T,0,28)/28),an=rnd()*6.2832;fx+=Math.cos(an)*a;fy+=Math.sin(an)*a;   // agitation : plus forte dans l'eau chaude
   p.vx=(p.vx+fx*dt)*damp;p.vy=(p.vy+fy*dt)*damp;
  }
- const iceW=230*M.ice,iceX=XR-iceW;
  for(const p of P){
   const[u,v]=flow(p.x,p.y);
-  p.x+=(p.vx+u)*dt;p.y+=(p.vy+v)*dt;
-  if(p.x<6){p.x=6;p.vx=Math.abs(p.vx)}if(p.x>XR-6){p.x=XR-6;p.vx=-Math.abs(p.vx)}
-  if(p.y<SURF+6){p.y=SURF+6;p.vy=Math.abs(p.vy)}if(p.y>FLOOR-6){p.y=FLOOR-6;p.vy=-Math.abs(p.vy)}
-  const d=p.y-SURF,sf=d<120?1-d/120:0,wE=cl(1-p.x/480,0,1),wP=cl((p.x-580)/300,0,1);
-  if(sf>0){
-   p.T+=sf*(wE*1.8*(28-p.T)+wP*1.2*(M.air-p.T))*dt;
-   p.S+=sf*(wE*.35*(37.8-p.S)+.02*(35-p.S))*dt;/* évaporation (exagérée) */
-   if(p.x>iceX&&M.ice>0){p.S+=sf*.6*M.ice*(38-p.S)*dt;/* le sel rejeté par la banquise (exagéré) */p.T+=sf*.8*(-1.8-p.T)*dt}
-   if(M.melt>0){const wM=cl((p.x-680)/200,0,1);p.S+=sf*wM*M.melt*2.5*(28-p.S)*dt}
-  }else{p.T+=.006*(2-p.T)*dt;p.S+=.006*(34.9-p.S)*dt}
-  p.T=cl(p.T,-1.9,30);
+  p.x+=(p.vx+.8*u)*dt;p.y+=(p.vy+.8*v)*dt;
+  p.x=cl(p.x,4,XR-4);p.y=cl(p.y,SURF+4,FLOOR-4);
  }
- const rP=boxR(640,XR,SURF,SURF+120),rE=boxR(0,330,SURF,SURF+120);
- M.U+=(cl(K*(rP-rE),0,1.3)-M.U)*.25*dt;
- if(++regT%4===0)regulate();
+ const rP=fieldR(640,XR,SURF,SURF+120),rE=fieldR(0,330,SURF,SURF+120);
+ M.rP=rP;M.rE=rE;
+ /* la boucle est poussée par l'eau dense qui plonge au pôle : plus elle est dense, plus la boucle est forte */
+ M.U+=(cl(.7*Math.pow(Math.max(0,rP-1024.7),.55),0,1.4)-M.U)*.25*dt;
 }
-/* Ajoute ou retire des particules pour que chaque région ait le nombre voulu selon sa masse volumique :
-   le courant seul garderait partout le même nombre de particules par volume. */
-let regT=0;
-function regulate(){
- const R=44,R2=R*R,area=Math.PI*R2,add=[],n=P.length;
- for(let i=0;i<n;i++){const p=P[i];if(p.die)continue;
-  const cx=p.x/CS|0,cy=p.y/CS|0;let c=0;
-  for(let gy=cy-1;gy<=cy+1;gy++){if(gy<0||gy>=GY)continue;for(let gx=cx-1;gx<=cx+1;gx++){if(gx<0||gx>=GX)continue;
-   for(let j=head[gy*GX+gx];j>=0;j=nxt[j]){if(j===i||j>=n)continue;const q=P[j];const dx=p.x-q.x,dy=p.y-q.y;if(dx*dx+dy*dy<R2)c++}}}
-  // région partiellement hors de l'océan (bords) : on ramène l'aire réelle
-  const fx=(Math.min(p.x+R,XR)-Math.max(p.x-R,0))/(2*R),fy=(Math.min(p.y+R,FLOOR)-Math.max(p.y-R,SURF))/(2*R);
-  const e=area*fx*fy/(.866*p.r*p.r)-1;
-  if(c>e*1.25+1&&rnd()<.12&&P.length-add.length>500)p.die=1;
-  else if(c<e*.78-1&&rnd()<.12&&P.length+add.length<NMAX){const an=rnd()*6.2832,d=p.r*.9;
-   add.push({x:cl(p.x+Math.cos(an)*d,8,XR-8),y:cl(p.y+Math.sin(an)*d,SURF+8,FLOOR-8),vx:0,vy:0,T:p.T,S:p.S,r:p.r,sa:rnd()*6.28,a:0})}
- }
- for(const q of add)P.push(q);
-}
+function initField(){for(let j=0;j<FY;j++)for(let i=0;i<FX;i++){const x=(i+.5)*FC,d=(j+.5)*FC,top=d<120,k=j*FX+i;FT[k]=top?28-26*x/XR:2+2*(1-x/XR);FSa[k]=top?36.5-1.5*x/XR:34.9}}
 function initSec(){
- P.length=0;
- for(let i=0;i<N;i++){const x=8+rnd()*(XR-16),y=SURF+8+rnd()*(LY-16),top=y<SURF+120;
-  const p={x,y,vx:0,vy:0,T:top?28-24*x/XR:2+3*(1-x/XR),S:top?36.5-1.5*x/XR:34.9,sa:rnd()*6.28};p.r=rTarget(p);P.push(p)}
+ P.length=0;initField();
+ for(let i=0;i<N;i++){const x=8+rnd()*(XR-16),y=SURF+8+rnd()*(LY-16);const p={x,y,vx:0,vy:0,sa:rnd()*6.28};p.T=samp(FT,x,y);p.S=samp(FSa,x,y);p.r=rTarget(p);P.push(p)}
  M.U=1;
  for(let k=0;k<1200;k++)stepSec(1/60);
  for(const pr of probes)Object.assign(pr,pStats(pr));
 }
-function pStats(pr){let n=0,t=0,s=0,r=0;for(const p of P)if(!p.die&&p.x>=pr.x&&p.x<pr.x+pr.s&&p.y>=pr.y&&p.y<pr.y+pr.s){n++;t+=p.T;s+=p.S;r+=rho(p.T,p.S)}return n?{T:t/n,S:s/n,R:r/n,n}:{T:pr.T,S:pr.S,R:pr.R,n:0}}
-function arrivalT(){let t=0,n=0;for(const p of P)if(!p.die&&p.x>440&&p.x<720&&p.y<SURF+60){t+=p.T;n++}return n?t/n:M.Tarr}
+function pStats(pr){let n=0,t=0,s=0,r=0;for(const p of P)if(p.x>=pr.x&&p.x<pr.x+pr.s&&p.y>=pr.y&&p.y<pr.y+pr.s){n++;t+=p.T;s+=p.S;r+=rho(p.T,p.S)}return n?{T:t/n,S:s/n,R:r/n,n}:{T:pr.T,S:pr.S,R:pr.R,n:0}}
+function arrivalT(){let t=0,n=0;for(let j=0;j<3;j++)for(let i=0;i<FX;i++){const x=(i+.5)*FC;if(x>440&&x<720){t+=FT[j*FX+i];n++}}return n?t/n:M.Tarr}
 
 /* ---------- Carte ---------- */
 const prj=([lo,la])=>[(lo+100)/120*WW,(80-la)/80*WH];
@@ -395,8 +403,8 @@ const lerpC=(a,b,f)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*f)).join(',')})`;
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const grad=st=>{st=st.map(([v,c])=>[v,hx(c)]);return v=>{if(v<=st[0][0])return lerpC(st[0][1],st[0][1],0);for(let i=1;i<st.length;i++)if(v<=st[i][0])return lerpC(st[i-1][1],st[i][1],(v-st[i-1][0])/(st[i][0]-st[i-1][0]));return lerpC(st[st.length-1][1],st[st.length-1][1],0)}};
 const colT=grad([[-2,'#5a3cff'],[2,'#2f7bff'],[6,'#2fd0ff'],[12,'#eaf6ff'],[18,'#ffc04a'],[23,'#ff7a2a'],[28,'#e8180f']]);
-const colS=grad([[29,'#1fb6ff'],[33,'#7fe0ff'],[34.9,'#f4fbff'],[35.8,'#ffe066'],[36.8,'#ffa21f'],[37.8,'#d9480f']]);
-const colR=grad([[1022.5,'#fffbe0'],[1024.3,'#ffc0a8'],[1025.8,'#f0608a'],[1027,'#b8238f'],[1028,'#6a1a9a'],[1029,'#2a0a5a']]);
+const colS=grad([[30,'#1fb6ff'],[33,'#7fe0ff'],[34.7,'#f4fbff'],[35.5,'#ffe066'],[36.2,'#ffa21f'],[37,'#d9480f']]);
+const colR=grad([[1022.8,'#fffbe0'],[1024.2,'#ffc0a8'],[1025.6,'#f0608a'],[1026.8,'#b8238f'],[1027.6,'#6a1a9a'],[1028.3,'#2a0a5a']]);
 const colP=p=>M.mode==='T'?colT(p.T):M.mode==='S'?colS(p.S):colR(rho(p.T,p.S));
 const Wt=()=>ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);
 const Px=()=>ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -438,7 +446,7 @@ function drawSec(){
  }
  // particules
  ctx.lineCap='round';
- for(const p of P){const c=colP(p);ctx.globalAlpha=p.a??1;ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fill();
+ for(const p of P){const c=colP(p);ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fill();
   if(M.salt){const k=cl(Math.round((p.S-34)/.8),0,4);ctx.fillStyle='#fff';for(let j=0;j<k;j++){const a=p.sa+j*1.57;ctx.beginPath();ctx.arc(p.x+Math.cos(a)*7.5,p.y+Math.sin(a)*7.5,1.6,0,7);ctx.fill()}}}
  ctx.globalAlpha=1;
  // banquise
@@ -456,7 +464,6 @@ function drawSec(){
   if(M.U<.25)pill('La boucle est presque arrêtée',470*sc,250*sc,'rgba(196,80,10,.95)','#fff',15);
  }
  const lg=M.mode==='T'?['Température','−2 °C','28 °C',f=>colT(-2+30*f)]:M.mode==='S'?['Salinité','29 g/L','38 g/L',f=>colS(29+9*f)]:['Masse volumique','moins dense','plus dense',f=>colR(1022.5+6.5*f)];
- legend(18,FLOOR-34,170,...lg);
 }
 function drawMap(){
  Wt();
@@ -514,8 +521,9 @@ function drawBal(){
 }
 const fmtT=v=>fmt1(v).replace(',0','').replace('-','−')+' °C';
 function ui(){
- $('airV').textContent=fmtT(M.air);$('meltV').textContent=Math.round(M.melt*100)+' %';
- $('pNow').setAttribute('aria-pressed',M.air===-2&&M.melt===0);$('pWarm').setAttribute('aria-pressed',M.air===3&&M.melt===.8);
+ $('airV').textContent='+'+fmt1(M.w).replace(',0','')+' °C';$('meltV').textContent=M.gt+' Gt/an';
+ document.querySelectorAll('[data-sc]').forEach(b=>{const c=SC[+b.dataset.sc];b.setAttribute('aria-pressed',M.w===c.w&&M.gt===c.gt)});
+ const mn=meltMin(M.w),pc=mn/12;$('melt').style.background=`linear-gradient(90deg,rgba(90,100,120,.55) 0 ${pc}%,transparent ${pc}%),var(--trk)`;$('meltMin').textContent='minimum : '+mn+' Gt/an';
  const ur=cl(M.U/M.Uref,0,1.2);$('gU').style.width=ur/1.2*100+'%';$('vU').textContent=Math.round(ur*100)+' %';
  const ht=cl(M.U*(M.Tarr+2)/M.Href,0,1.2);$('gT').style.width=cl(ht/1.2,0,1)*100+'%';$('vT').textContent=Math.round(ht*100)+' %';
  if(mode==='exo'){exTick();return}
@@ -541,10 +549,16 @@ function texts(){const T=TXT[view];$('xTitle').textContent=T.t;$('xSteps').inner
 const capTxt={sec:'Coupe de l\'Atlantique, de l\'équateur (à gauche) au pôle (à droite). Chaque point est un petit volume d\'eau de mer : plus l\'eau est dense, plus les points sont tassés. Glisse les sondes 1 et 2 pour comparer. Ceci est un modèle : les écarts sont exagérés pour être visibles, et une vraie boucle prend des centaines d\'années.',map:'Vue de haut, schématique : seuls les principaux courants de l\'Atlantique Nord sont tracés. Les couleurs indiquent la température de l\'eau; les points violets voyagent en profondeur.'};
 function showView(v,instant){
  if(v===view){resize();draw();return}
- const go=()=>{view=v;resize();ui();draw();fig.classList.remove('fade')};
+ const go=()=>{view=v;legendUI();resize();ui();draw();fig.classList.remove('fade')};
  if(instant)go();else{fig.classList.add('fade');setTimeout(go,200)}
 }
-function setMode(m){document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));M.mode=m;draw()}
+const LEG={T:{t:'Température de l\'eau',f:colT,lo:-2,hi:28,k:[-2,5,12,20,28],u:' °C',a:'eau froide',b:'eau chaude'},
+ S:{t:'Salinité (sels dissous)',f:colS,lo:30,hi:37,k:[30,33,35,37],u:' g/L',a:'eau douce (fonte)',b:'eau très salée (évaporation)'},
+ R:{t:'Masse volumique',f:colR,lo:1022.8,hi:1028.3,k:[1023,1024.5,1026,1027.5],u:'',a:'moins dense : particules espacées',b:'plus dense : particules tassées'}};
+function legendUI(){const L=LEG[M.mode],el=$('legend');el.hidden=view!=='sec';if(el.hidden)return;
+ const st=Array.from({length:13},(_,i)=>L.f(L.lo+(L.hi-L.lo)*i/12)).join(',');
+ el.innerHTML=`<span class="lt">Couleur = ${L.t}</span><span class="le">${L.a}</span><div class="lgbar" style="background:linear-gradient(90deg,${st})">${L.k.map(v=>`<span style="left:${(v-L.lo)/(L.hi-L.lo)*100}%">${M.mode==='R'?fmtR(v)+' g/mL':fmt1(v).replace(',0','').replace('-','−')+L.u}</span>`).join('')}</div><span class="le">${L.b}</span>${M.salt?'<span class="salt"><i></i>points blancs autour = sels dissous</span>':''}`}
+function setMode(m){document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));M.mode=m;legendUI();draw()}
 function setTab(t,instant){
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));
  const exo=t==='exo';
@@ -560,11 +574,15 @@ function setTab(t,instant){
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{location.hash={sec:'coupe',map:'carte',exo:'exercices'}[b.dataset.tab]});
 const hashTab=()=>({'#carte':'map','#exercices':'exo'}[location.hash]||'sec');
 addEventListener('hashchange',()=>setTab(hashTab()));
-const setIce=()=>{M.ice=cl((1.5-M.air)/4.5,0,1)};
-const setClim=(a,m)=>{M.air=a;M.melt=m;$('air').value=a;$('melt').value=m*100;setIce();ui()};
-$('air').oninput=e=>{M.air=+e.target.value;setIce();ui()};
-$('melt').oninput=e=>{M.melt=e.target.value/100;ui()};
-$('pNow').onclick=()=>setClim(-2,0);$('pWarm').onclick=()=>setClim(3,.8);
+/* Scénarios (valeurs approximatives) : réchauffement de l'Arctique depuis 1900 et fonte des glaciers du Groenland (gigatonnes par an) */
+const SC=[{w:0,gt:30},{w:2.5,gt:270},{w:5,gt:550}];
+const meltMin=w=>Math.round((30+95*w)/10)*10;   // plus l'Arctique est chaud, plus les glaciers fondent au minimum
+const setIce=()=>{M.air=-3.5+.9*M.w;M.melt=M.gt/1200;M.ice=cl((1.5-M.air)/4.5,0,1)};
+const setClim=(w,gt)=>{M.w=w;M.gt=Math.max(gt,meltMin(w));$('air').value=w;$('melt').value=M.gt;setIce();ui()};
+const isNow=()=>M.w===2.5&&M.gt===270;
+$('air').oninput=e=>{M.w=+e.target.value;if(M.gt<meltMin(M.w)){M.gt=meltMin(M.w);$('melt').value=M.gt}setIce();ui()};
+$('melt').oninput=e=>{M.gt=Math.max(+e.target.value,meltMin(M.w));e.target.value=M.gt;setIce();ui()};
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const c=SC[+b.dataset.sc];setClim(c.w,c.gt)});
 const setSp=s=>{speed=s;$('sp1').setAttribute('aria-pressed',s===1);$('sp3').setAttribute('aria-pressed',s===4)};
 $('sp1').onclick=()=>setSp(1);$('sp3').onclick=()=>setSp(4);
 const syncPlay=()=>{$('play').textContent=running?'❚❚ Pause':'▶ Lecture';$('play').setAttribute('aria-pressed',!running)};
@@ -573,7 +591,7 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/^(INPUT|BUTTON|A)
 $('reset').onclick=()=>{initSec();M.Tarr=arrivalT();ui();draw()};
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 const tog=(id,fn)=>{$(id).onclick=()=>{const v=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',v);fn(v);draw()}};
-tog('salt',v=>M.salt=v);tog('loop',v=>M.loop=v);tog('cSurf',v=>C.surf=v);tog('cDeep',v=>C.deep=v);tog('cWind',v=>C.wind=v);
+tog('salt',v=>{M.salt=v;legendUI()});tog('loop',v=>M.loop=v);tog('cSurf',v=>C.surf=v);tog('cDeep',v=>C.deep=v);tog('cWind',v=>C.wind=v);
 let drag=null,exoMark=null;
 const toW=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*WW,(e.clientY-r.top)/r.height*WH]};
 const hit=(x,y)=>probes.findIndex(p=>x>=p.x-10&&x<=p.x+p.s+10&&y>=p.y-10&&y<=p.y+p.s+10);
@@ -620,9 +638,9 @@ const EX=[
  {type:'cls',view:'sec',pts:2,t:'Glacier ou banquise?',q:'Pour chaque énoncé, choisis s\'il décrit un glacier ou la banquise.',labels:['Glacier','Banquise'],
   items:[['Se forme sur la terre (ex. : au Groenland)',0],['C\'est de l\'eau de mer gelée',1],['Formé d\'eau douce',0],['En se formant, rend l\'eau de mer plus salée',1],['Sa fonte fait monter le niveau de la mer',0]],
   expl:'Un glacier est de l\'eau douce gelée sur la terre : quand il fond, il ajoute de l\'eau douce (et de l\'eau) à l\'océan. La banquise est de l\'eau de mer gelée qui flotte : en se formant, elle laisse son sel dans l\'eau.'},
- {type:'clim',view:'sec',clim:true,pts:2,t:'Ralentir la boucle',q:'Règle le climat avec les curseurs jusqu\'à ce que la <b>force de la boucle</b> tombe sous 25 %. Astuce : mets la vitesse ×4.',
+ {type:'clim',view:'sec',clim:true,pts:2,t:'Ralentir la boucle',q:'Règle le climat avec les curseurs jusqu\'à ce que la <b>force de la boucle</b> tombe sous 50 % de celle d\'aujourd\'hui. Astuce : mets la vitesse ×4.',
   why:{q:'Pourquoi la boucle a-t-elle ralenti?',opts:['L\'eau près du pôle est devenue moins dense : elle ne plonge presque plus','L\'eau près du pôle est devenue plus dense','L\'équateur reçoit moins de Soleil'],ok:0,
-  expl:'Un air plus doux refroidit moins l\'eau, et l\'eau douce des glaciers la dilue. L\'eau du pôle est alors moins dense que l\'eau en dessous : elle ne plonge plus, et toute la boucle ralentit.'}},
+  expl:'Un Arctique plus chaud refroidit moins l\'eau, et l\'eau douce des glaciers la dilue. L\'eau du pôle est alors moins dense que l\'eau en dessous : elle ne plonge plus, et toute la boucle ralentit.'}},
  {type:'map',view:'map',hide:true,pts:1,t:'Où l\'eau plonge-t-elle?',q:'Sur la carte, clique sur un endroit où l\'eau de surface <b>plonge</b> vers le fond de l\'océan.',
   expl:'L\'eau plonge au nord de l\'Atlantique : entre le Groenland et la Norvège, et dans la mer du Labrador. Là, l\'eau est très froide et salée, donc dense.'},
  {type:'choice',view:'map',pts:1,t:'Îles britanniques ou Labrador?',q:'Les îles britanniques et le Labrador sont à peu près à la même latitude. Pourquoi les hivers sont-ils plus doux dans les îles britanniques?',
@@ -643,9 +661,9 @@ function exScore(){const p=ES.reduce((a,s)=>a+(s.got||0),0);$('pts').textContent
  $('exNav').querySelectorAll('button').forEach(b=>b.onclick=()=>exGo(+b.dataset.i))}
 function exGo(i,instant){
  EXi=i;const e=EX[i],s=ES[i];
- if(e.clim&&!s.started){s.started=1;setClim(-2,0)}
+ if(e.clim&&!s.started){s.started=1;setClim(2.5,270)}
  if(e.type==='probe'&&!s.done){probes[1].x=380;probes[1].y=260;Object.assign(probes[1],pStats(probes[1]))}
- if(!e.clim&&(M.air!==-2||M.melt!==0))setClim(-2,0);
+ if(!e.clim&&!isNow())setClim(2.5,270);
  exoHide=!!e.hide&&!s.done;exoMark=s.mark||null;
  M.loop=!exoHide&&$('loop').getAttribute('aria-pressed')==='true';
  setMode(e.type==='probe'&&s.done?'R':'T');
@@ -680,7 +698,7 @@ function exRender(){
   else h+=fbHTML(s.got===e.pts,`${s.nok} sur ${e.items.length} bonnes réponses. ${e.expl}`,s.got>0)+nextHTML();
  }
  else if(e.type==='clim'){
-  h+=`<div class="task${s.reached?' done':''}"><span class="dot"></span>Force de la boucle sous 25 % ${s.reached?'✓':`(maintenant : ${Math.round(cl(M.U/M.Uref,0,1.2)*100)} %)`}</div>`;
+  h+=`<div class="task${s.reached?' done':''}"><span class="dot"></span>Force de la boucle sous 50 % ${s.reached?'✓':`(maintenant : ${Math.round(cl(M.U/M.Uref,0,1.2)*100)} %)`}</div>`;
   if(s.reached){h+=`<p style="margin-top:10px"><b>${e.why.q}</b></p>`+choiceHTML(e.why.opts,s.sel,s.done,e.why.ok);if(s.done)h+=fbHTML(s.wok,e.why.expl)+nextHTML()}
  }
  else if(e.type==='map'){
@@ -710,7 +728,7 @@ function exMapClick(x,y){const e=EX[EXi],s=ES[EXi];if(e.type!=='map'||s.done)ret
  const d=Math.min(...[[-2,74.5],[-55,57.6],[-20,68],[-48,60]].map(z=>{const[a,b]=prj(z);return Math.hypot(a-x,b-y)}));
  s.mark=exoMark={x,y,ok:d<60};s.done=1;s.got=d<60?1:0;exoHide=false;exScore();exRender();draw()}
 function exTick(){const e=EX[EXi],s=ES[EXi];
- if(e.type==='clim'&&!s.reached){if(M.U/M.Uref<.25){s.reached=1;s.got=1;exScore();exRender()}else{const t=$('qCard').querySelector('.task');if(t)t.innerHTML=`<span class="dot"></span>Force de la boucle sous 25 % (maintenant : ${Math.round(cl(M.U/M.Uref,0,1.2)*100)} %)`}}}
+ if(e.type==='clim'&&!s.reached){if(M.U/M.Uref<.5){s.reached=1;s.got=1;exScore();exRender()}else{const t=$('qCard').querySelector('.task');if(t)t.innerHTML=`<span class="dot"></span>Force de la boucle sous 50 % (maintenant : ${Math.round(cl(M.U/M.Uref,0,1.2)*100)} %)`}}}
 function exEnd(){const p=ES.reduce((a,s)=>a+(s.got||0),0),pc=p/TOT;
  $('qCard').innerHTML=`<h3>Résultat : ${p} / ${TOT}</h3><p>${pc>=.85?'Excellent! Tu comprends bien comment la température et la salinité font tourner l\'océan.':pc>=.6?'Bon travail! Revois les exercices en orange ou en rouge pour consolider.':'Retourne observer la coupe et la carte, puis refais les exercices.'}</p><div class="qact"><button type="button" class="btn" id="qAgain">↺ Recommencer les exercices</button></div>`;
  $('qAgain').onclick=()=>{ES=EX.map(()=>({}));exGo(0)}}
@@ -731,8 +749,8 @@ function frame(t){
  if(running){acc+=dt;let k=0;
   while(acc>=1/60&&k<3){acc-=1/60;k++;for(let j=0;j<speed;j++){stepSec(1/60);if(view==='map')stepMap(1/60)}}
   M.Tarr+=(arrivalT()-M.Tarr)*.01;
-  /* 100 % = climat actuel : la référence suit lentement le modèle tant que le climat est celui d'aujourd'hui */
-  if(M.air===-2&&M.melt===0){M.Uref+=(M.U-M.Uref)*.003;M.Tref+=(M.Tarr-M.Tref)*.003;M.Href=M.Uref*(M.Tref+2)}
+  /* 100 % = aujourd'hui : la référence suit lentement le modèle tant que le climat est celui d'aujourd'hui */
+  if(isNow()){M.Uref+=(M.U-M.Uref)*.003;M.Tref+=(M.Tarr-M.Tref)*.003;M.Href=M.Uref*(M.Tref+2)}
   if(view==='sec')for(const pr of probes){const s=pStats(pr);pr.T+=(s.T-pr.T)*.05;pr.S+=(s.S-pr.S)*.05;pr.R+=(s.R-pr.R)*.05;pr.n+=(s.n-pr.n)*.05}
   if(++fr%15===0)ui();
   draw();
