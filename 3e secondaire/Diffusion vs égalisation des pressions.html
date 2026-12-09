@@ -111,6 +111,7 @@ table.m tr+tr td{border-top:1px solid rgba(128,128,128,.18)}
 <link rel="stylesheet" href="../commun/entete.css">
 <script src="../commun/entete.js"></script>
 <style>:root{--ae-accent1:#4f97f0;--ae-accent2:#2565c9}.ae-entete{padding:8px 22px 4px}</style>
+<style>.ic{width:18px;height:18px;flex:none;vertical-align:-3px;margin-right:6px}button .ic:last-child:not(:first-child){margin:0 0 0 6px}</style>
 </head>
 <body>
 <header class="ae-entete">
@@ -466,15 +467,15 @@ function buildCtrl2(){
   const c=$("#ctrl2"),dis=ecran<3&&!ST[ecran].verdict?"disabled":"";
   if(ecran===1){
     c.innerHTML=`<span class="lab">Diaphragme :</span><div class="seg" role="group" aria-label="Respiration">
-      <button id="bIn" ${dis} aria-pressed="${simP.target===simP.FMAX}">⬇ Inspirer (il se contracte)</button>
-      <button id="bOut" ${dis} aria-pressed="${simP.target===simP.FMIN}">⬆ Expirer (il se relâche)</button></div>
-      <button class="btn ${simP.bloque?"stop":""}" id="bBlo" ${dis}>${simP.bloque?"✕ Trachée bloquée":"Bloquer la trachée"}</button>`;
+      <button id="bIn" ${dis} aria-pressed="${simP.target===simP.FMAX}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m0 0-6-6m6 6 6-6"/></svg>Inspirer (il se contracte)</button>
+      <button id="bOut" ${dis} aria-pressed="${simP.target===simP.FMIN}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5m0 0-6 6m6-6 6 6"/></svg>Expirer (il se relâche)</button></div>
+      <button class="btn ${simP.bloque?"stop":""}" id="bBlo" ${dis}>${simP.bloque?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Trachée bloquée':"Bloquer la trachée"}</button>`;
     $("#bIn").onclick=()=>{simP.target=simP.FMAX;buildCtrl2()};
     $("#bOut").onclick=()=>{simP.target=simP.FMIN;buildCtrl2()};
     $("#bBlo").onclick=()=>{simP.setBloque(!simP.bloque);buildCtrl2()};
   }else if(ecran===2){
-    c.innerHTML=`<button class="btn ${simD.flowOn?"on":""}" id="bFlow" ${dis}>${simD.flowOn?"✓ Le sang circule":"Faire circuler le sang"}</button>
-      <button class="btn ${simD.renew?"on":""}" id="bRen" ${dis}>${simD.renew?"✓ L'air est renouvelé":"Renouveler l'air (respirer)"}</button>`;
+    c.innerHTML=`<button class="btn ${simD.flowOn?"on":""}" id="bFlow" ${dis}>${simD.flowOn?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>Le sang circule':"Faire circuler le sang"}</button>
+      <button class="btn ${simD.renew?"on":""}" id="bRen" ${dis}>${simD.renew?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>L’air est renouvelé':"Renouveler l'air (respirer)"}</button>`;
     $("#bFlow").onclick=()=>{simD.flowOn=!simD.flowOn;buildCtrl2()};
     $("#bRen").onclick=()=>{simD.renew=!simD.renew;buildCtrl2()};
   }else c.innerHTML="";
@@ -527,13 +528,13 @@ function uiMesures(){
 }
 function uiQuiz(){
   const p=$("#pred"),it=QUIZ[quiz.i];
-  if(quiz.i>=QUIZ.length){p.innerHTML=`<div class="quiz"><h2>Quiz terminé!</h2><p class="sit">Score : ${quiz.score} / ${QUIZ.length}</p><p class="muted">${quiz.score>=10?(genz?"Full mastery, t'as slay. 💯":"Excellent : tu distingues bien les deux phénomènes."):(genz?"Pas pire, mais un petit retour au tableau, c'est le move.":"Relis le tableau, puis recommence le quiz.")}</p><div class="nav"><span></span><button class="btn" id="qr">↺ Recommencer le quiz</button></div></div>`;
+  if(quiz.i>=QUIZ.length){p.innerHTML=`<div class="quiz"><h2>Quiz terminé!</h2><p class="sit">Score : ${quiz.score} / ${QUIZ.length}</p><p class="muted">${quiz.score>=10?(genz?"Full mastery, t'as slay.":"Excellent : tu distingues bien les deux phénomènes."):(genz?"Pas pire, mais un petit retour au tableau, c'est le move.":"Relis le tableau, puis recommence le quiz.")}</p><div class="nav"><span></span><button class="btn" id="qr"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4v4.6h4.6"/></svg>Recommencer le quiz</button></div></div>`;
     $("#qr").onclick=()=>{quiz={i:0,rep:null,score:0,faits:0};uiQuiz()};return}
   const rep=quiz.rep;
   p.innerHTML=`<div class="quiz"><h2>Diffusion ou égalisation des pressions?</h2><div class="prog"><i style="width:${quiz.i/QUIZ.length*100}%"></i></div>
     <p class="sit">${it[0]}</p><div class="ch">${CHOIX_Q.map(([v,t])=>`<button class="btn ${rep?(v===it[1]?"bon":v===rep?"mauvais":""):""}" data-v="${v}" ${rep?"disabled":""}>${t}</button>`).join("")}</div>
-    ${rep?`<div class="fb"><b>${rep===it[1]?(genz?"Valide! ✅":"Bonne réponse!"):(genz?"Nope, pas cette fois.":"Pas tout à fait.")}</b> ${it[2]}</div>`:""}
-    <div class="nav"><span>Situation ${quiz.i+1} / ${QUIZ.length} · Score ${quiz.score}</span>${rep?`<button class="btn" id="qn">Suivante →</button>`:""}</div></div>`;
+    ${rep?`<div class="fb"><b>${rep===it[1]?(genz?"Valide!":"Bonne réponse!"):(genz?"Nope, pas cette fois.":"Pas tout à fait.")}</b> ${it[2]}</div>`:""}
+    <div class="nav"><span>Situation ${quiz.i+1} / ${QUIZ.length} · Score ${quiz.score}</span>${rep?`<button class="btn" id="qn">Suivante<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></button>`:""}</div></div>`;
   p.querySelectorAll(".ch button").forEach(b=>b.onclick=()=>{quiz.rep=b.dataset.v;if(quiz.rep===it[1])quiz.score++;uiQuiz()});
   if(rep)$("#qn").onclick=()=>{quiz.i++;quiz.rep=null;uiQuiz()};
 }
