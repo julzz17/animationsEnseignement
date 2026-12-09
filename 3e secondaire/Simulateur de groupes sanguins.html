@@ -445,17 +445,6 @@ side('don');side('rec');idle();dSeries();newSeries();route();
   .retour-selecteur:focus-visible { outline: 3px solid #93aaff; outline-offset: 2px; }
   @media print { .retour-selecteur { display: none; } }
 </style>
-<script>
-  // Si on arrive du sélectionneur, revenir en arrière garde le niveau choisi (ex. index.html#3e).
-  document.querySelector(".retour-selecteur").addEventListener("click", function (e) {
-    try {
-      var r = document.referrer ? new URL(document.referrer) : null;
-      if (r && r.origin === location.origin && /(\/|index\.html)$/.test(r.pathname) && history.length > 1) {
-        e.preventDefault(); history.back();
-      }
-    } catch (err) {}
-  });
-</script>
 <style id="liquid-glass">
 /* LIQUID GLASS : mêmes couleurs (ardoise #3e5272, gris #5b5b5b, A bleu, B jaune, Rh turquoise) et mêmes polices, en verre translucide */
 :root{--glassC:rgba(91,91,91,.74);--glassD:rgba(40,56,80,.5);--gedge:rgba(255,255,255,.22);--ghi:rgba(255,255,255,.3)}

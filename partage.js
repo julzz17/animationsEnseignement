@@ -181,6 +181,17 @@
       return;
     }
 
+    // Retour direct au niveau qu'on regardait dans le sélectionneur (ex. index.html#3e).
+    // On n'utilise plus history.back() : si l'animation avait changé d'écran ou d'onglet,
+    // « reculer » ramenait seulement à l'écran précédent de l'animation.
+    var niveau = "";
+    try { niveau = sessionStorage.getItem("niveau-courant") || ""; } catch (e) {}
+    if (!/^[0-9a-z]+$/.test(niveau)) {
+      var dossier = decodeURIComponent(location.pathname).match(/\/(\d+(?:re|e)) secondaire\/[^\/]*$/);
+      niveau = dossier ? dossier[1] : "";
+    }
+    retour.href = new URL("index.html" + (niveau ? "#" + niveau : ""), racine).toString();
+
     styles();
     var cs = getComputedStyle(retour);
     var barre = document.createElement("div");

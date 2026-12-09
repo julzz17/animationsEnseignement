@@ -1038,17 +1038,6 @@ requestAnimationFrame(boucle);
   .retour-selecteur:focus-visible { outline: 3px solid #ffcf33; outline-offset: 2px; }
   @media print { .retour-selecteur { display: none; } }
 </style>
-<script>
-  // Si on arrive du sélectionneur, revenir en arrière garde le niveau choisi (ex. index.html#2e).
-  document.querySelector(".retour-selecteur").addEventListener("click", function (e) {
-    try {
-      var r = document.referrer ? new URL(document.referrer) : null;
-      if (r && r.origin === location.origin && /(\/|index\.html)$/.test(r.pathname) && history.length > 1) {
-        e.preventDefault(); history.back();
-      }
-    } catch (err) {}
-  });
-</script>
 <!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
 <script src="../partage.js" defer></script>
 </body>

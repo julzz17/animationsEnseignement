@@ -492,7 +492,6 @@ oc.addEventListener('pointermove',ev=>{if(s.drag)pick(ev)});
 const endDrag=()=>{s.drag=false;oc.classList.remove('drag')};oc.addEventListener('pointerup',endDrag);oc.addEventListener('pointercancel',endDrag);
 
 try{if(window.self!==window.top)$('retour').hidden=true}catch(e){$('retour').hidden=true}
-$('retour').addEventListener('click',ev=>{try{const r=new URL(document.referrer);if(r.origin===location.origin&&/\/(index\.html)?$/.test(r.pathname)&&history.length>1){ev.preventDefault();history.back()}}catch(e){}});
 
 /* ---------- Exercices interactifs ---------- */
 const EX=[

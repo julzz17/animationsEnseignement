@@ -629,7 +629,6 @@ document.addEventListener('keydown',ev=>{if(ev.code==='Space'&&ev.target.tagName
 document.addEventListener('keyup',ev=>{if(ev.code==='Space'&&ev.target.tagName!=='INPUT')ev.preventDefault()});
 
 try{if(window.self!==window.top)$('retour').hidden=true}catch(e){$('retour').hidden=true}
-$('retour').addEventListener('click',ev=>{try{const r=new URL(document.referrer);if(r.origin===location.origin&&/\/(index\.html)?$/.test(r.pathname)&&history.length>1){ev.preventDefault();history.back()}}catch(e){}});
 
 /* ---------- Contrôles ---------- */
 $('act').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;setAct(+b.dataset.e);

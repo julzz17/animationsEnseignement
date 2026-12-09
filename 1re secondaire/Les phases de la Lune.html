@@ -452,7 +452,6 @@ const endDrag=()=>{s.drag=false;oc.classList.remove('drag')};oc.addEventListener
 $('cycle').addEventListener('click',ev=>{if(s.exo)return;const r=$('cycle').getBoundingClientRect(),mx=ev.clientX-r.left;let best=0,bd=1e9;for(const[a]of PH.concat([[P]])){const d=Math.abs(CY.X(a)-mx);if(d<bd){bd=d;best=a%P}}s.goto=best;setPause(true)});
 
 try{if(window.self!==window.top)$('retour').hidden=true}catch(e){$('retour').hidden=true}
-$('retour').addEventListener('click',ev=>{try{const r=new URL(document.referrer);if(r.origin===location.origin&&/\/(index\.html)?$/.test(r.pathname)&&history.length>1){ev.preventDefault();history.back()}}catch(e){}});
 
 /* ---------- Exercices interactifs ---------- */
 const EX=[

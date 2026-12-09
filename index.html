@@ -720,11 +720,24 @@
       });
     }
 
+    // Le bouton « Toutes les animations » des animations ramène à ce niveau (voir partage.js).
+    function retenirNiveau() {
+      try {
+        if (selection) sessionStorage.setItem("niveau-courant", selection);
+        else sessionStorage.removeItem("niveau-courant");
+      } catch (e) {}
+    }
+    document.addEventListener("click", e => {
+      if (!e.target.closest || !e.target.closest(".page-link")) return;
+      try { sessionStorage.setItem("defilement-selecteur", JSON.stringify({ niveau: selection || "", y: window.scrollY })); } catch (e2) {}
+    });
+
     function choisir(id) {
       if (verrou) return; // niveau unique : on ne change pas de niveau
       // Cliquer sur le niveau déjà choisi le désélectionne (toggle).
       selection = selection === id ? null : id;
       history.replaceState(null, "", selection ? "#" + selection : location.pathname + location.search);
+      retenirNiveau();
       afficher(true);
     }
 
@@ -780,7 +793,25 @@
     let depuisLien = "";
     try { depuisLien = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     selection = verrou || (NIVEAUX.some(n => n.id === depuisLien) ? depuisLien : null);
+    retenirNiveau();
     afficher(false);
+
+    // En revenant d'une animation, on retrouve l'endroit où on était dans la page.
+    try {
+      const pos = JSON.parse(sessionStorage.getItem("defilement-selecteur"));
+      sessionStorage.removeItem("defilement-selecteur");
+      if (pos && pos.niveau === (selection || "") && pos.y > 0) {
+        // La page grandit pendant que les cartes et les images arrivent : on réessaie un peu,
+        // sauf si l'utilisateur a déjà commencé à défiler lui-même.
+        let fini = false;
+        const arreter = () => { fini = true; };
+        ["wheel", "touchstart", "keydown", "pointerdown"].forEach(t => addEventListener(t, arreter, { once: true, passive: true }));
+        const aller = () => { if (!fini) window.scrollTo(0, pos.y); };
+        requestAnimationFrame(aller);
+        [150, 400, 800, 1200].forEach(d => setTimeout(aller, d));
+        window.addEventListener("load", () => setTimeout(aller, 0), { once: true });
+      }
+    } catch (e) {}
   </script>
 </body>
 </html>
