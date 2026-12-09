@@ -6,187 +6,161 @@
 <title>La boucle thermohaline</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: a ST 4e secondaire science lesson projected in class, companion to the air-mass page
-   IDEA a lab window onto the ocean: the same particle language, now with temperature and dissolved salt
-   PICTURE live particle cross-section of the Atlantic (equator to pole) + a schematic North Atlantic map of the loop
-   COLOUR deep ocean blue band, white ground, cold blue, warm orange, salt yellow, ice white
-   TYPE Lexend 600 + Lexend 400
-   LAYOUT laptop: blue title band, canvas 1fr + 340px panel, key ideas under the canvas; phone: title, canvas, controls, measures */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1520);--ink:light-dark(#0f2238,#e6eef6);--mut:light-dark(#4a5d72,#a3b5c8);--pan:light-dark(#f0f6fa,#13212f);--edge:light-dark(#d0deea,#26384a);--sea:light-dark(#0d4f86,#0b3459);--cold:light-dark(#2160c9,#6ea4ff);--warm:light-dark(#c4500a,#ff8d4f);--salt:light-dark(#a87a00,#f3c63f);--yel:#ffd23f}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* ST 4e secondaire : la circulation thermohaline (Atlantique Nord).
+   Même gabarit que « La convection et les plaques tectoniques » (1re sec.) : un seul écran, Liquid Glass, aurore bleu océan / turquoise.
+   Masse volumique : chaque point est un petit volume d'eau de mer; une eau plus dense (froide, salée) met plus de points dans un même volume. */
+:root{color-scheme:light dark;--sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;
+--ink:light-dark(#0f2238,#e6eef6);--mut:light-dark(#4a5d72,#a3b5c8);--cold:light-dark(#2160c9,#6ea4ff);--warm:light-dark(#c4500a,#ff8d4f);--salt:light-dark(#a87a00,#f3c63f);--yel:#ffd23f;
+--glass:light-dark(rgba(255,255,255,.5),rgba(24,36,54,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(60,78,104,.5));--gedge:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.15));--gshadow:light-dark(rgba(20,50,100,.15),rgba(0,0,0,.45));--edge:light-dark(rgba(16,50,90,.13),rgba(255,255,255,.14));
+--b1:light-dark(#b6d6f5,#0e3256);--b2:light-dark(#bdeee8,#0b3d44);--b3:light-dark(#c9dcfb,#16284f);--b4:light-dark(#d4f3ff,#0d3a52)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+html{background:light-dark(#edf3f8,#0a111b)}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
-.top{background:var(--sea);color:#fff;padding-bottom:18px}
-.wrap{max-width:1320px;margin:0 auto}
-.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 28px}
-h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600;text-wrap:balance}
-.head p{margin:6px 0 0;max-width:62ch;color:#d4e6f6}
-.tabs{display:flex;gap:4px;background:rgba(0,0,0,.25);padding:4px;border-radius:14px;flex-wrap:wrap}
-.tabs button{font:500 15px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;color:#e8f1fb;background:none;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
-.tabs button[aria-pressed=true]{background:#fff;color:#0d3d66}
-.tabs button:focus-visible,.btn:focus-visible,.seg button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:'fig side' 'ideas side';grid-template-rows:auto 1fr;align-items:start;gap:20px 24px;padding-top:20px}
-.figbox{grid-area:fig}.side{grid-area:side;display:flex;flex-direction:column;gap:14px}.ideasbox{grid-area:ideas}
-.fig{position:relative;aspect-ratio:1000/560;border-radius:14px;overflow:hidden;background:#0d4f86;transition:opacity .25s}
-.fig.fade{opacity:.15}
-.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-.cap{font-size:14px;color:var(--mut);margin:10px 2px 0}
-.pan{background:var(--pan);border:1px solid var(--edge);border-radius:14px;padding:16px}
-.pan h2{font-size:18px;margin:0 0 10px;font-weight:600;line-height:1.2}
-.pan p{margin:0;font-size:15px}
-label.rng{display:flex;justify-content:space-between;gap:10px;font-weight:500;font-size:15px}
-label.rng b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
-input[type=range]{width:100%;height:40px;accent-color:var(--cold);margin:0}
-#melt{accent-color:var(--salt)}
-.chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
-.chk input{width:20px;height:20px;accent-color:var(--cold);margin:0}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.btn{font:500 15px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer}
-.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.lbl{font-size:14px;color:var(--mut);margin:10px 0 2px}
-.seg{display:flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden;margin:2px 0 6px}
-.seg button{flex:1;font:500 14px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;padding:4px 6px}
-.seg button+button{border-left:1px solid var(--edge)}
-.seg button[aria-pressed=true]{background:var(--cold);color:#fff}
-.gauge{margin-top:12px;padding-top:12px;border-top:1px solid var(--edge)}
-.gauge .row{grid-template-columns:10.6em minmax(0,1fr) 3.4em}
-.probe+.probe{margin-top:14px;padding-top:14px;border-top:1px solid var(--edge)}
-.probe h3{margin:0 0 6px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
-.probe h3 small{font-weight:400;color:var(--mut);font-size:14px}
-.tag{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--c);color:#0f2238;font-size:13px;font-weight:700}
-.row{display:grid;grid-template-columns:7.6em minmax(0,1fr) 5.6em;align-items:center;gap:8px;font-size:14px;margin:3px 0}
-.bar{height:10px;border-radius:5px;background:color-mix(in srgb,var(--mut) 22%,transparent);overflow:hidden}
-.bar i{display:block;height:100%;width:0;border-radius:5px;background:var(--cold);transition:width .4s}
-.row b{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.verdict{margin-top:12px!important;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--edge);font-size:15px}
-.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
-.idea h3{margin:0 0 6px;font-size:18px;font-weight:600;line-height:1.2}
-.idea p,.idea ol{margin:0;font-size:15px}
-.idea ol{padding-left:1.2em}
-.k-c h3{color:var(--cold)}.k-w h3{color:var(--warm)}.k-s h3{color:var(--salt)}
-.note{font-size:13px;color:var(--mut);max-width:90ch;margin:18px 0 0}
-@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:'fig' 'side' 'ideas'}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
-@media(max-width:640px){.side{grid-template-columns:minmax(0,1fr)}.ideas{grid-template-columns:minmax(0,1fr)}.tabs{width:100%}.tabs button{flex:1;padding:10px 8px}}
-</style>
-<style id="liquid-glass">
-:root{--glass:light-dark(rgba(255,255,255,.46),rgba(30,38,56,.5));--glass2:light-dark(rgba(255,255,255,.7),rgba(64,76,100,.45));--gedge:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.15));--gshadow:light-dark(rgba(30,50,100,.14),rgba(0,0,0,.45));--sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif}
-body{font-family:var(--sf);letter-spacing:-.005em;min-height:100vh}
+body{color:var(--ink);font:15px/1.45 var(--sf);letter-spacing:-.005em;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+background:radial-gradient(40vw 40vw at 4% 10%,var(--b1) 0,transparent 70%),radial-gradient(42vw 40vw at 96% 6%,var(--b2) 0,transparent 70%),radial-gradient(48vw 44vw at 74% 80%,var(--b3) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,var(--b4) 0,transparent 70%) fixed,light-dark(#edf3f8,#0a111b)}
 h1,h2,h3{letter-spacing:-.022em}
-.retour-selecteur{background:rgb(255 255 255 / 22%)!important;border-color:rgb(255 255 255 / 45%)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgb(0 0 0 / 12%),inset 0 1px 0 rgb(255 255 255 / 50%);font-family:inherit!important}
-/* LIQUID GLASS : verre translucide sur un fond d'océan (bleus, turquoise, touche orangée); police SF Pro (Apple) ou Inter */
-:root{--b1:light-dark(#b6d6f5,#103456);--b2:light-dark(#bdeee8,#0f3f45);--b3:light-dark(#c9dcfb,#16284f);--b4:light-dark(#ffdcc0,#44301c);--tint:linear-gradient(135deg,rgba(18,98,160,.84),rgba(10,60,110,.8));--tintsh:rgba(13,79,134,.3)}
-:root{--bg:light-dark(rgba(255,255,255,.7),rgba(44,60,80,.55));--pan:var(--glass);--edge:light-dark(rgba(16,50,90,.12),rgba(255,255,255,.14))}
-html{background:light-dark(#edf3f8,#0b121b)}
-body{background:radial-gradient(40vw 40vw at 4% 10%,var(--b1) 0,transparent 70%),radial-gradient(42vw 40vw at 96% 6%,var(--b2) 0,transparent 70%),radial-gradient(48vw 44vw at 74% 76%,var(--b3) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 90%,var(--b4) 0,transparent 70%) fixed,light-dark(#edf3f8,#0b121b)}
-.top{margin:16px max(3vw,14px) 0;border-radius:30px;background:var(--tint);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.35);box-shadow:0 16px 40px var(--tintsh),inset 0 1px 0 rgba(255,255,255,.4);padding-left:max(3vw,20px);padding-right:max(3vw,20px)}
-h1{font-weight:700}
-.tabs{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.22);border-radius:99px;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
-.tabs button{font-weight:500;border-radius:99px;transition:background .2s}
-.tabs button[aria-pressed=true]{background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.18),inset 0 1px 0 #fff}
-.fig{border-radius:26px;border:1px solid var(--gedge);box-shadow:0 14px 36px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.35)}
-.pan{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px;padding:18px}
-.pan h2{font-weight:700}
-.btn{font-weight:500;border-radius:99px;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,box-shadow .15s}
+.top{margin:12px max(2.4vw,12px) 0;border-radius:26px;padding:10px max(1.6vw,14px);color:#fff;background:linear-gradient(135deg,rgba(18,98,160,.88),rgba(10,52,98,.86));-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.35);box-shadow:0 16px 40px rgba(13,79,134,.3),inset 0 1px 0 rgba(255,255,255,.4);flex:none}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
+.ttl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(19px,1.75vw,26px);line-height:1.08;margin:0;font-weight:700}
+.tabs{display:flex;gap:4px;padding:4px;flex-wrap:wrap;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.22);border-radius:99px;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+.tabs button{font:500 14.5px var(--sf);color:#eaf3fc;background:none;border:0;border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;transition:background .2s}
+.tabs button:hover{background:rgba(255,255,255,.12)}
+.tabs button[aria-pressed=true]{background:rgba(255,255,255,.94);color:#0d3d66;box-shadow:0 4px 14px rgba(0,0,0,.18),inset 0 1px 0 #fff}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px 18px;padding:12px max(2.4vw,12px) 12px}
+.figcol{display:flex;flex-direction:column;min-height:0}
+.figwrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.fig{position:relative;border-radius:24px;overflow:hidden;background:#0d4f86;border:1px solid var(--gedge);box-shadow:0 14px 36px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.35);width:100%;aspect-ratio:1000/560;transition:opacity .25s}
+.fig.fade{opacity:.15}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.obs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 0 0;width:100%;flex:none}
+.obs .seg{flex:0 1 380px}.olbl{font-size:13px;color:var(--mut)}
+.expl{margin-top:8px;width:100%}
+.expl ol{columns:2;column-gap:22px}.expl ol li{break-inside:avoid}
+.cap{font-size:13.5px;color:var(--mut);margin:8px 4px 0;flex:none;line-height:1.35;width:100%}
+.side{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto;padding:2px}
+.pan{flex:none;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 10px 26px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:22px;padding:11px 14px}
+.pan h2{font-size:16.5px;margin:0 0 6px;font-weight:700;line-height:1.2}
+.pan ol{margin:0;padding-left:1.2em;font-size:13.5px;line-height:1.3}
+.pan ol li+li{margin-top:3px}
+.pan p{margin:0;font-size:14px}
+.ex{margin-top:7px!important;font-size:13.5px!important;color:var(--mut)}
+.ex b{color:var(--ink)}
+.btns{display:flex;gap:8px}
+.btn{flex:1;font:600 15px var(--sf);min-height:44px;padding:8px 12px;border-radius:99px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);cursor:pointer;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px var(--gshadow),inset 0 1px 0 var(--gedge)}
-.btn.pri{color:light-dark(#fff,#0f2238);background:linear-gradient(180deg,light-dark(#2a3e58,#f2f6fa),light-dark(#0f2238,#d4e0ec));border-color:rgba(255,255,255,.5);box-shadow:0 6px 16px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.35)}
-.seg{border:1px solid var(--gedge);border-radius:99px;background:light-dark(rgba(16,50,90,.06),rgba(0,0,0,.25));padding:3px;box-shadow:inset 0 1px 3px var(--gshadow);gap:2px}
-.seg button{background:transparent;border-radius:99px;font-weight:500}
-.seg button+button{border-left:0}
-.seg button[aria-pressed=true]{background:linear-gradient(180deg,#4b86ea,#1f56b8);box-shadow:0 4px 12px rgba(33,96,201,.35),inset 0 1px 0 rgba(255,255,255,.5)}
-.bar{border-radius:99px;box-shadow:inset 0 1px 2px var(--gshadow)}
-.bar i{border-radius:99px}
-.tag{border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 6px var(--gshadow)}
-.verdict{background:var(--glass2);border:1px solid var(--gedge);border-radius:16px;box-shadow:inset 0 1px 0 var(--gedge)}
-.ideasbox{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:26px;padding:22px 24px}
-.idea h3{font-weight:700}
+.btn.sm{font-size:13.5px;min-height:36px;padding:6px 10px}
+.btn.pri{color:#fff;background:linear-gradient(180deg,#3f86e0,#1a4f9c);border-color:rgba(255,255,255,.5);box-shadow:0 6px 16px rgba(26,79,156,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.pri[aria-pressed=true]{background:linear-gradient(180deg,#3d9a52,#1f6e34);box-shadow:0 6px 16px rgba(31,110,52,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.lbl{font-size:13px;color:var(--mut);margin:7px 0 2px;display:flex;justify-content:space-between;gap:8px}
+.lbl b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1px solid var(--gedge);border-radius:99px;background:light-dark(rgba(16,50,90,.06),rgba(0,0,0,.25));padding:3px;box-shadow:inset 0 1px 3px var(--gshadow);gap:2px}
+.seg button{flex:1;font:500 13.5px var(--sf);min-height:34px;border:0;background:transparent;color:var(--ink);cursor:pointer;border-radius:99px;padding:2px 6px}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#4b86ea,#1f56b8);color:#fff;box-shadow:0 4px 12px rgba(33,96,201,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+input[type=range]{width:100%;height:24px;accent-color:var(--cold);margin:0}
+#melt{accent-color:var(--salt)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:-4px}
+.chk{display:flex;align-items:center;gap:9px;min-height:30px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--cold);margin:0}
+.gauge{margin-top:8px;padding-top:8px;border-top:1px solid var(--edge)}
+.row{display:grid;grid-template-columns:9.6em minmax(0,1fr) 3.2em;align-items:center;gap:8px;font-size:13.5px;margin:2px 0}
+.row b{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:99px;background:color-mix(in srgb,var(--mut) 22%,transparent);overflow:hidden;box-shadow:inset 0 1px 2px var(--gshadow)}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--cold);transition:width .4s}
+#bal{width:100%;aspect-ratio:300/104;display:block}
+table.mes{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;margin-top:4px}
+table.mes th,table.mes td{padding:3px 4px;text-align:right;font-weight:500}
+table.mes th:first-child,table.mes td:first-child{text-align:left;color:var(--mut)}
+table.mes thead th{font-weight:700;color:var(--ink)}
+table.mes tbody tr+tr td{border-top:1px solid var(--edge)}
+table.mes tr.cnt td{font-weight:700;color:var(--ink)}
+.tag{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--c);color:#0f2238;font-size:12px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 6px var(--gshadow);vertical-align:-4px}
+.verdict{margin-top:6px!important;padding:8px 11px;border-radius:14px;background:var(--glass2);border:1px solid var(--gedge);font-size:13.5px!important;line-height:1.35}
+@media (max-width:640px){.tabs{width:100%}.tabs button{flex:1;padding:8px 8px}}
+@media (max-width:1200px){main{grid-template-columns:minmax(0,1fr) 330px}}
+@media (max-width:980px),(max-height:600px){
+ body{height:auto;overflow:auto}
+ main{grid-template-columns:minmax(0,1fr)}
+ .figwrap{flex:none}
+ .expl ol{columns:1}
+ .side{overflow:visible;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}
+}
 </style>
 </head>
 <body>
-<header class="band top">
- <div class="wrap">
-  <div class="head">
-   <div>
-    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
-    <h1>La boucle thermohaline</h1>
-    <p>Chaque point représente un peu d'eau de mer. Sa température et ses sels dissous changent sa masse volumique, et cela fait tourner l'océan.</p>
-   </div>
-   <nav class="tabs" aria-label="Vues du modèle">
-    <button type="button" id="tSec" aria-pressed="true">Coupe de l'océan</button>
-    <button type="button" id="tMap" aria-pressed="false">Carte : Atlantique Nord</button>
-   </nav>
+<header class="top">
+ <div class="head">
+  <div class="ttl">
+   <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+   <h1>La boucle thermohaline</h1>
   </div>
+  <nav class="tabs" aria-label="Vues de l'animation">
+   <button type="button" id="tSec" aria-pressed="true">Coupe de l'océan</button>
+   <button type="button" id="tMap" aria-pressed="false">Carte : Atlantique Nord</button>
+  </nav>
  </div>
 </header>
 
-<main class="band" style="padding-top:0">
- <div class="wrap main">
-  <div class="figbox">
-   <div class="fig" id="fig"><canvas id="cv" aria-label="Simulation de la circulation thermohaline"></canvas></div>
-   <p class="cap" id="cap"></p>
-  </div>
+<main>
+ <div class="figcol">
+  <div class="figwrap" id="figwrap"><div class="fig" id="fig"><canvas id="cv" aria-label="Simulation de la circulation thermohaline"></canvas></div>
+  <div class="obs" id="obs"><span class="olbl">Colorer selon</span><div class="seg" role="group" aria-label="Couleur des particules"><button type="button" data-m="T" aria-pressed="true">Température</button><button type="button" data-m="S" aria-pressed="false">Salinité</button><button type="button" data-m="R" aria-pressed="false">Masse vol.</button></div>
+   <label class="chk"><input type="checkbox" id="salt" checked>Sels dissous</label><label class="chk"><input type="checkbox" id="loop" checked>La boucle</label></div>
+  <p class="cap" id="cap"></p>
+  <section class="pan expl" id="expl"><h2 id="xTitle"></h2><ol id="xSteps"></ol><p class="ex" id="xEx"></p></section></div>
+ </div>
 
-  <div class="side">
-   <section class="pan">
-    <h2>Réglages du climat</h2>
-    <label class="rng" for="air">Air au-dessus du pôle <b id="airV"></b></label>
-    <input type="range" id="air" min="-3" max="6" step=".5" value="-2">
-    <div class="ends"><span>Très froid</span><span>Doux</span></div>
-    <label class="rng" for="melt" style="margin-top:8px">Fonte des glaciers <b id="meltV"></b></label>
-    <input type="range" id="melt" min="0" max="100" value="0">
-    <div class="ends"><span>Aucune</span><span>Très forte</span></div>
-    <div class="btns"><button type="button" class="btn" id="pNow">Climat actuel</button><button type="button" class="btn" id="pWarm">Climat qui se réchauffe</button></div>
-    <p class="lbl">Vitesse de l'animation</p>
-    <div class="seg" role="group" aria-label="Vitesse"><button type="button" id="sp1" aria-pressed="true">Normale</button><button type="button" id="sp3" aria-pressed="false">Rapide (×4)</button></div>
-    <div class="btns"><button type="button" class="btn pri" id="play">Pause</button><button type="button" class="btn" id="reset">Recommencer</button></div>
-    <div class="gauge"><p class="lbl" style="margin:0 0 4px">100 % = climat actuel</p>
-     <div class="row"><span>Force de la boucle</span><div class="bar"><i id="gU"></i></div><b id="vU"></b></div>
-     <div class="row"><span>Chaleur apportée au nord</span><div class="bar"><i id="gT"></i></div><b id="vT"></b></div>
-    </div>
-   </section>
-
-   <section class="pan" id="pSec">
-    <h2>Observer la coupe</h2>
-    <p class="lbl" style="margin-top:0">Colorer les particules selon</p>
-    <div class="seg" role="group" aria-label="Couleur des particules"><button type="button" data-m="T" aria-pressed="true">Température</button><button type="button" data-m="S" aria-pressed="false">Salinité</button><button type="button" data-m="R" aria-pressed="false">Masse vol.</button></div>
-    <label class="chk"><input type="checkbox" id="salt" checked>Montrer les sels dissous (points blancs)</label>
-    <label class="chk"><input type="checkbox" id="loop" checked>Montrer la boucle</label>
-    <h2 style="margin-top:14px">Mesures des sondes</h2>
-    <div id="probesOut"></div>
-    <p class="verdict" id="concl"></p>
-   </section>
-
-   <section class="pan" id="pMap" hidden>
-    <h2>Observer la carte</h2>
-    <label class="chk"><input type="checkbox" id="cSurf" checked>Courants de surface</label>
-    <label class="chk"><input type="checkbox" id="cDeep" checked>Courants profonds</label>
-    <label class="chk"><input type="checkbox" id="cWind" checked>Vents dominants</label>
-    <p class="verdict" id="mapTxt"></p>
-   </section>
-  </div>
-
-  <div class="ideasbox">
-   <div class="ideas">
-    <div class="idea k-s"><h3>La salinité</h3><p>La quantité de sels dissous dans un volume d'eau (en moyenne, environ 35 g/L dans l'océan). Plus l'eau contient de sels, plus sa masse volumique est grande.</p></div>
-    <div class="idea k-c"><h3>Ce qui fait plonger l'eau</h3><ol><li>Près du pôle, l'air froid refroidit l'eau.</li><li>En gelant, l'eau de mer forme la banquise et laisse son sel dans l'eau.</li><li>L'eau froide et salée devient plus dense.</li><li>Elle plonge et repart lentement en profondeur.</li></ol></div>
-    <div class="idea k-w"><h3>La boucle et le climat</h3><p>Les courants de surface (ex. : Gulf Stream) transportent la chaleur de l'équateur vers le nord. C'est en partie pour cela que l'Europe de l'Ouest a des hivers plus doux que le Labrador, à la même latitude.</p></div>
-    <div class="idea"><h3>Glacier, banquise et fonte</h3><p>Un glacier se forme sur la terre, avec de l'eau douce; la banquise, c'est de l'eau de mer gelée. Quand les glaciers fondent, l'eau douce dilue l'eau salée près du pôle : elle plonge moins, et la boucle peut ralentir.</p></div>
+ <div class="side">
+  <section class="pan">
+   <div class="btns"><button type="button" class="btn pri" id="play">❚❚ Pause</button><button type="button" class="btn" id="reset">↺ Recommencer</button></div>
+   <p class="lbl"><label for="air">Air au-dessus du pôle</label><b id="airV"></b></p>
+   <input type="range" id="air" min="-3" max="6" step=".5" value="-2">
+   <div class="ends"><span>Très froid</span><span>Doux</span></div>
+   <p class="lbl"><label for="melt">Fonte des glaciers</label><b id="meltV"></b></p>
+   <input type="range" id="melt" min="0" max="100" value="0">
+   <div class="ends"><span>Aucune</span><span>Très forte</span></div>
+   <div class="btns" style="margin-top:8px"><button type="button" class="btn sm" id="pNow">Climat actuel</button><button type="button" class="btn sm" id="pWarm">Réchauffement</button></div>
+   <div class="seg" role="group" aria-label="Vitesse de l'animation" style="margin-top:8px"><button type="button" id="sp1" aria-pressed="true">Vitesse normale</button><button type="button" id="sp3" aria-pressed="false">Rapide (×4)</button></div>
+   <div class="gauge"><p class="lbl" style="margin:0 0 2px"><span>100 % = climat actuel</span></p>
+    <div class="row"><span>Force de la boucle</span><div class="bar"><i id="gU"></i></div><b id="vU"></b></div>
+    <div class="row"><span>Chaleur apportée au nord</span><div class="bar"><i id="gT"></i></div><b id="vT"></b></div>
    </div>
-   <p class="note">Modèle simplifié : un point représente un petit volume d'eau de mer; distances, vitesses et dimensions ne sont pas à l'échelle (une boucle complète prend en réalité des centaines d'années). L'écart d'espacement entre l'eau chaude et l'eau froide est exagéré pour être visible. La carte est schématique : seuls les principaux courants de l'Atlantique Nord sont tracés.</p>
-  </div>
+  </section>
+
+  <section class="pan" id="pSec">
+   <h2>Compare les sondes 1 et 2</h2>
+   <canvas id="bal" aria-label="Balance qui compare l'eau des sondes 1 et 2"></canvas>
+   <table class="mes">
+    <thead><tr><th></th><th><span class="tag" style="--c:#ffd23f">1</span></th><th><span class="tag" style="--c:#e3edf6">2</span></th></tr></thead>
+    <tbody>
+     <tr class="cnt"><td>Particules d'eau</td><td id="n0"></td><td id="n1"></td></tr>
+     <tr><td>Température</td><td id="t0"></td><td id="t1"></td></tr>
+     <tr><td>Salinité</td><td id="s0"></td><td id="s1"></td></tr>
+     <tr><td>Masse volumique</td><td id="r0"></td><td id="r1"></td></tr>
+    </tbody>
+   </table>
+   <p class="verdict" id="concl"></p>
+  </section>
+
+  <section class="pan" id="pMap" hidden>
+   <h2>Observer la carte</h2>
+   <label class="chk"><input type="checkbox" id="cSurf" checked>Courants de surface</label>
+   <label class="chk"><input type="checkbox" id="cDeep" checked>Courants profonds</label>
+   <label class="chk"><input type="checkbox" id="cWind" checked>Vents dominants</label>
+   <p class="verdict" id="mapTxt"></p>
+  </section>
+
  </div>
 </main>
 
 <script>
 {
 const WW=1000,WH=560,SURF=60,FLOOR=540,XR=922;
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),fig=document.getElementById('fig');
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),fig=document.getElementById('fig'),figwrap=document.getElementById('figwrap');
 let sc=1,dpr=1,view='sec',speed=1;
 let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seed=4242;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -194,15 +168,18 @@ const $=id=>document.getElementById(id);
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rho=(T,S)=>1027-.15*(T-5)-.004*(T-5)**2+.78*(S-35);
 const fmtR=r=>(r/1000).toFixed(4).replace('.',',');
+const FS='-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';
 const fmt1=v=>v.toFixed(1).replace('.',',');
 
 /* ---------- Modèle de la coupe ---------- */
-let K=.3;const N=720,CS=32,GX=Math.ceil(WW/CS),GY=Math.ceil(WH/CS);
-const head=new Int32Array(GX*GY),nxt=new Int32Array(N);
+let K=.3;const N=1050,CS=44,GX=Math.ceil(WW/CS),GY=Math.ceil(WH/CS);
+const head=new Int32Array(GX*GY),NMAX=1900,nxt=new Int32Array(NMAX);
 const P=[];
 const M={air:-2,melt:0,U:1,mode:'T',salt:true,loop:true,Tarr:6,ice:1};
-const probes=[{x:110,y:64,s:100,c:'#ffd23f',T:0,S:0,R:0},{x:720,y:72,s:100,c:'#ffffff',T:0,S:0,R:0}];
-const rad=T=>25+6*cl(T,0,28)/28;
+const probes=[{x:110,y:64,s:100,c:'#ffd23f',T:0,S:0,R:0,n:0},{x:720,y:72,s:100,c:'#ffffff',T:0,S:0,R:0,n:0}];
+/* Espacement des particules selon la masse volumique : eau légère (chaude ou douce) = particules espacées; eau dense (froide, salée) = particules tassées.
+   Un même volume contient donc plus de particules quand l'eau est plus dense. Écart très exagéré pour être visible. */
+const rTarget=p=>42-24*cl((rho(p.T,p.S)-1022.5)/5.5,0,1);
 const LX=XR,LY=FLOOR-SURF;
 function flow(x,y){
  const X=cl(x/LX,0,1),Y=cl((y-SURF)/LY,0,1),g=X**1.8,gp=1.8*X**.8/LX,A=M.U*9000;
@@ -210,17 +187,19 @@ function flow(x,y){
 }
 function boxR(x0,x1,y0,y1){let s=0,n=0;for(const p of P)if(p.x>=x0&&p.x<x1&&p.y>=y0&&p.y<y1){s+=rho(p.T,p.S);n++}return n?s/n:1025}
 function stepSec(dt){
+ for(let i=P.length-1;i>=0;i--){const p=P[i];if(p.die){p.a=(p.a??1)-dt*3;if(p.a<=0){P[i]=P[P.length-1];P.pop()}}else if(p.a<1)p.a=Math.min(1,p.a+dt*3)}
+ for(const p of P)p.r+=(rTarget(p)-p.r)*.08;
  const n=P.length;
  head.fill(-1);
  for(let i=0;i<n;i++){const p=P[i],c=cl(p.y/CS|0,0,GY-1)*GX+cl(p.x/CS|0,0,GX-1);nxt[i]=head[c];head[c]=i}
  const damp=Math.exp(-8*dt);
  for(let i=0;i<n;i++){
-  const p=P[i],ri=rad(p.T),cx=p.x/CS|0,cy=p.y/CS|0;let fx=0,fy=0;
+  const p=P[i],ri=p.r,cx=p.x/CS|0,cy=p.y/CS|0;let fx=0,fy=0;
   for(let gy=cy-1;gy<=cy+1;gy++){if(gy<0||gy>=GY)continue;
    for(let gx=cx-1;gx<=cx+1;gx++){if(gx<0||gx>=GX)continue;
-    for(let j=head[gy*GX+gx];j>=0;j=nxt[j]){if(j===i)continue;const q=P[j],dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy,rr=(ri+rad(q.T))/2;
-     if(d2<rr*rr&&d2>1e-6){const d=Math.sqrt(d2),f=1400*(1-d/rr)/d;fx+=dx*f;fy+=dy*f}}}}
-  const a=900*(.15+cl(p.T,0,28)/28),an=rnd()*6.2832;fx+=Math.cos(an)*a;fy+=Math.sin(an)*a;
+    for(let j=head[gy*GX+gx];j>=0;j=nxt[j]){if(j===i)continue;const q=P[j],dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy,rr=(ri+q.r)/2;
+     if(d2<rr*rr&&d2>1e-6){const d=Math.sqrt(d2),f=2600*(1-d/rr)/d;fx+=dx*f;fy+=dy*f}}}}
+  const a=320*(.2+cl(p.T,0,28)/28),an=rnd()*6.2832;fx+=Math.cos(an)*a;fy+=Math.sin(an)*a;
   p.vx=(p.vx+fx*dt)*damp;p.vy=(p.vy+fy*dt)*damp;
  }
  const iceW=230*M.ice,iceX=XR-iceW;
@@ -240,17 +219,36 @@ function stepSec(dt){
  }
  const rP=boxR(640,XR,SURF,SURF+120),rE=boxR(0,330,SURF,SURF+120);
  M.U+=(cl(K*(rP-rE),0,1.3)-M.U)*.25*dt;
+ if(++regT%4===0)regulate();
+}
+/* Ajoute ou retire des particules pour que chaque région ait le nombre voulu selon sa masse volumique :
+   le courant seul garderait partout le même nombre de particules par volume. */
+let regT=0;
+function regulate(){
+ const R=44,R2=R*R,area=Math.PI*R2,add=[],n=P.length;
+ for(let i=0;i<n;i++){const p=P[i];if(p.die)continue;
+  const cx=p.x/CS|0,cy=p.y/CS|0;let c=0;
+  for(let gy=cy-1;gy<=cy+1;gy++){if(gy<0||gy>=GY)continue;for(let gx=cx-1;gx<=cx+1;gx++){if(gx<0||gx>=GX)continue;
+   for(let j=head[gy*GX+gx];j>=0;j=nxt[j]){if(j===i||j>=n)continue;const q=P[j];const dx=p.x-q.x,dy=p.y-q.y;if(dx*dx+dy*dy<R2)c++}}}
+  // région partiellement hors de l'océan (bords) : on ramène l'aire réelle
+  const fx=(Math.min(p.x+R,XR)-Math.max(p.x-R,0))/(2*R),fy=(Math.min(p.y+R,FLOOR)-Math.max(p.y-R,SURF))/(2*R);
+  const e=area*fx*fy/(.866*p.r*p.r)-1;
+  if(c>e*1.25+1&&rnd()<.12&&P.length-add.length>500)p.die=1;
+  else if(c<e*.78-1&&rnd()<.12&&P.length+add.length<NMAX){const an=rnd()*6.2832,d=p.r*.9;
+   add.push({x:cl(p.x+Math.cos(an)*d,8,XR-8),y:cl(p.y+Math.sin(an)*d,SURF+8,FLOOR-8),vx:0,vy:0,T:p.T,S:p.S,r:p.r,sa:rnd()*6.28,a:0})}
+ }
+ for(const q of add)P.push(q);
 }
 function initSec(){
  P.length=0;
  for(let i=0;i<N;i++){const x=8+rnd()*(XR-16),y=SURF+8+rnd()*(LY-16),top=y<SURF+120;
-  P.push({x,y,vx:0,vy:0,T:top?28-24*x/XR:2+3*(1-x/XR),S:top?36.5-1.5*x/XR:34.9,sa:rnd()*6.28})}
+  const p={x,y,vx:0,vy:0,T:top?28-24*x/XR:2+3*(1-x/XR),S:top?36.5-1.5*x/XR:34.9,sa:rnd()*6.28};p.r=rTarget(p);P.push(p)}
  M.U=1;
- for(let k=0;k<2400;k++)stepSec(1/60);
+ for(let k=0;k<1200;k++)stepSec(1/60);
  for(const pr of probes)Object.assign(pr,pStats(pr));
 }
-function pStats(pr){let n=0,t=0,s=0,r=0;for(const p of P)if(p.x>=pr.x&&p.x<pr.x+pr.s&&p.y>=pr.y&&p.y<pr.y+pr.s){n++;t+=p.T;s+=p.S;r+=rho(p.T,p.S)}return n?{T:t/n,S:s/n,R:r/n}:{T:pr.T,S:pr.S,R:pr.R}}
-function arrivalT(){let t=0,n=0;for(const p of P)if(p.x>560&&p.x<700&&p.y<SURF+60){t+=p.T;n++}return n?t/n:M.Tarr}
+function pStats(pr){let n=0,t=0,s=0,r=0;for(const p of P)if(!p.die&&p.x>=pr.x&&p.x<pr.x+pr.s&&p.y>=pr.y&&p.y<pr.y+pr.s){n++;t+=p.T;s+=p.S;r+=rho(p.T,p.S)}return n?{T:t/n,S:s/n,R:r/n,n}:{T:pr.T,S:pr.S,R:pr.R,n:0}}
+function arrivalT(){let t=0,n=0;for(const p of P)if(!p.die&&p.x>440&&p.x<720&&p.y<SURF+60){t+=p.T;n++}return n?t/n:M.Tarr}
 
 /* ---------- Carte ---------- */
 const prj=([lo,la])=>[(lo+100)/120*WW,(80-la)/80*WH];
@@ -328,8 +326,9 @@ function drawSec(){
  }
  // particules
  ctx.lineCap='round';
- for(const p of P){const c=colP(p);ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fill();
-  if(M.salt){const k=cl(Math.round((p.S-34)/.8),0,4);ctx.fillStyle='#fff';for(let j=0;j<k;j++){const a=p.sa+j*1.57;ctx.beginPath();ctx.arc(p.x+Math.cos(a)*9,p.y+Math.sin(a)*9,1.7,0,7);ctx.fill()}}}
+ for(const p of P){const c=colP(p);ctx.globalAlpha=p.a??1;ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fill();
+  if(M.salt){const k=cl(Math.round((p.S-34)/.8),0,4);ctx.fillStyle='#fff';for(let j=0;j<k;j++){const a=p.sa+j*1.57;ctx.beginPath();ctx.arc(p.x+Math.cos(a)*7.5,p.y+Math.sin(a)*7.5,1.6,0,7);ctx.fill()}}}
+ ctx.globalAlpha=1;
  // banquise
  if(M.ice>0){const iw=230*M.ice;let x=XR-iw;let s=7;ctx.fillStyle='#f4fbff';ctx.strokeStyle='#9cc3e0';ctx.lineWidth=1.5;
   while(x<XR-4){s=s*16807%2147483647;const w=Math.min(XR-x,26+(s%30));ctx.beginPath();ctx.roundRect(x,SURF-5,w-4,13,3);ctx.fill();ctx.stroke();x+=w}}
@@ -384,35 +383,50 @@ function drawMap(){
 }
 
 /* ---------- Interface ---------- */
-const lvl=pr=>{const y=pr.y+pr.s/2,x=pr.x+pr.s/2;return(y<SURF+120?'en surface':y>FLOOR-140?'en profondeur':'mi-profondeur')+(x<350?', près de l\'équateur':x>620?', près du pôle':', au milieu')};
-$('probesOut').innerHTML=probes.map((p,i)=>`<div class="probe" id="pb${i}"><h3><span class="tag" style="--c:${p.c==='#ffffff'?'#e3edf6':p.c}">${i+1}</span>Sonde ${i+1}<small></small></h3>
-<div class="row"><span>Température</span><div class="bar"><i></i></div><b></b></div>
-<div class="row"><span>Salinité</span><div class="bar"><i></i></div><b></b></div>
-<div class="row"><span>Masse volumique</span><div class="bar"><i></i></div><b></b></div></div>`).join('');
+const nf=v=>Math.round(v);
+function drawBal(){
+ const c=$('bal');if(!c||view!=='sec')return;const g=c.getContext('2d'),r=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(!W)return;
+ if(c.width!==Math.round(W*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
+ g.setTransform(r*W/300,0,0,r*W/300,0,0);g.clearRect(0,0,300,104);g.translate(0,-6);
+ const dark=matchMedia('(prefers-color-scheme: dark)').matches,ink=dark?'#e6eef6':'#0f2238';
+ const n0=nf(probes[0].n),n1=nf(probes[1].n),ang=cl((n1-n0)*.012,-.2,.2);
+ g.fillStyle=ink;g.beginPath();g.moveTo(150,40);g.lineTo(138,112);g.lineTo(162,112);g.fill();g.fillRect(118,110,64,6);
+ g.save();g.translate(150,38);g.rotate(ang);g.strokeStyle=ink;g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(-110,0);g.lineTo(110,0);g.stroke();
+ const pan=(x,pr,n,i)=>{g.save();g.translate(x,0);g.rotate(-ang);g.strokeStyle=ink;g.lineWidth=1.5;g.beginPath();g.moveTo(0,0);g.lineTo(-26,30);g.moveTo(0,0);g.lineTo(26,30);g.stroke();
+  g.fillStyle=dark?'#10243a':'#fff';g.strokeStyle=i?(dark?'#e3edf6':'#8aa3bb'):'#e0b000';g.lineWidth=2.5;g.setLineDash([4,3]);g.fillRect(-26,-18,52,48);g.strokeRect(-26,-18,52,48);g.setLineDash([]);
+  let s=7+i*99;g.fillStyle=colT(pr.T);for(let k=0;k<n;k++){s=s*16807%2147483647;const px=-22+(s%440)/10;s=s*16807%2147483647;const py=-14+(s%420)/10;g.beginPath();g.arc(px,py,2.6,0,7);g.fill()}
+  g.fillStyle=ink;g.font='700 12px '+FS;g.textAlign='center';g.fillText('Sonde '+(i+1)+' : '+n,0,44);g.restore()};
+ pan(-110,probes[0],n0,0);pan(110,probes[1],n1,1);g.restore();
+ g.fillStyle=ink;g.beginPath();g.arc(150,38,5,0,7);g.fill();
+}
 function ui(){
  $('airV').textContent=fmt1(M.air).replace(',0','')+' °C';$('meltV').textContent=Math.round(M.melt*100)+' %';
  const ur=cl(M.U/M.Uref,0,1.2);$('gU').style.width=ur/1.2*100+'%';$('vU').textContent=Math.round(ur*100)+' %';
- const ht=cl(M.U*(M.Tarr-2)/M.Href,0,1.2);$('gT').style.width=cl(ht/1.2,0,1)*100+'%';$('gT').style.background='var(--warm)';$('vT').textContent=Math.round(ht*100)+' %';
+ const ht=cl(M.U*(M.Tarr+2)/M.Href,0,1.2);$('gT').style.width=cl(ht/1.2,0,1)*100+'%';$('gT').style.background='var(--warm)';$('vT').textContent=Math.round(ht*100)+' %';
  if(view==='sec'){
-  probes.forEach((p,i)=>{const el=$('pb'+i),b=el.querySelectorAll('.bar i'),v=el.querySelectorAll('.row b');el.querySelector('small').textContent=lvl(p);
-   b[0].style.width=cl((p.T+2)/30,0,1)*100+'%';b[0].style.background=colT(p.T);v[0].textContent=fmt1(p.T)+' °C';
-   b[1].style.width=cl((p.S-30)/8,0,1)*100+'%';b[1].style.background=colS(p.S);v[1].textContent=fmt1(p.S)+' g/L';
-   b[2].style.width=cl((p.R-1021)/8,0,1)*100+'%';b[2].style.background=colR(p.R);v[2].textContent=fmtR(p.R)});
+  probes.forEach((p,i)=>{$('n'+i).textContent=nf(p.n);$('t'+i).textContent=fmt1(p.T)+' °C';$('s'+i).textContent=fmt1(p.S)+' g/L';$('r'+i).textContent=fmtR(p.R)+' g/mL'});
   const[a,b]=probes,hi=a.R>=b.R?0:1,ph=probes[hi],pl=probes[1-hi];
   const why=ph.T<pl.T-2&&ph.S>pl.S+.3?'plus froide et plus salée':ph.T<pl.T-2?'plus froide':ph.S>pl.S+.3?'plus salée':'un peu différente';
-  $('concl').textContent=Math.abs(a.R-b.R)<.3?'Les deux sondes mesurent une eau de masse volumique semblable. Déplace-les pour comparer l\'équateur et le pôle.':
-   `L'eau de la sonde ${hi+1} est ${why} : sa masse volumique est plus grande (${fmtR(ph.R)} g/mL contre ${fmtR(pl.R)} g/mL). Une eau plus dense a tendance à plonger sous une eau moins dense.`;
+  $('concl').innerHTML=Math.abs(a.R-b.R)<.3?'Eau semblable dans les deux sondes : à peu près le même nombre de particules. Glisse-les ailleurs pour comparer.':
+   `Sonde ${hi+1} : eau ${why}, particules plus tassées (<b>${nf(ph.n)}</b> contre <b>${nf(pl.n)}</b>). Plus dense, elle tend à plonger sous l'eau moins dense.`;
+  drawBal();
  }else{
   $('mapTxt').textContent=M.U>.75?'Le Gulf Stream transporte de l\'eau chaude vers le nord-est. Les vents d\'ouest et la rotation de la Terre le dirigent vers l\'Europe. Près du Groenland, l\'eau refroidie et salée plonge et repart vers le sud en profondeur.':
    M.U>.25?'La boucle ralentit : moins d\'eau chaude arrive au nord. L\'eau de surface près du pôle est moins salée, donc moins dense, et elle plonge moins.':
    'La boucle est presque arrêtée : l\'eau près du pôle est trop douce (ou pas assez froide) pour plonger. Le nord de l\'Atlantique reçoit beaucoup moins de chaleur.';
  }
 }
-const capTxt={sec:'Coupe de l\'Atlantique, de l\'équateur (à gauche) jusqu\'au pôle (à droite). Glisse les sondes 1 et 2 pour mesurer l\'eau ailleurs.',map:'Vue de haut, schématique. Les couleurs indiquent la température de l\'eau; les points violets voyagent en profondeur.'};
+const TXT={
+ sec:{t:'Pourquoi l\'eau plonge-t-elle?',s:['Équateur : le Soleil réchauffe l\'eau. Ses particules s\'éloignent : il y en a moins dans un même volume. Moins dense, l\'eau reste en surface.','L\'évaporation enlève de l\'eau mais laisse les sels : l\'eau devient plus salée.','Pôle : l\'air froid refroidit l\'eau et ses particules se rapprochent. La banquise qui se forme laisse son sel dans l\'eau.','Froide et salée, l\'eau est plus dense : elle plonge et repart lentement en profondeur.'],
+  ex:'<b>Salinité :</b> sels dissous dans un volume d\'eau (≈ 35 g/L). <b>Glacier :</b> eau douce gelée sur la terre; <b>banquise :</b> eau de mer gelée. Si les glaciers fondent, l\'eau douce rend l\'eau du pôle moins dense : elle plonge moins et la boucle ralentit.'},
+ map:{t:'La boucle et le climat',s:['Les courants de surface (ex. : le Gulf Stream) transportent la chaleur de l\'équateur vers le nord.','Les vents d\'ouest poussent cette eau chaude vers l\'Europe.','Près du Groenland, l\'eau refroidie et salée plonge, puis repart vers le sud en profondeur.','C\'est en partie pour cela que l\'Europe de l\'Ouest a des hivers plus doux que le Labrador, à la même latitude.'],ex:''}
+};
+function texts(){const T=TXT[view];$('xTitle').textContent=T.t;$('xSteps').innerHTML=T.s.map(s=>`<li>${s}</li>`).join('');$('xEx').innerHTML=T.ex;$('xEx').hidden=!T.ex}
+const capTxt={sec:'Coupe de l\'Atlantique, de l\'équateur (à gauche) au pôle (à droite). Chaque point est un petit volume d\'eau de mer : plus l\'eau est dense, plus les points sont tassés. Glisse les sondes 1 et 2 pour comparer. Modèle simplifié : écarts très exagérés; une vraie boucle prend des centaines d\'années.',map:'Vue de haut, schématique : seuls les principaux courants de l\'Atlantique Nord sont tracés. Les couleurs indiquent la température de l\'eau; les points violets voyagent en profondeur.'};
 function setView(v){
  if(v===view)return;fig.classList.add('fade');
  setTimeout(()=>{view=v;$('tSec').setAttribute('aria-pressed',v==='sec');$('tMap').setAttribute('aria-pressed',v==='map');
-  $('pSec').hidden=v!=='sec';$('pMap').hidden=v!=='map';$('cap').textContent=capTxt[v];ui();draw();fig.classList.remove('fade')},200);
+  $('pSec').hidden=v!=='sec';$('pMap').hidden=v!=='map';$('obs').hidden=v!=='sec';$('cap').textContent=capTxt[v];texts();resize();ui();draw();fig.classList.remove('fade')},200);
 }
 $('tSec').onclick=()=>{location.hash='coupe'};$('tMap').onclick=()=>{location.hash='carte'};
 addEventListener('hashchange',()=>setView(location.hash==='#carte'?'map':'sec'));
@@ -423,8 +437,9 @@ $('melt').oninput=e=>{M.melt=e.target.value/100;ui()};
 $('pNow').onclick=()=>setClim(-2,0);$('pWarm').onclick=()=>setClim(3,.8);
 const setSp=s=>{speed=s;$('sp1').setAttribute('aria-pressed',s===1);$('sp3').setAttribute('aria-pressed',s===4)};
 $('sp1').onclick=()=>setSp(1);$('sp3').onclick=()=>setSp(4);
-const syncPlay=()=>{$('play').textContent=running?'Pause':'Lecture'};
+const syncPlay=()=>{$('play').textContent=running?'❚❚ Pause':'▶ Lecture';$('play').setAttribute('aria-pressed',!running)};
 $('play').onclick=()=>{running=!running;syncPlay()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/^(INPUT|BUTTON|A)$/.test(e.target.tagName)){e.preventDefault();running=!running;syncPlay()}});
 $('reset').onclick=()=>{initSec();M.Tarr=arrivalT();ui();draw()};
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{M.mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
 $('salt').onchange=e=>{M.salt=e.target.checked;draw()};$('loop').onchange=e=>{M.loop=e.target.checked;draw()};
@@ -439,23 +454,28 @@ cv.addEventListener('pointermove',e=>{const[x,y]=toW(e);
 const end=()=>{drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 
 function draw(){if(!cv.width)return;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);view==='sec'?drawSec():drawMap()}
-function resize(){const w=fig.clientWidth,h=fig.clientHeight;if(!w)return;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);sc=w/WW;draw()}
-const ro=new ResizeObserver(resize);ro.observe(fig);
+function resize(){
+ const W=figwrap.clientWidth,H=figwrap.clientHeight,stack=matchMedia('(max-width:980px),(max-height:600px)').matches;
+ const below=$('cap').offsetHeight+$('expl').offsetHeight+($('obs').hidden?0:$('obs').offsetHeight)+26;
+ const w=stack?W:Math.min(W,Math.max(320,H-below)*1000/560);fig.style.width=w+'px';
+ const r=fig.getBoundingClientRect();if(!r.width)return;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);sc=r.width/WW;draw();drawBal()}
+let rq=0;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(resize)}).observe(figwrap);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawBal);
 let last=performance.now(),acc=0,fr=0;
 function frame(t){
  const dt=Math.min(.1,(t-last)/1000);last=t;
  if(running){acc+=dt;let k=0;
   while(acc>=1/60&&k<3){acc-=1/60;k++;for(let j=0;j<speed;j++){stepSec(1/60);if(view==='map')stepMap(1/60)}}
-  M.Tarr+=(arrivalT()-M.Tarr)*.03;
-  if(view==='sec')for(const pr of probes){const s=pStats(pr);pr.T+=(s.T-pr.T)*.05;pr.S+=(s.S-pr.S)*.05;pr.R+=(s.R-pr.R)*.05}
+  M.Tarr+=(arrivalT()-M.Tarr)*.01;
+  if(view==='sec')for(const pr of probes){const s=pStats(pr);pr.T+=(s.T-pr.T)*.05;pr.S+=(s.S-pr.S)*.05;pr.R+=(s.R-pr.R)*.05;pr.n+=(s.n-pr.n)*.05}
   if(++fr%15===0)ui();
   draw();
  }else acc=0;
  requestAnimationFrame(frame);
 }
-setIce();initSec();{let su=0,sh=0;for(let k=0;k<900;k++){stepSec(1/60);su+=M.U;sh+=M.U*(arrivalT()-2)}M.Uref=su/900;M.Href=sh/900}M.Tarr=arrivalT();
-if(location.hash==='#carte'){view='map';$('tSec').setAttribute('aria-pressed',false);$('tMap').setAttribute('aria-pressed',true);$('pSec').hidden=true;$('pMap').hidden=false}
-$('cap').textContent=capTxt[view];
+setIce();initSec();{let su=0,sh=0;for(let k=0;k<1200;k++){stepSec(1/60);su+=M.U;sh+=M.U*(arrivalT()+2)}M.Uref=su/1200;M.Href=M.Uref*(6+2)}/* 6 °C : température typique de l'eau qui arrive au nord, climat actuel */M.Tarr=arrivalT();
+if(location.hash==='#carte'){view='map';$('tSec').setAttribute('aria-pressed',false);$('tMap').setAttribute('aria-pressed',true);$('pSec').hidden=true;$('pMap').hidden=false;$('obs').hidden=true}
+$('cap').textContent=capTxt[view];texts();
 ui();syncPlay();
 requestAnimationFrame(frame);
 }
@@ -463,16 +483,16 @@ requestAnimationFrame(frame);
 <!-- Bouton de retour au sélectionneur d'animations (index.html) -->
 <style>
   .retour-selecteur {
-    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
-    margin: 0 0 12px; padding: 6px 12px; border-radius: 999px;
-    border: 1px solid rgb(128 128 128 / 28%); background: rgb(128 128 128 / 14%);
-    color: inherit; text-decoration: none; opacity: .9;
-    font: 600 13px/1.2 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    letter-spacing: 0; text-transform: none;
+    display: flex; width: fit-content; align-items: center; gap: 6px;
+    margin: 0; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 45%); background: rgb(255 255 255 / 22%);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 12%), inset 0 1px 0 rgb(255 255 255 / 50%);
+    color: inherit; text-decoration: none; opacity: .95;
+    font: 600 13px/1.2 var(--sf);
     transition: background-color 150ms ease, opacity 150ms ease;
   }
-  .retour-selecteur:hover { background: rgb(128 128 128 / 26%); opacity: 1; }
-  .retour-selecteur:focus-visible { outline: 3px solid #93aaff; outline-offset: 2px; }
+  .retour-selecteur:hover { background: rgb(255 255 255 / 32%); opacity: 1; }
   @media print { .retour-selecteur { display: none; } }
 </style>
 <!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
