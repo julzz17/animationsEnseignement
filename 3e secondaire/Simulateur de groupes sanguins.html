@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulateur de groupes sanguins</title>
-<meta name="claude:search" content="Simulateur interactif de groupes sanguins pour élèves du secondaire. L'élève choisit les antigènes A, B et Rh de deux globules rouges, voit le groupe sanguin et les anticorps du plasma, puis simule une transfusion et observe l'agglutination dans une goutte et à la loupe. Un second mode propose une série de huit échantillons mystères à identifier avec des sérums anti-A, anti-B et anti-Rh. Style bleu ardoise avec globules rouges et anticorps en Y colorés.">
+<meta name="claude:search" content="Simulateur interactif de groupes sanguins pour élèves du secondaire. L'élève choisit les antigènes A, B et Rh de deux globules rouges, voit le groupe sanguin et les anticorps du plasma, puis simule une transfusion et observe l'agglutination dans une goutte et à la loupe. Un mode « Défi transfusion » demande de prédire si une transfusion fonctionne, avec le modèle caché qu'on peut dévoiler. Un autre mode propose une série de huit échantillons mystères à identifier avec des sérums anti-A, anti-B et anti-Rh. Style bleu ardoise avec globules rouges et anticorps en Y colorés.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=DM+Serif+Display&display=swap" rel="stylesheet">
@@ -54,10 +54,11 @@ h1{font:400 clamp(36px,5vw,52px)/1.05 "DM Serif Display",Georgia,serif}
   <div>
     <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
     <h1>Groupes sanguins</h1>
-    <p class="sub">Choisis les antigènes des globules, transfuse et observe s’il y a agglutination. Ou joue au technicien de laboratoire et identifie des échantillons mystères.</p>
+    <p class="sub">Choisis les antigènes des globules, transfuse et observe s’il y a agglutination. Relève le défi des transfusions, ou joue au technicien de laboratoire et identifie des échantillons mystères.</p>
   </div>
   <nav class="tabs" role="tablist" aria-label="Mode">
     <button class="tab" role="tab" data-v="transfusion" aria-selected="true">Transfusion</button>
+    <button class="tab" role="tab" data-v="defi" aria-selected="false">Défi transfusion</button>
     <button class="tab" role="tab" data-v="devine" aria-selected="false">Quel est ce groupe ?</button>
   </nav>
 </header>
@@ -82,6 +83,10 @@ h1{font:400 clamp(36px,5vw,52px)/1.05 "DM Serif Display",Georgia,serif}
 .go{background:#fff;color:#2f405a;border:0;border-radius:999px;padding:12px 24px;min-height:50px;font-weight:800;font-size:17px;display:inline-flex;gap:8px;align-items:center}
 .go:disabled{opacity:.45;cursor:not-allowed}
 .hint{font-size:13px;color:var(--mut);margin-top:10px}
+.cache{margin-top:14px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);font-weight:700;font-size:15px}
+.cache:hover{background:rgba(255,255,255,.16)}
+.cache[aria-pressed=true]{background:linear-gradient(180deg,#fff,#e9eef5);color:#2f405a;border-color:#fff}
+.cache svg{width:20px;height:20px}
 .res{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr) minmax(0,1.1fr);gap:28px;align-items:center;margin-top:26px;background:var(--deep);border-radius:30px;padding:26px}
 figure{margin:0;text-align:center}
 figcaption{font-size:14px;color:var(--mut);margin-top:10px}
@@ -101,6 +106,7 @@ figcaption{font-size:14px;color:var(--mut);margin-top:10px}
     <div class="mid">
       <button class="go" id="go">Transfuser <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M0 8h18M12 2l7 6-7 6" fill="none" stroke="currentColor" stroke-width="3"/></svg></button>
       <p class="hint">Les globules du donneur entrent dans le sang du receveur. On regarde si les anticorps du receveur s’y accrochent.</p>
+      <button class="cache" id="t-hide" aria-pressed="false">Cacher globules et anticorps</button>
     </div>
     <article class="side" id="rec"></article>
   </div>
@@ -109,6 +115,41 @@ figcaption{font-size:14px;color:var(--mut);margin-top:10px}
     <figure><div class="loupe"><svg id="t-micro" viewBox="0 0 400 400" role="img" aria-label="Vue à la loupe"></svg></div><figcaption id="t-cap">À la loupe</figcaption></figure>
     <div class="verdict" id="t-msg"></div>
   </section>
+</main>
+
+<style>
+.yn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:620px}
+.yn .ch{font:800 19px/1.2 Archivo,sans-serif;padding:14px 16px}
+.bigarrow{width:70px;height:auto;display:block;margin:0 auto}
+#v-defi .duo{margin-top:18px}
+#d-res{margin-top:20px}
+.recap.rd li{grid-template-columns:8.5em 9em minmax(0,1fr)}
+.recap.rd b{white-space:nowrap}
+</style>
+<main class="wrap" id="v-defi" style="padding-top:0" hidden>
+  <div id="d-main">
+    <div class="qhead"><h2 id="d-title">Situation 1 sur 10</h2><div class="prog"><div class="dots" id="d-dots"></div><span id="d-score">Score : 0</span></div></div>
+    <div class="duo">
+      <article class="side" id="d-don"></article>
+      <div class="mid">
+        <svg class="bigarrow" viewBox="0 0 22 16" aria-hidden="true"><path d="M0 8h18M12 2l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+        <button class="cache" id="d-rev" aria-pressed="false">Dévoiler le modèle</button>
+        <p class="hint">Le modèle montre ce que les globules rouges portent à leur surface et les anticorps du plasma.</p>
+      </div>
+      <article class="side" id="d-rec"></article>
+    </div>
+    <div class="answer">
+      <p class="step">Cette transfusion fonctionne-t-elle ?</p>
+      <div class="yn" id="d-choices"></div>
+      <div class="act"><button class="go" id="d-ok" disabled>Valider ma réponse</button><span class="need" id="d-need"></span></div>
+    </div>
+    <section class="res" id="d-res" aria-live="polite" hidden>
+      <figure class="lame"><div class="glass"><svg id="d-drop" viewBox="0 0 300 184" role="img" aria-label="Goutte de sang sur une lame"></svg></div><figcaption>Goutte sur la lame</figcaption></figure>
+      <figure><div class="loupe"><svg id="d-micro" viewBox="0 0 400 400" role="img" aria-label="Vue à la loupe"></svg></div><figcaption>À la loupe : globules du donneur + anticorps du receveur</figcaption></figure>
+      <div class="verdict" id="d-fb"></div>
+    </section>
+  </div>
+  <div id="d-end" hidden></div>
 </main>
 
 <style>
@@ -243,42 +284,66 @@ function micro(svg,g,abs,react,seed,fresh){
 }
 
 /* ---------- Mode transfusion ---------- */
-const T={don:{A:1,B:0,Rh:1},rec:{A:0,B:0,Rh:1},sens:0,n:1};
-const anti=(g,s)=>TYPES.filter(t=>t==='Rh'?!g.Rh&&s:!g[t]);
+const T={don:{A:1,B:0,Rh:1},rec:{A:0,B:0,Rh:1},n:1,hide:0};
+const anti=g=>TYPES.filter(t=>!g[t]);
+const compat=(d,r)=>TYPES.every(t=>!d[t]||r[t]);
+const hiddenSVG=()=>`<svg class="cardsvg" viewBox="0 0 300 200" role="img" aria-label="Modèle caché"><circle cx="150" cy="100" r="62" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.4)" stroke-width="2" stroke-dasharray="7 7"/><text x="150" y="122" text-anchor="middle" font-size="64" fill="rgba(255,255,255,.6)" font-family="DM Serif Display,Georgia,serif">?</text></svg>`;
+const loupeQ=svg=>{svg.innerHTML='<text x="200" y="232" text-anchor="middle" font-size="96" fill="rgba(255,255,255,.35)" font-family="DM Serif Display,Georgia,serif">?</text>'};
 function cardSVG(g,abs,pop){
   const pos=[[[226,66]],[[210,92],[260,44]],[[208,88],[260,22],[260,118]]][abs.length-1]||[];
   return `<svg class="cardsvg" viewBox="0 0 300 200" role="img" aria-label="Globule rouge ${name(g)}${abs.length?' et anticorps '+abs.map(t=>'anti-'+t).join(', '):''}">
   <g transform="translate(${abs.length?92:150},100)">${cell(g,62)}<text class="wide" text-anchor="middle" y="9" font-size="25">${labT(g)}</text></g>
   ${abs.map((t,i)=>`<g transform="translate(${pos[i][0]},${pos[i][1]}) scale(1.25)"><g class="${t===pop?'pop':''}">${ab(t)}</g></g>`).join('')}</svg>`}
-function side(w,pop){
-  const g=T[w],abs=anti(g,w==='rec'&&T.sens);
-  $('#'+w).innerHTML=`<div class="role">${w==='don'?'Donneur':'Receveur'}</div><div class="gl wide">${lab(g)}</div>${cardSVG(g,abs,pop)}
+function side(w){
+  const g=T[w],abs=anti(g);
+  $('#'+w).innerHTML=`<div class="role">${w==='don'?'Donneur':'Receveur'}</div><div class="gl wide">${lab(g)}</div>${T.hide?hiddenSVG():cardSVG(g,abs)}
   <div class="tg">${TYPES.map(t=>`<button class="ag" data-w="${w}" data-t="${t}" aria-pressed="${!!g[t]}">${agIcon(t)}Antigène ${t}</button>`).join('')}</div>
-  <p class="pl-t">Anticorps dans le plasma : <b>${abs.length?abs.map(t=>'anti-'+t).join(', '):'aucun'}</b></p>
-  ${!g.Rh?`<p class="sens">${w==='rec'&&T.sens?'A déjà reçu du sang Rh+ : fabrique des anti-Rh.':'Jamais en contact avec l’antigène Rh : pas d’anti-Rh.'}</p>`:''}`}
+  <p class="pl-t">Anticorps dans le plasma : <b>${T.hide?'?':abs.length?abs.map(t=>'anti-'+t).join(', '):'aucun'}</b></p>`}
 function idle(){
-  T.n++;drop($('#t-drop'),0,0,T.n,1);micro($('#t-micro'),T.don,[],[],T.n);
-  $('#t-cap').textContent='À la loupe : globules du donneur';
+  T.n++;drop($('#t-drop'),0,0,T.n,1);
+  if(T.hide){loupeQ($('#t-micro'));$('#t-cap').textContent='À la loupe : modèle caché'}
+  else{micro($('#t-micro'),T.don,[],[],T.n);$('#t-cap').textContent='À la loupe : globules du donneur'}
   $('#t-msg').innerHTML=`<h3>Prêt à transfuser</h3><p class="idle">Donneur <b>${name(T.don)}</b> vers receveur <b>${name(T.rec)}</b>. Prédis le résultat, puis clique sur Transfuser.</p>`}
+function verdictHTML(d,r){const react=anti(r).filter(t=>d[t]),ags=TYPES.filter(t=>d[t]);
+  if(react.length)return `<h3 class="bad">Agglutination : transfusion incompatible</h3><p>${react.map(t=>`Les anticorps <b>anti-${t}</b> du receveur s’accrochent aux antigènes <b>${t}</b> des globules du donneur.`).join(' ')} Les globules se collent en amas : cette transfusion serait dangereuse.</p>`;
+  return `<h3 class="ok">Pas d’agglutination : transfusion compatible</h3><p>${ags.length?`Le receveur n’a aucun anticorps contre ${ags.length>1?'les antigènes':'l’antigène'} ${liste(ags)} du donneur.`:'Les globules du donneur ne portent aucun antigène : les anticorps du receveur ne peuvent s’y accrocher.'} Les globules restent séparés.</p>`}
 function transfuse(){
-  const d=T.don,r=T.rec,abs=anti(r,T.sens),react=abs.filter(t=>d[t]),ags=TYPES.filter(t=>d[t]);
-  T.n++;const n=T.n;drop($('#t-drop'),0,react.length>0,n,1);micro($('#t-micro'),d,abs,react,n);
+  const d=T.don,r=T.rec,abs=anti(r),react=abs.filter(t=>d[t]);
+  T.n++;drop($('#t-drop'),0,react.length>0,T.n,1);micro($('#t-micro'),d,abs,react,T.n);
   $('#t-cap').textContent='À la loupe : globules du donneur + anticorps du receveur';
-  let h;
-  if(d.Rh&&!r.Rh&&!T.sens){
-    /* Premier contact Rh+ → Rh− : incompatible, les anti-Rh apparaissent puis agglutinent */
-    h=`<h3 class="bad">Transfusion incompatible</h3><p>${react.length?`Les anticorps ${react.map(t=>'<b>anti-'+t+'</b>').join(' et ')} du receveur font déjà agglutiner les globules du donneur. `:'Au début, rien ne semble se passer : le receveur n’a pas encore d’anticorps anti-Rh. '}Mais les globules du donneur portent l’antigène <b>Rh</b>, que le corps du receveur (Rh−) ne possède pas. Son système immunitaire le reconnaît comme étranger et se met à fabriquer des anticorps <b>anti-Rh</b>.</p>`;
-    setTimeout(()=>{if(T.n!==n)return;T.sens=1;side('rec','Rh');
-      const abs2=anti(r,1),react2=abs2.filter(t=>d[t]);
-      drop($('#t-drop'),react.length>0,true,n,1);micro($('#t-micro'),d,abs2,react2,n,'Rh');
-      $('#t-cap').textContent='À la loupe : quelques semaines plus tard';
-      $('#t-msg').insertAdjacentHTML('beforeend',`<p class="note"><b>Quelques semaines plus tard :</b> les anticorps anti-Rh sont apparus dans le sang du receveur. Ils s’accrochent aux antigènes Rh des globules reçus, qui s’agglutinent. C’est pourquoi une personne Rh− doit recevoir du sang Rh−.</p>`)},3200);
-  }else if(react.length){
-    h=`<h3 class="bad">Agglutination !</h3><p>${react.map(t=>`Les anticorps <b>anti-${t}</b> du receveur s’accrochent aux antigènes <b>${t}</b> des globules du donneur.`).join(' ')} Les globules se collent en amas : cette transfusion serait dangereuse.</p>`;
-    if(react.includes('Rh'))h+=`<p class="note">Le receveur avait déjà rencontré l’antigène Rh. Son corps a gardé des anticorps anti-Rh : c’est pourquoi on donne du sang Rh− aux personnes Rh−.</p>`;
-  }else{
-    h=`<h3 class="ok">Pas d’agglutination</h3><p>${ags.length?`Le receveur n’a aucun anticorps contre ${ags.length>1?'les antigènes':'l’antigène'} ${liste(ags)} du donneur.`:'Les globules du donneur ne portent aucun antigène : les anticorps du receveur ne peuvent s’y accrocher.'} Les globules restent séparés : transfusion compatible.</p>`}
-  $('#t-msg').innerHTML=h}
+  $('#t-msg').innerHTML=verdictHTML(d,r)}
+
+/* ---------- Mode « Défi transfusion » ---------- */
+const DN=10,D={list:[],i:0,score:0,res:[],rev:0,used:0,choice:null,done:0,n:0};
+const pick=()=>GROUPS[Math.floor(Math.random()*8)];
+function dSeries(){D.list=[];let prev='';
+  for(let i=0;i<DN;i++){const want=Math.random()<.5;let d,r,k;
+    do{d=pick();r=pick();k=name(d)+name(r)}while(compat(d,r)!==want||k===prev);D.list.push({d,r});prev=k}
+  D.i=0;D.score=0;D.res=[];$('#d-end').hidden=true;$('#d-main').hidden=false;dStart()}
+function dSide(w){const s=D.list[D.i],g=s[w==='don'?'d':'r'],abs=anti(g);
+  $('#d-'+w).innerHTML=`<div class="role">${w==='don'?'Donneur':'Receveur'}</div><div class="gl wide">${lab(g)}</div>${D.rev?cardSVG(g,abs):hiddenSVG()}
+  ${D.rev?`<p class="pl-t">Antigènes sur les globules : <b>${TYPES.filter(t=>g[t]).join(', ')||'aucun'}</b><br>Anticorps dans le plasma : <b>${abs.length?abs.map(t=>'anti-'+t).join(', '):'aucun'}</b></p>`:''}`}
+function dStart(){D.rev=0;D.used=0;D.choice=null;D.done=0;
+  $('#d-title').textContent=`Situation ${D.i+1} sur ${DN}`;
+  $('#d-dots').innerHTML=D.list.map((_,i)=>`<i class="${i<D.res.length?(D.res[i].ok?'y':'n'):''} ${i===D.i?'cur':''}"></i>`).join('');
+  $('#d-score').textContent=`Score : ${D.score}`;
+  $('#d-res').hidden=true;$('#d-rev').hidden=false;dRev();dChoices()}
+function dRev(){$('#d-rev').setAttribute('aria-pressed',!!D.rev);$('#d-rev').textContent=D.rev?'Cacher le modèle':'Dévoiler le modèle';dSide('don');dSide('rec')}
+function dChoices(){const c=compat(D.list[D.i].d,D.list[D.i].r);
+  $('#d-choices').innerHTML=[[1,'Oui, elle fonctionne'],[0,'Non, il y a agglutination']].map(([v,t])=>`<button class="ch ${D.done&&v===+c?'right':''} ${D.done&&v===D.choice&&v!==+c?'wrong':''}" data-yn="${v}" aria-pressed="${D.choice===v}" ${D.done?'disabled':''}>${t}</button>`).join('');
+  $('#d-ok').disabled=D.done||D.choice===null;$('#d-ok').hidden=!!D.done;
+  $('#d-need').textContent=D.done||D.choice!==null?'':'Choisis une réponse.'}
+function dValidate(){const {d,r}=D.list[D.i],c=compat(d,r),ok=D.choice===+c;if(ok)D.score++;
+  D.res.push({d,r,ok,used:D.used});D.done=1;D.rev=1;$('#d-rev').hidden=true;dRev();dChoices();
+  $('#d-score').textContent=`Score : ${D.score}`;
+  const abs=anti(r),react=abs.filter(t=>d[t]);D.n++;
+  $('#d-res').hidden=false;drop($('#d-drop'),0,react.length>0,D.n+500,1);micro($('#d-micro'),d,abs,react,D.n+500);
+  $('#d-fb').innerHTML=`<p style="font-weight:800;font-size:19px;margin-bottom:8px" class="${ok?'ok':'bad'}">${ok?'Bonne réponse !':'Ce n’est pas ça.'}</p>${verdictHTML(d,r)}<p style="margin-top:16px"><button class="go" id="d-next">${D.i<DN-1?'Situation suivante':'Voir mon résultat'}</button></p>`;
+  $('#d-res').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function dEnd(){$('#d-main').hidden=true;const e=$('#d-end');e.hidden=false;
+  const m=D.score===DN?'Parfait ! Tu maîtrises les transfusions.':D.score>=8?'Très bien ! Revois les situations ratées.':D.score>=5?'Pas mal. Dévoile le modèle pour comprendre tes erreurs, puis réessaie.':'Continue de t’exercer : compare les antigènes du donneur aux anticorps du receveur.';
+  const nu=D.res.filter(x=>x.used).length;
+  e.innerHTML=`<h2 class="big">${D.score} / ${DN}</h2><p style="margin-top:10px;font-size:18px">${m}${nu?` <span style="color:var(--mut)">(Modèle dévoilé ${nu} fois.)</span>`:''}</p><ol class="recap rd">${D.res.map((x,i)=>`<li><span>Situation ${i+1}</span><b class="wide">${lab(x.d)} → ${lab(x.r)}</b><span class="${x.ok?'ok':'bad'}">${x.ok?'✓ Réussi':'✗ Raté'}${x.used?' <span style="color:var(--mut)">(modèle dévoilé)</span>':''}</span></li>`).join('')}</ol><button class="go" id="d-new">Nouvelle série</button>`}
 
 /* ---------- Mode « Quel est ce groupe ? » ---------- */
 const Q={list:[],i:0,score:0,res:[],wells:[[],[],[]],sel:null,choice:null,done:0,focus:0,salt:1};
@@ -332,12 +397,19 @@ function end(){$('#q-main').hidden=true;const e=$('#q-end');e.hidden=false;
   e.innerHTML=`<h2 class="big">${Q.score} / 8</h2><p style="margin-top:10px;font-size:18px">${m}</p><ol class="recap">${Q.res.map((r,i)=>`<li><span>Échantillon ${i+1}</span><b class="wide">${lab(GROUPS[r.k])}</b><span class="${r.ok?'ok':'bad'}">${r.ok?'✓ Réussi':'✗ Ta réponse : '+name(GROUPS[r.c])}</span></li>`).join('')}</ol><button class="go" id="q-new">Nouvelle série</button>`}
 
 /* ---------- Navigation et clics ---------- */
-function route(){const q=location.hash==='#devine';$('#v-transfusion').hidden=q;$('#v-devine').hidden=!q;
-  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===(q?'devine':'transfusion')))}
+function route(){const h=location.hash.slice(1),v=['devine','defi'].includes(h)?h:'transfusion';
+  ['transfusion','defi','devine'].forEach(k=>$('#v-'+k).hidden=k!==v);
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.v){if(location.hash!=='#'+b.dataset.v)location.hash=b.dataset.v;route();return}
-  if(b.dataset.w){const w=b.dataset.w;T[w][b.dataset.t]^=1;if(w==='rec')T.sens=0;side(w);idle();return}
+  if(b.dataset.w){const w=b.dataset.w;T[w][b.dataset.t]^=1;side(w);idle();return}
   if(b.id==='go')return transfuse();
+  if(b.id==='t-hide'){T.hide^=1;b.setAttribute('aria-pressed',!!T.hide);b.textContent=T.hide?'Montrer globules et anticorps':'Cacher globules et anticorps';side('don');side('rec');idle();return}
+  if(b.id==='d-rev'){if(D.done)return;D.rev^=1;if(D.rev)D.used=1;dRev();return}
+  if(b.dataset.yn&&!D.done){D.choice=+b.dataset.yn;dChoices();return}
+  if(b.id==='d-ok')return dValidate();
+  if(b.id==='d-next'){D.i++;if(D.i>=DN)dEnd();else{dStart();window.scrollTo({top:$('#v-defi').offsetTop-10,behavior:'smooth'})}return}
+  if(b.id==='d-new')return dSeries();
   if(b.dataset.s){if(Q.done)return;Q.sel=Q.sel===b.dataset.s?null:b.dataset.s;sera();return}
   if(b.dataset.well){const i=+b.dataset.well;
     if(Q.sel&&!Q.done){const prev=wAgg(i),t=Q.sel;Q.wells[i].push(t);okState();
@@ -350,7 +422,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.id==='q-new')return newSeries();
 });
 window.addEventListener('hashchange',route);
-side('don');side('rec');idle();newSeries();route();
+side('don');side('rec');idle();dSeries();newSeries();route();
 }
 </script>
 <!-- Bouton de retour au sélectionneur d'animations (index.html) -->
