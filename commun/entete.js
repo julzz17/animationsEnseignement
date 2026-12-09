@@ -1,8 +1,13 @@
 /* En-tête commun des animations : petites fonctions utiles (voir LISEZMOI.md).
    Inclure : <script src="../commun/entete.js"></script>  (avant le script de l'animation) */
 window.AE={
- /* Bouton Pause : en marche = « ❚❚ Pause », arrêté = « ▶ Lecture » (vert) */
- pause(btn,enMarche){btn.textContent=enMarche?'❚❚ Pause':'▶ Lecture';btn.setAttribute('aria-pressed',!enMarche)},
+ /* Icônes (traits arrondis, couleur du texte) */
+ icones:{
+  pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/></svg>',
+  lecture:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" fill="currentColor"/></svg>',
+  recommencer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4v4.6h4.6"/></svg>'},
+ /* Bouton Pause rond : en marche = icône pause, arrêté = icône lecture (même couleur) */
+ pause(btn,enMarche){btn.innerHTML=enMarche?AE.icones.pause:AE.icones.lecture;const t=enMarche?'Pause (barre d\'espace)':'Lecture (barre d\'espace)';btn.title=t;btn.setAttribute('aria-label',t);btn.setAttribute('aria-pressed',!enMarche)},
  /* Barre d'espace = Pause (sauf dans un champ ou sur un bouton) */
  espace(fn){document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/^(INPUT|BUTTON|A|SELECT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();fn()}})},
  /* Segments : un seul bouton aria-pressed=true dans le groupe */
@@ -11,3 +16,5 @@ window.AE={
  legende(el,c){const st=Array.from({length:13},(_,i)=>c.couleur(c.min+(c.max-c.min)*i/12)).join(',');
   el.innerHTML=`<span class="lt">Couleur = ${c.titre}</span>${c.gauche?`<span class="le">${c.gauche}</span>`:''}<div class="lgbar" style="background:linear-gradient(90deg,${st})">${(c.reperes||[]).map(v=>`<span style="left:${(v-c.min)/(c.max-c.min)*100}%">${c.format?c.format(v):v}</span>`).join('')}</div>${c.droite?`<span class="le">${c.droite}</span>`:''}${c.note?`<span class="note">${c.note}</span>`:''}`}
 };
+/* Boutons à remplir d'une icône : <button data-ae-icone="recommencer"> */
+document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('[data-ae-icone]').forEach(b=>{if(!b.innerHTML.trim())b.innerHTML=AE.icones[b.dataset.aeIcone]||''}));

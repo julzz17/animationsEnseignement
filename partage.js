@@ -206,7 +206,12 @@
     btn.type = "button";
     btn.className = "retour-selecteur partage-btn";
     btn.title = "Obtenir un lien vers cette animation seulement";
-    btn.innerHTML = ICONE_PARTAGE + " Partager";
+    // Dans l'en-tête commun (commun/entete.css), « Partager » n'est qu'une icône.
+    if (retour.closest(".ae-entete")) {
+      btn.innerHTML = ICONE_PARTAGE + '<span class="ae-cache">Partager</span>';
+      btn.classList.add("icone-seule");
+      btn.setAttribute("aria-label", "Partager");
+    } else btn.innerHTML = ICONE_PARTAGE + " Partager";
     // Même allure que « Toutes les animations », même si la page a un style général pour <button>.
     ["minHeight", "height", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "fontFamily", "fontSize",
      "fontWeight", "lineHeight", "letterSpacing", "textTransform", "borderRadius", "borderTopWidth", "borderRightWidth",

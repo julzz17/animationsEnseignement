@@ -184,26 +184,30 @@ canvas.mini{width:100%;display:block;border-radius:14px;margin-top:8px}
  </div>
  <div class="ae-actions">
   <div class="ae-seg ae-onglets" id="tabs" role="group" aria-label="Écrans">
-   <button type="button" data-tab="sec" aria-pressed="true"><span class="n">1</span>Coupe de l'océan</button>
-   <button type="button" data-tab="map" aria-pressed="false"><span class="n">2</span>Carte</button>
-   <button type="button" data-tab="exo" aria-pressed="false"><span class="n">3</span>Exercices</button>
+   <button type="button" data-tab="sec" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/><path d="M3 11v8h18v-8"/><path d="M7 15h7l-2-2m2 2-2 2"/></svg>Coupe de l'océan</button>
+   <button type="button" data-tab="map" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-2.5 6 2.5 6-2.5v14.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 3.5V18M15 6v14.5"/></svg>Carte</button>
+   <button type="button" data-tab="exo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button>
   </div>
-  <div class="ae-temps">
-   <button type="button" class="ae-btn pause" id="play" title="Barre d'espace">❚❚ Pause</button>
-   <div class="ae-seg petit" role="group" aria-label="Vitesse"><button type="button" id="sp1" aria-pressed="true">×1</button><button type="button" id="sp3" aria-pressed="false">×4</button></div>
-   <button type="button" class="ae-btn" id="reset">↺ Recommencer</button>
+  <div class="ae-temps" role="group" aria-label="Contrôles">
+   <button type="button" class="ae-rond pause" id="play"></button>
+   <span class="sep" aria-hidden="true"></span>
+   <button type="button" class="ae-rond" id="sp1" aria-pressed="true" title="Vitesse normale">×1</button>
+   <button type="button" class="ae-rond" id="sp3" aria-pressed="false" title="Vitesse ×4">×4</button>
+   <span class="sep" aria-hidden="true"></span>
+   <button type="button" class="ae-rond" id="reset" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
   </div>
  </div>
 </header>
 <nav class="ae-barre" aria-label="Options d'affichage">
- <div class="ae-groupe" id="colorGrp"><span class="ae-etiq">Colorer selon</span>
+ <div class="ae-groupe avec-legende" id="colorGrp"><span class="ae-etiq">Colorer selon</span>
   <div class="ae-seg petit" role="group" aria-label="Couleur des particules">
    <button type="button" data-m="T" aria-pressed="true"><span class="sw" style="background:linear-gradient(90deg,#3c8cff,#ff6028)"></span>Température</button>
    <button type="button" data-m="S" aria-pressed="false"><span class="sw" style="background:linear-gradient(90deg,#9ff0ff,#ffe14a,#e06a00)"></span>Salinité</button>
    <button type="button" data-m="R" aria-pressed="false"><span class="sw" style="background:linear-gradient(90deg,#fffad7,#c82878)"></span>Masse volumique</button>
   </div>
+  <span class="ae-div" aria-hidden="true"></span>
+  <div class="ae-legende" id="legend" aria-live="polite"></div>
  </div>
- <div class="ae-legende" id="legend" aria-live="polite"></div>
 </nav>
 
 <main>
@@ -539,7 +543,7 @@ function showView(v,instant){
 const LEG={T:{t:'Température de l\'eau',f:colT,lo:-2,hi:28,k:[-2,5,12,20,28],u:' °C',a:'eau froide',b:'eau chaude'},
  S:{t:'Salinité (sels dissous)',f:colS,lo:32.5,hi:36.4,k:[33,34,35,36],u:' g/L',a:'eau douce (fonte)',b:'eau très salée (évaporation)'},
  R:{t:'Masse volumique',f:colR,lo:1023,hi:1027.8,k:[1023,1024.5,1026,1027.5],u:'',a:'moins dense : particules espacées',b:'plus dense : particules tassées'}};
-function legendUI(){const L=LEG[M.mode],el=$('legend');el.hidden=view!=='sec';$('colorGrp').hidden=view!=='sec'||mode==='exo';if(el.hidden)return;
+function legendUI(){const L=LEG[M.mode],el=$('legend');const g=$('colorGrp');g.hidden=view!=='sec';g.classList.toggle('sans-choix',mode==='exo');if(g.hidden)return;
  AE.legende(el,{titre:L.t,couleur:L.f,min:L.lo,max:L.hi,reperes:L.k,format:v=>M.mode==='R'?fmtR(v)+' g/mL':fmt1(v).replace(',0','').replace('-','−')+L.u,gauche:L.a,droite:L.b,note:M.salt?'Points blancs autour = sels dissous':''})}
 function setMode(m){document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));M.mode=m;legendUI();draw()}
 function setTab(t,instant){
