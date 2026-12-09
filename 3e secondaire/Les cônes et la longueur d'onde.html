@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* Les cônes et la longueur d'onde : 3e secondaire, thème « Le système nerveux ».
+/* Les cônes et la longueur d'onde : 3e secondaire, thème « Les sens ».
    L'élève change la longueur d'onde d'une lumière visible et voit quels cônes (S, M, L) de la rétine sont les plus excités,
    selon les spectres de sensibilité normalisée des cônes humains (après filtrage par le cristallin et la macula) :
    « cone fundamentals » 2° de Stockman et Sharpe (2000), données CVRL, au nanomètre (390 à 700 nm).
@@ -47,6 +47,15 @@ h1{font-size:clamp(22px,2.5vw,34px);line-height:1.05;letter-spacing:-.03em;margi
 input[type=range]{-webkit-appearance:none;appearance:none;width:clamp(220px,26vw,420px);height:16px;border-radius:8px;outline:none;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #1b2230;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #1b2230;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+select{font:inherit;font-weight:800;font-size:17px;color:var(--ink);background:transparent;border:0;outline:none;cursor:pointer;padding:6px 4px;max-width:330px}
+select option,select optgroup{color:#1b2230;background:#fff}
+.mini{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;color:var(--sub)}
+.mini i{width:22px;height:22px;border-radius:7px;display:inline-block;border:1px solid rgba(255,255,255,.35)}
+.prev{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:6px 0 4px;align-items:baseline}
+.prev span{color:var(--sub);font-weight:600;font-size:14px}
+.prev b{font-size:17px;font-variant-numeric:tabular-nums}
+.prev b small{font-size:13px;font-weight:600;color:var(--sub);margin-left:4px}
+#dDesc{font-size:14px;margin:0 0 4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chips button i{width:12px;height:12px;border-radius:50%;display:inline-block}
@@ -75,6 +84,7 @@ aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
 .patch{width:58px;height:58px;border-radius:16px;flex:none;box-shadow:0 0 22px var(--glow,transparent),inset 0 1px 0 rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.35)}
 .percu .coul{font-size:21px;font-weight:800;letter-spacing:-.02em}
 .percu .freq{font-size:13.5px;color:var(--sub)}
+.bulle[hidden]{display:none}
 .bulle{margin-top:10px;padding:9px 12px;border-radius:14px;background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.08));border:1px solid var(--gedge);font-size:14px;font-weight:600;position:relative;min-height:42px}
 .bulle::before{content:"🧠";position:absolute;left:-6px;top:-12px;font-size:18px}
 ul.ret{margin:2px 0 0;padding-left:18px;font-size:13.8px;line-height:1.4}
@@ -100,6 +110,23 @@ ul.ret li{margin:3px 0}
   <div class="sl"><label for="lam">Longueur d'onde</label><input type="range" id="lam" min="390" max="700" step="1" value="530"><output id="lamv"></output></div>
   <button class="btn" id="scan">▶ Balayer le spectre</button>
   <div class="chips" id="chips"></div>
+  <div class="sl"><label for="vision">Vision</label>
+    <select id="vision">
+      <option value="normale">Normale (trichromatie)</option>
+      <optgroup label="Un type de cône absent">
+        <option value="protanopie">Protanopie (pas de cône rouge)</option>
+        <option value="deuteranopie">Deutéranopie (pas de cône vert)</option>
+        <option value="tritanopie">Tritanopie (pas de cône bleu)</option>
+      </optgroup>
+      <optgroup label="Un type de cône modifié">
+        <option value="protanomalie">Protanomalie (cône rouge décalé)</option>
+        <option value="deuteranomalie">Deutéranomalie (cône vert décalé)</option>
+        <option value="tritanomalie">Tritanomalie (cône bleu décalé)</option>
+      </optgroup>
+      <optgroup label="Aucun cône fonctionnel">
+        <option value="achromatopsie">Achromatopsie (vision en gris)</option>
+      </optgroup>
+    </select></div>
 </div>
 
 <main class="wrap">
@@ -109,16 +136,24 @@ ul.ret li{margin:3px 0}
     <div class="card" id="cExc">
       <h2>Excitation des cônes</h2>
       <div class="barres">
-        <span class="nom" style="color:var(--S)">Bleu (S)</span><div class="jauge"><i id="jS" style="background:var(--S)"></i></div><b id="vS"></b>
-        <span class="nom" style="color:var(--M)">Vert (M)</span><div class="jauge"><i id="jM" style="background:var(--M)"></i></div><b id="vM"></b>
-        <span class="nom" style="color:var(--L)">Rouge (L)</span><div class="jauge"><i id="jL" style="background:var(--L)"></i></div><b id="vL"></b>
+        <span class="nom" style="color:var(--S)" id="nS">Bleu (S)</span><div class="jauge"><i id="jS" style="background:var(--S)"></i></div><b id="vS"></b>
+        <span class="nom" style="color:var(--M)" id="nM">Vert (M)</span><div class="jauge"><i id="jM" style="background:var(--M)"></i></div><b id="vM"></b>
+        <span class="nom" style="color:var(--L)" id="nL">Rouge (L)</span><div class="jauge"><i id="jL" style="background:var(--L)"></i></div><b id="vL"></b>
       </div>
       <div class="gagnant" id="gagnant"></div>
     </div>
     <div class="card" id="cPercu">
       <h2>Ce que le cerveau perçoit</h2>
       <div class="percu"><div class="patch" id="patch"></div><div><div class="coul" id="coul"></div><div class="freq" id="freq"></div></div></div>
+      <div class="mini" id="miniNormal" hidden><i id="patchN"></i><span id="txtN"></span></div>
       <div class="bulle" id="bulle"></div>
+    </div>
+    <div class="card" id="cDalt" hidden>
+      <h2 id="dNom"></h2>
+      <p id="dDesc"></p>
+      <div class="prev"><span>Hommes</span><b id="dH"></b><span>Femmes</span><b id="dF"></b></div>
+      <p class="muted" id="dConf"></p>
+      <p class="note">Prévalences approximatives (ascendance nord-européenne). Les types rouge-vert touchent surtout les hommes : les gènes de ces cônes sont sur le chromosome X. Couleurs simulées (Machado et coll., 2009); courbes décalées : modèle simplifié.</p>
     </div>
     <div class="card" id="cRet">
       <h2>À retenir</h2>
@@ -144,6 +179,48 @@ const PIC={};for(const k of "SML"){let m=0;D[k].forEach((v,i)=>{if(v>D[k][m])m=i
 function nomCouleur(l){if(l<450)return"violet";if(l<485)return"bleu";if(l<500)return"bleu-vert";if(l<555)return"vert";if(l<570)return"jaune-vert";if(l<590)return"jaune";if(l<620)return"orange";return"rouge"}
 const NOMS={S:"Bleu (S)",M:"Vert (M)",L:"Rouge (L)"},CC={S:"#3d6bff",M:"#22a85a",L:"#e5484d"};
 
+/* ── Daltonisme ──
+   absent : type de cône manquant (dichromatie); decal : décalage de la courbe en nm (trichromatie anormale, modèle simplifié);
+   m : matrice de simulation des couleurs (Machado, Oliveira et Fernandes 2009; sévérité 1,0 ou 0,6) en sRGB linéaire.
+   h, f : prévalence approximative chez les hommes et les femmes (%). */
+const VISIONS={
+  normale:{nom:"Vision normale"},
+  protanopie:{nom:"Protanopie",absent:"L",h:1.3,f:.02,m:[[.152286,1.052583,-.204868],[.114503,.786281,.099216],[-.003882,-.048116,1.051998]],
+    d:"Le cône rouge (L) est absent. Le cerveau ne compare que les cônes bleu et vert.",c:"Confond le rouge, l'orange, le jaune et le vert; le rouge paraît aussi plus sombre."},
+  deuteranopie:{nom:"Deutéranopie",absent:"M",h:1.2,f:.01,m:[[.367322,.860646,-.227968],[.280085,.672501,.047413],[-.01182,.04294,.968881]],
+    d:"Le cône vert (M) est absent. Le cerveau ne compare que les cônes bleu et rouge.",c:"Confond le rouge, l'orange, le jaune et le vert."},
+  tritanopie:{nom:"Tritanopie",absent:"S",h:.008,f:.008,m:[[1.255528,-.076749,-.178779],[-.078411,.930809,.147602],[.004733,.691367,.3039]],
+    d:"Le cône bleu (S) est absent. Le cerveau ne compare que les cônes vert et rouge.",c:"Confond le bleu et le vert, ainsi que le jaune et le violet."},
+  protanomalie:{nom:"Protanomalie",decal:{L:-15},h:1.3,f:.02,m:[[.38545,.769005,-.154455],[.100526,.829802,.069673],[-.007442,-.02219,1.029632]],
+    d:"La courbe du cône rouge (L) est décalée vers celle du cône vert : les deux répondent de façon trop semblable.",c:"Distingue mal le rouge et le vert, surtout quand les couleurs sont pâles ou l'éclairage faible."},
+  deuteranomalie:{nom:"Deutéranomalie",decal:{M:15},h:5,f:.35,m:[[.547494,.607765,-.155259],[.181692,.781742,.036566],[-.01041,.027275,.983136]],
+    d:"La courbe du cône vert (M) est décalée vers celle du cône rouge : les deux répondent de façon trop semblable. C'est le daltonisme le plus fréquent.",c:"Distingue mal le vert, le jaune et le rouge; les verts paraissent plus ternes."},
+  tritanomalie:{nom:"Tritanomalie",decal:{S:15},h:.0001,f:.0001,m:[[1.104996,-.046633,-.058363],[-.032137,.971635,.060503],[.001336,.317922,.680742]],
+    d:"La courbe du cône bleu (S) est décalée. Très rare.",c:"Distingue mal le bleu et le vert, ainsi que le jaune et le rose."},
+  achromatopsie:{nom:"Achromatopsie",absent:"SML",h:.003,f:.003,
+    d:"Aucun type de cône ne fonctionne. Seuls les bâtonnets captent la lumière : la vision est en tons de gris, floue et très sensible à la lumière vive.",c:"Ne perçoit aucune couleur."}
+};
+let vision="normale";
+const V=()=>VISIONS[vision];
+const absent=k=>(V().absent||"").includes(k);
+const decal=k=>(V().decal||{})[k]||0;
+function eff(k,l){if(absent(k))return 0;return val(k,l-decal(k))}
+const lin=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4},enc=v=>{v=Math.max(0,Math.min(1,v));return Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055))};
+function simuler(hex){const v=V();if(!v.m&&!v.absent)return hex;
+  const n=parseInt(hex.slice(1),16),r=lin(n>>16),g=lin(n>>8&255),b=lin(n&255);let o;
+  if(vision==="achromatopsie"){const y=.2126*r+.7152*g+.0722*b;o=[y,y,y]}else o=v.m.map(m=>m[0]*r+m[1]*g+m[2]*b);
+  return"#"+o.map(x=>enc(x).toString(16).padStart(2,"0")).join("")}
+const unSur=p=>p>=.05?"≈ 1 sur "+Math.round(100/p).toLocaleString("fr-CA"):"≈ 1 sur "+(Math.round(100/p/1000)*1000).toLocaleString("fr-CA");
+const fmtP=p=>p.toLocaleString("fr-CA",{maximumSignificantDigits:2,maximumFractionDigits:4})+" %";
+document.getElementById("vision").onchange=e=>{vision=e.target.value;majVision();majPanneau()};
+function majVision(){const v=V(),n=vision!=="normale";
+  $("cDalt").hidden=!n;$("cRet").hidden=n;$("miniNormal").hidden=!n;$("bulle").hidden=n;
+  if(n){$("dNom").textContent=v.nom;$("dDesc").textContent=v.d;
+    $("dH").innerHTML=fmtP(v.h)+"<small>"+unSur(v.h)+"</small>";$("dF").innerHTML=fmtP(v.f)+"<small>"+unSur(v.f)+"</small>";
+    $("dConf").textContent=v.c}
+  for(const k of "SML")$("n"+k).style.opacity=absent(k)?.45:1;
+}
+
 /* ── État ── */
 let ecran=1,paused=false,scan=false,scanDir=1,phase=0,lam=530;
 const reveal=true;
@@ -165,24 +242,32 @@ $("play").onclick=togglePause;
 function setLam(l){lam=Math.max(L0,Math.min(L1,l));lamS.value=Math.round(lam);majPanneau()}
 
 const pct=v=>Math.round(v*100)+" %";
-function rang(l){return ["S","M","L"].map(k=>[k,val(k,l)]).sort((a,b)=>b[1]-a[1])}
+function rang(l){return ["S","M","L"].map(k=>[k,eff(k,l)]).sort((a,b)=>b[1]-a[1])}
 function majPanneau(){
   const l=lam;$("lamv").textContent=Math.round(l)+" nm";
-  for(const k of "SML"){const v=val(k,l);$("j"+k).style.width=(v*100)+"%";$("v"+k).textContent=pct(v)}
+  for(const k of "SML"){const v=eff(k,l);$("j"+k).style.width=(v*100)+"%";$("v"+k).textContent=absent(k)?"absent":pct(v)}
   const r=rang(l);let g;
-  if(r[0][1]<.03)g="Presque aucun cône n'est excité : la lumière est à peine visible.";
+  if(vision==="achromatopsie")g="Aucun cône fonctionnel : seuls les bâtonnets captent cette lumière.";
+  else if(r[0][1]<.03)g="Presque aucun cône n'est excité : la lumière est à peine visible.";
   else if(r[0][1]-r[1][1]<.04)g=`Les cônes <b style="color:${CC[r[0][0]]}">${NOMS[r[0][0]]}</b> et <b style="color:${CC[r[1][0]]}">${NOMS[r[1][0]]}</b> sont presque à égalité.`;
   else g=`Cône le plus excité : <b style="color:${CC[r[0][0]]}">${NOMS[r[0][0]]}</b>, puis <b style="color:${CC[r[1][0]]}">${NOMS[r[1][0]]}</b>.`;
   $("gagnant").innerHTML=g;
-  const c=couleur(l);$("patch").style.background=c;$("patch").style.setProperty("--glow",c+"aa");
-  $("coul").textContent=nomCouleur(l).replace(/^./,m=>m.toUpperCase());
+  const c0=couleur(l),c=simuler(c0),nom=nomCouleur(l).replace(/^./,m=>m.toUpperCase());$("patch").style.background=c;$("patch").style.setProperty("--glow",c+"aa");
+  if(vision==="normale")$("coul").textContent=nom;
+  else{$("coul").textContent="Avec ce daltonisme";$("patchN").style.background=c0;$("txtN").textContent="Vision normale : "+nomCouleur(l)}
   $("freq").textContent="Fréquence ≈ "+Math.round(299792/l)+" THz (billions de hertz)";
   majBulle();
 }
 function niveauSci(v){return v>=.8?"fort":v>=.4?"moyen":v>=.1?"faible":"presque nul"}
 function majBulle(){
-  const S=val("S",lam),M=val("M",lam),L=val("L",lam),n=nomCouleur(lam),r=rang(lam);
-  const t=r[0][1]<.03?"Signaux presque nuls : je ne vois presque rien.":`Cône bleu (S) : ${niveauSci(S)}. Vert (M) : ${niveauSci(M)}. Rouge (L) : ${niveauSci(L)}. En comparant les trois, je perçois du ${n}.`;
+  const n=nomCouleur(lam),r=rang(lam),niv=k=>absent(k)?"absent":niveauSci(eff(k,lam));
+  const liste=`Cône bleu (S) : ${niv("S")}. Vert (M) : ${niv("M")}. Rouge (L) : ${niv("L")}.`;
+  let t;
+  if(vision==="achromatopsie")t="Aucun signal des cônes. Les bâtonnets me disent seulement si c'est clair ou sombre : je vois du gris.";
+  else if(r[0][1]<.03)t="Signaux presque nuls : je ne vois presque rien.";
+  else if(V().absent)t=liste+" Je ne peux comparer que deux types de cônes : plusieurs couleurs différentes me paraissent pareilles.";
+  else if(vision!=="normale")t=liste+" Deux de mes cônes répondent de façon trop semblable : certaines couleurs se distinguent mal.";
+  else t=liste+` En comparant les trois, je perçois du ${n}.`;
   $("bulle").textContent=t;
 }
 
@@ -198,7 +283,7 @@ function hexA(h,a){const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&2
 const influx={S:[],M:[],L:[]};
 function scene(x0,y0,w,h,dt){
   const vis=reveal;
-  const S=vis?val("S",lam):0,M=vis?val("M",lam):0,L=vis?val("L",lam):0;
+  const S=vis?eff("S",lam):0,M=vis?eff("M",lam):0,L=vis?eff("L",lam):0;
   const c=vis?couleur(lam):(sombre.matches?"#cfd6e4":"#7d879a");
   const cy=y0+h*.52;
   // Lampe
@@ -253,7 +338,8 @@ function scene(x0,y0,w,h,dt){
   // trois cônes, couchés : segment externe pointé vers la droite (fond de la rétine)
   const types=[["S",S],["M",M],["L",L]],gap=zr*.52;
   types.forEach(([k,v],i)=>{
-    const y=zy+(i-1)*gap,col=CC[k],len=zr*.95,x1=zx-len*.55;
+    const y=zy+(i-1)*gap,abs=absent(k),col=abs?"#8a93a6":CC[k],len=zr*.95,x1=zx-len*.55;
+    if(abs)ctx.setLineDash([5,4]);
     // fibre nerveuse vers la gauche (vers le nerf optique)
     ctx.strokeStyle=hexA(col,.55);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(zx-zr,y);ctx.stroke();
     // influx
@@ -263,16 +349,16 @@ function scene(x0,y0,w,h,dt){
     ctx.fillStyle=col;for(const xx of arr){ctx.beginPath();ctx.arc(xx,y,3.2,0,Math.PI*2);ctx.fill()}
     // corps cellulaire
     ctx.save();ctx.shadowColor=col;ctx.shadowBlur=30*v;
-    ctx.fillStyle=hexA(col,.18+.82*v);ctx.strokeStyle=col;ctx.lineWidth=2;
+    ctx.fillStyle=abs?"rgba(138,147,166,.08)":hexA(col,.18+.82*v);ctx.strokeStyle=col;ctx.lineWidth=2;
     ctx.beginPath();ctx.ellipse(x1+len*.22,y,len*.16,gap*.26,0,0,Math.PI*2);ctx.fill();ctx.stroke();
     // segment externe (cône)
     ctx.beginPath();ctx.moveTo(x1+len*.36,y-gap*.22);ctx.lineTo(x1+len,y);ctx.lineTo(x1+len*.36,y+gap*.22);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.restore();
+    ctx.restore();ctx.setLineDash([]);
     // rayures du segment externe
     ctx.strokeStyle=hexA("#ffffff",.35);ctx.lineWidth=1;
     for(let s=.44;s<.95;s+=.08){const xx=x1+len*s,hh=gap*.22*(1-(s-.36)/.64);ctx.beginPath();ctx.moveTo(xx,y-hh);ctx.lineTo(xx,y+hh);ctx.stroke()}
     ctx.fillStyle="#fff";ctx.font="800 15px Inter,system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(k,x1+len*.22,y+1);ctx.textBaseline="alphabetic";
-    ctx.fillStyle=ink();ctx.font="800 13px Inter,system-ui,sans-serif";ctx.fillText(NOMS[k]+" : "+(vis?pct(v):"?"),x1+len*.62,y-gap*.3);
+    ctx.fillStyle=ink();ctx.font="800 13px Inter,system-ui,sans-serif";ctx.fillText(NOMS[k]+" : "+(abs?"absent":vis?pct(v):"?"),x1+len*.62,y-gap*.3);
   });
   ctx.restore();
   ctx.strokeStyle=sub();ctx.lineWidth=2;ctx.beginPath();ctx.arc(zx,zy,zr,0,Math.PI*2);ctx.stroke();
@@ -282,7 +368,7 @@ function scene(x0,y0,w,h,dt){
 }
 let drag=false;
 function graphe(x0,y0,w,h){
-  const ml=50,mr=14,mt=60,mb=48,gx=x0+ml,gy=y0+mt,gw=w-ml-mr,gh=h-mt-mb;
+  const deux=vision!=="normale",ml=50,mr=14,mt=60,mb=deux?66:48,gx=x0+ml,gy=y0+mt,gw=w-ml-mr,gh=h-mt-mb;
   const X=l=>gx+(l-L0)/(L1-L0)*gw,Y=v=>gy+gh*(1-v);
   grapheGeo={gx,gw,gy,gh};
   ctx.fillStyle=ink();ctx.font="700 14px Inter,system-ui,sans-serif";ctx.textAlign="left";
@@ -295,17 +381,26 @@ function graphe(x0,y0,w,h){
   for(let l=400;l<=700;l+=50){ctx.beginPath();ctx.moveTo(X(l),gy);ctx.lineTo(X(l),gy+gh);ctx.stroke()}
   // bande du spectre
   const bh=12;for(let l=L0;l<L1;l++){ctx.fillStyle=couleur(l);ctx.fillRect(X(l),gy+gh+3,X(l+1)-X(l)+.6,bh)}
-  ctx.fillStyle=sub();ctx.textAlign="center";for(let l=400;l<=700;l+=50)ctx.fillText(l,X(l),gy+gh+bh+17);
-  ctx.textAlign="right";ctx.fillText("Longueur d'onde (nm)",gx+gw,gy+gh+bh+32);
+  let yb=gy+gh+bh;
+  if(deux){for(let l=L0;l<L1;l++){ctx.fillStyle=simuler(couleur(l));ctx.fillRect(X(l),yb+5,X(l+1)-X(l)+.6,bh)}
+    ctx.fillStyle=sub();ctx.font="700 10.5px Inter,system-ui,sans-serif";ctx.textAlign="right";ctx.font="600 11.5px Inter,system-ui,sans-serif";yb+=bh+5}
+  ctx.fillStyle=sub();ctx.textAlign="center";for(let l=400;l<=700;l+=50)ctx.fillText(l,X(l),yb+17);
+  ctx.textAlign="right";ctx.fillText("Longueur d'onde (nm)",gx+gw,yb+32);
+  if(deux){ctx.textAlign="left";ctx.fillText("Bande du haut : vision normale · bande du bas : simulée avec la "+V().nom.toLowerCase(),gx,yb+32)}
   ctx.save();ctx.translate(x0+12,gy+gh/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.fillText("Réponse du cône",0,0);ctx.restore();
   // courbes
   for(const k of "SML"){
-    const col=CC[k];ctx.beginPath();ctx.moveTo(X(L0),Y(0));
-    for(let l=L0;l<=L1;l++)ctx.lineTo(X(l),Y(D[k][l-L0]));ctx.lineTo(X(L1),Y(0));ctx.closePath();ctx.fillStyle=hexA(col,.10);ctx.fill();
-    ctx.beginPath();for(let l=L0;l<=L1;l++){const p=[X(l),Y(D[k][l-L0])];l===L0?ctx.moveTo(...p):ctx.lineTo(...p)}
+    const col=CC[k],abs=absent(k),dc=decal(k),pk=PIC[k]+dc,dx=k==="M"?-14:k==="L"?14:0;
+    ctx.font="800 13px Inter,system-ui,sans-serif";ctx.textAlign="center";
+    if(abs||dc){ // courbe normale en pointillé
+      ctx.beginPath();for(let l=L0;l<=L1;l++){const p=[X(l),Y(D[k][l-L0])];l===L0?ctx.moveTo(...p):ctx.lineTo(...p)}
+      ctx.setLineDash([6,5]);ctx.strokeStyle=hexA(col,abs?.55:.4);ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([])}
+    if(abs){ctx.fillStyle=hexA(col,.7);ctx.fillText(NOMS[k]+" : absent",X(PIC[k])+dx*3.4,Y(1)-7);continue}
+    ctx.beginPath();ctx.moveTo(X(L0),Y(0));
+    for(let l=L0;l<=L1;l++)ctx.lineTo(X(l),Y(eff(k,l)));ctx.lineTo(X(L1),Y(0));ctx.closePath();ctx.fillStyle=hexA(col,.10);ctx.fill();
+    ctx.beginPath();for(let l=L0;l<=L1;l++){const p=[X(l),Y(eff(k,l))];l===L0?ctx.moveTo(...p):ctx.lineTo(...p)}
     ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke();
-    ctx.fillStyle=col;ctx.font="800 13px Inter,system-ui,sans-serif";ctx.textAlign="center";
-    const pk=PIC[k],dx=k==="M"?-14:k==="L"?14:0;ctx.fillText(NOMS[k]+" "+pk+" nm",X(pk)+dx*3.4,Y(1)-7);
+    ctx.fillStyle=col;ctx.fillText(NOMS[k]+" "+pk+" nm",X(pk)+dx*(dc?5.5:3.4),Y(1)-7);
   }
   if(!reveal){const tx="Réponds à la question pour voir la longueur d'onde sur le graphique.";ctx.font="700 14px Inter,system-ui,sans-serif";const tw=ctx.measureText(tx).width;ctx.fillStyle=sombre.matches?"rgba(25,30,42,.9)":"rgba(255,255,255,.92)";ctx.beginPath();ctx.roundRect(gx+gw/2-tw/2-16,gy+gh*.55-22,tw+32,34,17);ctx.fill();ctx.fillStyle=ink();ctx.textAlign="center";ctx.fillText(tx,gx+gw/2,gy+gh*.55);return}
   // ligne verticale
@@ -316,13 +411,13 @@ function graphe(x0,y0,w,h){
   ctx.fillStyle="#fff";ctx.strokeStyle=ink();ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(xl,gy+gh+3+bh/2,9,0,Math.PI*2);ctx.fill();ctx.stroke();
   // points d'intersection
   const r=rang(lam);
-  for(const k of "SML"){const v=val(k,lam),y=Y(v);ctx.fillStyle=CC[k];ctx.strokeStyle="#fff";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(xl,y,v===r[0][1]?8:6,0,Math.PI*2);ctx.fill();ctx.stroke()}
+  for(const k of "SML"){if(absent(k))continue;const v=eff(k,lam),y=Y(v);ctx.fillStyle=CC[k];ctx.strokeStyle="#fff";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(xl,y,v===r[0][1]?8:6,0,Math.PI*2);ctx.fill();ctx.stroke()}
   // étiquettes sans chevauchement
-  const lab=["S","M","L"].map(k=>({k,v:val(k,lam),y:Y(val(k,lam))})).sort((a,b)=>a.y-b.y);
+  const lab=["S","M","L"].filter(k=>!absent(k)).map(k=>({k,v:eff(k,lam),y:Y(eff(k,lam))})).sort((a,b)=>a.y-b.y);
   for(let i=1;i<lab.length;i++)if(lab[i].y-lab[i-1].y<17)lab[i].y=lab[i-1].y+17;
-  if(lab[0].y<gy+16){const d=gy+16-lab[0].y;for(const o of lab)o.y+=d}
+  if(lab.length){if(lab[0].y<gy+16){const d=gy+16-lab[0].y;for(const o of lab)o.y+=d}
   for(let i=1;i<lab.length;i++)if(lab[i].y-lab[i-1].y<17)lab[i].y=lab[i-1].y+17;
-  const bas=gy+gh-4,dep=lab[2].y-bas;if(dep>0)for(const o of lab)o.y-=dep;
+  const bas=gy+gh-4,dep=lab[lab.length-1].y-bas;if(dep>0)for(const o of lab)o.y-=dep;}
   const droite=xl<gx+gw-90;ctx.font="800 13px Inter,system-ui,sans-serif";ctx.textAlign=droite?"left":"right";
   for(const o of lab){ctx.fillStyle=CC[o.k];ctx.fillText(NOMS[o.k]+" "+pct(o.v),xl+(droite?13:-13),o.y+4)}
 }
