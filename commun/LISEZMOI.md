@@ -40,4 +40,8 @@ Toutes les animations utilisent le même menu supérieur. Il est inspiré des *O
 
 - La couleur d'accent se change par animation avec `--ae-accent1` et `--ae-accent2` (onglet choisi). Le bouton Pause garde la même couleur (orange); seule l'icône change.
 - Le carré de l'animation doit être entièrement visible sous l'en-tête. Les textes (libellé, explications) peuvent être plus bas et demander de défiler.
+- Hauteur de la case de l'animation (Julien) :
+  - rien en dessous : elle prend à peu près tout l'écran et laisse un petit espace en bas (≈ 16 px), comme *Les cônes et la longueur d'onde*;
+  - du contenu en dessous : elle laisse voir le haut de ce contenu (≈ 90 px) pour montrer qu'on peut défiler, comme *Les cycles ovarien et menstruel* ou *Plasma, liquide interstitiel et lymphe*.
+  - `AE.hauteur(case, {reserve: 90, min: 360, actif: () => …})` le calcule et le refait quand la fenêtre change.
 - Garder le bloc `.retour-selecteur` et `<script src="../partage.js" defer></script>` (règles du projet).
