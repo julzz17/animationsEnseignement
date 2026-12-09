@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les cônes et la longueur d'onde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Les cônes et la longueur d'onde : 3e secondaire, thème « Les sens ».
+   L'élève change la longueur d'onde d'une lumière visible et voit quels cônes (S, M, L) de la rétine sont les plus excités,
+   selon les spectres de sensibilité normalisée des cônes humains (après filtrage par le cristallin et la macula) :
+   « cone fundamentals » 2° de Stockman et Sharpe (2000), données CVRL, au nanomètre (390 à 700 nm).
+   2 écrans : 1) Explorer (curseur, balayage, graphique cliquable)  2) Défi (11 questions, réponse avant tout indice).
+   Style Liquid Glass, un seul écran. */
+:root{color-scheme:light dark;
+--ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
+--glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
+--accent:#7a5cf0;--S:#3d6bff;--M:#22a85a;--L:#e5484d;--good:#2f9e5b;--bad:#d9434a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#e4d9ff,#2a1650) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#ffe0cc,#4a2310) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 92%,light-dark(#d2f1f6,#0d3a44) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#dff5d8,#183a16) 0,transparent 70%) fixed,light-dark(#eef1f8,#0f1119);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between;padding:14px 22px 6px}
+h1{font-size:clamp(22px,2.5vw,34px);line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:800}
+.top p{margin:4px 0 0;color:var(--sub);font-size:15px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--gedge);border-radius:999px;padding:4px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 8px 24px var(--gshadow),inset 0 1px 0 var(--gedge)}
+.seg button{border:0;background:transparent;border-radius:999px;padding:0 16px;min-height:44px;font-weight:700;font-size:15.5px;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#9479ff,#5b3fd6);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.seg button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;margin-right:7px;font-size:13px;background:rgba(128,128,128,.18)}
+.seg button[aria-pressed=true] .n{background:rgba(255,255,255,.28)}
+.btn{min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+#play{min-width:132px;background:linear-gradient(180deg,#ffc24d,#eb9a10);color:#2a1800;border-color:rgba(255,255,255,.6)}
+#play.paused{background:linear-gradient(180deg,#5fbf7e,#2f8f52);color:#fff}
+#scan.on{background:linear-gradient(180deg,#9479ff,#5b3fd6);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:4px 22px 8px}
+.bar[hidden]{display:none}
+.sl{display:flex;align-items:center;gap:12px;padding:5px 18px 5px 16px;border-radius:999px;border:1px solid var(--gedge);background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 8px 24px var(--gshadow),inset 0 1px 0 var(--gedge);font-weight:700;min-height:58px}
+.sl label{font-size:14px;color:var(--sub);white-space:nowrap}
+.sl output{font-size:26px;font-weight:800;letter-spacing:-.02em;min-width:104px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:clamp(220px,26vw,420px);height:16px;border-radius:8px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #1b2230;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #1b2230;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chips button i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;cursor:pointer;padding:0 14px;min-height:46px;border-radius:999px;border:1px solid var(--gedge);background:var(--glass);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge)}
+.chk input{width:20px;height:20px;accent-color:#7a5cf0}
+.pill{display:flex;align-items:center;gap:8px;padding:0 16px;min-height:46px;border-radius:999px;border:1px solid var(--gedge);background:var(--glass);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);font-weight:700;font-size:15px}
+.pill b{font-size:19px;font-variant-numeric:tabular-nums}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:4px 22px 16px}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+aside .card{padding:13px 16px}
+aside .card[hidden]{display:none}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:14px;margin:0}
+.barres{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center}
+.barres .nom{font-weight:800;font-size:14.5px;white-space:nowrap}
+.barres .nom small{font-weight:600;color:var(--sub);font-size:12px;margin-left:5px}
+.jauge{height:16px;border-radius:8px;background:rgba(120,130,150,.2);overflow:hidden}
+.jauge i{display:block;height:100%;border-radius:8px;transition:width .12s}
+.barres b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.gagnant{margin-top:7px;font-size:15px;font-weight:700}
+.percu{display:flex;gap:12px;align-items:center}
+.patch{width:58px;height:58px;border-radius:16px;flex:none;box-shadow:0 0 22px var(--glow,transparent),inset 0 1px 0 rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.35)}
+.percu .coul{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.percu .freq{font-size:13.5px;color:var(--sub)}
+.bulle{margin-top:10px;padding:9px 12px;border-radius:14px;background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.08));border:1px solid var(--gedge);font-size:14px;font-weight:600;position:relative;min-height:42px}
+.bulle::before{content:"🧠";position:absolute;left:-6px;top:-12px;font-size:18px}
+ul.ret{margin:2px 0 0;padding-left:18px;font-size:13.8px;line-height:1.4}
+ul.ret li{margin:3px 0}
+.note{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(128,128,128,.12);font-size:13px}
+/* Défi */
+.q{font-size:16.5px;font-weight:700;margin:2px 0 10px;line-height:1.35}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{text-align:left;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);border-radius:16px;padding:10px 14px;font-weight:700;font-size:15px;cursor:pointer;min-height:46px;transition:transform .12s,background .2s}
+.opts button:hover:not(:disabled){transform:translateY(-1px);background:rgba(122,92,240,.16)}
+.opts button:disabled{cursor:default}
+.opts button.ok{background:rgba(47,158,91,.22);border-color:var(--good)}
+.opts button.ko{background:rgba(217,67,74,.2);border-color:var(--bad)}
+.retro{margin-top:10px;font-size:14.2px;line-height:1.4}
+.retro b.v{color:var(--good)}.retro b.x{color:var(--bad)}
+#suivant{margin-top:10px;width:100%;background:linear-gradient(180deg,#9479ff,#5b3fd6);color:#fff;border-color:rgba(255,255,255,.6)}
+.fin{font-size:15px}
+.fin .gros{font-size:34px;font-weight:900;letter-spacing:-.03em}
+@media (max-height:800px){.top{padding-top:8px}.top p{display:none}.retour-selecteur{margin-bottom:6px!important}aside{gap:8px}aside .card{padding:10px 14px}ul.ret{font-size:13.2px}.sl{min-height:50px}}
+@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:68vh}aside{overflow:visible}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>Les cônes et la longueur d'onde</h1>
+    <p>La rétine a trois types de cônes. Le cerveau compare leurs signaux pour percevoir la couleur.</p>
+  </div>
+  <div class="ctrl">
+    <div class="seg" role="group" aria-label="Écran">
+      <button data-e="1" aria-pressed="true"><span class="n">1</span>Explorer</button>
+      <button data-e="2" aria-pressed="false"><span class="n">2</span>Défi</button>
+    </div>
+    <button class="btn" id="play">❚❚ Pause</button>
+  </div>
+</header>
+
+<div class="bar" id="bar1">
+  <div class="sl"><label for="lam">Longueur d'onde</label><input type="range" id="lam" min="390" max="700" step="1" value="530"><output id="lamv"></output></div>
+  <button class="btn" id="scan">▶ Balayer le spectre</button>
+  <div class="chips" id="chips"></div>
+  <label class="chk"><input type="checkbox" id="genz">Mode Gen Z</label>
+</div>
+<div class="bar" id="bar2" hidden>
+  <div class="pill">Question <b id="qnum">1</b>&nbsp;/ <span id="qtot"></span></div>
+  <div class="pill">Points <b id="score">0</b></div>
+  <button class="btn" id="recom">↺ Recommencer</button>
+</div>
+
+<main class="wrap">
+  <section class="stage card" id="stage"><canvas id="cv" aria-label="Lumière qui entre dans l'œil, cônes de la rétine et graphique de sensibilité des cônes"></canvas></section>
+  <aside>
+    <!-- Explorer -->
+    <div class="card" id="cExc">
+      <h2>Excitation des cônes</h2>
+      <div class="barres">
+        <span class="nom" style="color:var(--S)">S<small>courtes λ</small></span><div class="jauge"><i id="jS" style="background:var(--S)"></i></div><b id="vS"></b>
+        <span class="nom" style="color:var(--M)">M<small>moyennes λ</small></span><div class="jauge"><i id="jM" style="background:var(--M)"></i></div><b id="vM"></b>
+        <span class="nom" style="color:var(--L)">L<small>longues λ</small></span><div class="jauge"><i id="jL" style="background:var(--L)"></i></div><b id="vL"></b>
+      </div>
+      <div class="gagnant" id="gagnant"></div>
+    </div>
+    <div class="card" id="cPercu">
+      <h2>Ce que le cerveau perçoit</h2>
+      <div class="percu"><div class="patch" id="patch"></div><div><div class="coul" id="coul"></div><div class="freq" id="freq"></div></div></div>
+      <div class="bulle" id="bulle"></div>
+    </div>
+    <div class="card" id="cRet">
+      <h2>À retenir</h2>
+      <ul class="ret">
+        <li>Les <b>cônes</b> de la rétine permettent de voir les couleurs. Il y en a 3 types : <b style="color:var(--S)">S</b>, <b style="color:var(--M)">M</b> et <b style="color:var(--L)">L</b>, chacun avec son maximum.</li>
+        <li>Une même lumière excite souvent <b>plusieurs</b> types de cônes. Le cerveau compare leurs signaux : c'est ce qui donne la couleur.</li>
+        <li>Longueur d'onde plus courte = fréquence plus grande (même vitesse : 300 000 km/s).</li>
+      </ul>
+      <p class="note">Ceci est un modèle. On surnomme les cônes « bleus, verts, rouges », mais le maximum du cône L est dans le jaune-vert (≈ 569 nm).</p>
+    </div>
+    <!-- Défi -->
+    <div class="card" id="cQ" hidden>
+      <h2 id="qtitre">Question</h2>
+      <div class="q" id="qtexte"></div>
+      <div class="opts" id="opts"></div>
+      <div class="retro" id="retro"></div>
+      <button class="btn" id="suivant" hidden>Question suivante →</button>
+    </div>
+  </aside>
+</main>
+
+<script>
+/* ── Données : sensibilité normalisée des cônes (Stockman et Sharpe 2000, 2°, énergie, filtrage préréceptoral inclus) ──
+   L, M, S : de 390 à 700 nm au nanomètre. C : couleur d'affichage approximative (sRGB) de chaque longueur d'onde. */
+const D={"L":[0.0,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.002,0.002,0.002,0.003,0.003,0.004,0.004,0.005,0.005,0.006,0.007,0.008,0.009,0.01,0.011,0.011,0.012,0.013,0.014,0.015,0.016,0.017,0.018,0.019,0.02,0.021,0.022,0.023,0.024,0.025,0.026,0.027,0.028,0.029,0.03,0.032,0.033,0.034,0.035,0.037,0.038,0.039,0.04,0.041,0.042,0.043,0.044,0.045,0.046,0.047,0.048,0.049,0.05,0.051,0.052,0.053,0.054,0.055,0.057,0.058,0.06,0.062,0.065,0.067,0.07,0.074,0.077,0.081,0.084,0.088,0.092,0.096,0.099,0.103,0.107,0.111,0.115,0.119,0.123,0.127,0.131,0.136,0.14,0.145,0.149,0.154,0.159,0.164,0.169,0.174,0.179,0.185,0.192,0.199,0.206,0.214,0.223,0.233,0.243,0.254,0.265,0.277,0.289,0.302,0.316,0.33,0.344,0.36,0.376,0.392,0.409,0.426,0.444,0.462,0.48,0.499,0.518,0.536,0.555,0.574,0.593,0.611,0.629,0.645,0.661,0.676,0.691,0.705,0.719,0.732,0.746,0.758,0.771,0.782,0.793,0.804,0.815,0.826,0.837,0.848,0.86,0.871,0.881,0.89,0.899,0.907,0.913,0.919,0.924,0.928,0.932,0.936,0.94,0.945,0.95,0.956,0.961,0.966,0.97,0.973,0.976,0.979,0.981,0.984,0.987,0.99,0.992,0.994,0.996,0.998,0.999,1.0,1.0,1.0,0.999,0.998,0.995,0.992,0.988,0.983,0.978,0.974,0.969,0.966,0.964,0.961,0.959,0.956,0.952,0.947,0.941,0.935,0.928,0.92,0.912,0.904,0.895,0.886,0.876,0.866,0.856,0.845,0.834,0.823,0.811,0.8,0.788,0.775,0.762,0.748,0.734,0.72,0.706,0.691,0.676,0.661,0.646,0.631,0.615,0.6,0.584,0.569,0.554,0.539,0.525,0.51,0.495,0.48,0.464,0.448,0.432,0.416,0.401,0.385,0.37,0.356,0.342,0.328,0.315,0.302,0.289,0.277,0.266,0.255,0.244,0.234,0.223,0.213,0.203,0.193,0.184,0.174,0.165,0.156,0.148,0.14,0.132,0.125,0.118,0.111,0.105,0.099,0.093,0.088,0.082,0.078,0.073,0.069,0.064,0.06,0.057,0.053,0.05,0.047,0.044,0.041,0.038,0.036,0.033,0.031,0.029,0.027,0.025,0.024,0.022,0.021,0.019,0.018,0.016,0.015,0.014,0.013,0.012,0.011,0.011,0.01,0.009,0.008,0.008,0.007,0.007,0.006,0.006],"M":[0.0,0.0,0.001,0.001,0.001,0.001,0.001,0.001,0.002,0.002,0.002,0.003,0.003,0.004,0.004,0.005,0.005,0.006,0.007,0.008,0.009,0.01,0.011,0.012,0.013,0.015,0.016,0.017,0.019,0.02,0.022,0.023,0.025,0.026,0.028,0.03,0.031,0.033,0.035,0.037,0.039,0.042,0.044,0.047,0.049,0.052,0.054,0.057,0.06,0.062,0.065,0.067,0.069,0.072,0.074,0.076,0.078,0.08,0.083,0.085,0.087,0.089,0.091,0.093,0.096,0.098,0.101,0.104,0.108,0.112,0.116,0.121,0.127,0.132,0.138,0.145,0.151,0.157,0.163,0.17,0.176,0.182,0.188,0.194,0.2,0.205,0.211,0.217,0.223,0.23,0.236,0.242,0.249,0.255,0.262,0.268,0.275,0.281,0.288,0.296,0.304,0.313,0.323,0.333,0.345,0.357,0.37,0.383,0.397,0.412,0.428,0.444,0.461,0.479,0.497,0.516,0.535,0.555,0.575,0.595,0.616,0.636,0.657,0.678,0.698,0.719,0.74,0.76,0.78,0.799,0.817,0.833,0.848,0.861,0.874,0.886,0.897,0.908,0.918,0.927,0.936,0.943,0.95,0.957,0.963,0.969,0.975,0.981,0.986,0.991,0.995,0.998,1.0,1.0,0.999,0.997,0.994,0.99,0.986,0.981,0.977,0.973,0.97,0.966,0.962,0.957,0.95,0.943,0.935,0.926,0.918,0.909,0.901,0.892,0.883,0.873,0.863,0.851,0.839,0.827,0.814,0.8,0.786,0.772,0.756,0.74,0.723,0.706,0.688,0.671,0.653,0.637,0.62,0.604,0.588,0.573,0.557,0.541,0.525,0.509,0.493,0.476,0.46,0.444,0.427,0.411,0.395,0.38,0.364,0.349,0.334,0.32,0.306,0.292,0.278,0.265,0.252,0.24,0.228,0.216,0.205,0.195,0.184,0.175,0.165,0.156,0.148,0.139,0.131,0.124,0.117,0.11,0.103,0.097,0.091,0.086,0.08,0.075,0.071,0.066,0.062,0.058,0.054,0.051,0.048,0.044,0.042,0.039,0.036,0.034,0.031,0.029,0.027,0.025,0.023,0.022,0.02,0.019,0.018,0.017,0.015,0.014,0.013,0.012,0.012,0.011,0.01,0.009,0.009,0.008,0.007,0.007,0.006,0.006,0.005,0.005,0.005,0.004,0.004,0.004,0.003,0.003,0.003,0.003,0.003,0.002,0.002,0.002,0.002,0.002,0.002,0.002,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.0,0.0,0.0,0.0,0.0],"S":[0.01,0.011,0.014,0.017,0.02,0.024,0.028,0.034,0.04,0.048,0.057,0.067,0.078,0.091,0.106,0.122,0.141,0.161,0.183,0.207,0.233,0.26,0.289,0.319,0.349,0.381,0.414,0.447,0.48,0.513,0.544,0.572,0.599,0.625,0.65,0.674,0.7,0.726,0.753,0.778,0.803,0.825,0.845,0.865,0.884,0.904,0.924,0.944,0.963,0.979,0.991,0.998,1.0,0.999,0.996,0.992,0.987,0.983,0.976,0.968,0.955,0.939,0.921,0.901,0.88,0.86,0.842,0.826,0.811,0.798,0.787,0.777,0.768,0.76,0.75,0.738,0.724,0.708,0.69,0.669,0.646,0.622,0.597,0.57,0.543,0.516,0.49,0.463,0.438,0.414,0.39,0.368,0.348,0.328,0.309,0.29,0.273,0.256,0.24,0.225,0.212,0.2,0.189,0.179,0.169,0.161,0.152,0.145,0.137,0.13,0.123,0.116,0.109,0.102,0.095,0.089,0.083,0.076,0.071,0.066,0.061,0.057,0.053,0.049,0.046,0.043,0.04,0.037,0.034,0.032,0.029,0.027,0.025,0.023,0.021,0.019,0.018,0.016,0.015,0.014,0.013,0.012,0.011,0.01,0.009,0.008,0.007,0.007,0.006,0.006,0.005,0.005,0.004,0.004,0.003,0.003,0.003,0.003,0.002,0.002,0.002,0.002,0.002,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"C":"4900aa4b00ad4c00b14e00b55000b85100bc5300bf5400c25600c55700c85900cb5a00ce5b00d15d00d45e00d75f00da6000dd6100df6200e26400e56500e76600ea6700ec6800ef6900f16a00f36b00f66c00f86c00fa6d00fd6e00ff6e00ff6d00ff6d00ff6d00ff6c00ff6c00ff6b00ff6b00ff6a00ff6a00ff6900ff6800ff6800ff6700ff6600ff6500ff6400ff6300ff6200ff6100ff6000ff5e00ff5d00ff5c00ff5a00ff5800ff5600ff5400ff5200ff4f00ff4c00ff4900ff4600ff4200ff3e00ff3900ff3400ff2d00ff2500ff1a00ff0500ff0000ff0000ff0000ff0000ff0000ff0000ff0007ff001fff002dff0038ff0042ff004bff0054ff005cff0065ff006dff0076ff007eff0087ff0090ff0099ff00a2ff00abff00b5ff00bfff00caff00d5ff00e0ff00ecff00f9ff00fff800ffec00ffe000ffd500ffca00ffbf00ffb500ffac00ffa200ff9900ff9000ff8800ff7f00ff7700ff6e00ff6600ff5d00ff5400ff4a00ff4000ff3500ff2800ff1600ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff001cff003eff0053ff0064ff0072ff007fff008bff0096ff00a1ff00acff00b6ff00c0ff00caff00d3ff00ddff00e7ff00f1ff00faff00fffa00fff000ffe800ffdf00ffd700ffd000ffc800ffc100ffbb00ffb400ffae00ffa700ffa100ff9c00ff9600ff9000ff8b00ff8500ff8000ff7b00ff7500ff7000ff6b00ff6600ff6100ff5c00ff5600ff5100ff4c00ff4700ff4100ff3b00ff3500ff2e00ff2700ff1e00ff1300ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000fe0000fc0000fb0000fa0000f80000f70000f50000f40000f20000f10000f00000ee0000ed0000eb0000ea0000e80000e70000e50000e40000e20000e00000df0000dd0000db0000da0000d80000d70000d50000d30000d10000d00000ce0000cc0000ca0000c80000c70000c50000c30000c10000bf0000bd0000bb0000b90000b70000b50000b30000b00000ae0000ac0000aa0000"};
+const L0=390,L1=700;
+const COUL=[];for(let i=0;i<D.C.length;i+=6)COUL.push("#"+D.C.slice(i,i+6));
+const val=(k,l)=>{l=Math.max(L0,Math.min(L1,l));const i=Math.floor(l-L0),f=l-L0-i,a=D[k][i],b=D[k][Math.min(i+1,D[k].length-1)];return a+(b-a)*f};
+const couleur=l=>COUL[Math.round(Math.max(L0,Math.min(L1,l)))-L0];
+const PIC={};for(const k of "SML"){let m=0;D[k].forEach((v,i)=>{if(v>D[k][m])m=i});PIC[k]=L0+m}
+function nomCouleur(l){if(l<450)return"violet";if(l<485)return"bleu";if(l<500)return"bleu-vert";if(l<555)return"vert";if(l<570)return"jaune-vert";if(l<590)return"jaune";if(l<620)return"orange";return"rouge"}
+const NOMS={S:"S",M:"M",L:"L"},CC={S:"#3d6bff",M:"#22a85a",L:"#e5484d"};
+
+/* ── État ── */
+let ecran=1,paused=false,scan=false,scanDir=1,phase=0,lam=530,genz=false,tBulle=0,varBulle=0;
+let reveal=true; // en mode Défi, faux tant que l'élève n'a pas répondu
+const $=id=>document.getElementById(id);
+const cv=$("cv"),ctx=cv.getContext("2d");
+const lamS=$("lam");
+
+// Dégradé du curseur = spectre
+(function(){const st=[];for(let l=L0;l<=L1;l+=10)st.push(couleur(l)+" "+((l-L0)/(L1-L0)*100).toFixed(1)+"%");lamS.style.background="linear-gradient(90deg,"+st.join(",")+")"})();
+const PRESETS=[["Violet",420],["Bleu",465],["Bleu-vert",495],["Vert",530],["Jaune",580],["Orange",605],["Rouge",650]];
+$("chips").innerHTML=PRESETS.map(([n,l])=>`<button data-l="${l}"><i style="background:${couleur(l)}"></i>${n}</button>`).join("");
+$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;setScan(false);setLam(+b.dataset.l)};
+lamS.oninput=()=>{setScan(false);setLam(+lamS.value)};
+$("scan").onclick=()=>setScan(!scan);
+function setScan(on){scan=on;$("scan").classList.toggle("on",on);$("scan").textContent=on?"■ Arrêter le balayage":"▶ Balayer le spectre";if(on&&paused)togglePause()}
+$("genz").onchange=()=>{genz=$("genz").checked;tBulle=0;varBulle=0;majBulle()};
+function togglePause(){paused=!paused;$("play").classList.toggle("paused",paused);$("play").textContent=paused?"▶ Reprendre":"❚❚ Pause"}
+$("play").onclick=togglePause;
+
+function setLam(l){lam=Math.max(L0,Math.min(L1,l));lamS.value=Math.round(lam);majPanneau()}
+
+const pct=v=>Math.round(v*100)+" %";
+function rang(l){return ["S","M","L"].map(k=>[k,val(k,l)]).sort((a,b)=>b[1]-a[1])}
+function majPanneau(){
+  const l=lam;$("lamv").textContent=Math.round(l)+" nm";
+  for(const k of "SML"){const v=val(k,l);$("j"+k).style.width=(v*100)+"%";$("v"+k).textContent=pct(v)}
+  const r=rang(l);let g;
+  if(r[0][1]<.03)g="Presque aucun cône n'est excité : la lumière est à peine visible.";
+  else if(r[0][1]-r[1][1]<.04)g=`Les cônes <b style="color:${CC[r[0][0]]}">${r[0][0]}</b> et <b style="color:${CC[r[1][0]]}">${r[1][0]}</b> sont presque à égalité.`;
+  else g=`Cône le plus excité : <b style="color:${CC[r[0][0]]}">${r[0][0]}</b>, puis <b style="color:${CC[r[1][0]]}">${r[1][0]}</b>.`;
+  $("gagnant").innerHTML=g;
+  const c=couleur(l);$("patch").style.background=c;$("patch").style.setProperty("--glow",c+"aa");
+  $("coul").textContent=nomCouleur(l).replace(/^./,m=>m.toUpperCase());
+  $("freq").textContent="Fréquence ≈ "+Math.round(299792/l)+" THz (billions de hertz)";
+  majBulle();
+}
+function niveauSci(v){return v>=.8?"fort":v>=.4?"moyen":v>=.1?"faible":"presque nul"}
+function niveauGZ(v){return v>=.8?"full send 🔥":v>=.4?"chill":v>=.1?"low-key réveillés":"AFK 💤"}
+function majBulle(){
+  const S=val("S",lam),M=val("M",lam),L=val("L",lam),n=nomCouleur(lam),r=rang(lam);
+  let t;
+  if(!genz){
+    t=r[0][1]<.03?"Signaux presque nuls : je ne vois presque rien.":`Cônes S : ${niveauSci(S)}. M : ${niveauSci(M)}. L : ${niveauSci(L)}. En comparant les trois, je perçois du ${n}.`;
+  }else{
+    const v=[
+      `Les cônes S sont ${niveauGZ(S)}, les M sont ${niveauGZ(M)}, les L sont ${niveauGZ(L)}. Verdict : ${n}, no cap.`,
+      r[0][1]<.03?"Les trois cônes sont AFK. Y'a rien à voir ici, bestie 👀":`POV : t'es un cône ${r[0][0]} pis t'es le main character 💅 Le cerveau dit : ${n}.`,
+      `J'ai check les vibes des trois cônes… it's giving ${n} ✨`
+    ];t=v[varBulle%3];
+  }
+  $("bulle").textContent=t;
+}
+
+/* ── Défi : 11 questions. Aucun indice visible avant la réponse. ── */
+const QS=[
+  {t:"Une lumière de <b>450 nm</b> entre dans l'œil. Quel type de cône est le plus excité ?",o:["S","M","L"],b:0,l:450,
+   e:"À 450 nm, le cône S est près de son maximum (≈ 95 %), alors que M et L répondent à moins de 10 %."},
+  {t:"Une lumière de <b>530 nm</b> entre dans l'œil. Quel type de cône est le plus excité ?",o:["S","M","L"],b:1,l:530,
+   e:"À 530 nm, le cône M répond à ≈ 94 %. Le cône L suit de près (≈ 77 %) : deux types de cônes sont excités en même temps."},
+  {t:"Une lumière de <b>610 nm</b> entre dans l'œil. Quel type de cône est le plus excité ?",o:["S","M","L"],b:2,l:610,
+   e:"À 610 nm, le cône L répond à ≈ 70 %, le M à ≈ 21 % et le S pas du tout."},
+  {t:"Une lumière de <b>490 nm</b> (bleu-vert) entre dans l'œil. Quel type de cône est le plus excité ?",o:["S","M","L"],b:1,l:490,
+   e:"Piège ! À 490 nm, les trois cônes répondent faiblement, mais M (≈ 30 %) dépasse un peu S (≈ 21 %) et L (≈ 19 %)."},
+  {t:"Une lumière de <b>600 nm</b> entre dans l'œil. Quel type de cône est le <b>moins</b> excité ?",o:["S","M","L"],b:0,l:600,
+   e:"Le cône S ne répond plus du tout au-delà de ≈ 550 nm. À 600 nm : L ≈ 83 %, M ≈ 33 %, S ≈ 0 %."},
+  {t:"Les cônes répondent ainsi : <b>S ≈ 99 %</b>, M ≈ 7 %, L ≈ 4 %. Quelle est la longueur d'onde de la lumière ?",o:["440 nm","540 nm","640 nm"],b:0,l:440,
+   e:"Seul le cône S est fortement excité : c'est une courte longueur d'onde, vers 440 nm (bleu-violet)."},
+  {t:"Les cônes répondent ainsi : S ≈ 0 %, <b>M ≈ 65 %</b>, <b>L ≈ 97 %</b>. Quelle est la longueur d'onde de la lumière ?",o:["480 nm","580 nm","680 nm"],b:1,l:580,
+   e:"L très fort, M assez fort et S nul : c'est vers 580 nm. Le cerveau perçoit du jaune."},
+  {t:"À quelle longueur d'onde les cônes <b>L et M</b> sont-ils excités presque autant l'un que l'autre ?",o:["460 nm (bleu)","555 nm (jaune-vert)","650 nm (rouge)"],b:1,l:555,
+   e:"Vers 555 nm, L et M répondent tous deux à ≈ 96 %. C'est aussi la région du spectre où notre œil est le plus sensible."},
+  {t:"Le maximum du cône L est vers 569 nm (jaune-vert). Pourquoi une lumière de 650 nm paraît-elle quand même <b>rouge</b> ?",o:["Le cône L est excité à 100 % à 650 nm.","Le cône L est beaucoup plus excité que le cône M, et le cerveau compare les deux.","Il existe un 4e type de cône spécialisé pour le rouge."],b:1,l:650,
+   e:"À 650 nm, L ne répond qu'à ≈ 17 %, mais M presque pas (≈ 2 %). Ce n'est pas la force d'un seul cône qui compte : c'est la comparaison entre les cônes."},
+  {t:"Deux lumières de même intensité : une de <b>620 nm</b> et une de <b>680 nm</b>. Laquelle excite le plus les cônes ?",o:["620 nm","680 nm","Les deux autant"],b:0,l:620,
+   e:"À 620 nm, L ≈ 55 %. À 680 nm, L ≈ 3 % seulement : cette lumière rouge foncé paraît beaucoup plus sombre."},
+  {t:"Quand on passe du rouge (700 nm) au violet (400 nm), la longueur d'onde diminue. Que fait la fréquence ?",o:["Elle augmente.","Elle diminue.","Elle ne change pas."],b:0,l:400,
+   e:"La vitesse de la lumière est la même pour toutes ces ondes. Si la longueur d'onde est plus courte, il passe plus d'ondes chaque seconde : la fréquence augmente (≈ 430 THz à 700 nm, ≈ 750 THz à 400 nm)."}
+];
+let qi=0,score=0,repondu=false;
+$("qtot").textContent=QS.length;
+function afficherQ(){
+  repondu=false;reveal=false;
+  const q=QS[qi];$("qnum").textContent=qi+1;$("score").textContent=score;
+  $("qtitre").textContent="Question "+(qi+1);
+  $("qtexte").innerHTML=q.t;
+  $("opts").innerHTML=q.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join("");
+  $("retro").innerHTML="";$("suivant").hidden=true;
+}
+$("opts").onclick=e=>{
+  const b=e.target.closest("button");if(!b||repondu)return;
+  repondu=true;const q=QS[qi],i=+b.dataset.i,bon=i===q.b;
+  if(bon)score++;$("score").textContent=score;
+  [...$("opts").children].forEach((x,j)=>{x.disabled=true;if(j===q.b)x.classList.add("ok");else if(j===i)x.classList.add("ko")});
+  $("retro").innerHTML=(bon?'<b class="v">Bonne réponse !</b> ':'<b class="x">Pas tout à fait.</b> ')+q.e;
+  lam=q.l;reveal=true;
+  $("suivant").hidden=false;$("suivant").textContent=qi<QS.length-1?"Question suivante →":"Voir mon résultat";
+};
+$("suivant").onclick=()=>{
+  if(qi<QS.length-1){qi++;afficherQ();return}
+  $("qtitre").textContent="Résultat";
+  const p=score/QS.length;
+  $("qtexte").innerHTML=`<div class="fin"><div class="gros">${score} / ${QS.length}</div>${p>=.9?"Excellent ! Tu sais lire les courbes des cônes comme un·e pro.":p>=.6?"Bien joué ! Retourne explorer les courbes pour les questions manquées.":"Retourne à l'écran Explorer et observe les barres des cônes, puis réessaie."}</div>`;
+  $("opts").innerHTML="";$("retro").innerHTML="";$("suivant").hidden=true;
+};
+$("recom").onclick=()=>{qi=0;score=0;afficherQ()};
+
+document.querySelectorAll(".seg [data-e]").forEach(b=>b.onclick=()=>{
+  ecran=+b.dataset.e;document.querySelectorAll(".seg [data-e]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("bar1").hidden=ecran!==1;$("bar2").hidden=ecran!==2;
+  for(const id of["cExc","cPercu","cRet"])$(id).hidden=ecran!==1;
+  $("cQ").hidden=ecran!==2;
+  if(ecran===2){setScan(false);afficherQ()}else{reveal=true;setLam(+lamS.value)}
+});
+
+/* ── Dessin ── */
+let W=0,H=0,DPR=1;
+function taille(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0)}
+new ResizeObserver(taille).observe(cv);
+const sombre=matchMedia("(prefers-color-scheme: dark)");
+const ink=()=>sombre.matches?"#e9eef6":"#1b2230",sub=()=>sombre.matches?"#aab4c6":"#566176";
+function hexA(h,a){const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+
+// Points d'influx nerveux (signaux vers le cerveau)
+const influx={S:[],M:[],L:[]};
+function scene(x0,y0,w,h,dt){
+  const vis=reveal;
+  const S=vis?val("S",lam):0,M=vis?val("M",lam):0,L=vis?val("L",lam):0;
+  const c=vis?couleur(lam):(sombre.matches?"#cfd6e4":"#7d879a");
+  const cy=y0+h*.52;
+  // Lampe
+  const lx=x0+18,lw=Math.min(70,w*.09),lh=Math.min(46,h*.28);
+  ctx.fillStyle=sombre.matches?"#3a4256":"#c9d0dd";ctx.strokeStyle=sub();ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.roundRect(lx,cy-lh*.32,lw*.62,lh*.64,6);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(lx+lw*.62,cy-lh*.32);ctx.lineTo(lx+lw,cy-lh*.5);ctx.lineTo(lx+lw,cy+lh*.5);ctx.lineTo(lx+lw*.62,cy+lh*.32);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=c;ctx.globalAlpha=vis?1:.5;ctx.fillRect(lx+lw-3,cy-lh*.46,4,lh*.92);ctx.globalAlpha=1;
+  ctx.fillStyle=sub();ctx.font="600 12px Inter,system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("source de lumière",lx+lw/2,cy+lh*.5+16);
+  // Œil (vue de côté)
+  const er=Math.min(h*.40,w*.15),ex=x0+w*.50,ey=cy;
+  const xs=lx+lw+4,xe=ex-er*1.02;
+  // Onde
+  const lpx=vis?lam*.085:46,amp=Math.min(16,h*.09);
+  ctx.save();ctx.beginPath();ctx.rect(xs,y0,xe-xs,h);ctx.clip();
+  ctx.strokeStyle=c;ctx.lineWidth=3.2;ctx.shadowColor=c;ctx.shadowBlur=vis?12:0;ctx.beginPath();
+  for(let x=xs;x<=xe;x+=2){const y=cy-amp*Math.sin(2*Math.PI*(x-xs)/lpx-phase);x===xs?ctx.moveTo(x,y):ctx.lineTo(x,y)}
+  ctx.stroke();ctx.restore();
+  // repère de longueur d'onde
+  if(vis){const xm=xs+(xe-xs)*.5,k=Math.ceil(((xm-xs)/lpx)-phase/(2*Math.PI)-.25);const xa=xs+(k+.25+phase/(2*Math.PI))*lpx;
+    if(xa+lpx<xe){ctx.strokeStyle=ink();ctx.fillStyle=ink();ctx.lineWidth=1.4;const ya=cy-amp-10;
+      ctx.beginPath();ctx.moveTo(xa,ya);ctx.lineTo(xa+lpx,ya);ctx.stroke();
+      for(const [x,d] of [[xa,1],[xa+lpx,-1]]){ctx.beginPath();ctx.moveTo(x,ya);ctx.lineTo(x+6*d,ya-4);ctx.lineTo(x+6*d,ya+4);ctx.fill()}
+      ctx.font="700 13px Inter,system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("λ = "+Math.round(lam)+" nm",xa+lpx/2,ya-7)}}
+  ctx.fillStyle=sub();ctx.font="600 11.5px Inter,system-ui,sans-serif";ctx.textAlign="center";
+  ctx.fillText(vis?"(longueur d'onde très agrandie)":"Longueur d'onde : ?",(xs+xe)/2,cy+amp+26);
+  // globe oculaire
+  ctx.fillStyle=sombre.matches?"rgba(240,244,250,.10)":"rgba(255,255,255,.75)";ctx.strokeStyle=sub();ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(ex,ey,er,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // cornée
+  ctx.beginPath();ctx.ellipse(ex-er*.93,ey,er*.18,er*.42,0,Math.PI/2,Math.PI*1.5);ctx.stroke();
+  // iris + cristallin
+  ctx.strokeStyle="#6b4f2a";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(ex-er*.78,ey-er*.52);ctx.lineTo(ex-er*.78,ey-er*.17);ctx.moveTo(ex-er*.78,ey+er*.17);ctx.lineTo(ex-er*.78,ey+er*.52);ctx.stroke();
+  ctx.fillStyle=sombre.matches?"rgba(200,215,240,.35)":"rgba(170,195,230,.6)";ctx.beginPath();ctx.ellipse(ex-er*.68,ey,er*.11,er*.28,0,0,Math.PI*2);ctx.fill();
+  // rétine (fond de l'œil)
+  ctx.strokeStyle="#d9707a";ctx.lineWidth=4;ctx.beginPath();ctx.arc(ex,ey,er-3,-Math.PI*.42,Math.PI*.42);ctx.stroke();
+  // rayons qui convergent sur la rétine
+  const fx=ex+er-4;
+  ctx.save();ctx.globalAlpha=vis?.75:.35;ctx.strokeStyle=c;ctx.lineWidth=2.4;ctx.shadowColor=c;ctx.shadowBlur=vis?10:0;
+  ctx.beginPath();ctx.moveTo(ex-er*1.02,ey-amp*.7);ctx.lineTo(ex-er*.68,ey-er*.17);ctx.lineTo(fx,ey);ctx.lineTo(ex-er*.68,ey+er*.17);ctx.lineTo(ex-er*1.02,ey+amp*.7);ctx.stroke();ctx.restore();
+  ctx.fillStyle=sub();ctx.font="600 12px Inter,system-ui,sans-serif";ctx.textAlign="center";
+  ctx.fillText("œil",ex-er*.2,ey-er-8);
+  ctx.textAlign="left";ctx.fillText("rétine",ex+er*.55,ey-er*.92);
+  // Loupe sur la rétine
+  const zr=Math.min(h*.43,w*.19),zx=Math.min(x0+w-zr-14,ex+er+zr*1.25),zy=cy;
+  ctx.strokeStyle=sub();ctx.lineWidth=1.2;ctx.setLineDash([4,4]);ctx.beginPath();
+  ctx.moveTo(fx,ey);ctx.lineTo(zx-zr*.72,zy-zr*.7);ctx.moveTo(fx,ey);ctx.lineTo(zx-zr*.72,zy+zr*.7);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(fx,ey,5,0,Math.PI*2);ctx.stroke();
+  ctx.save();ctx.beginPath();ctx.arc(zx,zy,zr,0,Math.PI*2);ctx.fillStyle=sombre.matches?"rgba(60,24,38,.55)":"rgba(255,232,236,.85)";ctx.fill();ctx.clip();
+  // lumière qui arrive dans la loupe (de gauche)
+  if(vis){const g=ctx.createLinearGradient(zx-zr,0,zx+zr*.2,0);g.addColorStop(0,hexA(c,.35));g.addColorStop(1,hexA(c,0));ctx.fillStyle=g;ctx.fillRect(zx-zr,zy-zr,zr*1.2,zr*2)}
+  // trois cônes, couchés : segment externe pointé vers la droite (fond de la rétine)
+  const types=[["S",S],["M",M],["L",L]],gap=zr*.52;
+  types.forEach(([k,v],i)=>{
+    const y=zy+(i-1)*gap,col=CC[k],len=zr*.95,x1=zx-len*.55;
+    // fibre nerveuse vers la gauche (vers le nerf optique)
+    ctx.strokeStyle=hexA(col,.55);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(zx-zr,y);ctx.stroke();
+    // influx
+    const arr=influx[k];
+    if(!paused){if(v>.02&&Math.random()<v*dt*9)arr.push(x1);for(let j=arr.length-1;j>=0;j--){arr[j]-=dt*zr*.9;if(arr[j]<zx-zr)arr.splice(j,1)}}
+    if(!vis)arr.length=0;
+    ctx.fillStyle=col;for(const xx of arr){ctx.beginPath();ctx.arc(xx,y,3.2,0,Math.PI*2);ctx.fill()}
+    // corps cellulaire
+    ctx.save();ctx.shadowColor=col;ctx.shadowBlur=30*v;
+    ctx.fillStyle=hexA(col,.18+.82*v);ctx.strokeStyle=col;ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(x1+len*.22,y,len*.16,gap*.26,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    // segment externe (cône)
+    ctx.beginPath();ctx.moveTo(x1+len*.36,y-gap*.22);ctx.lineTo(x1+len,y);ctx.lineTo(x1+len*.36,y+gap*.22);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.restore();
+    // rayures du segment externe
+    ctx.strokeStyle=hexA("#ffffff",.35);ctx.lineWidth=1;
+    for(let s=.44;s<.95;s+=.08){const xx=x1+len*s,hh=gap*.22*(1-(s-.36)/.64);ctx.beginPath();ctx.moveTo(xx,y-hh);ctx.lineTo(xx,y+hh);ctx.stroke()}
+    ctx.fillStyle="#fff";ctx.font="800 15px Inter,system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(k,x1+len*.22,y+1);ctx.textBaseline="alphabetic";
+    ctx.fillStyle=ink();ctx.font="800 13px Inter,system-ui,sans-serif";ctx.fillText(vis?pct(v):"?",x1+len*.62,y-gap*.3);
+  });
+  ctx.restore();
+  ctx.strokeStyle=sub();ctx.lineWidth=2;ctx.beginPath();ctx.arc(zx,zy,zr,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle=sub();ctx.font="600 12px Inter,system-ui,sans-serif";ctx.textAlign="center";
+  ctx.fillText("cônes de la rétine (agrandis)",zx,zy+zr+15);
+  ctx.textAlign="center";ctx.fillText("← influx nerveux vers le cerveau",zx,zy-zr-7);
+}
+let drag=false;
+function graphe(x0,y0,w,h){
+  const ml=50,mr=14,mt=60,mb=48,gx=x0+ml,gy=y0+mt,gw=w-ml-mr,gh=h-mt-mb;
+  const X=l=>gx+(l-L0)/(L1-L0)*gw,Y=v=>gy+gh*(1-v);
+  grapheGeo={gx,gw,gy,gh};
+  ctx.fillStyle=ink();ctx.font="700 14px Inter,system-ui,sans-serif";ctx.textAlign="left";
+  ctx.fillText("Sensibilité normalisée des cônes humains",gx,y0+16);
+  ctx.fillStyle=sub();ctx.font="500 11.5px Inter,system-ui,sans-serif";
+  ctx.fillText("(maximum de chaque type de cône = 100 %; lumière filtrée par le cristallin et la macula; Stockman et Sharpe, 2000)",gx,y0+32);
+  // grille
+  ctx.strokeStyle=sombre.matches?"rgba(255,255,255,.10)":"rgba(30,40,60,.10)";ctx.lineWidth=1;ctx.fillStyle=sub();ctx.font="600 11.5px Inter,system-ui,sans-serif";
+  for(let v=0;v<=1.001;v+=.25){ctx.beginPath();ctx.moveTo(gx,Y(v));ctx.lineTo(gx+gw,Y(v));ctx.stroke();ctx.textAlign="right";ctx.fillText(Math.round(v*100)+" %",gx-6,Y(v)+4)}
+  for(let l=400;l<=700;l+=50){ctx.beginPath();ctx.moveTo(X(l),gy);ctx.lineTo(X(l),gy+gh);ctx.stroke()}
+  // bande du spectre
+  const bh=12;for(let l=L0;l<L1;l++){ctx.fillStyle=couleur(l);ctx.fillRect(X(l),gy+gh+3,X(l+1)-X(l)+.6,bh)}
+  ctx.fillStyle=sub();ctx.textAlign="center";for(let l=400;l<=700;l+=50)ctx.fillText(l,X(l),gy+gh+bh+17);
+  ctx.textAlign="right";ctx.fillText("Longueur d'onde (nm)",gx+gw,gy+gh+bh+32);
+  ctx.save();ctx.translate(x0+12,gy+gh/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.fillText("Réponse du cône",0,0);ctx.restore();
+  // courbes
+  for(const k of "SML"){
+    const col=CC[k];ctx.beginPath();ctx.moveTo(X(L0),Y(0));
+    for(let l=L0;l<=L1;l++)ctx.lineTo(X(l),Y(D[k][l-L0]));ctx.lineTo(X(L1),Y(0));ctx.closePath();ctx.fillStyle=hexA(col,.10);ctx.fill();
+    ctx.beginPath();for(let l=L0;l<=L1;l++){const p=[X(l),Y(D[k][l-L0])];l===L0?ctx.moveTo(...p):ctx.lineTo(...p)}
+    ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle=col;ctx.font="800 13px Inter,system-ui,sans-serif";ctx.textAlign="center";
+    const pk=PIC[k],dx=k==="M"?-14:k==="L"?14:0;ctx.fillText(k+" ("+pk+" nm)",X(pk)+dx*2.2,Y(1)-7);
+  }
+  if(!reveal){const tx="Réponds à la question pour voir la longueur d'onde sur le graphique.";ctx.font="700 14px Inter,system-ui,sans-serif";const tw=ctx.measureText(tx).width;ctx.fillStyle=sombre.matches?"rgba(25,30,42,.9)":"rgba(255,255,255,.92)";ctx.beginPath();ctx.roundRect(gx+gw/2-tw/2-16,gy+gh*.55-22,tw+32,34,17);ctx.fill();ctx.fillStyle=ink();ctx.textAlign="center";ctx.fillText(tx,gx+gw/2,gy+gh*.55);return}
+  // ligne verticale
+  const xl=X(lam),c=couleur(lam);
+  ctx.save();ctx.strokeStyle=c;ctx.shadowColor=c;ctx.shadowBlur=10;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(xl,gy-2);ctx.lineTo(xl,gy+gh+bh+3);ctx.stroke();ctx.restore();
+  ctx.strokeStyle=ink();ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(xl,gy-2);ctx.lineTo(xl,gy+gh+bh+3);ctx.stroke();
+  // poignée
+  ctx.fillStyle="#fff";ctx.strokeStyle=ink();ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(xl,gy+gh+3+bh/2,9,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // points d'intersection
+  const r=rang(lam);
+  for(const k of "SML"){const v=val(k,lam),y=Y(v);ctx.fillStyle=CC[k];ctx.strokeStyle="#fff";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(xl,y,v===r[0][1]?8:6,0,Math.PI*2);ctx.fill();ctx.stroke()}
+  // étiquettes sans chevauchement
+  const lab=["S","M","L"].map(k=>({k,v:val(k,lam),y:Y(val(k,lam))})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<lab.length;i++)if(lab[i].y-lab[i-1].y<17)lab[i].y=lab[i-1].y+17;
+  const bas=gy+gh-4,dep=lab[2].y-bas;if(dep>0)for(const o of lab)o.y-=dep;
+  const droite=xl<gx+gw-90;ctx.font="800 13px Inter,system-ui,sans-serif";ctx.textAlign=droite?"left":"right";
+  for(const o of lab){ctx.fillStyle=CC[o.k];ctx.fillText(o.k+" "+pct(o.v),xl+(droite?13:-13),o.y+4)}
+}
+let grapheGeo=null;
+function lamDepuis(e){const g=grapheGeo;if(!g)return null;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(y<g.gy-10||y>g.gy+g.gh+40)return null;return L0+(x-g.gx)/g.gw*(L1-L0)}
+cv.addEventListener("pointerdown",e=>{if(ecran!==1)return;const l=lamDepuis(e);if(l==null)return;drag=true;cv.setPointerCapture(e.pointerId);setScan(false);setLam(Math.round(l))});
+cv.addEventListener("pointermove",e=>{const l=lamDepuis(e);cv.style.cursor=ecran===1&&(drag||l!=null)?"ew-resize":"default";if(!drag)return;const r=cv.getBoundingClientRect(),g=grapheGeo;setLam(Math.round(L0+(e.clientX-r.left-g.gx)/g.gw*(L1-L0)))});
+addEventListener("pointerup",()=>drag=false);
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!W){requestAnimationFrame(frame);return}
+  if(!paused){phase+=dt*2*Math.PI*.9;
+    if(scan&&ecran===1){let l=lam+scanDir*dt*22;if(l>=L1){l=L1;scanDir=-1}if(l<=L0){l=L0;scanDir=1}setLam(l)}}
+  if(genz&&ecran===1){tBulle+=dt;if(tBulle>3){tBulle=0;varBulle++;majBulle()}}
+  ctx.clearRect(0,0,W,H);
+  const hs=Math.max(170,H*.46);
+  scene(0,0,W,hs,dt);
+  ctx.strokeStyle=sombre.matches?"rgba(255,255,255,.12)":"rgba(30,40,60,.10)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(18,hs+4);ctx.lineTo(W-18,hs+4);ctx.stroke();
+  graphe(0,hs+6,W,H-hs-6);
+  requestAnimationFrame(frame);
+}
+setLam(530);requestAnimationFrame(frame);
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  .retour-selecteur:focus-visible { outline: 3px solid #93aaff; outline-offset: 2px; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
