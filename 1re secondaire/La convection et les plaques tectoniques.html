@@ -73,20 +73,26 @@ input[type=range]{width:100%;height:30px;accent-color:#d2550f;margin:0}
  .side{overflow:visible;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}
 }
 </style>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<style>:root{--ae-accent1:#d0642a;--ae-accent2:#8a3212}</style>
 </head>
 <body>
-<header class="top">
- <div class="head">
-  <div class="ttl">
-   <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
-   <h1>La convection et les plaques tectoniques</h1>
+<header class="ae-entete">
+ <div class="ae-titre">
+  <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+  <h1>La convection et les plaques tectoniques</h1>
+  <p class="ae-libelle">Comment la chaleur du noyau fait bouger les plaques de la croûte terrestre.</p>
+ </div>
+ <div class="ae-actions">
+  <div class="ae-seg ae-onglets" id="tabs" role="group" aria-label="Vues de l'animation"><button type="button" data-v="conv" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15a7 7 0 0 1 14 0"/><path d="M19 9a7 7 0 0 1-14 0" opacity=".55"/><path d="m16.5 13 2.5 2 2-2.6M7.5 11 5 9l-2 2.6"/></svg>Pourquoi ça bouge ?</button><button type="button" data-v="coll" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h7m0 0-3-3m3 3-3 3M22 12h-7m0 0 3-3m-3 3 3 3"/><path d="M12 5v14" opacity=".55"/></svg>Collision</button><button type="button" data-v="div" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12H2m0 0 3-3m-3 3 3 3M15 12h7m0 0-3-3m3 3-3 3"/><path d="M12 5v14" opacity=".55"/></svg>Éloignement</button><button type="button" data-v="frot" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14m0 0-3-3m3 3-3 3M21 15H7m0 0 3-3m-3 3 3 3"/></svg>Frottement</button></div>
+  <div class="ae-temps" role="group" aria-label="Contrôles">
+   <button type="button" class="ae-rond pause" id="play"></button>
+   <span class="sep" aria-hidden="true"></span>
+   <button type="button" class="ae-rond" id="sp1" aria-pressed="true" title="Vitesse normale">×1</button><button type="button" class="ae-rond" id="sp3" aria-pressed="false" title="Vitesse ×3">×3</button>
+   <span class="sep" aria-hidden="true"></span>
+   <button type="button" class="ae-rond" id="reset" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
   </div>
-  <nav class="tabs" aria-label="Vues de l'animation">
-   <button type="button" data-v="conv" aria-pressed="true">Pourquoi ça bouge ?</button>
-   <button type="button" data-v="coll" aria-pressed="false">Collision</button>
-   <button type="button" data-v="div" aria-pressed="false">Éloignement</button>
-   <button type="button" data-v="frot" aria-pressed="false">Frottement</button>
-  </nav>
  </div>
 </header>
 
@@ -98,10 +104,8 @@ input[type=range]{width:100%;height:30px;accent-color:#d2550f;margin:0}
 
  <div class="side">
   <section class="pan">
-   <div class="btns"><button type="button" class="btn pri" id="play">❚❚ Pause</button><button type="button" class="btn" id="reset">↺ Recommencer</button></div>
    <p class="lbl"><span>Chaleur du noyau</span><b id="heatV"></b></p>
    <input type="range" id="heat" min="0" max="100" value="70" aria-label="Chaleur du noyau">
-   <div class="seg" role="group" aria-label="Vitesse de l'animation" style="margin-top:8px"><button type="button" id="sp1" aria-pressed="true">Vitesse normale</button><button type="button" id="sp3" aria-pressed="false">Rapide (×3)</button></div>
    <label class="chk" id="cFlowL"><input type="checkbox" id="cFlow" checked>Montrer les courants de convection</label>
   </section>
   <section class="pan">
@@ -549,7 +553,7 @@ function ui(){
  else{$('mBar').style.width=cl((FR.F-FR.S)/FR.th*100,0,100)+'%';$('m1').textContent=FR.n;$('m2').textContent=fmt(Math.round(FR.F*5/10)*10)+' ans';$('m3').textContent=fmt(FR.S*.175,1)+' m'}
 }
 function setView(v){
- view=v;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ view=v;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
  const T=TXT[v];$('xTitle').textContent=T.t;$('xSteps').innerHTML=T.s.map(s=>`<li>${s}</li>`).join('');$('xEx').innerHTML=T.ex;$('xEx').hidden=!T.ex;$('cap').textContent=T.cap;
  $('meas').innerHTML=measHTML();
  if(v==='conv'&&!CV.f)initConv();if(v==='coll'&&!CO.f)initColl();if(v==='div'&&!DV.f)initDiv();if(v==='frot'&&FR.F===undefined)resetFrot();
@@ -568,8 +572,8 @@ function resize(){
 let rq=0;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(resize)}).observe(figwrap);
 
 /* ================= Contrôles ================= */
-document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
-function syncPlay(){$('play').textContent=running?'❚❚ Pause':'▶ Lecture';$('play').setAttribute('aria-pressed',!running)}
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+function syncPlay(){AE.pause($('play'),running)}
 $('play').onclick=()=>{running=!running;syncPlay()};
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/^(INPUT|BUTTON|A)$/.test(e.target.tagName)){e.preventDefault();running=!running;syncPlay()}});
 $('reset').onclick=()=>{if(view==='conv'){initConv()}else if(view==='coll')resetColl();else if(view==='div')resetDiv();else resetFrot();ui();draw()};
