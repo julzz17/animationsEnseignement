@@ -1,4 +1,5 @@
 # Génère une image d'aperçu (apercus/*.webp) pour chaque animation.
+# Les captures sont prises en mode sombre (prefers-color-scheme: dark), comme le sélecteur.
 # Prérequis : pip install playwright pillow && playwright install chromium
 from playwright.sync_api import sync_playwright
 import glob, os, io
@@ -7,7 +8,7 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 with sync_playwright() as pw:
     b=pw.chromium.launch()
     for f in sorted(glob.glob("*secondaire/*.html")):
-        pg=b.new_page(viewport={"width":1280,"height":800})
+        pg=b.new_page(viewport={"width":1280,"height":800}, color_scheme="dark")  # aperçus en mode sombre
         fails=[]
         pg.on("requestfailed", lambda r: fails.append(r.url[:50]))
         pg.goto("file://"+os.path.abspath(f)); pg.wait_for_timeout(2500)
