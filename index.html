@@ -405,7 +405,7 @@
       Pour un nouveau thème, choisir un dessin existant ou en ajouter un (Claude peut le faire).
       - masquee : (facultatif) mettre « masquee: true » pour cacher une animation pas encore dévoilée aux élèves.
         Elle reste accessible par le lien « Lien seul » de son bouton « Partager ». Retirer la ligne pour la dévoiler.
-      L'aperçu est l'image apercus/<même chemin que le fichier>.webp (ex. apercus/3e secondaire/Mon animation.webp). Pour une nouvelle animation,
+      L'aperçu est l'image apercus/<même chemin que le fichier>.webp (ex. apercus/3e secondaire/Mon animation.webp), en mode sombre, avec sa version claire dans apercus-clair/. Pour une nouvelle animation,
       lance « python3 outils/generer-apercus.py » (ou demande-le à Claude).
       Un niveau sans animation peut rester avec "themes: []" : il affichera un message.
     */
@@ -626,12 +626,16 @@
 
     function carte(anim) {
       const apercu = anim.apercu === false ? null : (anim.apercu || "apercus/" + anim.fichier.replace(/\.html$/, ".webp"));
-      const haut = apercu
-        ? el("img", { class: "preview", src: lien(apercu), alt: "", loading: "lazy", decoding: "async", width: "640", height: "400" })
-        : icone(anim);
+      // Deux aperçus : apercus/ (mode sombre) et apercus-clair/ (mode clair). Le navigateur
+      // choisit selon le mode de l'appareil et change d'image tout seul quand le mode change.
+      const img = apercu ? el("img", { class: "preview", src: lien(apercu), alt: "", loading: "lazy", decoding: "async", width: "640", height: "400" }) : null;
+      const clair = apercu && !anim.apercu ? "apercus-clair/" + anim.fichier.replace(/\.html$/, ".webp") : null;
+      const haut = !apercu ? icone(anim)
+        : clair ? el("picture", { style: "display:contents" }, el("source", { media: "(prefers-color-scheme: light)", srcset: lien(clair) }), img)
+        : img;
       if (apercu) {
         // Si l'image est introuvable, on revient à l'icône.
-        haut.addEventListener("error", () => haut.replaceWith(icone(anim)), { once: true });
+        img.addEventListener("error", () => haut.replaceWith(icone(anim)), { once: true });
       }
       return el("a", { class: "page-link", href: lien(anim.fichier) },
         haut,
