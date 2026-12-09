@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
 <style>
 /* ST 4e secondaire : la circulation thermohaline (Atlantique Nord).
    Gabarit des animations récentes : un seul écran, Liquid Glass, aurore bleu océan / turquoise.
@@ -21,40 +23,17 @@
 [hidden]{display:none!important}
 html{background:light-dark(#edf3f8,#0a111b)}
 html,body{margin:0}
-body{color:var(--ink);font:15px/1.45 var(--sf);letter-spacing:-.005em;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+body{color:var(--ink);font:15px/1.45 var(--sf);letter-spacing:-.005em;min-height:100vh;display:flex;flex-direction:column;
 background:radial-gradient(40vw 40vw at 4% 10%,var(--b1) 0,transparent 70%),radial-gradient(42vw 40vw at 96% 6%,var(--b2) 0,transparent 70%),radial-gradient(48vw 44vw at 74% 80%,var(--b3) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,var(--b4) 0,transparent 70%) fixed,light-dark(#edf3f8,#0a111b)}
 h1,h2,h3{letter-spacing:-.022em}
 button{font-family:var(--sf)}
-.top{margin:12px max(2.4vw,12px) 0;border-radius:24px;padding:9px max(1.6vw,14px);color:#fff;background:linear-gradient(135deg,rgba(18,98,160,.88),rgba(10,52,98,.86));-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.35);box-shadow:0 16px 40px rgba(13,79,134,.3),inset 0 1px 0 rgba(255,255,255,.4);flex:none}
-.ttl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-h1{font-size:clamp(19px,1.75vw,26px);line-height:1.08;margin:0;font-weight:700}
-.ttl .sub{margin-left:auto;font-size:13.5px;color:#d4e6f6}
-/* ---- barre de menu ---- */
-.menubar{margin:10px max(2.4vw,12px) 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:7px;border-radius:24px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 10px 26px var(--gshadow),inset 0 1px 0 var(--gedge);flex:none}
-.menubar .grow{flex:1}
-.menubar .seg button{flex:none;padding:4px 10px}
-.menubar .btn.pri{min-width:102px}
-.menubar .seg.big button{font-size:14.5px;padding:4px 12px}
 .sw{flex:none}
-.mgroup{display:flex;align-items:center;gap:8px}
-.mlbl{font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap;padding-left:2px}
 .seg{display:flex;border:1px solid var(--gedge);border-radius:99px;background:var(--well);padding:3px;box-shadow:inset 0 1px 3px var(--gshadow);gap:2px}
 .seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;font:600 14px var(--sf);min-height:38px;border:0;background:transparent;color:var(--ink);cursor:pointer;border-radius:99px;padding:4px 14px;white-space:nowrap;transition:background .2s,color .2s}
 .seg button:hover{background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.08))}
 .seg button[aria-pressed=true]{background:linear-gradient(180deg,#4b86ea,#1f56b8);color:#fff;box-shadow:0 4px 12px rgba(33,96,201,.35),inset 0 1px 0 rgba(255,255,255,.5)}
 .seg button svg{width:18px;height:18px;flex:none}
-.seg.big button{min-height:42px;font-size:15px;padding:4px 16px}
 .sw{display:inline-block;width:22px;height:10px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.legend{flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:4px 10px 2px;font-size:13px;border-top:1px solid var(--edge)}
-.legend .lt{font-weight:700}
-.legend .le{color:var(--mut);font-weight:600;font-size:12.5px}
-.lgbar{position:relative;flex:1 1 260px;max-width:560px;height:12px;border-radius:99px;margin:2px 22px 16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.lgbar span{position:absolute;top:15px;transform:translateX(-50%);font-size:11.5px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
-.lgbar span::before{content:"";position:absolute;left:50%;top:-5px;width:1px;height:4px;background:var(--mut)}
-.legend .salt{margin-left:auto;font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px}
-.legend .salt i{width:14px;height:14px;border-radius:50%;background:#2f7bff;position:relative;box-shadow:0 0 0 3px rgba(255,255,255,.9)}
-.timebar{display:flex;align-items:center;gap:6px;margin-left:auto}
-.menubar .timebar .btn{padding:8px 13px}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:600 15px var(--sf);min-height:42px;padding:8px 16px;border-radius:99px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);cursor:pointer;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,box-shadow .15s;white-space:nowrap}
 .btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px var(--gshadow),inset 0 1px 0 var(--gedge)}
@@ -62,9 +41,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .btn.pri[aria-pressed=true]{background:linear-gradient(180deg,#3d9a52,#1f6e34);box-shadow:0 6px 16px rgba(31,110,52,.35),inset 0 1px 0 rgba(255,255,255,.4)}
 .btn:disabled{opacity:.45;cursor:default;transform:none}
 /* ---- zone principale ---- */
-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:12px 18px;padding:10px max(2.4vw,12px) 12px}
+main{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) 370px;gap:12px 18px;padding:10px max(2.4vw,12px) 12px}
 .figcol{display:flex;flex-direction:column;min-height:0}
-.figwrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.figwrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .fig{position:relative;border-radius:24px;overflow:hidden;background:#0d4f86;border:1px solid var(--gedge);box-shadow:0 14px 36px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.35);width:100%;aspect-ratio:1000/560;transition:opacity .25s}
 .fig.fade{opacity:.15}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -72,8 +51,9 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 370px;
 .capr .cap{flex:1}
 .capr .tog{flex:none;margin-top:14px}
 .capr .tog button{flex:none}
+@media (max-width:640px){.capr{flex-direction:column}.capr .tog{margin-top:0}}
 .cap{font-size:13.5px;color:var(--mut);margin:16px 4px 0;flex:none;line-height:1.35;width:100%}
-.side{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto;padding:2px}
+.side{display:flex;flex-direction:column;gap:8px;padding:2px}
 .pan{flex:none;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 10px 26px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:22px;padding:12px 14px}
 .pan h2{font-size:16.5px;margin:0 0 8px;font-weight:700;line-height:1.2;display:flex;align-items:center;gap:8px}
 .pan ol{margin:0;padding-left:1.2em;font-size:13.5px;line-height:1.3}
@@ -193,37 +173,37 @@ canvas.mini{width:100%;display:block;border-radius:14px;margin-top:8px}
  .expl ol{columns:1}
  .side{overflow:visible;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
 }
-@media (max-width:640px){.menubar .seg{width:100%}.mgroup{width:100%;flex-wrap:wrap}.menubar .grow{display:none}.timebar{width:100%;margin-left:0}.timebar .btn{flex:1;min-width:0}.menubar .timebar .seg{width:auto;flex:none}.seg button{padding:4px 8px;font-size:13px}}
 </style>
 </head>
 <body>
-<header class="top">
- <div class="ttl">
+<header class="ae-entete">
+ <div class="ae-titre">
   <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
   <h1>La boucle thermohaline</h1>
-  <span class="sub">Température, salinité et masse volumique de l'eau de mer</span>
+  <p class="ae-libelle">Comment la température et la salinité de l'eau de mer font tourner l'océan.</p>
+ </div>
+ <div class="ae-actions">
+  <div class="ae-seg ae-onglets" id="tabs" role="group" aria-label="Écrans">
+   <button type="button" data-tab="sec" aria-pressed="true"><span class="n">1</span>Coupe de l'océan</button>
+   <button type="button" data-tab="map" aria-pressed="false"><span class="n">2</span>Carte</button>
+   <button type="button" data-tab="exo" aria-pressed="false"><span class="n">3</span>Exercices</button>
+  </div>
+  <div class="ae-temps">
+   <button type="button" class="ae-btn pause" id="play" title="Barre d'espace">❚❚ Pause</button>
+   <div class="ae-seg petit" role="group" aria-label="Vitesse"><button type="button" id="sp1" aria-pressed="true">×1</button><button type="button" id="sp3" aria-pressed="false">×4</button></div>
+   <button type="button" class="ae-btn" id="reset">↺ Recommencer</button>
+  </div>
  </div>
 </header>
-
-<nav class="menubar" aria-label="Menu de l'animation">
- <div class="seg big" id="tabs" role="group" aria-label="Vues">
-  <button type="button" data-tab="sec" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><rect x="3" y="11" width="18" height="9" rx="2"/></svg>Coupe</button>
-  <button type="button" data-tab="map" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Carte</button>
-  <button type="button" data-tab="exo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Exercices</button>
- </div>
- <div class="mgroup" id="colorGrp"><span class="mlbl">Colorer selon</span>
-  <div class="seg" role="group" aria-label="Couleur des particules">
+<nav class="ae-barre" aria-label="Options d'affichage">
+ <div class="ae-groupe" id="colorGrp"><span class="ae-etiq">Colorer selon</span>
+  <div class="ae-seg petit" role="group" aria-label="Couleur des particules">
    <button type="button" data-m="T" aria-pressed="true"><span class="sw" style="background:linear-gradient(90deg,#3c8cff,#ff6028)"></span>Température</button>
    <button type="button" data-m="S" aria-pressed="false"><span class="sw" style="background:linear-gradient(90deg,#9ff0ff,#ffe14a,#e06a00)"></span>Salinité</button>
    <button type="button" data-m="R" aria-pressed="false"><span class="sw" style="background:linear-gradient(90deg,#fffad7,#c82878)"></span>Masse volumique</button>
   </div>
  </div>
- <div class="timebar">
-  <button type="button" class="btn pri" id="play" title="Barre d'espace">❚❚ Pause</button>
-  <div class="seg" role="group" aria-label="Vitesse"><button type="button" id="sp1" aria-pressed="true">×1</button><button type="button" id="sp3" aria-pressed="false">×4</button></div>
-  <button type="button" class="btn" id="reset">↺ Recommencer</button>
- </div>
- <div class="legend" id="legend" aria-live="polite"></div>
+ <div class="ae-legende" id="legend" aria-live="polite"></div>
 </nav>
 
 <main>
@@ -559,9 +539,8 @@ function showView(v,instant){
 const LEG={T:{t:'Température de l\'eau',f:colT,lo:-2,hi:28,k:[-2,5,12,20,28],u:' °C',a:'eau froide',b:'eau chaude'},
  S:{t:'Salinité (sels dissous)',f:colS,lo:32.5,hi:36.4,k:[33,34,35,36],u:' g/L',a:'eau douce (fonte)',b:'eau très salée (évaporation)'},
  R:{t:'Masse volumique',f:colR,lo:1023,hi:1027.8,k:[1023,1024.5,1026,1027.5],u:'',a:'moins dense : particules espacées',b:'plus dense : particules tassées'}};
-function legendUI(){const L=LEG[M.mode],el=$('legend');el.hidden=view!=='sec';if(el.hidden)return;
- const st=Array.from({length:13},(_,i)=>L.f(L.lo+(L.hi-L.lo)*i/12)).join(',');
- el.innerHTML=`<span class="lt">Couleur = ${L.t}</span><span class="le">${L.a}</span><div class="lgbar" style="background:linear-gradient(90deg,${st})">${L.k.map(v=>`<span style="left:${(v-L.lo)/(L.hi-L.lo)*100}%">${M.mode==='R'?fmtR(v)+' g/mL':fmt1(v).replace(',0','').replace('-','−')+L.u}</span>`).join('')}</div><span class="le">${L.b}</span>${M.salt?'<span class="salt"><i></i>points blancs autour = sels dissous</span>':''}`}
+function legendUI(){const L=LEG[M.mode],el=$('legend');el.hidden=view!=='sec';$('colorGrp').hidden=view!=='sec'||mode==='exo';if(el.hidden)return;
+ AE.legende(el,{titre:L.t,couleur:L.f,min:L.lo,max:L.hi,reperes:L.k,format:v=>M.mode==='R'?fmtR(v)+' g/mL':fmt1(v).replace(',0','').replace('-','−')+L.u,gauche:L.a,droite:L.b,note:M.salt?'Points blancs autour = sels dissous':''})}
 function setMode(m){document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));M.mode=m;legendUI();draw()}
 function setTab(t,instant){
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));
@@ -569,7 +548,7 @@ function setTab(t,instant){
  if(exo&&mode!=='exo')simMode=M.mode;
  if(!exo&&mode==='exo'){exoHide=false;exoMark=null;M.loop=$('loop').getAttribute('aria-pressed')==='true';setMode(simMode)}
  mode=exo?'exo':'sim';
- $('colorGrp').hidden=exo;$('togSec').hidden=exo;$('expl').hidden=exo;$('pExo').hidden=!exo;$('qCard').hidden=!exo;
+ $('togSec').hidden=exo;$('expl').hidden=exo;$('pExo').hidden=!exo;$('qCard').hidden=!exo;
  if(exo){exGo(EXi,instant);return}
  $('pClim').hidden=false;$('pSec').hidden=t!=='sec';$('togSec').hidden=t!=='sec';$('pMap').hidden=t!=='map';
  const T0=view;view=t;texts();view=T0;$('cap').textContent=capTxt[t];
@@ -590,7 +569,7 @@ $('melt').oninput=e=>{M.gt=Math.max(+e.target.value,meltMin(M.w));e.target.value
 document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const c=SC[+b.dataset.sc];setClim(c.w,c.gt)});
 const setSp=s=>{speed=s;$('sp1').setAttribute('aria-pressed',s===1);$('sp3').setAttribute('aria-pressed',s===4)};
 $('sp1').onclick=()=>setSp(1);$('sp3').onclick=()=>setSp(4);
-const syncPlay=()=>{$('play').textContent=running?'❚❚ Pause':'▶ Lecture';$('play').setAttribute('aria-pressed',!running)};
+const syncPlay=()=>AE.pause($('play'),running);
 $('play').onclick=()=>{running=!running;syncPlay()};
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/^(INPUT|BUTTON|A)$/.test(e.target.tagName)){e.preventDefault();running=!running;syncPlay()}});
 $('reset').onclick=()=>{initSec();M.Tarr=arrivalT();ui();draw()};
@@ -742,10 +721,11 @@ function draw(){if(!cv.width)return;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(
  if(exoMark&&mode==='exo'&&view==='map'){Wt();ctx.lineWidth=4;ctx.strokeStyle=exoMark.ok?'#5fd08e':'#ff7a3c';ctx.beginPath();ctx.arc(exoMark.x,exoMark.y,16,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(exoMark.x-6,exoMark.y);ctx.lineTo(exoMark.x+6,exoMark.y);ctx.moveTo(exoMark.x,exoMark.y-6);ctx.lineTo(exoMark.x,exoMark.y+6);ctx.stroke()}}
 function resize(){
  const W=figwrap.clientWidth,H=figwrap.clientHeight,stack=matchMedia('(max-width:980px),(max-height:600px)').matches;
- const below=$('cap').parentNode.offsetHeight+($('expl').hidden?0:$('expl').offsetHeight+8)+18;
- const w=stack?W:Math.min(W,Math.max(320,H-below)*1000/560);fig.style.width=w+'px';
+ const top=figwrap.getBoundingClientRect().top+scrollY,avail=innerHeight-top-14;
+ const w=stack?W:Math.min(W,Math.max(320,avail)*1000/560);fig.style.width=w+'px';
  const r=fig.getBoundingClientRect();if(!r.width)return;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);sc=r.width/WW;draw();drawBal()}
 $('expl').addEventListener('toggle',()=>requestAnimationFrame(resize));
+addEventListener('resize',()=>requestAnimationFrame(resize));
 let rq=0;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(resize)}).observe(figwrap);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{drawBal();if(mode==='exo')exRender()});
 let last=performance.now(),acc=0,fr=0;
