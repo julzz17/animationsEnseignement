@@ -548,7 +548,7 @@ const TXT={
 function texts(){const T=TXT[view];$('xTitle').textContent=T.t;$('xSteps').innerHTML=T.s.map(s=>`<li>${s}</li>`).join('');$('xEx').innerHTML=T.ex;$('xEx').hidden=!T.ex}
 const capTxt={sec:'Coupe de l\'Atlantique, de l\'équateur (à gauche) au pôle (à droite). Chaque point est un petit volume d\'eau de mer : plus l\'eau est dense, plus les points sont tassés. Glisse les sondes 1 et 2 pour comparer. Ceci est un modèle : les écarts sont exagérés pour être visibles, et une vraie boucle prend des centaines d\'années.',map:'Vue de haut, schématique : seuls les principaux courants de l\'Atlantique Nord sont tracés. Les couleurs indiquent la température de l\'eau; les points violets voyagent en profondeur.'};
 function showView(v,instant){
- if(v===view){resize();draw();return}
+ if(v===view){legendUI();resize();draw();return}
  const go=()=>{view=v;legendUI();resize();ui();draw();fig.classList.remove('fade')};
  if(instant)go();else{fig.classList.add('fade');setTimeout(go,200)}
 }
