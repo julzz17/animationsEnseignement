@@ -350,7 +350,9 @@
     }
     @keyframes flotte { 50% { transform: translateY(-7px); } }
 
-    footer { margin: 34px 0 0; text-align: center; color: var(--muted); font-size: .85rem; }
+    footer.credit { margin: 40px auto 8px; max-width: 620px; padding: 14px 22px; border-radius: 22px; text-align: center; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+    footer.credit p { margin: 0; }
+    footer.credit a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
 
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       :root { --glass: light-dark(rgba(255,255,255,.82), rgba(30,36,50,.9)); --glass2: light-dark(rgba(255,255,255,.9), rgba(50,58,76,.92)); }
@@ -383,6 +385,11 @@
     </header>
 
     <div class="content" id="content" aria-live="polite"></div>
+
+    <footer class="credit verre">
+      <p>Créé par Julien Berthelot à l'aide de l'intelligence artificielle.</p>
+      <p>Contact : <a href="mailto:julien.berthelot@keranna.qc.ca">julien.berthelot@keranna.qc.ca</a></p>
+    </footer>
   </main>
 
   <script src="partage.js"></script>
@@ -491,6 +498,7 @@
             nom: "Le système nerveux", icone: "nerveux",
             animations: [
               { titre: "Les ondes mécaniques et le son", description: "Amplitude, fréquence, longueur d’onde et décibels", fichier: "3e secondaire/Les ondes mécaniques et le son.html", icone: "∿" },
+              { titre: "L’œil : anatomie et problèmes de vision", description: "Les parties de l’œil, l’accommodation, la myopie et l’hypermétropie", fichier: "3e secondaire/L'œil - anatomie et problèmes de vision.html", icone: "◎" },
               { titre: "Les cônes et la longueur d’onde", description: "Quels cônes la lumière excite-t-elle ?", fichier: "3e secondaire/Les cônes et la longueur d'onde.html", icone: "◉" }
             ]
           },
