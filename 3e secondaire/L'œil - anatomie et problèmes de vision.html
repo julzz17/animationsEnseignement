@@ -191,7 +191,7 @@ canvas.carre.petit{width:min(100%,24vh)}
 <div class="bar" id="bar3" hidden>
   <div class="sl"><label for="dist">Distance de l'objet</label><input type="range" id="dist" min="0" max="100" step="1" value="100" class="neutre"><output id="distv" style="min-width:120px"></output></div>
   <div class="sl"><label for="bomb">Cristallin</label><input type="range" id="bomb" min="0" max="4" step="0.05" value="0" class="cris"><output id="bombv" style="min-width:82px"></output></div>
-  <label class="chk"><input type="checkbox" id="ajuste3">S'ajuste tout seul</label>
+  <label class="chk"><input type="checkbox" id="ajuste3" checked>S'ajuste tout seul</label>
 </div>
 <div class="bar" id="bar4" hidden>
   <div class="seg small" role="group" aria-label="Objet regardé"><button data-o4="loin" aria-pressed="true">Objet loin</button><button data-o4="pres" aria-pressed="false">Objet proche</button></div>
@@ -889,6 +889,9 @@ const CARTE=(()=>{const c=document.createElement("canvas");c.width=c.height=320;
   g.fillStyle="#fffdf6";g.fillRect(0,0,320,320);g.fillStyle="#111";g.textAlign="center";g.textBaseline="middle";
   const L=[["E",120,78],["F  P",58,168],["T  O  Z",38,226],["L P E D",26,270],["P E C F D",17,302]];
   for(const[tx,sz,y]of L){g.font=`900 ${sz}px Inter,system-ui,sans-serif`;g.fillText(tx,160,y)}return c})();
+const TMP=document.createElement("canvas");
+function reduire(src,px){const n=Math.max(6,Math.round(320/Math.max(1,px/1.3)));TMP.width=TMP.height=n;
+  const g=TMP.getContext("2d");g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(src,0,0,n,n);return TMP}
 function dessinerImage(cv,st){
   if(!cv)return;const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=devicePixelRatio||1;
   if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.width*dpr)}
@@ -899,7 +902,12 @@ function dessinerImage(cv,st){
   const flou=Math.min(7,Math.abs(st.e)*2.2)*W/300;
   const endroit=document.querySelector("#pan3 .endroit");const env=ecran===3&&endroit&&endroit.checked;
   c.save();c.translate(W/2,W/2);if(!env)c.rotate(Math.PI);c.scale(taille*W/320,taille*W/320);
-  c.filter=flou>0.2?`blur(${flou}px)`:"none";c.globalAlpha=.95;c.drawImage(CARTE,-160,-160);c.restore();c.filter="none";
+  // Flou fait « à la main » (réduire puis agrandir + copies décalées) : ctx.filter ne marche pas dans tous les navigateurs (Safari)
+  const fc=flou/(taille*W/320);
+  if(fc<0.6){c.globalAlpha=.95;c.drawImage(CARTE,-160,-160)}
+  else{const src=reduire(CARTE,fc),o=fc*0.6,off=[[0,0],[o,0],[-o,0],[0,o],[0,-o],[o*.7,o*.7],[-o*.7,o*.7],[o*.7,-o*.7],[-o*.7,-o*.7]];
+    for(let i=0;i<off.length;i++){c.globalAlpha=i===0?.95:.95/(i+1);c.drawImage(src,-160+off[i][0],-160+off[i][1],320,320)}}
+  c.restore();
   c.fillStyle="rgba(255,255,255,.85)";c.font=`600 ${Math.round(W*.04)}px Inter,system-ui,sans-serif`;c.textAlign="left";
   c.fillText(env?"remise à l'endroit par le cerveau":"à l'envers, comme sur la rétine",W*.04,W*.06)}
 document.querySelector("#pan3 .endroit").onchange=()=>{cleOpt=""};
