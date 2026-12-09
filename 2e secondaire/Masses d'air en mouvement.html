@@ -107,20 +107,26 @@ h1{font-weight:700}
 .ideasbox{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:26px;padding:22px 24px}
 .idea h3{font-weight:700}
 </style>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<style>:root{--ae-accent1:#3f8fe0;--ae-accent2:#1d5fa8}.ae-entete{max-width:1320px;margin:0 auto;padding:12px max(4vw,16px) 14px;box-sizing:content-box}</style>
 </head>
 <body>
-<header class="band top">
- <div class="wrap">
-  <div class="head">
-   <div>
-    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
-    <h1>Les masses d'air en mouvement</h1>
-    <p>Chaque point représente un peu d'air. Observe comment la chaleur change leur vitesse et leur espacement.</p>
-   </div>
-   <nav class="tabs" aria-label="Vues du modèle">
-    <button type="button" id="tConv" aria-pressed="true">Vue de côté : convection</button>
-    <button type="button" id="tCor" aria-pressed="false">Vue du ciel : effet Coriolis</button>
-   </nav>
+<header class="ae-entete">
+ <div class="ae-titre">
+  <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+  <h1>Les masses d'air en mouvement</h1>
+  <p class="ae-libelle">Chaque point représente un peu d'air. Observe comment la chaleur change leur vitesse et leur espacement.</p>
+ </div>
+ <div class="ae-actions">
+  <div class="ae-seg ae-onglets" role="group" aria-label="Vues du modèle">
+   <button type="button" id="tConv" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M7 17V8a5 5 0 0 1 10 0v9"/><path d="m4.5 10.5 2.5-2.5 2.5 2.5M14.5 14.5l2.5 2.5 2.5-2.5"/></svg>Vue de côté : convection</button>
+   <button type="button" id="tCor" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18" opacity=".5"/><path d="M8 5.5c3 2 4.5 5 4 9l-1.6-1.6m1.6 1.6 1.7-1.5"/></svg>Vue du ciel : effet Coriolis</button>
+  </div>
+  <div class="ae-temps" role="group" aria-label="Contrôles">
+   <button type="button" class="ae-rond pause" id="play"></button>
+   <span class="sep" aria-hidden="true"></span>
+   <button type="button" class="ae-rond" id="reset1" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
   </div>
  </div>
 </header>
@@ -140,7 +146,6 @@ h1{font-weight:700}
     <label class="chk"><input type="checkbox" id="fol" checked>Suivre une particule (en jaune)</label>
     <label class="chk"><input type="checkbox" id="flo" checked>Montrer le courant de convection</label>
     <label class="chk"><input type="checkbox" id="zon" checked>Montrer les zones de pression</label>
-    <div class="btns"><button type="button" class="btn pri" id="play1">Pause</button><button type="button" class="btn" id="reset1">Recommencer</button></div>
    </section>
    <section class="pan" aria-live="polite">
     <h2>Mesures des sondes</h2>
@@ -157,7 +162,7 @@ h1{font-weight:700}
     <input type="range" id="rot" min="0" max="100" value="55">
     <div class="seg" role="group" aria-label="Hémisphère"><button type="button" id="hN" aria-pressed="true">Hémisphère Nord</button><button type="button" id="hS" aria-pressed="false">Hémisphère Sud</button></div>
     <label class="chk"><input type="checkbox" id="trl" checked>Laisser des traces</label>
-    <div class="btns"><button type="button" class="btn pri" id="play2">Pause</button><button type="button" class="btn" id="clr">Effacer les traces</button></div>
+    <div class="btns"><button type="button" class="btn" id="clr">Effacer les traces</button></div>
    </section>
    <section class="pan" aria-live="polite">
     <h2>Ce que fait le vent</h2>
@@ -401,9 +406,9 @@ $('tConv').onclick=()=>{location.hash='convection'};
 $('tCor').onclick=()=>{location.hash='coriolis'};
 const fromHash=()=>setView(location.hash==='#coriolis'?'cor':'conv');
 addEventListener('hashchange',fromHash);
-const syncPlay=()=>{$('play1').textContent=$('play2').textContent=running?'Pause':'Lecture'};
-$('play1').onclick=$('play2').onclick=()=>{running=!running;syncPlay()};
-$('reset1').onclick=()=>{initConv();ui();draw()};
+const syncPlay=()=>AE.pause($('play'),running);
+$('play').onclick=()=>{running=!running;syncPlay()};
+$('reset1').onclick=()=>{if(view==='cor'){$('clr').click();Q.length=0;initCor()}else initConv();ui();draw()};
 $('sun').oninput=e=>{S.sun=e.target.value/100};
 $('fol').onchange=e=>{S.fol=e.target.checked;trail.length=0;ui()};
 $('flo').onchange=e=>{S.flo=e.target.checked};
