@@ -125,6 +125,24 @@ header.ae-entete h1{font-weight:800}.wrap{padding-top:14px}</style>
 
 <aside class="side">
 <div class="card">
+<h2>Commandes</h2>
+<div class="row">
+<button id="bIn">Inspiration</button>
+<button id="bOut">Expiration</button>
+</div>
+<div class="row">
+<button id="bAuto" aria-pressed="true">Respiration automatique</button>
+</div>
+<label class="sl" for="vol">Volume des poumons (diaphragme)</label>
+<input type="range" id="vol" min="0" max="100" value="50">
+<div class="checks">
+<label><input type="checkbox" id="cHits" checked> Montrer les collisions sur les parois</label>
+<label><input type="checkbox" id="cFol"> Suivre une particule</label>
+<input type="checkbox" id="cSlow" hidden>
+</div>
+</div>
+
+<div class="card">
 <h2>Ce qui se passe</h2>
 <p id="story"></p>
 </div>
@@ -141,24 +159,6 @@ header.ae-entete h1{font-weight:800}.wrap{padding-top:14px}</style>
 <span>Particules dans les poumons</span><span id="rN"></span>
 <span class="fl">Particules entrées</span><span class="fl" id="rIn"></span>
 <span class="fl">Particules sorties</span><span class="fl" id="rOut"></span>
-</div>
-</div>
-
-<div class="card">
-<h2>Commandes</h2>
-<div class="row">
-<button id="bIn">Inspiration</button>
-<button id="bOut">Expiration</button>
-</div>
-<div class="row">
-<button id="bAuto" aria-pressed="true">Respiration automatique</button>
-</div>
-<label class="sl" for="vol">Volume des poumons (diaphragme)</label>
-<input type="range" id="vol" min="0" max="100" value="50">
-<div class="checks">
-<label><input type="checkbox" id="cHits" checked> Montrer les collisions sur les parois</label>
-<label><input type="checkbox" id="cFol"> Suivre une particule</label>
-<input type="checkbox" id="cSlow" hidden>
 </div>
 </div>
 

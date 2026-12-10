@@ -32,9 +32,11 @@
 /* Outils de l'écran (facultatif) : entre les onglets et la bulle de temps, s'il y a la place */
 /* Toolbar : tous les éléments ont la même hauteur (54 px); les outils sont collés à la bulle de temps, à droite */
 .ae-actions>*{min-height:54px;box-sizing:border-box}
-.ae-outils{align-self:center;margin-left:auto}
-.ae-outils~.ae-temps{margin-left:0}
-.ae-outils.ae-seg button{min-height:44px;font-size:14.5px;font-weight:650;padding:0 13px}
+.ae-outils{align-self:center}
+.ae-droite{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-left:auto;align-items:center}
+.ae-droite>*{min-height:54px;box-sizing:border-box}
+.ae-droite>.ae-temps{margin-left:0}
+.ae-outils.ae-seg button{min-height:44px}
 /* Bulle des contrôles de temps : 4 boutons ronds (Pause, ×1, ×4, Recommencer), toujours à droite */
 .ae-actions{flex:1 1 100%}
 .ae-temps{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:4px;border-radius:999px;border:1px solid var(--ae-gedge);background:var(--ae-glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 8px 24px var(--ae-gshadow),inset 0 1px 0 var(--ae-gedge)}

@@ -25,3 +25,5 @@ window.AE={
 };
 /* Boutons à remplir d'une icône : <button data-ae-icone="recommencer"> */
 document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('[data-ae-icone]').forEach(b=>{if(!b.innerHTML.trim())b.innerHTML=AE.icones[b.dataset.aeIcone]||''}));
+/* Outils + bulle de temps : regroupés à droite, et passent ensemble à la ligne s'il manque de place */
+document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.ae-actions').forEach(a=>{const t=a.querySelector(':scope>.ae-temps');const o=[...a.querySelectorAll(':scope>.ae-outils')];if(!t||!o.length)return;const d=document.createElement('div');d.className='ae-droite';a.insertBefore(d,o[0]);o.forEach(x=>d.appendChild(x));d.appendChild(t)}));

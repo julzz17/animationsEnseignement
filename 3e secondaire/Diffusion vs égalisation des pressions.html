@@ -44,7 +44,13 @@ h1{font-size:clamp(22px,2.4vw,32px);line-height:1.05;letter-spacing:-.03em;margi
 .barre{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:0 22px 8px}
 .ctrl2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .ctrl2 .lab{font-weight:700;font-size:14px;color:var(--sub)}
-.ctrl2 .seg button{min-height:44px;font-size:15px;padding:0 16px}.ctrl2 .lab{display:none}.ae-actions>#genz{align-self:center}
+.ctl2:empty{display:none}
+.ctl2{display:flex;flex-direction:column;gap:10px}
+.ctl2 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;width:100%;box-sizing:border-box}
+.ctl2 .seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border-radius:12px;font-size:15px;padding:8px 6px;white-space:normal;line-height:1.15}
+.ctl2 .seg button .ic{width:24px;height:24px;margin:0}
+.ctl2>.btn{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
+.ctl2 .lab{font-weight:750;font-size:16px;color:var(--ink)}aside>.card{flex-shrink:0}aside>#gcard{flex-shrink:1;min-height:0}aside{overflow:auto}.ae-actions>#genz{align-self:center}
 button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:6px 22px 16px}
 .card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
@@ -126,7 +132,6 @@ table.m tr+tr td{border-top:1px solid rgba(128,128,128,.18)}
       <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="8" r="1.6" fill="currentColor"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="5" cy="18" r="1.6" fill="currentColor"/><circle cx="17" cy="7" r="1.6" fill="currentColor"/><path d="M12 4v16" stroke-dasharray="2 2.4"/><path d="M14 14h6m0 0-2-2m2 2-2 2"/></svg>Diffusion</button>
       <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/><path d="M10 12h4"/></svg>Comparer</button>
     </div>
-    <div class="ctrl2 ae-outils" id="ctrl2"></div>
     <div class="ae-temps" role="group" aria-label="Contrôles">
       <button type="button" class="ae-rond pause" id="play"></button>
       <span class="sep" aria-hidden="true"></span>
@@ -147,6 +152,7 @@ table.m tr+tr td{border-top:1px solid rgba(128,128,128,.18)}
     <div id="tableau" hidden></div>
   </section>
   <aside>
+    <div class="card ctl2" id="ctrl2"></div>
     <div class="card pred" id="pred"></div>
     <div class="card" id="cpt"></div>
     <div class="card gcard" id="gcard">
@@ -461,7 +467,7 @@ function setEcran(e){
 function buildCtrl2(){
   const c=$("#ctrl2"),dis=ecran<3&&!ST[ecran].verdict?"disabled":"";
   if(ecran===1){
-    c.innerHTML=`<span class="lab">Diaphragme :</span><div class="seg" role="group" aria-label="Respiration">
+    c.innerHTML=`<span class="lab">Diaphragme</span><div class="seg" role="group" aria-label="Respiration">
       <button id="bIn" title="Le diaphragme se contracte" ${dis} aria-pressed="${simP.target===simP.FMAX}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m0 0-6-6m6 6 6-6"/></svg>Inspirer</button>
       <button id="bOut" title="Le diaphragme se relâche" ${dis} aria-pressed="${simP.target===simP.FMIN}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5m0 0-6 6m6-6 6 6"/></svg>Expirer</button></div>
       <button class="btn ${simP.bloque?"stop":""}" id="bBlo" ${dis}>${simP.bloque?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>Trachée bloquée':'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>Bloquer la trachée'}</button>`;
