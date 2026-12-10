@@ -131,7 +131,6 @@ aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
   <aside>
     <div class="card ctl">
       <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></svg></span><label for="temp">Température</label><output id="tval" for="temp">20 °C</output><input type="range" id="temp" min="0" max="100" step="1" value="20" disabled></div>
-      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Mode Gen Z<input type="checkbox" id="genz"></label>
     </div>
     <div class="card pred" id="pred"></div>
     <div class="card" id="cpt"></div>
@@ -514,7 +513,7 @@ document.querySelectorAll(".ae-onglets button").forEach(b=>b.onclick=()=>setMode
 $("#temp").oninput=e=>{T=+e.target.value;showT();holdOk=0;ui()};
 $("#play").onclick=()=>{paused=!paused;setPlay()};setPlay();
 $("#reset").onclick=()=>{reset()};
-$("#genz").onchange=e=>{genz=e.target.checked;ui()};
+
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&!["BUTTON","INPUT"].includes(e.target.tagName)&&etat[mode].pred){e.preventDefault();$("#play").click()}});
 
 /* ---------- Boucle ---------- */
