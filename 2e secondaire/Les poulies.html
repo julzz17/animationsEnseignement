@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les poulies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Les poulies : 2e secondaire, thème « Les machines simples ».
+   3 écrans : 1) Explorer (poulie fixe, poulie mobile, palan de 2 à 8 brins; charge, tireur, corde)
+              2) Mises en situation (grenier, piano au balcon, chantier) : choisir le montage puis hisser
+              3) Exercices (12 questions).
+   Modèle : poulies sans frottement; chaque brin qui soutient la charge porte poids ÷ nombre de brins;
+   la corde casse si la tension dépasse sa limite. Contenu selon Allô Prof (La poulie, sec. 1-2).
+   Repères communs à la section (fils leviers / plan incliné) : g = 9,8 N/kg, élève ≈ 400 N,
+   poids en gris ardoise, force motrice en orange. */
+:root{color-scheme:light dark;--ae-accent1:#4f8fe6;--ae-accent2:#2a5fbf;
+--ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
+--glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
+--bleu:#4f8fe6;--orange:#f08a24;--ardoise:light-dark(#5d6b80,#9fb0c6);--rouge:#e5484d;--vert:#2fa86a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#cfe0fb,#12274a) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#d9e6f2,#1d2f3f) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 88%,light-dark(#dcd9fb,#211f4d) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#d3eef0,#10343a) 0,transparent 70%) fixed,light-dark(#eef2f8,#0f1219);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.ae-entete{padding:8px 22px 4px}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:4px 22px 16px}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+aside[hidden],.panneau[hidden]{display:none}
+.panneau{display:flex;flex-direction:column;gap:12px}
+aside .card{padding:13px 16px}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:14px;margin:0}
+/* Carte de contrôles */
+.ctl{display:flex;flex-direction:column;gap:11px}
+.ctl h2{margin:0}
+.ctl h3{margin:0 0 -4px;font-size:12.5px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+.tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28))}
+.tuiles.t4{grid-template-columns:repeat(4,1fr)}.tuiles.t2{grid-template-columns:1fr 1fr}
+.tuiles button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:12px;padding:7px 4px 6px;background:transparent;color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;cursor:pointer;transition:background .2s;text-align:center}
+.tuiles button small{font-weight:600;font-size:11.5px;opacity:.75}
+.tuiles button svg{width:28px;height:28px;margin-bottom:2px}
+.tuiles button[aria-pressed=true]{background:linear-gradient(180deg,#4f8fe6,#2a5fbf);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.tuiles button:disabled{opacity:.35;cursor:default}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.rg[hidden]{display:none}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(79,143,230,.14),rgba(79,143,230,.2));color:light-dark(#2a5fbf,#8db7f5);flex:none}
+.ico svg{width:20px;height:20px}
+.rg label{font-weight:700;font-size:14.5px}
+.rg output{font-weight:800;font-size:16px;padding:3px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;-webkit-appearance:none;appearance:none;height:12px;border-radius:6px;background:linear-gradient(90deg,#a9c8f5,#2a5fbf);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+button:focus-visible,input:focus-visible{outline:none}
+/* Bascules posées sur l'animation */
+.surdessin{position:absolute;left:12px;top:12px;display:flex;gap:8px;z-index:2;flex-wrap:wrap}
+.surdessin[hidden]{display:none}
+.tg{display:flex;align-items:center;gap:7px;padding:7px 9px 7px 10px;border-radius:14px;background:var(--glass2);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--gedge);box-shadow:0 4px 14px var(--gshadow);font-weight:700;font-size:13.5px;cursor:pointer}
+.tg svg{width:18px;height:18px;flex:none;color:light-dark(#2a5fbf,#8db7f5)}
+.tg input{appearance:none;-webkit-appearance:none;margin:0 0 0 4px;width:38px;height:22px;border-radius:11px;background:rgba(128,128,128,.45);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:#2a5fbf}.tg input:checked::after{transform:translateX(16px)}
+/* Bouton Hisser (outil) */
+.hisser{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;min-height:44px;padding:0 20px 0 16px;font-weight:800;font-size:16px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#4f8fe6,#2a5fbf);box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.hisser svg{width:20px;height:20px}
+.hisser:disabled{opacity:.45;cursor:default}
+.ae-outils[hidden],.ae-temps[hidden]{display:none}
+/* Mesures */
+.vals{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:baseline}
+.vals span{font-weight:600;font-size:14.5px;color:var(--sub)}
+.vals b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.vals b.o{color:var(--orange)}.vals b.a{color:var(--ardoise)}
+.jauge{grid-column:1/-1;margin:2px 0 4px}
+.jauge .l{display:flex;justify-content:space-between;font-size:12.5px;color:var(--sub);font-weight:600}
+.jauge .b{height:12px;border-radius:6px;background:rgba(120,130,150,.22);overflow:hidden;margin-top:3px;position:relative}
+.jauge .b i{display:block;height:100%;border-radius:6px;transition:width .15s,background .2s}
+#graphe{width:100%;height:150px;display:block}
+ul.ret{margin:2px 0 0;padding-left:18px;font-size:13.8px;line-height:1.4}
+ul.ret li{margin:3px 0}
+.note{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(128,128,128,.12);font-size:13px}
+.flash{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:min(640px,92%);padding:10px 16px;border-radius:16px;background:light-dark(rgba(255,255,255,.95),rgba(40,46,62,.96));border:1px solid light-dark(rgba(60,90,140,.2),rgba(255,255,255,.18));box-shadow:0 8px 22px var(--gshadow);font-weight:600;font-size:15px;text-align:center;z-index:2;transition:opacity .4s}
+.flash.off{opacity:0;pointer-events:none}
+.flash b.ok{color:var(--vert)}.flash b.non{color:var(--rouge)}
+/* Mises en situation */
+.donnees{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;margin-top:8px}
+.donnees .ico{width:30px;height:30px;border-radius:10px}.donnees .ico svg{width:18px;height:18px}
+.donnees div{font-size:14px}.donnees b{font-variant-numeric:tabular-nums}
+.verdict{font-size:17px;font-weight:800;margin:0 0 4px}
+.verdict.ok{color:var(--vert)}.verdict.non{color:var(--rouge)}
+/* Exercices */
+.qtete{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;color:var(--sub)}
+.qtete b{color:var(--ink);font-size:16px}
+.question{font-size:16.5px;font-weight:700;margin:8px 0 10px;line-height:1.35}
+.choix{display:flex;flex-direction:column;gap:7px}
+.choix button{text-align:left;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);border-radius:14px;padding:10px 13px;font-weight:600;font-size:14.5px;cursor:pointer;transition:background .2s}
+.choix button[aria-pressed=true]{background:linear-gradient(180deg,#4f8fe6,#2a5fbf);color:#fff;border-color:transparent}
+.choix button.bon{background:linear-gradient(180deg,#3cbf7b,#22905a);color:#fff;border-color:transparent}
+.choix button.mauvais{background:linear-gradient(180deg,#f07070,#c93a3f);color:#fff;border-color:transparent}
+.choix button:disabled{cursor:default}
+.actionsq{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;min-height:46px;border-radius:999px;padding:0 18px;font-weight:800;font-size:15.5px;cursor:pointer;border:0;color:#fff;background:linear-gradient(180deg,#4f8fe6,#2a5fbf);box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{color:var(--ink);background:var(--glass2);border:1px solid var(--gedge)}
+.explic{margin-top:10px;padding:9px 12px;border-radius:12px;background:rgba(128,128,128,.12);font-size:14px}
+.explic[hidden]{display:none}
+.points{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.points i{width:16px;height:6px;border-radius:3px;background:rgba(128,128,128,.3)}
+.points i.bon{background:var(--vert)}.points i.mauvais{background:var(--rouge)}.points i.cour{background:var(--bleu)}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.ctl{gap:8px}#graphe{height:128px}}
+@media (max-width:600px){.surdessin{flex-direction:row}.tg{font-size:12.5px;padding:5px 7px 5px 8px}.tg input{width:32px;height:19px}.tg input::after{width:13px;height:13px}.tg input:checked::after{transform:translateX(13px)}}
+@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:64vh}aside{overflow:visible}}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>Les poulies</h1>
+    <p class="ae-libelle">Plus il y a de brins qui soutiennent la charge, moins il faut tirer fort… mais plus il faut tirer de corde.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écran">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18"/><path d="M12 3v3"/><circle cx="12" cy="9" r="3"/><path d="M9 9v10M15 9v6"/><rect x="12.5" y="15" width="5" height="5" rx="1"/></svg>Explorer</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><rect x="9.5" y="13" width="5" height="8"/></svg>Mises en situation</button>
+      <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Exercices</button>
+    </div>
+    <div class="ae-seg ae-outils" id="outils">
+      <button type="button" class="hisser" id="hisser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg>Hisser</button>
+    </div>
+    <div class="ae-temps" id="temps" role="group" aria-label="Contrôles du temps">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep"></span>
+      <button type="button" class="ae-rond" data-v="1" aria-pressed="true" title="Vitesse normale">×1</button>
+      <button type="button" class="ae-rond" data-v="3" aria-pressed="false" title="3 fois plus vite">×3</button>
+      <span class="sep"></span>
+      <button type="button" class="ae-rond" id="reset" data-ae-icone="recommencer" title="Redescendre la charge et réparer la corde" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card stage" id="stage">
+    <canvas id="cv" role="img" aria-label="Montage de poulies : une personne ou un treuil hisse une charge"></canvas>
+    <div class="surdessin" id="surdessin">
+      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v14M7 12l5 5 5-5"/><path d="M4 21h16"/></svg>Forces<input type="checkbox" id="tgForces" checked></label>
+      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M10 4v16M15 4v16"/><path d="M19 9l2 2-2 2"/></svg>Compter les brins<input type="checkbox" id="tgBrins"></label>
+    </div>
+    <div class="flash off" id="flash"></div>
+  </section>
+
+  <aside>
+    <!-- Écran 1 : Explorer -->
+    <div class="panneau" id="p1">
+      <div class="card ctl">
+        <h2>Contrôle</h2>
+        <h3>Montage</h3>
+        <div class="tuiles" id="tMontage" role="group" aria-label="Montage">
+          <button type="button" data-m="fixe" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4h24"/><path d="M16 4v4"/><circle cx="16" cy="12" r="4"/><path d="M12 12v13M20 12v15"/><rect x="8.5" y="24" width="7" height="5" rx="1"/></svg>Poulie fixe<small>1 brin</small></button>
+          <button type="button" data-m="mobile" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4h12"/><path d="M12 4v14M20 18V3"/><path d="M20 3l-2 2M20 3l2 2"/><circle cx="16" cy="19" r="4"/><path d="M16 23v2"/><rect x="12.5" y="25" width="7" height="5" rx="1"/></svg>Poulie mobile<small>2 brins</small></button>
+          <button type="button" data-m="palan" aria-pressed="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 3h24"/><circle cx="13" cy="8" r="3"/><circle cx="19" cy="8" r="3"/><circle cx="16" cy="19" r="3"/><path d="M10 8v11M13 19V8M16 8v11M19 19V8M22 8v20"/><rect x="12.5" y="24" width="7" height="5" rx="1"/></svg>Palan<small>2 à 8 brins</small></button>
+        </div>
+        <div class="rg" id="rgBrins"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4v16M9.5 4v16M14 4v16M18.5 4v16"/></svg></span><label for="brins">Brins qui soutiennent la charge</label><output id="brinsV"></output><input type="range" id="brins" min="2" max="8" step="1" value="4"></div>
+        <h3>Charge</h3>
+        <div class="tuiles t4" id="tCharge" role="group" aria-label="Charge"></div>
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 0 1 8 0"/><path d="M5 9h14l2 11H3z"/></svg></span><label for="masse">Masse</label><output id="masseV"></output><input type="range" id="masse" min="0" max="1000" step="1" value="500"></div>
+        <h3>Qui tire?</h3>
+        <div class="tuiles t2" id="tTireur" role="group" aria-label="Qui tire"></div>
+        <h3>Corde</h3>
+        <div class="tuiles" id="tCorde" role="group" aria-label="Corde"></div>
+      </div>
+      <div class="card">
+        <h2>Mesures</h2>
+        <div class="vals" id="mesures"></div>
+      </div>
+      <div class="card">
+        <h2>Force à exercer selon le nombre de brins</h2>
+        <canvas id="graphe" role="img" aria-label="Diagramme : force à exercer pour 1 à 8 brins"></canvas>
+      </div>
+      <div class="card">
+        <h2>À retenir</h2>
+        <ul class="ret">
+          <li>Une <b>poulie</b> est une roue avec une <b>gorge</b> où passe une corde. Elle tourne autour d'un <b>essieu</b>. C'est une machine simple de la famille des leviers.</li>
+          <li>La <b>poulie fixe</b> ne diminue pas la force : elle change seulement la <b>direction</b> de la force (on tire vers le bas pour monter la charge).</li>
+          <li>La <b>poulie mobile</b> monte avec la charge : la force à exercer est <b>divisée par 2</b>, mais il faut tirer <b>2 fois plus</b> de corde.</li>
+          <li>Le <b>palan</b> combine des poulies fixes et mobiles. Force à exercer ≈ <b>poids ÷ nombre de brins</b>. Corde à tirer = <b>hauteur × nombre de brins</b>.</li>
+          <li>Chaque brin porte une partie du poids : plus il y a de brins, moins la corde risque de <b>casser</b>.</li>
+        </ul>
+        <div class="note">Ceci est un modèle : on néglige le frottement et la masse des poulies. Poids = masse × 9,8 N/kg. Un élève tire au plus environ 400 N.</div>
+      </div>
+    </div>
+
+    <!-- Écran 2 : Mises en situation -->
+    <div class="panneau" id="p2" hidden>
+      <div class="card ctl">
+        <h2>Situation</h2>
+        <div class="tuiles" id="tScen" role="group" aria-label="Situation"></div>
+        <p class="muted" id="scenTexte"></p>
+        <div class="donnees" id="scenDonnees"></div>
+        <h3>Ton montage</h3>
+        <div class="tuiles" id="tMontage2" role="group" aria-label="Montage"></div>
+        <div class="rg" id="rgBrins2"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4v16M9.5 4v16M14 4v16M18.5 4v16"/></svg></span><label for="brins2">Brins qui soutiennent la charge</label><output id="brins2V"></output><input type="range" id="brins2" min="2" max="8" step="1" value="2"></div>
+        <p class="muted" style="font-size:13px">Choisis ton montage, puis appuie sur <b>Hisser</b>.</p>
+      </div>
+      <div class="card" id="scenResultat" hidden>
+        <p class="verdict" id="scenVerdict"></p>
+        <p class="muted" id="scenExplic" style="color:var(--ink)"></p>
+      </div>
+    </div>
+
+    <!-- Écran 3 : Exercices -->
+    <div class="panneau" id="p3" hidden>
+      <div class="card">
+        <div class="qtete"><span id="qNum"></span><span>Score : <b id="qScore">0</b></span></div>
+        <div class="points" id="qPoints"></div>
+        <div id="qZone">
+          <p class="question" id="qTexte"></p>
+          <div class="choix" id="qChoix"></div>
+          <div class="explic" id="qExplic" hidden></div>
+          <div class="actionsq">
+            <button type="button" class="btn" id="qValider" disabled>Valider</button>
+            <button type="button" class="btn" id="qSuivant" hidden>Question suivante</button>
+          </div>
+        </div>
+        <div id="qFin" hidden>
+          <p class="question" id="qFinTexte"></p>
+          <div class="actionsq"><button type="button" class="btn" id="qRecommencer">Recommencer les exercices</button></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fr=(n,d=0)=>n.toLocaleString("fr-CA",{minimumFractionDigits:d,maximumFractionDigits:d});
+const frN=n=>fr(Math.round(n))+" N";
+const frM=n=>fr(n,n<10&&Math.abs(n-Math.round(n))>.01?1:0)+" m";
+const G=9.8;
+const mqDark=matchMedia("(prefers-color-scheme: dark)");
+function pal(){const d=mqDark.matches;return{d,
+  ink:d?"#e9eef6":"#1b2230",sub:d?"#aab4c6":"#566176",
+  sol:d?"#2b3242":"#c9d1dc",solHaut:d?"#3a4357":"#aeb8c6",
+  acier:d?"#7d8aa0":"#6b778a",acierF:d?"#566176":"#4b5566",bois:d?"#9a7650":"#a7804f",boisF:d?"#6e5236":"#7a5a35",
+  poulie:d?"#aeb9ca":"#8f9aab",poulieF:d?"#5b6578":"#4f596b",
+  ardoise:d?"#9fb0c6":"#5d6b80",orange:"#f08a24",bleu:d?"#7fb0f2":"#2f6fd6",rouge:"#e5484d",vert:"#2fa86a",
+  peau:d?"#e2b48f":"#d9a27a",chandail:d?"#5d93e8":"#3f7ad8",pantalon:d?"#3a4256":"#3b4357",
+  etiq:d?"rgba(20,24,34,.86)":"rgba(255,255,255,.9)",ciel:d?"rgba(255,255,255,.03)":"rgba(255,255,255,.25)"}}
+let P=pal();mqDark.addEventListener("change",()=>{P=pal();drawGraphe()});
+
+/* ---------- Données ---------- */
+const CORDES={
+  ficelle:{nom:"Ficelle",lim:150,col:"#d8bf86",colF:"#a48a52",w:1.6,
+    ic:'<path d="M5 26c4-2 2-8 6-10s6 4 10 2 2-8 6-10"/>'},
+  corde:{nom:"Corde",lim:1500,col:"#c48a43",colF:"#8a5a22",w:3,
+    ic:'<path d="M5 26c4-2 2-8 6-10s6 4 10 2 2-8 6-10" stroke-width="4"/><path d="M8 21l3 1M14 16l2 3M20 18l2-2" stroke-width="1.5"/>'},
+  cable:{nom:"Câble d'acier",lim:20000,col:"#9aa6b6",colF:"#5c6778",w:3.2,
+    ic:'<path d="M5 26c4-2 2-8 6-10s6 4 10 2 2-8 6-10" stroke-width="4.5"/><path d="M5 26c4-2 2-8 6-10s6 4 10 2 2-8 6-10" stroke-width="1.2" stroke-dasharray="2 2" opacity=".5"/>'}};
+const TIREURS={
+  eleve:{nom:"Élève",max:400,ic:'<circle cx="16" cy="7" r="3.5"/><path d="M16 11v10M16 21l-5 8M16 21l4 8M16 14l-7 2M16 14l6-5"/>'},
+  treuil:{nom:"Treuil",max:20000,ic:'<rect x="4" y="16" width="24" height="10" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M12 8V3M20 21h4M26 26v3M6 26v3"/>'}};
+const OBJETS={
+  seau:{nom:"Seau d'eau",m:12,w:.42,h:.45,ic:'<path d="M8 12h16l-2 16H10z"/><path d="M8 12c0-9 16-9 16 0"/><path d="M10 16h12"/>'},
+  sac:{nom:"Sac de ciment",m:40,w:.62,h:.38,ic:'<path d="M5 14c0-3 3-4 11-4s11 1 11 4v9c0 3-3 4-11 4S5 26 5 23z"/><path d="M11 18h10"/>'},
+  piano:{nom:"Piano",m:300,w:1.5,h:1.3,ic:'<rect x="4" y="5" width="24" height="22" rx="1.5"/><path d="M4 16h24M8 16v5M12 16v5M16 16v5M20 16v5M24 16v5M7 27v2M25 27v2"/>'},
+  auto:{nom:"Voiture",m:1200,w:3.8,h:1.4,ic:'<path d="M3 22v-5l4-1 4-5h10l5 5 3 1v5z"/><circle cx="9" cy="23" r="3"/><circle cx="23" cy="23" r="3"/>'},
+  foin:{nom:"Balle de foin",m:25,w:1,h:.5},
+  poutre:{nom:"Poutre d'acier",m:2000,w:4.4,h:.45},
+  caisse:{nom:"Caisse",m:100,w:.8,h:.8}};
+/* Masse : curseur logarithmique de 1 à 2 000 kg */
+const mDe=v=>{const m=Math.pow(10,v/1000*Math.log10(2000));return m<20?Math.round(m*2)/2:m<200?Math.round(m):Math.round(m/10)*10};
+const vDe=m=>Math.round(Math.log10(m)/Math.log10(2000)*1000);
+
+const SCEN={
+  grange:{nom:"Le grenier",sous:"25 kg, ficelle",obj:"foin",m:25,tir:"eleve",corde:"ficelle",decor:"grange",poutre:6.4,cible:4,cibleNom:"Grenier",
+    texte:"Tu dois monter une balle de foin au grenier de la grange. La seule corde que tu as trouvée est une vieille ficelle.",
+    ic:'<path d="M4 28V13l12-9 12 9v15z"/><rect x="12" y="11" width="8" height="6"/><path d="M12 28v-7h8v7"/>'},
+  piano:{nom:"Le piano",sous:"300 kg, élève",obj:"piano",m:300,tir:"eleve",corde:"corde",decor:"maison",poutre:7,cible:3.6,cibleNom:"Balcon",
+    texte:"Il faut monter un piano au balcon du 2e étage. Tu tires seul, avec une bonne corde.",
+    ic:'<rect x="4" y="5" width="24" height="22" rx="1.5"/><path d="M4 16h24M8 16v5M12 16v5M16 16v5M20 16v5M24 16v5"/>'},
+  chantier:{nom:"Le chantier",sous:"2 000 kg, treuil",obj:"poutre",m:2000,tir:"treuil",tirMax:8000,corde:"cable",decor:"grue",poutre:9,cible:6,cibleNom:"3e étage",
+    texte:"La grue doit monter une poutre d'acier au 3e étage. Son treuil tire au plus 8 000 N, le câble résiste à 20 000 N.",
+    ic:'<path d="M8 29V4M8 4h20M8 9l5-5M8 4L4 8M24 4v8"/><rect x="21" y="12" width="6" height="4"/><path d="M5 29h7"/>'}};
+
+/* ---------- État ---------- */
+let ecran=1,enPause=false,vitesse=1;
+const EX={mode:"palan",nP:4,obj:"sac",m:40,tir:"eleve",corde:"corde",forces:true,nums:false};
+const SC={id:"grange",mode:"fixe",nP:2,essais:{}};
+let cfg=null;          // configuration dessinée (Explorer, situation ou exercice)
+const R={phase:"repos",h:0,F:0,vChute:0,casseA:null,tCasse:0,tEchec:0,secousse:0,poussiere:[],chute:0,tFin:0};
+
+function nBrins(c){return c.mode==="fixe"?1:c.mode==="mobile"?2:c.nP}
+function cfgExplorer(){return{mode:EX.mode,nP:EX.nP,obj:EX.obj,m:EX.m,tir:EX.tir,tirMax:TIREURS[EX.tir].max,corde:EX.corde,
+  decor:"portique",poutre:7,cible:3,cibleNom:null,forces:EX.forces,nums:EX.nums,anime:true}}
+function cfgScen(){const s=SCEN[SC.id];return{mode:SC.mode,nP:SC.nP,obj:s.obj,m:s.m,tir:s.tir,tirMax:s.tirMax||TIREURS[s.tir].max,corde:s.corde,
+  decor:s.decor,poutre:s.poutre,cible:s.cible,cibleNom:s.cibleNom,forces:EX.forces,nums:EX.nums,anime:true}}
+function calc(c){const n=nBrins(c),poids=c.m*G,F=poids/n,lim=CORDES[c.corde].lim;return{n,poids,F,lim,max:c.tirMax}}
+
+/* ---------- Canevas ---------- */
+const cv=$("#cv");let W=0,H=0,ctx;
+function setupCanvas(el){const r=el.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+  if(el.width!==w||el.height!==h){el.width=w;el.height=h}
+  const c=el.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return{c,W:r.width,H:r.height}}
+function etiquette(c,txt,x,y,col,size=13.5,align="center"){c.font=`700 ${size}px -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif`;
+  c.textAlign=align;c.textBaseline="middle";const w=c.measureText(txt).width+14,x0=align==="center"?x-w/2:align==="left"?x-7:x-w+7;
+  c.fillStyle=P.etiq;c.beginPath();c.roundRect(x0,y-size*.8,w,size*1.6,8);c.fill();c.fillStyle=col;c.fillText(txt,x,y)}
+function fleche(c,x1,y1,x2,y2,col,ep=4){const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1),t=Math.min(12,L*.45);
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=ep;c.lineCap="round";c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-t*.7*Math.cos(a),y2-t*.7*Math.sin(a));c.stroke();
+  c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-t*Math.cos(a-.45),y2-t*Math.sin(a-.45));c.lineTo(x2-t*Math.cos(a+.45),y2-t*Math.sin(a+.45));c.closePath();c.fill()}
+
+/* Géométrie du montage (en pixels) */
+function geom(c,h){
+  const n=nBrins(c),haut=c.mode==="mobile";
+  const yMin=-0.5,yMax=c.poutre+.55;
+  const k=Math.min((H-26)/(yMax-yMin),W/7.2);
+  const Y=y=>H-14-(y-yMin)*k;
+  const s=clamp(.36*k,15,34),r=s/2;
+  const o=OBJETS[c.obj];let ow=o.w,oh=o.h;
+  if(c.obj==="caisse"){const t=.45+.22*Math.log10(Math.max(1,c.m));ow=t;oh=t}
+  const large=ow>1.2;
+  const gauche=Math.max(ow*k/2+.4*k,(n-1)*s/2+.8*k),droite=haut?s/2+3.5*k:Math.max((n+1)*s/2,ow*k/2+.5*k)+1.6*k+(c.tir==="treuil"?.6*k:0);
+  const cx=Math.max(gauche+16,W/2-(droite-gauche)/2);
+  const x0=cx-(n-1)*s/2;const xs=[];for(let i=0;i<=n;i++)xs.push(x0+i*s);
+  const yt=Y(c.poutre)+16+r;
+  const crochet=(large?.75*k:0)+16;
+  const yHautCharge=Y(h+oh);
+  const yb=yHautCharge-crochet-r;
+  const sol=Y(0);
+  const plat=c.poutre-1.75;
+  let xp=haut?xs[1]:xs[n];if(!haut){const v=cx+ow*k/2+.5*k;if(v>xs[n]+s*.9)xp=Math.max(v,xs[n]+s)}
+  const renvoi=!haut&&xp>xs[n]+1;
+  const yMain=c.tir==="treuil"?Y((haut?plat:0)+.55):haut?Y(plat+1.25):Y(1.2);
+  return{n,haut,k,Y,s,r,ow,oh,large,cx,xs,xp,renvoi,yt,yb,crochet,yHautCharge,sol,plat,yMain,topAnc:n%2===0}}
+
+/* Vitesse de la matière de la corde sur chaque brin (en « hauteurs de charge », vers le haut = +) */
+function vitessesBrins(g){const f=[];let v=g.topAnc?0:1;f.push(v);
+  for(let i=0;i<g.n-1;i++){const descend=g.topAnc?i%2===0:i%2===1;v=descend?2-v:-v;f.push(v)}
+  return f}
+
+function dessiner(){
+  ({c:ctx,W,H}=setupCanvas(cv));const c=ctx;c.clearRect(0,0,W,H);if(!cfg)return;
+  const C=cfg,g=geom(C,R.h),k=g.k,Y=g.Y;
+  const sh=R.secousse>0?(Math.random()-.5)*R.secousse*10:0;
+  c.save();c.translate(sh,0);
+  decor(c,C,g);
+  // Ligne de la cible
+  if(C.cibleNom){const y=Y(C.cible);c.save();c.setLineDash([7,6]);c.strokeStyle=P.vert;c.lineWidth=2;c.beginPath();c.moveTo(g.cx-g.ow*k/2-30,y);c.lineTo(g.cx+g.ow*k/2+10,y);c.stroke();c.restore();
+    etiquette(c,`${C.cibleNom} (${fr(C.cible,1)} m)`,g.cx-g.ow*k/2-34,y-14,P.vert,12.5,"right")}
+  else if(C.anime){const y=Y(C.cible);c.save();c.setLineDash([3,6]);c.strokeStyle=P.sub;c.globalAlpha=.6;c.lineWidth=1.5;c.beginPath();c.moveTo(Math.min(60,g.cx-g.ow*k/2-24),y);c.lineTo(g.cx+g.ow*k/2+6,y);c.stroke();c.restore();
+    etiquette(c,"Hauteur visée : 3 m",Math.min(60,g.cx-g.ow*k/2-24)-4,y-13,P.sub,12,"left")}
+  const casse=R.phase==="casse"||R.phase==="brise";
+  poulies(c,C,g,casse);
+  corde(c,C,g,casse);
+  charge(c,C,g);
+  tireur(c,C,g,casse);
+  if(C.forces&&!casse)forces(c,C,g);
+  if(C.nums)numeros(c,C,g);
+  // Poussière
+  for(const p of R.poussiere){c.globalAlpha=clamp(p.v,0,1)*.6;c.fillStyle=P.d?"#cfc2a8":"#a8957a";c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}
+  c.globalAlpha=1;
+  if(R.tCasse>0&&R.casseXY){const a=clamp(R.tCasse,0,1);c.globalAlpha=a;c.font=`900 ${Math.round(26+14*(1-a))}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;
+    c.textAlign="left";c.textBaseline="middle";c.fillStyle=P.rouge;c.fillText("CRAC!",R.casseXY[0]+14,R.casseXY[1]);c.globalAlpha=1}
+  c.restore()}
+
+function decor(c,C,g){const k=g.k,Y=g.Y,xs=g.xs;
+  // Ciel/sol
+  c.fillStyle=P.sol;c.fillRect(-20,g.sol,W+40,H-g.sol+20);c.fillStyle=P.solHaut;c.fillRect(-20,g.sol,W+40,3);
+  const xg=xs[0]-.7*k,xd=g.xp+.7*k,yp=Y(C.poutre);
+  if(C.decor==="grange"){
+    const fx0=g.cx-g.ow*k/2-2.4*k,fx1=W+20,yT=Y(C.poutre+.4);
+    c.fillStyle=P.d?"#5a2a2a":"#b5483e";c.fillRect(fx0,yT,fx1-fx0,g.sol-yT);
+    c.strokeStyle=P.d?"rgba(0,0,0,.25)":"rgba(0,0,0,.12)";c.lineWidth=1;for(let x=fx0+14;x<fx1;x+=14){c.beginPath();c.moveTo(x,yT);c.lineTo(x,g.sol);c.stroke()}
+    // ouverture du grenier
+    c.fillStyle=P.d?"#1b1410":"#3b2a1e";c.fillRect(xs[g.n]+.5*k,Y(C.cible+1.8),1.4*k,1.8*k);
+    c.fillStyle=P.boisF;c.fillRect(fx0,Y(C.cible)-3,fx1-fx0,6);
+  }else if(C.decor==="maison"){
+    const fx0=g.cx+g.ow*k/2+.5*k,yT=Y(C.poutre+.4);
+    c.fillStyle=P.d?"#3d4659":"#dfe3ea";c.fillRect(-20,yT,fx0- -20-1.6*k,g.sol-yT);
+    c.fillStyle=P.d?"#4b5569":"#c9d0db";for(const yy of [1,4.6]){c.fillRect(30,Y(yy+1.6),.9*k,1.6*k)}
+    // balcon à gauche de la charge
+    const bx1=g.cx-g.ow*k/2-.15*k,bx0=-20;c.fillStyle=P.acierF;c.fillRect(bx0,Y(C.cible),bx1-bx0,.18*k);
+    c.strokeStyle=P.acier;c.lineWidth=2;c.beginPath();c.moveTo(bx0,Y(C.cible+1));c.lineTo(bx1,Y(C.cible+1));c.stroke();
+    for(let x=bx1;x>bx0;x-=12){c.beginPath();c.moveTo(x,Y(C.cible+1));c.lineTo(x,Y(C.cible));c.stroke()}
+  }else if(C.decor==="grue"){
+    // bâtiment en construction à gauche
+    const bx1=g.cx-g.ow*k/2-.3*k;c.strokeStyle=P.acierF;c.lineWidth=3;
+    for(let e=0;e<=3;e++){const y=Y(e*2);c.fillStyle=P.d?"#4a5368":"#b9c1cd";c.fillRect(-20,y-.2*k,bx1+20,.2*k)}
+    for(let x=10;x<bx1;x+=1.6*k){c.fillStyle=P.d?"#4a5368":"#b9c1cd";c.fillRect(x,Y(6),.22*k,6*k)}
+    // tour de la grue à droite
+    const tx=Math.min(W-30,xd+2.4*k),tw=.7*k;c.strokeStyle=P.d?"#e0b13a":"#d89a12";c.lineWidth=2.4;
+    c.strokeRect(tx-tw/2,yp,tw,g.sol-yp);for(let y=yp;y<g.sol-tw;y+=tw){c.beginPath();c.moveTo(tx-tw/2,y);c.lineTo(tx+tw/2,y+tw);c.stroke()}
+  }
+  // Poutre (support des poulies fixes)
+  const pg=C.decor==="grue"?xg-.4*k:xg,pd=C.decor==="grue"?Math.min(W-30,xd+2.4*k)+.4*k:C.decor==="grange"?Math.max(xd,g.cx-g.ow*k/2-2.4*k+10)+.2*k:xd;
+  const bois=C.decor==="grange"||C.decor==="maison";
+  if(C.decor==="grue"){c.strokeStyle=P.d?"#e0b13a":"#d89a12";c.lineWidth=2.4;const hh=.45*k;c.strokeRect(pg,yp-hh,pd-pg,hh);
+    for(let x=pg;x<pd-hh;x+=hh){c.beginPath();c.moveTo(x,yp);c.lineTo(x+hh,yp-hh);c.stroke()}}
+  else{c.fillStyle=bois?P.bois:P.acier;c.fillRect(pg,yp-.28*k,pd-pg,.28*k);c.fillStyle=bois?P.boisF:P.acierF;c.fillRect(pg,yp-3,pd-pg,3);
+    if(!bois){c.fillStyle=P.acierF;c.fillRect(pg,yp-.28*k,pd-pg,3)}}
+  if(C.decor==="portique"){c.fillStyle=P.acier;for(const x of [pg,pd-.22*k])c.fillRect(x,yp-.28*k,.22*k,g.sol-yp+.28*k)}
+  if(C.decor==="maison"){c.fillStyle=P.boisF;c.fillRect(pd-6,yp-.28*k,6,.9*k)}
+  // Plateforme pour la poulie mobile
+  if(g.haut){const py=Y(g.plat),x0=xs[1]+.3*k,x1=Math.min(W+20,xs[1]+3.4*k);
+    c.fillStyle=bois?P.boisF:P.acierF;c.fillRect(x0,py,x1-x0,.16*k);
+    c.fillStyle=bois?P.bois:P.acier;c.fillRect(x1-.25*k,py,.16*k,g.sol-py);c.fillRect(x0+.3*k,py,.16*k,g.sol-py);
+    c.strokeStyle=c.fillStyle;c.lineWidth=2;c.beginPath();c.moveTo(x0+.9*k,py-.9*k);c.lineTo(x1,py-.9*k);c.stroke();
+    for(let x=x0+.9*k;x<x1;x+=14){c.beginPath();c.moveTo(x,py-.9*k);c.lineTo(x,py);c.stroke()}}
+}
+
+function roue(c,x,y,r,ang){c.fillStyle=P.poulieF;c.beginPath();c.arc(x,y,r+2.5,0,7);c.fill();
+  c.fillStyle=P.poulie;c.beginPath();c.arc(x,y,r-1,0,7);c.fill();
+  c.strokeStyle=P.poulieF;c.lineWidth=1.6;for(let i=0;i<3;i++){const a=ang+i*2.094;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*(r-2),y+Math.sin(a)*(r-2));c.stroke()}
+  c.fillStyle=P.poulieF;c.beginPath();c.arc(x,y,2.6,0,7);c.fill()}
+
+function poulies(c,C,g,casse){const f=vitessesBrins(g),dh=(R.h-(C.y0||0))*g.k;
+  // Poulies fixes (en haut)
+  for(let i=0;i<g.n;i++){
+    const descend=g.topAnc?i%2===0:i%2===1,dernier=i===g.n-1;
+    if(dernier&&g.haut)continue;
+    const cx=(g.xs[i]+g.xs[i+1])/2;
+    if(!descend||dernier){if(!descend){c.strokeStyle=P.poulieF;c.lineWidth=3;c.beginPath();c.moveTo(cx,g.Y(C.poutre));c.lineTo(cx,g.yt);c.stroke();roue(c,cx,g.yt,g.r,f[i]*dh/g.r);
+      if(dernier&&g.renvoi){const rx=g.xp-g.r;c.beginPath();c.moveTo(rx,g.Y(C.poutre));c.lineTo(rx,g.yt);c.stroke();roue(c,rx,g.yt,g.r,f[i]*dh/g.r)}}}
+  }
+  // Ancrage en haut
+  if(g.topAnc){c.fillStyle=P.poulieF;c.beginPath();c.arc(g.xs[0],g.yt-g.r*.2,3.5,0,7);c.fill();c.strokeStyle=P.poulieF;c.lineWidth=3;c.beginPath();c.moveTo(g.xs[0],g.Y(C.poutre));c.lineTo(g.xs[0],g.yt-g.r*.2);c.stroke()}
+  // Moufle du bas (poulies mobiles)
+  const mob=[];for(let i=0;i<g.n-1;i++){const descend=g.topAnc?i%2===0:i%2===1;if(descend)mob.push(i)}
+  const xA=g.topAnc?null:g.xs[0];
+  if(mob.length||xA!==null){
+    const xsB=mob.map(i=>(g.xs[i]+g.xs[i+1])/2);if(xA!==null)xsB.push(xA);
+    const xl=Math.min(...xsB)-g.r*.6,xr=Math.max(...xsB)+g.r*.6;
+    c.fillStyle=P.poulieF;c.beginPath();c.roundRect(xl-3,g.yb-3,xr-xl+6,6,3);c.fill();
+    // crochet
+    c.strokeStyle=P.poulieF;c.lineWidth=3;c.beginPath();c.moveTo(g.cx,g.yb);c.lineTo(g.cx,g.yHautCharge-(g.large?.75*g.k:0)-2);c.stroke();
+    for(const i of mob){const cx=(g.xs[i]+g.xs[i+1])/2;roue(c,cx,g.yb,g.r,-(f[i]-1)*dh/g.r)}
+    if(xA!==null){c.fillStyle=P.poulieF;c.beginPath();c.arc(xA,g.yb,3.5,0,7);c.fill()}
+  }
+  if(g.n===1){c.strokeStyle=P.poulieF;c.lineWidth=3;c.beginPath();c.moveTo(g.xs[0],g.yb);c.lineTo(g.cx,g.yHautCharge-(g.large?.75*g.k:0)-2);c.stroke()}
+}
+
+function cheminCorde(c,g){c.beginPath();c.moveTo(g.xs[0],g.topAnc?g.yt-g.r*.2:g.yb);
+  for(let i=0;i<g.n;i++){const descend=g.topAnc?i%2===0:i%2===1,cx=(g.xs[i]+g.xs[i+1])/2;
+    if(descend){c.lineTo(g.xs[i],g.yb);c.arc(cx,g.yb,g.r,Math.PI,0,true)}
+    else{if(i===g.n-1&&g.haut){c.lineTo(g.xs[i],g.yMain);return}
+      c.lineTo(g.xs[i],g.yt);
+      if(i===g.n-1&&g.renvoi){c.arc(cx,g.yt,g.r,Math.PI,Math.PI*1.5,false);c.lineTo(g.xp-g.r,g.yt-g.r);c.arc(g.xp-g.r,g.yt,g.r,Math.PI*1.5,Math.PI*2,false)}
+      else c.arc(cx,g.yt,g.r,Math.PI,0,false)}}
+  c.lineTo(g.xp,g.yMain)}
+
+function corde(c,C,g,casse){const K=CORDES[C.corde],f=vitessesBrins(g),dh=(R.h-(C.y0||0))*g.k,sp=.32*g.k;
+  c.lineCap="round";c.lineJoin="round";
+  const xp=g.xp;
+  if(casse){ // bouts effilochés
+    const yc=g.yt+18;c.strokeStyle=K.col;c.lineWidth=K.w+1;c.beginPath();
+    if(!g.haut){c.moveTo(xp-g.s,g.yt);c.arc(xp-g.r,g.yt,g.r,Math.PI,0,false);c.lineTo(xp,yc)}
+    c.stroke();
+    // corde qui retombe vers la personne
+    const pileX=tireurX(g)+.55*g.k,yS=g.haut?g.Y(g.plat):g.sol;
+    c.beginPath();c.moveTo(xp+6,yS-4);c.quadraticCurveTo(xp+40,yS-12,pileX,yS-4);c.stroke();
+    // les brins pendent mollement de la moufle (si la charge est au sol)
+    c.strokeStyle=K.col;c.lineWidth=K.w;c.beginPath();for(let i=0;i<g.n;i++){const x=g.xs[i];c.moveTo(x,g.yb);c.quadraticCurveTo(x+8,g.yb-30,x+3*(i%2?1:-1),g.yb-48)}c.stroke();
+    return}
+  c.strokeStyle=K.colF;c.lineWidth=K.w+1.4;cheminCorde(c,g);c.stroke();
+  c.strokeStyle=K.col;c.lineWidth=K.w;cheminCorde(c,g);c.stroke();
+  // repères qui glissent : on voit la corde avancer
+  c.strokeStyle=K.colF;c.lineWidth=2;
+  const brin=(x,y0,y1,fv)=>{const off=((-fv*dh)%sp+sp)%sp;for(let y=Math.min(y0,y1)+off;y<Math.max(y0,y1);y+=sp){c.beginPath();c.moveTo(x-K.w-1,y);c.lineTo(x+K.w+1,y);c.stroke()}};
+  for(let i=0;i<g.n;i++){const top=(i===0&&g.topAnc)?g.yt:g.yt,bas=(i===0&&!g.topAnc)?g.yb:g.yb;
+    if(i===g.n-1&&g.haut)brin(g.xs[i],g.yMain,g.yb,f[i]);else brin(g.xs[i],top,bas,f[i])}
+  if(!g.haut)brin(g.xp,g.yt,g.yMain,-g.n);
+  // corde tirée (tas ou tambour)
+  const tire=Math.max(0,(R.h-(C.y0||0)))*g.n;
+  if(C.tir==="eleve"){const px=tireurX(g),yS=g.haut?g.Y(g.plat):g.sol,pileX=px+.62*g.k;
+    c.strokeStyle=K.col;c.lineWidth=K.w;c.beginPath();c.moveTo(xp,g.yMain);c.quadraticCurveTo(xp+.1*g.k,yS-.3*g.k,pileX,yS-3);c.stroke();
+    const tours=Math.min(14,Math.floor(tire/1.2));c.strokeStyle=K.colF;c.lineWidth=K.w*.8;
+    for(let t=0;t<=tours;t++){const rx=.32*g.k+(t%3)*2,ry=3.2;c.beginPath();c.ellipse(pileX+(t%2)*2,yS-3-t*1.6,rx,ry,0,0,7);c.stroke()}
+    c.strokeStyle=K.col;c.lineWidth=K.w*.6;for(let t=0;t<=tours;t+=2){c.beginPath();c.ellipse(pileX+(t%2)*2,yS-3-t*1.6,.32*g.k,3.2,0,Math.PI,7);c.stroke()}
+  }
+}
+
+function tireurX(g){return g.xp+.42*g.k}
+
+function tireur(c,C,g,casse){const k=g.k,yS=g.haut?g.Y(g.plat):g.sol,xp=g.xp;
+  if(C.tir==="treuil"){ // treuil : tambour + moteur
+    const rd=.32*k+Math.min(10,Math.max(0,R.h-(C.y0||0))*g.n*.25),dx=xp+rd,dy=yS-.55*k;
+    c.fillStyle=P.d?"#e0b13a":"#e3a21a";c.beginPath();c.roundRect(dx-rd-6,yS-.3*k,rd*2+1.1*k,.3*k,4);c.fill();
+    c.fillStyle=P.poulieF;c.fillRect(dx-3,dy,6,yS-.3*k-dy);
+    c.fillStyle=casse?P.poulieF:CORDES[C.corde].colF;c.beginPath();c.arc(dx,dy,rd,0,7);c.fill();
+    c.strokeStyle=CORDES[C.corde].col;c.lineWidth=1.2;const a0=Math.max(0,R.h)*g.n*1.4;for(let i=0;i<4;i++){const a=a0+i*1.57;c.beginPath();c.moveTo(dx,dy);c.lineTo(dx+Math.cos(a)*rd,dy+Math.sin(a)*rd);c.stroke()}
+    c.fillStyle=P.d?"#c89414":"#c98a0c";c.beginPath();c.roundRect(dx+rd+4,dy-.25*k,.75*k,.55*k,5);c.fill();
+    if(R.phase==="echec"){c.globalAlpha=.5;c.fillStyle=P.sub;const t=performance.now()/400;for(let i=0;i<4;i++){const u=(t+i/4)%1;c.beginPath();c.arc(dx+rd+.4*k+u*10,dy-.3*k-u*40,4+u*8,0,7);c.fill()}c.globalAlpha=1}
+    return}
+  // personnage simple, sans visage
+  const H1=1.62*k,tx=tireurX(g);
+  const e=R.phase==="repos"?0:clamp(R.F/C.tirMax,0,1.2);
+  let pench=.06+.32*Math.min(e,1);if(R.phase==="echec")pench=.42;
+  let tremb=R.phase==="echec"?Math.sin(performance.now()/35)*2:0;
+  c.save();c.translate(tx+tremb,yS);
+  if(casse){const a=clamp(R.chute,0,1);c.rotate(a*1.15)}
+  else c.rotate(pench*(g.haut?-.4:1));
+  const hanche=-.52*H1,epaule=-.86*H1,tete=-.96*H1;
+  c.lineCap="round";c.lineJoin="round";
+  c.strokeStyle=P.pantalon;c.lineWidth=.13*k;
+  c.beginPath();c.moveTo(-.06*k,hanche);c.lineTo(-.18*k,0);c.moveTo(.06*k,hanche);c.lineTo(.16*k,0);c.stroke();
+  c.strokeStyle=P.chandail;c.lineWidth=.2*k;c.beginPath();c.moveTo(0,hanche+.04*k);c.lineTo(0,epaule);c.stroke();
+  c.fillStyle=P.peau;c.beginPath();c.arc(0,tete-.08*k,.13*k,0,7);c.fill();
+  c.fillStyle=P.d?"#3a2a20":"#4a3426";c.beginPath();c.arc(0,tete-.11*k,.135*k,Math.PI*1.05,Math.PI*1.95);c.fill();
+  c.restore();
+  // bras vers la main (dans le repère de la page)
+  const ang=casse?clamp(R.chute,0,1)*1.15:pench*(g.haut?-.4:1);
+  const sx=tx+tremb+(-epaule)*Math.sin(ang),sy=yS+epaule*Math.cos(ang);
+  let hx=xp,hy=g.yMain;if(casse){hx=sx-.35*k;hy=sy-.25*k}
+  c.strokeStyle=P.chandail;c.lineWidth=.1*k;c.beginPath();c.moveTo(sx,sy);c.lineTo((sx+hx)/2,(sy+hy)/2+.06*k);c.lineTo(hx,hy);c.stroke();
+  c.fillStyle=P.peau;c.beginPath();c.arc(hx,hy,.06*k,0,7);c.fill();
+  // effort : gouttes de sueur
+  if(!casse&&(e>.8||R.phase==="echec")){c.fillStyle=P.bleu;const t=performance.now()/300;for(let i=0;i<2;i++){const u=(t+i*.5)%1;c.globalAlpha=1-u;c.beginPath();c.arc(sx+.2*k+u*8,sy-.35*k+u*14,2.5,0,7);c.fill()}c.globalAlpha=1}
+}
+
+function charge(c,C,g){const k=g.k,x=g.cx-g.ow*k/2,y=g.yHautCharge,w=g.ow*k,h=g.oh*k;
+  // élingues pour les charges larges
+  if(g.large){c.strokeStyle=P.poulieF;c.lineWidth=2;const ya=y-.75*k;c.beginPath();c.moveTo(x+w*.12,y);c.lineTo(g.cx,ya);c.lineTo(x+w*.88,y);c.stroke()}
+  switch(C.obj){
+    case"seau":c.fillStyle=P.d?"#8c98aa":"#9aa6b6";c.beginPath();c.moveTo(x,y+2);c.lineTo(x+w,y+2);c.lineTo(x+w*.86,y+h);c.lineTo(x+w*.14,y+h);c.closePath();c.fill();
+      c.fillStyle="#4f9ee6";c.fillRect(x+2,y+2,w-4,4);c.strokeStyle=P.poulieF;c.lineWidth=2;c.beginPath();c.moveTo(x+2,y+3);c.quadraticCurveTo(g.cx,y-h*.7,x+w-2,y+3);c.stroke();break;
+    case"sac":c.fillStyle=P.d?"#b9a888":"#cdbb98";c.beginPath();c.roundRect(x,y,w,h,8);c.fill();c.fillStyle=P.d?"#8d7d60":"#a8946e";c.fillRect(x+w*.2,y+h*.4,w*.6,h*.2);
+      c.strokeStyle=P.poulieF;c.lineWidth=2;c.beginPath();c.moveTo(x+w*.25,y+2);c.lineTo(g.cx,y-6);c.lineTo(x+w*.75,y+2);c.stroke();break;
+    case"foin":c.fillStyle=P.d?"#c9a94a":"#e2c35d";c.fillRect(x,y,w,h);c.strokeStyle=P.d?"#8f7526":"#b8962e";c.lineWidth=1;for(let i=0;i<w;i+=6){c.beginPath();c.moveTo(x+i,y);c.lineTo(x+i+3,y+h);c.stroke()}
+      c.strokeStyle="#8a5a22";c.lineWidth=2;for(const f of [.3,.7]){c.beginPath();c.moveTo(x+w*f,y);c.lineTo(x+w*f,y+h);c.stroke()}
+      c.strokeStyle=P.poulieF;c.beginPath();c.moveTo(x+w*.3,y);c.lineTo(g.cx,y-8);c.lineTo(x+w*.7,y);c.stroke();break;
+    case"piano":c.fillStyle=P.d?"#2a1d18":"#3a2820";c.beginPath();c.roundRect(x,y,w,h*.92,4);c.fill();c.fillStyle="#f4f1ea";c.fillRect(x+w*.06,y+h*.5,w*.88,h*.1);
+      c.fillStyle="#1a1a1a";for(let i=0;i<14;i++)if(i%7!==2&&i%7!==6)c.fillRect(x+w*.06+i*w*.88/14+w*.88/28,y+h*.5,w*.88/30,h*.06);
+      c.fillStyle=P.d?"#2a1d18":"#3a2820";c.fillRect(x+w*.08,y+h*.92,w*.05,h*.08);c.fillRect(x+w*.87,y+h*.92,w*.05,h*.08);break;
+    case"auto":c.fillStyle=P.d?"#d9534f":"#d64541";c.beginPath();c.moveTo(x,y+h*.85);c.lineTo(x,y+h*.45);c.lineTo(x+w*.2,y+h*.38);c.lineTo(x+w*.32,y+h*.05);c.lineTo(x+w*.68,y+h*.05);c.lineTo(x+w*.82,y+h*.38);c.lineTo(x+w,y+h*.48);c.lineTo(x+w,y+h*.85);c.closePath();c.fill();
+      c.fillStyle=P.d?"#a9c6e8":"#cfe3f7";c.beginPath();c.moveTo(x+w*.24,y+h*.4);c.lineTo(x+w*.34,y+h*.13);c.lineTo(x+w*.49,y+h*.13);c.lineTo(x+w*.49,y+h*.4);c.closePath();c.fill();
+      c.beginPath();c.moveTo(x+w*.52,y+h*.4);c.lineTo(x+w*.52,y+h*.13);c.lineTo(x+w*.66,y+h*.13);c.lineTo(x+w*.77,y+h*.4);c.closePath();c.fill();
+      c.fillStyle="#1c1f26";for(const f of [.22,.78]){c.beginPath();c.arc(x+w*f,y+h*.85,h*.17,0,7);c.fill()}c.fillStyle="#9aa6b6";for(const f of [.22,.78]){c.beginPath();c.arc(x+w*f,y+h*.85,h*.07,0,7);c.fill()}break;
+    case"poutre":c.fillStyle=P.d?"#c8613e":"#b8502f";c.fillRect(x,y,w,h*.22);c.fillRect(x,y+h*.78,w,h*.22);c.fillRect(x,y+h*.4,w,h*.2);break;
+    default:c.fillStyle=P.d?"#9a7650":"#b48a57";c.fillRect(x,y,w,h);c.strokeStyle=P.boisF;c.lineWidth=3;c.strokeRect(x+2,y+2,w-4,h-4);c.beginPath();c.moveTo(x+3,y+3);c.lineTo(x+w-3,y+h-3);c.stroke();
+      c.strokeStyle=P.poulieF;c.lineWidth=2;c.beginPath();c.moveTo(x+w*.2,y);c.lineTo(g.cx,y-8);c.lineTo(x+w*.8,y);c.stroke();
+      if(C.anime){c.fillStyle="#fff";c.font=`800 ${Math.max(10,Math.min(15,w/5))}px -apple-system,Inter,system-ui,sans-serif`;c.textAlign="center";c.textBaseline="middle";c.fillText(fr(C.m)+" kg",g.cx,y+h/2)}}
+}
+
+function forces(c,C,g){const q=calc(C),k=g.k;
+  const L=clamp(.95*k,42,80),lb=Math.max(16,L/q.n);
+  // Poids
+  const xP=g.cx,yP=g.yHautCharge+g.oh*k/2;
+  fleche(c,xP,yP,xP,yP+L,P.ardoise,5);
+  etiquette(c,"Poids : "+frN(q.poids),xP+(g.ow*k/2)+8,yP+L*.65,P.ardoise,13,"left");
+  // Tension de chaque brin (sur la moufle)
+  for(let i=0;i<q.n;i++){const x=g.xs[i];fleche(c,x,g.yb-4,x,g.yb-4-lb,P.bleu,3)}
+  etiquette(c,"Chaque brin : "+frN(q.F),g.xs[0]-12,g.yb-4-lb*.6,P.bleu,12.5,"right");
+  // Force motrice
+  const xp=g.xp,ym=g.yMain;
+  if(g.haut){fleche(c,xp+10,ym+lb+6,xp+10,ym+6,P.orange,5)}
+  else{fleche(c,xp-10,ym-lb-6,xp-10,ym-6,P.orange,5)}
+  etiquette(c,"Force à exercer : "+frN(q.F),tireurX(g)+.45*k,g.haut?ym-.5*k:ym-.75*k,P.orange,13,"left");
+}
+
+function numeros(c,C,g){const ym=(g.yt+g.yb)/2;c.font="800 12px -apple-system,Inter,system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";
+  for(let i=0;i<g.n;i++){const x=g.xs[i];c.fillStyle=P.bleu;c.beginPath();c.arc(x,ym,10,0,7);c.fill();c.fillStyle="#fff";c.fillText(i+1,x,ym+.5)}
+  if(g.renvoi)etiquette(c,"poulie de renvoi",g.xp+g.r,g.yt-g.r-14,P.sub,11.5,"left");
+  if(!g.haut){const x=g.xp,y=Math.min(ym,g.yMain-40);c.fillStyle=P.sub;c.globalAlpha=.85;c.beginPath();c.arc(x,y,10,0,7);c.fill();c.globalAlpha=1;
+    c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.moveTo(x-4,y-4);c.lineTo(x+4,y+4);c.moveTo(x+4,y-4);c.lineTo(x-4,y+4);c.stroke();
+    etiquette(c,"brin tiré : ne compte pas",x+14,y,P.sub,11.5,"left")}}
+
+/* ---------- Animation ---------- */
+function reinit(){R.phase="repos";R.h=cfg&&cfg.y0||0;R.F=0;R.vChute=0;R.casseA=null;R.tCasse=0;R.tEchec=0;R.secousse=0;R.poussiere=[];R.chute=0;R.casseXY=null;
+  flash("");majHisser();majMesures()}
+function hisser(){if(!cfg||R.phase!=="repos")return;R.phase="tension";R.F=0;flash("");majHisser();if(enPause){enPause=false;AE.pause($("#play"),true)}}
+function casser(){const g=geom(cfg,R.h),xp=g.xp;R.phase="casse";R.vChute=0;R.tCasse=1.2;R.casseXY=[xp,g.yt+20];R.F=0;R.secousse=.4;
+  const q=calc(cfg);flash(`<b class="non">La corde a cassé!</b> Chaque brin devait supporter ${frN(q.F)}, mais la ${CORDES[cfg.corde].nom.toLowerCase()} résiste à ${frN(q.lim)} au plus.`);fin(false)}
+let dernier=performance.now();
+function boucle(t){const dt=Math.min(.05,(t-dernier)/1000);dernier=t;
+  if(cfg&&!enPause)avancer(dt*vitesse);
+  if(R.secousse>0)R.secousse=Math.max(0,R.secousse-dt*1.4);
+  if(R.tCasse>0)R.tCasse-=dt*.8;
+  for(const p of R.poussiere){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=30*dt;p.v-=dt*.9}R.poussiere=R.poussiere.filter(p=>p.v>0);
+  if(ecran!==3||cfg)dessiner();
+  requestAnimationFrame(boucle)}
+function avancer(dt){if(!cfg)return;const q=calc(cfg),y0=cfg.y0||0;
+  if(R.phase==="tension"){const cap=Math.min(q.F,q.max);R.F+=Math.max(q.F,60)/.9*dt;
+    if(q.lim<cap&&R.F>=q.lim&&q.F>q.max){R.F=q.lim;casser();return}   // la corde lâche avant même que la charge bouge
+    if(R.F>=cap){R.F=cap;
+      if(q.F>q.max){R.phase="echec";R.tEchec=0;majMesures();
+        flash(`<b class="non">Trop lourd!</b> Il faudrait tirer ${frN(q.F)}, mais ${cfg.tir==="eleve"?"un élève tire au plus environ":"ce treuil tire au plus"} ${frN(q.max)}. Ajoute des brins.`);fin(false);return}
+      R.phase="monte";if(q.F>q.lim)R.casseA=y0+.35+Math.random()*.5}
+    majMesures()}
+  else if(R.phase==="monte"){R.h+=1.5/q.n*dt;
+    if(R.casseA!==null&&R.h>=R.casseA){casser();return}
+    if(R.h>=cfg.cible){R.h=cfg.cible;R.phase="haut";const g=cfg;
+      flash(`<b class="ok">Réussi!</b> La charge est montée de ${frM(g.cible-y0)} : il a fallu tirer ${frM((g.cible-y0)*q.n)} de corde avec une force de ${frN(q.F)}.`);fin(true)}
+    majMesures()}
+  else if(R.phase==="casse"){R.chute=Math.min(1,R.chute+dt*3);R.vChute+=G*dt;R.h-=R.vChute*dt;
+    if(R.h<=y0){const v=R.vChute;R.h=y0;R.phase="brise";if(v>1){R.secousse=1;const g=geom(cfg,R.h);
+      for(let i=0;i<26;i++)R.poussiere.push({x:g.cx+(Math.random()-.5)*g.ow*g.k*1.2,y:g.sol-2,vx:(Math.random()-.5)*120,vy:-20-Math.random()*60,r:3+Math.random()*6,v:1})}}
+    majMesures()}
+  else if(R.phase==="brise"){R.chute=Math.min(1,R.chute+dt*3)}
+}
+function flash(html){const f=$("#flash");if(!html){f.classList.add("off");return}f.innerHTML=html;f.classList.remove("off")}
+function majHisser(){$("#hisser").disabled=R.phase!=="repos"}
+
+/* ---------- Mesures et graphe (Explorer) ---------- */
+function majMesures(){if(ecran!==1||!cfg)return;const q=calc(cfg),y0=cfg.y0||0,monte=Math.max(0,R.h-y0);
+  const casse=R.phase==="casse"||R.phase==="brise";
+  const tension=R.phase==="repos"||casse?0:R.F;
+  const pc=v=>clamp(v*100,0,100)+"%";
+  const colT=tension>q.lim?P.rouge:tension>q.lim*.8?"#f0b429":P.vert,colE=tension>=q.max?P.rouge:tension>q.max*.8?"#f0b429":P.orange;
+  $("#mesures").innerHTML=`<span>Poids de la charge</span><b class="a">${frN(q.poids)}</b>
+  <span>Force à exercer (poids ÷ ${q.n})</span><b class="o">${frN(q.F)}</b>
+  <div class="jauge"><div class="l"><span>Tension dans la corde : ${casse?"cassée":frN(tension)}</span><span>casse à ${frN(q.lim)}</span></div><div class="b"><i style="width:${casse?100:pc(tension/q.lim)};background:${casse?P.rouge:colT}"></i></div></div>
+  <div class="jauge"><div class="l"><span>Effort ${cfg.tir==="eleve"?"de l'élève":"du treuil"}</span><span>max. ${frN(q.max)}</span></div><div class="b"><i style="width:${pc(tension/q.max)};background:${colE}"></i></div></div>
+  <span>Corde tirée</span><b>${frM(casse?0:monte*q.n)}</b>
+  <span>Hauteur de la charge</span><b>${frM(monte)}</b>`;
+  drawGraphe()}
+function drawGraphe(){if(ecran!==1||!cfg)return;const el=$("#graphe"),{c,W:w,H:h}=setupCanvas(el);c.clearRect(0,0,w,h);
+  const q=calc(cfg),poids=q.poids,top=14,bas=h-22,gx=40,dx=(w-gx-6)/8;
+  const Y=v=>bas-(bas-top)*clamp(v/poids,0,1.04);
+  c.font="600 11px -apple-system,Inter,system-ui,sans-serif";c.fillStyle=P.sub;c.textAlign="right";c.textBaseline="middle";
+  c.strokeStyle=P.d?"rgba(255,255,255,.12)":"rgba(30,50,90,.12)";c.lineWidth=1;
+  for(const f of [0,.5,1]){const y=Y(poids*f);c.beginPath();c.moveTo(gx,y);c.lineTo(w-4,y);c.stroke();c.fillText(f===0?"0":f===1?"P":"P/2",gx-6,y)}
+  c.textAlign="center";
+  for(let n=1;n<=8;n++){const x=gx+(n-.5)*dx,v=poids/n,y=Y(v),cur=n===q.n;
+    c.fillStyle=P.orange;c.globalAlpha=cur?1:.35;c.beginPath();c.roundRect(x-dx*.32,y,dx*.64,bas-y,[4,4,0,0]);c.fill();c.globalAlpha=1;
+    c.fillStyle=cur?P.ink:P.sub;c.font=(cur?"800":"600")+" 11.5px -apple-system,Inter,system-ui,sans-serif";c.fillText(n,x,bas+11)}
+  const ligne=(v,col,txt)=>{if(v>poids*1.04){c.fillStyle=col;c.font="700 10.5px -apple-system,Inter,system-ui,sans-serif";c.textAlign="right";c.fillText(txt+" (plus haut)",w-6,top-6);return}
+    const y=Y(v);c.save();c.setLineDash([5,4]);c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(gx,y);c.lineTo(w-4,y);c.stroke();c.restore();
+    c.fillStyle=col;c.font="700 10.5px -apple-system,Inter,system-ui,sans-serif";c.textAlign="right";c.fillText(txt,w-6,y-7)};
+  ligne(q.lim,P.rouge,"la corde casse");
+  if(Math.abs(q.max-q.lim)/q.lim>.08)ligne(q.max,P.bleu,cfg.tir==="eleve"?"max. de l'élève":"max. du treuil");
+  c.fillStyle=P.sub;c.textAlign="left";c.font="600 10.5px -apple-system,Inter,system-ui,sans-serif";c.fillText("brins",4,bas+11)}
+
+/* ---------- Écran 1 : contrôles ---------- */
+const svgT=(ic,vb=32)=>`<svg viewBox="0 0 ${vb} ${vb}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>`;
+$("#tCharge").innerHTML=["seau","sac","piano","auto"].map(k=>`<button type="button" data-o="${k}" aria-pressed="false">${svgT(OBJETS[k].ic)}${OBJETS[k].nom.split(" ")[0]}<small>${fr(OBJETS[k].m)} kg</small></button>`).join("");
+$("#tTireur").innerHTML=Object.entries(TIREURS).map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="false">${svgT(t.ic)}${t.nom}<small>max. ${frN(t.max)}</small></button>`).join("");
+$("#tCorde").innerHTML=Object.entries(CORDES).map(([k,t])=>`<button type="button" data-c="${k}" aria-pressed="false">${svgT(t.ic)}${t.nom}<small>casse à ${frN(t.lim)}</small></button>`).join("");
+$("#tMontage2").innerHTML=$("#tMontage").innerHTML;
+function majControles(){
+  document.querySelectorAll("#tMontage [data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===EX.mode));
+  $("#rgBrins").hidden=EX.mode!=="palan";$("#brins").value=EX.nP;$("#brinsV").textContent=EX.nP;
+  document.querySelectorAll("#tCharge [data-o]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.o===EX.obj));
+  $("#masse").value=vDe(EX.m);$("#masseV").textContent=fr(EX.m,EX.m<20&&EX.m%1?1:0)+" kg";
+  document.querySelectorAll("#tTireur [data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===EX.tir));
+  document.querySelectorAll("#tCorde [data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===EX.corde))}
+function changeEX(){majControles();if(ecran===1){cfg=cfgExplorer();reinit()}}
+document.querySelectorAll("#tMontage [data-m]").forEach(b=>b.onclick=()=>{EX.mode=b.dataset.m;changeEX()});
+$("#brins").oninput=e=>{EX.nP=+e.target.value;changeEX()};
+document.querySelectorAll("#tCharge [data-o]").forEach(b=>b.onclick=()=>{EX.obj=b.dataset.o;EX.m=OBJETS[EX.obj].m;changeEX()});
+$("#masse").oninput=e=>{EX.m=mDe(+e.target.value);const t=Object.keys(OBJETS).find(k=>["seau","sac","piano","auto"].includes(k)&&OBJETS[k].m===EX.m);EX.obj=t||"caisse";changeEX()};
+document.querySelectorAll("#tTireur [data-t]").forEach(b=>b.onclick=()=>{EX.tir=b.dataset.t;changeEX()});
+document.querySelectorAll("#tCorde [data-c]").forEach(b=>b.onclick=()=>{EX.corde=b.dataset.c;changeEX()});
+$("#tgForces").onchange=e=>{EX.forces=e.target.checked;if(cfg&&ecran!==3)cfg.forces=EX.forces};
+$("#tgBrins").onchange=e=>{EX.nums=e.target.checked;if(cfg&&ecran!==3)cfg.nums=EX.nums};
+
+/* ---------- Écran 2 : mises en situation ---------- */
+$("#tScen").innerHTML=Object.entries(SCEN).map(([k,s])=>`<button type="button" data-s="${k}" aria-pressed="false">${svgT(s.ic)}${s.nom}<small>${s.sous}</small></button>`).join("");
+const icDon={charge:'<path d="M8 7a4 4 0 0 1 8 0"/><path d="M5 9h14l2 11H3z"/>',tir:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M12 15l-4 6M12 15l3 6M12 10l-5 2M12 10l5-3"/>',corde:'<path d="M3 20c3-2 2-7 5-9s5 3 8 1 2-7 5-9"/>',cible:'<path d="M12 20V5M6 11l6-6 6 6"/>'};
+function majScen(){const s=SCEN[SC.id];
+  document.querySelectorAll("#tScen [data-s]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===SC.id));
+  $("#scenTexte").textContent=s.texte;
+  const max=s.tirMax||TIREURS[s.tir].max;
+  $("#scenDonnees").innerHTML=[["charge",`${OBJETS[s.obj].nom} : <b>${fr(s.m)} kg</b> (poids ${frN(s.m*G)})`],
+    ["tir",`${s.tir==="eleve"?"Tu tires au plus":"Le treuil tire au plus"} <b>${frN(max)}</b>`],
+    ["corde",`${CORDES[s.corde].nom} : casse à <b>${frN(CORDES[s.corde].lim)}</b>`],
+    ["cible",`Monter jusqu'à <b>${fr(s.cible,1)} m</b>`]].map(([i,t])=>`<span class="ico">${svgT(icDon[i],24)}</span><div>${t}</div>`).join("");
+  document.querySelectorAll("#tMontage2 [data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===SC.mode));
+  $("#rgBrins2").hidden=SC.mode!=="palan";$("#brins2").value=SC.nP;$("#brins2V").textContent=SC.nP}
+function changeSC(){majScen();$("#scenResultat").hidden=true;if(ecran===2){cfg=cfgScen();reinit()}}
+document.querySelectorAll("#tScen [data-s]").forEach(b=>b.onclick=()=>{SC.id=b.dataset.s;SC.mode="fixe";SC.nP=2;changeSC()});
+document.querySelectorAll("#tMontage2 [data-m]").forEach(b=>b.onclick=()=>{SC.mode=b.dataset.m;changeSC()});
+$("#brins2").oninput=e=>{SC.nP=+e.target.value;changeSC()};
+function fin(ok){if(ecran!==2)return;const s=SCEN[SC.id],q=calc(cfg);
+  const nMin=(()=>{for(let n=1;n<=8;n++){const F=s.m*G/n;if(F<=q.max&&F<=q.lim)return n}return null})();
+  $("#scenResultat").hidden=false;const v=$("#scenVerdict");v.className="verdict "+(ok?"ok":"non");
+  v.textContent=ok?"Mission réussie!":R.phase==="echec"?"Trop lourd pour tirer.":"La corde a cassé.";
+  let t=`Avec ${q.n} brin${q.n>1?"s":""}, chaque brin porte ${frN(s.m*G)} ÷ ${q.n} = ${frN(q.F)}. `;
+  if(ok)t+=`C'est moins que la limite de ${s.tir==="eleve"?"ta force":"du treuil"} (${frN(q.max)}) et de la corde (${frN(q.lim)}). Par contre, il a fallu tirer ${frM(s.cible*q.n)} de corde pour monter de ${frM(s.cible)}.`+(nMin!==null&&q.n>nMin?` Il aurait suffi de ${nMin} brins : moins de corde à tirer!`:q.n===nMin?" C'est le plus petit nombre de brins qui fonctionne.":"");
+  else if(R.phase==="echec")t+=`C'est plus que ${s.tir==="eleve"?"ta force maximale":"la force du treuil"} (${frN(q.max)}). Essaie avec plus de brins.`;
+  else t+=`C'est plus que ce que la ${CORDES[s.corde].nom.toLowerCase()} peut supporter (${frN(q.lim)}). Avec plus de brins, chaque brin porte moins de poids.`;
+  $("#scenExplic").textContent=t}
+
+/* ---------- Écran 3 : exercices ---------- */
+const ILL=(o)=>Object.assign({mode:"palan",nP:4,obj:"caisse",m:80,tir:"eleve",tirMax:400,corde:"corde",decor:"portique",poutre:7,cible:3,cibleNom:null,forces:false,nums:false,anime:false,h:1},o);
+const QUESTIONS=[
+ {q:"Combien de brins soutiennent la charge?",ill:ILL({nP:4}),c:["3","4","5","6"],b:1,e:"On compte les brins qui montent ou descendent de la charge (de la moufle du bas). Le brin qu'on tire ne compte pas : il passe sur une poulie fixe. Il y en a 4."},
+ {q:"Et ici, combien de brins soutiennent la charge?",ill:ILL({nP:3}),c:["2","3","4","5"],b:1,e:"3 brins. Quand le nombre est impair, la corde est attachée à la moufle du bas (qui monte avec la charge)."},
+ {q:"À quoi sert une poulie fixe utilisée seule?",ill:ILL({mode:"fixe",obj:"seau",m:12}),c:["Elle divise la force par 2.","Elle change la direction de la force.","Elle augmente la force.","Elle fait monter la charge plus vite."],b:1,e:"La poulie fixe ne diminue pas la force : on tire avec la même force que le poids, mais vers le bas, ce qui est plus pratique."},
+ {q:"La charge pèse 200 N. Avec cette poulie mobile, quelle force faut-il exercer?",ill:ILL({mode:"mobile",obj:"sac",m:200/G,forces:false}),c:["400 N","200 N","100 N","50 N"],b:2,e:"La poulie mobile partage la charge entre 2 brins : 200 N ÷ 2 = 100 N."},
+ {q:"La charge pèse 800 N. Quelle force faut-il exercer avec ce palan?",ill:ILL({nP:4,m:800/G}),c:["800 N","400 N","200 N","3 200 N"],b:2,e:"4 brins soutiennent la charge : 800 N ÷ 4 = 200 N."},
+ {q:"Avec ce palan, pour monter la charge de 1 m, combien de corde faut-il tirer?",ill:ILL({nP:4}),c:["0,25 m","1 m","4 m","8 m"],b:2,e:"Chacun des 4 brins doit raccourcir de 1 m : il faut tirer 4 × 1 m = 4 m de corde. On gagne en force, mais on tire plus de corde."},
+ {q:"Une ficelle qui casse à 150 N soutient une charge de 400 N avec 2 brins. Que va-t-il se passer?",ill:ILL({nP:2,corde:"ficelle",obj:"sac",m:400/G}),c:["La ficelle tient : 400 N ÷ 2 = 200 N, c'est correct.","La ficelle casse : chaque brin doit tenir 200 N.","La ficelle casse : elle doit tenir 800 N.","Rien : la ficelle ne porte aucun poids."],b:1,e:"Chaque brin porte 400 N ÷ 2 = 200 N, c'est plus que 150 N : la ficelle casse."},
+ {q:"La même ficelle (casse à 150 N) doit soutenir 500 N. Combien de brins faut-il au minimum?",ill:ILL({nP:4,corde:"ficelle",m:500/G}),c:["2","3","4","5"],b:2,e:"500 ÷ 3 ≈ 167 N : trop pour la ficelle. 500 ÷ 4 = 125 N : ça tient. Il faut au moins 4 brins."},
+ {q:"Ton amie tire avec une force de 300 N sur un palan de 6 brins. Quel poids peut-elle soulever au maximum?",ill:ILL({nP:6}),c:["50 N","300 N","1 800 N","3 600 N"],b:2,e:"Chaque brin porte 300 N, et il y a 6 brins : 6 × 300 N = 1 800 N (environ 180 kg)."},
+ {q:"Quand on ajoute des brins à un palan, qu'est-ce qui augmente?",ill:ILL({nP:6}),c:["La force à exercer","Le poids de la charge","La longueur de corde à tirer","La vitesse de montée de la charge"],b:2,e:"La force diminue, mais la longueur de corde à tirer augmente (hauteur × nombre de brins). La charge monte donc plus lentement."},
+ {q:"Dans une grue, où se trouvent les poulies mobiles?",ill:ILL({nP:4,decor:"grue",poutre:9,cible:6,obj:"poutre",m:2000,tir:"treuil",tirMax:8000,corde:"cable"}),c:["Dans le mât de la grue","Dans le crochet qui monte avec la charge","Dans le moteur du treuil","Dans la cabine"],b:1,e:"Les poulies fixes sont en haut, dans la flèche. Les poulies mobiles sont dans le crochet : elles montent et descendent avec la charge."},
+ {q:"Un élève tire au plus 400 N. Peut-il monter un baril de 1 960 N (200 kg) avec ce palan de 6 brins?",ill:ILL({nP:6,m:200}),c:["Non : il faudrait 1 960 N.","Oui : il faut environ 327 N.","Non : il faudrait 11 760 N.","Oui : il faut seulement 6 N."],b:1,e:"1 960 N ÷ 6 ≈ 327 N, c'est moins que 400 N : il y arrive (mais il doit tirer 6 m de corde pour monter le baril de 1 m)."}];
+const QZ={i:0,score:0,choix:null,etat:[]};
+function majQuestion(){const fini=QZ.i>=QUESTIONS.length;$("#qZone").hidden=fini;$("#qFin").hidden=!fini;
+  $("#qScore").textContent=QZ.score+" / "+QUESTIONS.length;
+  $("#qPoints").innerHTML=QUESTIONS.map((_,i)=>`<i class="${QZ.etat[i]||(i===QZ.i?"cour":"")}"></i>`).join("");
+  if(fini){$("#qNum").textContent="Terminé";const p=QZ.score/QUESTIONS.length;
+    $("#qFinTexte").textContent=`Tu as obtenu ${QZ.score} sur ${QUESTIONS.length}. `+(p===1?"Parfait! Tu maîtrises les poulies.":p>=.75?"Très bien!":p>=.5?"Pas mal. Retourne dans Explorer pour revoir les brins et les forces.":"Retourne dans Explorer pour compter les brins et observer les forces, puis réessaie.");
+    cfg=ILL({nP:4,forces:true,nums:true});R.h=1;return}
+  const Q=QUESTIONS[QZ.i];$("#qNum").textContent=`Question ${QZ.i+1} sur ${QUESTIONS.length}`;$("#qTexte").textContent=Q.q;
+  QZ.choix=null;$("#qChoix").innerHTML=Q.c.map((t,j)=>`<button type="button" data-j="${j}" aria-pressed="false">${t}</button>`).join("");
+  document.querySelectorAll("#qChoix button").forEach(b=>b.onclick=()=>{QZ.choix=+b.dataset.j;document.querySelectorAll("#qChoix button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#qValider").disabled=false});
+  $("#qExplic").hidden=true;$("#qValider").hidden=false;$("#qValider").disabled=true;$("#qSuivant").hidden=true;
+  cfg=Object.assign({},Q.ill);R.phase="repos";R.h=Q.ill.h;R.F=0;R.poussiere=[];flash("")}
+$("#qValider").onclick=()=>{const Q=QUESTIONS[QZ.i],ok=QZ.choix===Q.b;if(ok)QZ.score++;QZ.etat[QZ.i]=ok?"bon":"mauvais";
+  document.querySelectorAll("#qChoix button").forEach((b,j)=>{b.disabled=true;b.setAttribute("aria-pressed","false");if(j===Q.b)b.classList.add("bon");else if(j===QZ.choix)b.classList.add("mauvais")});
+  const ex=$("#qExplic");ex.hidden=false;ex.innerHTML=`<b style="color:${ok?"var(--vert)":"var(--rouge)"}">${ok?"Bonne réponse!":"Pas tout à fait."}</b> ${Q.e}`;
+  $("#qValider").hidden=true;$("#qSuivant").hidden=false;$("#qSuivant").textContent=QZ.i===QUESTIONS.length-1?"Voir mon résultat":"Question suivante";
+  $("#qScore").textContent=QZ.score+" / "+QUESTIONS.length;
+  // Après la réponse : on montre les brins et les forces
+  cfg.nums=true;cfg.forces=true};
+$("#qSuivant").onclick=()=>{QZ.i++;majQuestion()};
+$("#qRecommencer").onclick=()=>{QZ.i=0;QZ.score=0;QZ.etat=[];majQuestion()};
+
+/* ---------- Écrans ---------- */
+function choisirEcran(n){ecran=n;
+  document.querySelectorAll("[data-e]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n));
+  for(const i of [1,2,3])$("#p"+i).hidden=i!==n;
+  $("#outils").hidden=n===3;$("#temps").hidden=n===3;$("#surdessin").hidden=n===3;
+  if(n===1){cfg=cfgExplorer();reinit()}
+  else if(n===2){majScen();$("#scenResultat").hidden=true;cfg=cfgScen();reinit()}
+  else{flash("");majQuestion()}}
+document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>choisirEcran(+b.dataset.e));
+
+/* ---------- Temps ---------- */
+const playBtn=$("#play");
+playBtn.onclick=()=>{enPause=!enPause;AE.pause(playBtn,!enPause)};AE.pause(playBtn,true);AE.espace(()=>{if(ecran!==3)playBtn.click()});
+document.querySelectorAll("#temps [data-v]").forEach(b=>b.onclick=()=>{vitesse=+b.dataset.v;document.querySelectorAll("#temps [data-v]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("#reset").onclick=()=>{if(ecran===2)$("#scenResultat").hidden=true;reinit()};
+$("#hisser").onclick=hisser;
+addEventListener("resize",()=>{drawGraphe()});
+
+majControles();choisirEcran(1);requestAnimationFrame(boucle);
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
