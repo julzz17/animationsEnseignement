@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les changements d'état</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<script src="../commun/particules.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Les changements d'état : 1re secondaire.
+   Modèle particulaire (moteur commun/particules.js, réutilisable) : molécules en boules et bâtonnets, comme le simulateur de molécules.
+   3 écrans : 1) Chauffer et refroidir (prédiction d'abord, thermomètre, courbe de la température, eau ou glace sèche)
+              2) Les 6 changements (schéma cliquable, animation de chaque changement, exemples)
+              3) Exercices (12 questions, aucun indice avant la réponse).
+   Contenu : Allô Prof, « Les changements d'état » (noms, plateaux, énergie absorbée ou libérée, exemples). */
+:root{color-scheme:light dark;--ae-accent1:#f08a3c;--ae-accent2:#c4521a;
+--ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
+--glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
+--ok:#2f9e5b;--bad:#d9434a;--chaud:#e8692c;--froid:#2f7fd6;
+--cS:light-dark(#3aa3c9,#5cc3e6);--cL:light-dark(#2a5fcf,#5b8ff0);--cG:light-dark(#9b6ae0,#b994f5)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color:var(--ink);min-height:100vh;
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#ffe0c8,#4a2210) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#d4e6ff,#122a52) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 88%,light-dark(#ffd9cf,#3d1a1a) 0,transparent 70%),radial-gradient(44vw 44vw at 10% 94%,light-dark(#d6eefa,#0f2e44) 0,transparent 70%) fixed,light-dark(#f4f1ee,#11131a);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.ae-entete{padding:8px 22px 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 6px 16px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.prim{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;border-color:rgba(255,255,255,.6)}
+.btn svg{width:20px;height:20px}
+button:focus-visible,input:focus-visible{outline:none}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:6px 22px 28px;align-items:start}
+.wrap>.stage{grid-column:1;grid-row:1;height:calc(100vh - 260px);min-height:420px}
+.wrap>aside{grid-column:2;grid-row:1}
+.wrap.long>aside{grid-row:1/span 2}
+.wrap>.notes{grid-column:1/-1;grid-row:2}
+.wrap.long>.notes{grid-column:1}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+aside .card{padding:13px 16px;flex:none}
+aside .pan{display:flex;flex-direction:column;gap:12px}
+[hidden]{display:none!important}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:14px;margin:0}
+/* Carte de contrôles */
+.ctl{display:flex;flex-direction:column;gap:12px}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(196,82,26,.13),rgba(240,138,60,.2));color:light-dark(#b2481a,#ffb183);flex:none}
+.ico svg{width:20px;height:20px}
+.rg label{font-weight:700;font-size:14.5px;line-height:1.2}
+.rg output{font-weight:800;font-size:15px;padding:3px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;grid-column:1/-1;width:100%;height:14px;border-radius:7px;outline:none;cursor:pointer;background:linear-gradient(90deg,light-dark(#f8dcc8,#4a3022),#e8692c)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]:disabled{opacity:.4;cursor:not-allowed}
+.tuiles{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.tuiles.t3{grid-template-columns:repeat(3,1fr)}
+.tuiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:14px;padding:8px 4px;min-height:64px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28));color:var(--ink);font-weight:700;font-size:13.5px;line-height:1.15;cursor:pointer;text-align:center;transition:background .2s}
+.tuiles button svg{width:28px;height:28px}
+.tuiles button[aria-pressed=true]{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+#act button[data-a="chauffer"][aria-pressed=true]{background:linear-gradient(180deg,#f2843f,#c9431a)}
+#act button[data-a="refroidir"][aria-pressed=true]{background:linear-gradient(180deg,#4a9be8,#1f5fb8)}
+#act button[data-a="rien"][aria-pressed=true]{background:linear-gradient(180deg,#8a94a6,#5b6476)}
+/* État de la matière */
+.barre{display:flex;height:26px;border-radius:9px;overflow:hidden;background:rgba(128,128,128,.15);margin:4px 0 6px}
+.barre span{display:block;height:100%;transition:width .3s}
+.barre .s{background:var(--cS)}.barre .l{background:var(--cL)}.barre .g{background:var(--cG)}
+.cles{display:flex;gap:12px;flex-wrap:wrap;font-size:13.5px;font-weight:700}
+.cles i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chg{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border-radius:14px;background:rgba(128,128,128,.1)}
+.chg svg{width:26px;height:26px;flex:none}
+.chg b{display:block;font-size:17px;line-height:1.2}
+.chg small{display:block;font-size:13.5px;color:var(--sub);font-weight:600}
+.chg.chaud{background:light-dark(rgba(232,105,44,.13),rgba(232,105,44,.2))}.chg.chaud svg{color:var(--chaud)}
+.chg.froid{background:light-dark(rgba(47,127,214,.12),rgba(47,127,214,.22))}.chg.froid svg{color:var(--froid)}
+#graphe{width:100%;height:170px;display:block}
+#mini{width:100%;height:190px;display:block;margin-top:6px}
+.verdict{font-size:17px;font-weight:800;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.verdict svg{width:22px;height:22px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.expl{font-size:14px;margin:6px 0 0}
+/* Bandeau de prédiction (sur l'animation) */
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,92%);padding:22px 24px;text-align:center;z-index:3}
+.banner .qq{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sub)}
+.banner h3{margin:6px 0 16px;font-size:20px;line-height:1.3;letter-spacing:-.02em}
+.banner .choix2{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.banner .choix2 .btn{font-size:16.5px;min-height:52px}
+.modele{position:absolute;left:14px;top:10px;right:14px;width:fit-content;padding:6px 12px;border-radius:14px;background:light-dark(rgba(255,255,255,.82),rgba(40,46,62,.85));box-shadow:0 4px 14px var(--gshadow);font-size:12.5px;line-height:1.35;z-index:2}
+.modele b{font-size:13px}
+.modele .lg{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center;font-weight:700}
+.modele .lg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:5px}
+.fiche dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14.5px}
+.fiche dt{color:var(--sub);font-weight:700}
+.fiche dd{margin:0;font-weight:600}
+.fiche ul{margin:4px 0 0;padding-left:18px;font-size:14.5px}
+.fiche h2{font-size:20px;margin:0}
+/* Exercices */
+.q{font-size:17.5px;font-weight:800;line-height:1.28;letter-spacing:-.01em}
+.qn{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--sub);font-weight:700;margin-bottom:6px}
+.qn b{font-size:15px;color:var(--ink);padding:2px 10px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge)}
+.choix{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.choix.deux{display:grid;grid-template-columns:1fr 1fr}
+.choix button{min-height:44px;border-radius:14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;text-align:left;padding:8px 14px;line-height:1.25}
+.choix button.ok{background:rgba(47,158,91,.25)}
+.choix button.bad{background:rgba(217,67,74,.22)}
+.choix button:disabled{cursor:default}
+.nav{display:flex;gap:8px;margin-top:12px}.nav .btn{flex:1}
+/* Notes sous l'animation */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notes .card{padding:14px 18px}
+.notes h3{margin:0 0 6px;font-size:16.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.notes h3 svg{width:20px;height:20px;color:light-dark(#b2481a,#ffb183)}
+.notes p,.notes li{font-size:14.5px;margin:4px 0}
+.notes ul{margin:4px 0 0;padding-left:18px}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.tuiles button{min-height:54px;padding:5px 4px}.tuiles button svg{width:24px;height:24px}#graphe{height:140px}#mini{height:160px}.q{font-size:16.5px}.choix button{min-height:40px;font-size:14px;padding:6px 12px}}
+@media (max-width:1200px) and (min-width:1001px){.wrap{grid-template-columns:minmax(0,1fr) 330px}}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}.wrap>.stage{height:62vh!important}.wrap>aside,.wrap.long>aside{grid-column:1;grid-row:2}.wrap>.notes,.wrap.long>.notes{grid-column:1;grid-row:3}}
+@media (max-width:560px){.wrap{padding:6px 10px 20px}.ae-entete{padding:8px 10px 4px}.modele{max-width:200px;font-size:11.5px}}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>Les changements d'état</h1>
+    <p class="ae-libelle">Avec le modèle particulaire, on chauffe ou on refroidit une substance et on regarde ses molécules : elles bougent plus vite quand la température monte, puis la substance change d'état.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écrans">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 10v6"/><path d="M18 5h2.5M18 9h2.5"/></svg>Chauffer et refroidir</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2.5"/><circle cx="4.5" cy="18" r="2.5"/><circle cx="19.5" cy="18" r="2.5"/><path d="M10.6 6.9 6 15.4M13.4 6.9l4.6 8.5M7.4 18h9.2"/></svg>Les 6 changements</button>
+      <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button>
+    </div>
+    <div class="ae-temps" role="group" aria-label="Contrôles du temps">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" data-v="1" aria-pressed="true" title="Vitesse normale">×1</button>
+      <button type="button" class="ae-rond" data-v="4" aria-pressed="false" title="Quatre fois plus vite">×4</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" id="reset" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="wrap">
+  <section class="card stage" id="stage">
+    <canvas id="cv" role="img" aria-label="Molécules d'une substance vues avec le modèle particulaire"></canvas>
+    <div class="modele" id="modele"></div>
+    <div class="card banner" id="banner" hidden>
+      <div class="qq">Prédiction</div>
+      <h3 id="bq"></h3>
+      <div class="choix2" id="bchoix"></div>
+    </div>
+  </section>
+
+  <aside>
+    <!-- Écran 1 : Chauffer et refroidir -->
+    <div class="pan" id="pan1">
+      <div class="card ctl">
+        <div class="tuiles" role="group" aria-label="Substance" id="subst">
+          <button type="button" data-s="eau" aria-pressed="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4c4 5.5 8 10 8 14.5a8 8 0 0 1-16 0C8 14 12 9.5 16 4z"/><path d="M12 19a4 4 0 0 0 4 4"/></svg>Eau</button>
+          <button type="button" data-s="co2" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17l10-5 10 5-10 5z"/><path d="M6 17v6l10 5 10-5v-6M16 22v6"/><path d="M11 9c-1.5-1.5 0-3 1.5-3.5M17 7c-1-2 .5-3.5 2-4M22 10c-1-1.5 0-3 1.5-3.5"/></svg>Glace sèche (CO₂)</button>
+        </div>
+        <div class="tuiles t3" role="group" aria-label="Source d'énergie" id="act">
+          <button type="button" data-a="chauffer" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4c1 4.5 6 7 6 13a6 6 0 0 1-12 0c0-3 1.5-5 3-6.5.5 2 1.5 3 3 3.5-1-3.5 0-7 0-10z"/><path d="M6 28h20"/></svg>Chauffer</button>
+          <button type="button" data-a="rien" aria-pressed="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="18" width="20" height="8" rx="2.5"/><path d="M11 13h10"/></svg>Éteindre</button>
+          <button type="button" data-a="refroidir" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4v24M5.6 10l20.8 12M5.6 22l20.8-12"/><path d="m12.5 5.5 3.5 3 3.5-3M12.5 26.5l3.5-3 3.5 3"/></svg>Refroidir</button>
+        </div>
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg></span><label for="puiss">Puissance</label><output id="puisso"></output><input type="range" id="puiss" min="1" max="3" step="1" value="2"></div>
+      </div>
+      <div class="card" id="etatCard">
+        <h2>Ce qui se passe</h2>
+        <div class="barre" aria-hidden="true"><span class="s" id="bS"></span><span class="l" id="bL"></span><span class="g" id="bG"></span></div>
+        <div class="cles" id="cles"></div>
+        <div class="chg" id="chg"></div>
+      </div>
+      <div class="card"><h2>Température selon le temps</h2><canvas id="graphe"></canvas></div>
+      <div class="card" id="verdict" hidden></div>
+    </div>
+
+    <!-- Écran 2 : Les 6 changements -->
+    <div class="pan" id="pan2" hidden>
+      <div class="card fiche" id="fiche"></div>
+    </div>
+
+    <!-- Écran 3 : Exercices -->
+    <div class="pan" id="pan3" hidden>
+      <div class="card" id="exCard"></div>
+    </div>
+  </aside>
+
+  <section class="notes" aria-label="À retenir">
+  <div class="card"><h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="17" r="2.2"/><circle cx="10.5" cy="17" r="2.2"/><circle cx="8.2" cy="13" r="2.2"/><circle cx="16" cy="9" r="2.2"/><circle cx="20" cy="15" r="2.2"/><circle cx="15" cy="4" r="2.2"/></svg>Les trois états</h3>
+    <ul><li><b>Solide :</b> les particules sont très rapprochées et gardent leur place. Elles vibrent sur place.</li>
+    <li><b>Liquide :</b> les particules sont rapprochées, mais elles glissent les unes sur les autres. Le liquide prend la forme du contenant.</li>
+    <li><b>Gazeux :</b> les particules sont éloignées et bougent très vite dans tous les sens. Le gaz occupe tout le contenant.</li></ul>
+    <p>Plus la température est élevée, plus les particules s'agitent et s'éloignent.</p></div>
+  <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M3 20V4"/><path d="M5 17l3-4h4l3-5h4"/></svg>Pendant un changement d'état</h3>
+    <p>La <b>température reste constante</b> : on voit un <b>plateau</b> sur la courbe. L'énergie sert à changer l'état, pas à changer la température. Les deux états sont présents en même temps.</p>
+    <p><b>Absorbent de l'énergie :</b> fusion, vaporisation, sublimation.<br><b>Libèrent de l'énergie :</b> solidification, condensation liquide, condensation solide.</p>
+    <p>Un changement d'état est un <b>changement physique</b> : les molécules restent les mêmes (des molécules d'eau restent des molécules d'eau).</p></div>
+  <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>Ceci est un modèle</h3>
+    <p>Les molécules sont énormément grossies et leurs vitesses sont exagérées pour qu'on voie bien la différence. Les températures (0 °C, 100 °C, −78,5 °C) et les énergies, elles, sont les vraies, à la pression normale.</p>
+    <p>Dans un vrai gaz, les molécules sont beaucoup plus éloignées que dans l'animation. Et la glace est une exception : ses molécules sont un peu moins tassées que dans l'eau liquide, c'est pour ça qu'elle flotte.</p></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fmt=(x,d=0)=>(Math.round(x*10**d)/10**d).toLocaleString('fr-CA',{maximumFractionDigits:d}).replace('-','−');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const P=window.Particules;
+const mq=matchMedia('(prefers-color-scheme: dark)');let sombre=mq.matches;
+
+/* ---------- Icônes ---------- */
+const I={
+ flamme:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.8 3.4 4.5 5.2 4.5 9.8a4.5 4.5 0 0 1-9 0c0-2.3 1.1-3.8 2.3-4.9.4 1.5 1.1 2.3 2.2 2.6-.7-2.6 0-5.2 0-7.5z"/></svg>',
+ flocon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2"/></svg>',
+ egal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h4l3-6h4l3-6h4"/></svg>',
+ suiv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+ non:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ recommencer:AE.icones.recommencer
+};
+const ETATS={S:'Solide',L:'Liquide',G:'Gazeux'};
+const COUL=()=>{const c=getComputedStyle(document.documentElement);return{S:c.getPropertyValue('--cS').trim(),L:c.getPropertyValue('--cL').trim(),G:c.getPropertyValue('--cG').trim()}};
+let cS={};
+function palette(){sombre=mq.matches;cS=sombre?{S:'#5cc3e6',L:'#5b8ff0',G:'#b994f5'}:{S:'#3aa3c9',L:'#2a5fcf',G:'#9b6ae0'}}
+
+/* ---------- Les 6 changements (Allô Prof) ---------- */
+const CHG={
+ SL:{nom:'Fusion',de:'S',vers:'L',T:0,ex:["La glace qui fond au printemps.","Le chocolat qui fond dans la main."]},
+ LS:{nom:'Solidification',de:'L',vers:'S',T:0,ex:["L'eau d'un lac qui gèle en hiver.","Des glaçons qui se forment au congélateur."]},
+ LG:{nom:'Vaporisation',de:'L',vers:'G',T:100,ex:["L'eau qui bout dans un chaudron (ébullition, rapide).","Le linge mouillé qui sèche sur la corde (évaporation, lente)."]},
+ GL:{nom:'Condensation liquide',de:'G',vers:'L',T:100,ex:["La buée sur une fenêtre froide.","La buée sur le miroir après la douche."]},
+ SG:{nom:'Sublimation',de:'S',vers:'G',T:-10,ex:["La glace sèche (CO₂ solide) qui disparaît sans faire de flaque.","La neige qui disparaît sans fondre par temps très froid et sec."]},
+ GS:{nom:'Condensation solide',de:'G',vers:'S',T:-10,ex:["Le givre sur le gazon un matin froid.","Le givre qui se forme dans le congélateur."]}};
+const NOMS6=['SL','LS','LG','GL','SG','GS'];
+
+/* ---------- Canevas ---------- */
+const cv=$('#cv'),ctx=cv.getContext('2d');let CW=0,CH=0;
+function dim(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);return[r.width,r.height]}
+function dimensionner(){[CW,CH]=dim(cv);dim($('#graphe'));if($('#mini'))dim($('#mini'))}
+function prep(c){const g=c.getContext('2d'),d=devicePixelRatio||1;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,c.width/d,c.height/d);return[g,c.width/d,c.height/d]}
+const police=(p,w=700)=>`${w} ${p}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;
+function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+
+/* Contenant fermé + plaque (chauffe / refroidit) */
+function contenant(g,sim,x,y,w,h,o={}){
+ const lid=Math.max(8,h*.03),plaque=o.plaque===false?0:Math.max(18,h*.06),gap=6;
+ const ih=h-lid-plaque-gap*2,iw=w;const k=Math.min(iw/sim.W,ih/sim.H);const bw=sim.W*k,bh=sim.H*k;
+ const bx=x+(w-bw)/2,by=y+lid+(ih-bh)/2;
+ g.fillStyle=sombre?'rgba(130,160,210,.07)':'rgba(255,255,255,.45)';rrect(g,bx-4,by-2,bw+8,bh+6,10);g.fill();
+ sim.dessiner(g,bx,by,bw,bh,{sombre});
+ g.strokeStyle=sombre?'rgba(200,215,240,.55)':'rgba(70,90,120,.5)';g.lineWidth=3;rrect(g,bx-4,by-2,bw+8,bh+6,10);g.stroke();
+ g.fillStyle=sombre?'#5a6478':'#8792a6';rrect(g,bx-10,by-2-lid,bw+20,lid,4);g.fill();
+ if(plaque){const py=by+bh+4+gap,ph=plaque;const p=o.puissance||0;
+  const grd=g.createLinearGradient(0,py,0,py+ph);
+  if(p>0){grd.addColorStop(0,'#ffb067');grd.addColorStop(1,'#d9481c')}else if(p<0){grd.addColorStop(0,'#9fd3ff');grd.addColorStop(1,'#2f78cf')}else{grd.addColorStop(0,sombre?'#596273':'#b8c0cc');grd.addColorStop(1,sombre?'#3c4352':'#8f98a8')}
+  g.fillStyle=grd;rrect(g,bx-10,py,bw+20,ph,6);g.fill();
+  if(p){g.fillStyle=p>0?'rgba(255,150,70,.22)':'rgba(120,190,255,.25)';g.fillRect(bx,py-14,bw,12)}
+  g.fillStyle=p?'#fff':(sombre?'#c9d0dc':'#3c4352');g.font=police(Math.min(14,ph*.7),800);g.textAlign='center';g.textBaseline='middle';
+  const court=bw<420;g.fillText(p>0?(court?'Absorbe de l\'énergie':'On chauffe : la substance absorbe de l\'énergie'):p<0?(court?'Libère de l\'énergie':'On refroidit : la substance libère de l\'énergie'):'Source éteinte',bx+bw/2,py+ph/2+1)}
+ return{bx,by,bw,bh}}
+
+function thermometre(g,x,y,h,T,s){
+ const w=26,bulbe=20,top=y+30,bot=y+h-bulbe*2;const v=t=>bot-(t-s.Tmin)/(s.Tmax-s.Tmin)*(bot-top);
+ g.fillStyle=sombre?'rgba(255,255,255,.1)':'rgba(255,255,255,.75)';rrect(g,x-w/2,top-10,w,bot-top+20,w/2);g.fill();
+ g.beginPath();g.arc(x,bot+bulbe,bulbe,0,7);g.fill();
+ g.strokeStyle=sombre?'rgba(200,215,240,.5)':'rgba(70,90,120,.45)';g.lineWidth=2;rrect(g,x-w/2,top-10,w,bot-top+20,w/2);g.stroke();g.beginPath();g.arc(x,bot+bulbe,bulbe,0,7);g.stroke();
+ g.fillStyle='#e0413a';g.beginPath();g.arc(x,bot+bulbe,bulbe-5,0,7);g.fill();g.fillRect(x-5,v(T),10,bot+bulbe-v(T));
+ g.font=police(11.5,700);g.textAlign='right';g.textBaseline='middle';g.fillStyle=sombre?'#aab4c6':'#566176';g.strokeStyle=g.fillStyle;g.lineWidth=1.2;
+ const pas=10;for(let t=Math.ceil(s.Tmin/pas)*pas;t<=s.Tmax;t+=pas){const yy=v(t),big=t%(pas*2)===0||t===0;g.beginPath();g.moveTo(x-w/2-2,yy);g.lineTo(x-w/2-(big?9:5),yy);g.stroke();if(big)g.fillText(fmt(t),x-w/2-12,yy)}
+ g.fillStyle=sombre?'#e9eef6':'#1b2230';g.font=police(20,800);g.textAlign='center';g.textBaseline='alphabetic';g.fillText(fmt(Math.round(T*2)/2,1)+' °C',x-8,y+18)}
+
+/* ---------- Écran 1 : Chauffer et refroidir ---------- */
+const PUISS=[null,{n:'Faible',p:15},{n:'Moyenne',p:35},{n:'Forte',p:70}];
+const E1={sub:'eau',action:'rien',niv:2,sim:null,histo:[],plateaux:[],pred:null,predFaite:false,verdictFait:false,t:0};
+const DEPART={eau:{etat:'S',T:-20},co2:{etat:'S',T:-100}};
+function prep1(){
+ const d=DEPART[E1.sub];E1.sim=P.creer({substance:E1.sub,etat:d.etat,T:d.T});E1.action='rien';E1.histo=[];E1.plateaux=[];E1.t=0;E1.verdictFait=false;
+ AE.choisir($('#act'),$('#act [data-a="rien"]'));$('#verdict').hidden=true;legende(E1.sub);majPuiss();
+ if(E1.sub==='eau'&&!E1.predFaite)montrerPrediction();else $('#banner').hidden=true;
+ majEtat()}
+function majPuiss(){const q=PUISS[E1.niv];$('#puisso').textContent=q.n;const f=E1.sub==='co2'?.2:1;
+ if(E1.sim)E1.sim.puissance=E1.action==='chauffer'?q.p*f:E1.action==='refroidir'?-q.p*f:0}
+function montrerPrediction(){
+ $('#banner').hidden=false;$('#bq').textContent="On va chauffer de la glace à −20 °C. Pendant que la glace fond, que fait la température?";
+ const ch=$('#bchoix');ch.innerHTML='';
+ [['monte','Elle monte'],['meme','Elle reste la même'],['descend','Elle descend']].forEach(([k,t])=>{const b=document.createElement('button');b.className='btn';b.textContent=t;
+  b.onclick=()=>{E1.pred=k;E1.predFaite=true;$('#banner').hidden=true;E1.action='chauffer';AE.choisir($('#act'),$('#act [data-a="chauffer"]'));majPuiss()};ch.appendChild(b)})}
+function legende(sub){
+ const boule=e=>{const c=P.ATOMES[e].c;return`radial-gradient(circle at 35% 30%,${c[0]},${c[1]} 55%,${c[2]})`};
+ const els=sub==='co2'?['C','O']:['H','O'];const s=P.SUBST[sub];
+ $('#modele').innerHTML=`<div class="lg"><b>Modèle : molécules de ${sub==='co2'?'dioxyde de carbone':'eau'} (${s.formule}) grossies</b>${els.map(e=>`<span><i style="background:${boule(e)}"></i>${P.ATOMES[e].nom}</span>`).join('')}</div>`}
+function majEtat(){
+ const sim=E1.sim,c=sim.compte(),n=sim.n;
+ for(const k of['S','L','G'])$('#b'+k).style.width=(c[k]/n*100)+'%';
+ const etats=E1.sub==='co2'?['S','G']:['S','L','G'];
+ $('#cles').innerHTML=etats.map(k=>`<span><i style="background:${cS[k]}"></i>${ETATS[k]} ${Math.round(c[k]/n*100)} %</span>`).join('');
+ const box=$('#chg');
+ if(sim.changement){box.className='chg '+(sim.absorbe?'chaud':'froid');box.innerHTML=`${sim.absorbe?I.flamme:I.flocon}<span><b>${sim.changement} en cours</b><small>${sim.absorbe?'Absorbe':'Libère'} de l'énergie, mais la température ne change pas.</small></span>`}
+ else{box.className='chg'+(sim.puissance>0?' chaud':sim.puissance<0?' froid':'');
+  const etat=etats.filter(k=>c[k]).map(k=>ETATS[k].toLowerCase()).join(' et ');
+  box.innerHTML=`${sim.puissance>0?I.flamme:sim.puissance<0?I.flocon:I.egal}<span><b>Aucun changement d'état</b><small>${sim.puissance>0?'La température monte : les molécules bougent de plus en plus vite.':sim.puissance<0?'La température baisse : les molécules ralentissent.':'Rien ne chauffe ni ne refroidit : la température reste la même.'}${etat?' État : '+etat+'.':''}</small></span>`}
+}
+function avancer1(dt){
+ const sim=E1.sim;if(!sim)return;
+ const avant=sim.changement;sim.etape(dt);E1.t+=dt;
+ if(dt>0&&(E1.histo.length===0||E1.t-E1.histo[E1.histo.length-1].t>.08))E1.histo.push({t:E1.t,T:sim.T});
+ if(sim.changement){const last=E1.plateaux[E1.plateaux.length-1];if(last&&last.nom===sim.changement&&!last.fini)last.t1=E1.t;else E1.plateaux.push({nom:sim.changement,T:sim.T,t0:E1.t,t1:E1.t,abs:sim.absorbe})}
+ else{const last=E1.plateaux[E1.plateaux.length-1];if(last)last.fini=true}
+ if(avant!==sim.changement)majEtat();
+ // verdict de la prédiction : quand toute la glace a fondu
+ if(E1.sub==='eau'&&E1.pred&&!E1.verdictFait&&sim.compte().S===0&&sim.T>0.5){E1.verdictFait=true;montrerVerdict()}
+}
+function montrerVerdict(){
+ const ok=E1.pred==='meme',v=$('#verdict');v.hidden=false;
+ const dit={monte:'Elle monte',meme:'Elle reste la même',descend:'Elle descend'}[E1.pred];
+ v.innerHTML=`<p class="verdict ${ok?'ok':'bad'}">${ok?I.ok:I.non}${ok?'Bonne prédiction!':'Pas tout à fait…'}</p><p class="expl">Tu avais prédit : « ${dit} ». Regarde le plateau sur la courbe : pendant toute la fusion, la température est restée à <b>0 °C</b>. L'énergie reçue sert à séparer les molécules du solide, pas à les faire bouger plus vite. Une fois toute la glace fondue, la température recommence à monter.</p>`}
+
+function graphe(){
+ const [g,w,h]=prep($('#graphe'));const s=E1.sim.substance;const L=34,R=8,T_=8,B=22;const pw=w-L-R,ph=h-T_-B;
+ const span=Math.max(30,E1.t*1.08);const X=t=>L+t/span*pw,Y=T=>T_+ph-(T-s.Tmin)/(s.Tmax-s.Tmin)*ph;
+ g.strokeStyle=sombre?'rgba(255,255,255,.12)':'rgba(0,0,0,.08)';g.lineWidth=1;g.font=police(11,700);g.fillStyle=sombre?'#aab4c6':'#566176';g.textAlign='right';g.textBaseline='middle';
+ const pas=s.Tmax-s.Tmin>100?40:20;for(let t=Math.ceil(s.Tmin/pas)*pas;t<=s.Tmax;t+=pas){g.beginPath();g.moveTo(L,Y(t));g.lineTo(w-R,Y(t));g.stroke();g.fillText(fmt(t),L-5,Y(t))}
+ g.strokeStyle=sombre?'rgba(255,255,255,.45)':'rgba(0,0,0,.4)';g.beginPath();g.moveTo(L,T_);g.lineTo(L,T_+ph);g.lineTo(w-R,T_+ph);g.stroke();
+ g.textAlign='center';g.textBaseline='top';g.fillText('Temps',L+pw/2,T_+ph+5);
+ g.save();g.translate(9,T_+ph/2);g.rotate(-Math.PI/2);g.textBaseline='middle';g.fillText('°C',0,0);g.restore();
+ const H_=E1.histo;if(H_.length>1){g.strokeStyle=sombre?'#ffb183':'#c4521a';g.lineWidth=2.6;g.lineJoin='round';g.beginPath();H_.forEach((p,i)=>i?g.lineTo(X(p.t),Y(p.T)):g.moveTo(X(p.t),Y(p.T)));g.stroke()}
+ g.font=police(11.5,800);g.textBaseline='bottom';g.textAlign='center';
+ for(const p of E1.plateaux){if(p.t1-p.t0<.3)continue;g.fillStyle=p.abs?(sombre?'#ff9a66':'#c4521a'):(sombre?'#7fb6ff':'#1f5fb8');const xm=(X(p.t0)+X(p.t1))/2;g.fillText(p.nom,clamp(xm,L+40,w-R-40),Y(p.T)-4)}
+}
+
+function dessiner1(){
+ const sim=E1.sim,s=sim.substance;const thW=86;const pad=14;
+ const hautL=$('#modele').offsetHeight+16;
+ const r=contenant(ctx,sim,pad,hautL,CW-thW-pad*2-10,CH-hautL-pad,{puissance:sim.puissance});
+ thermometre(ctx,CW-thW/2-4,r.by-8,r.bh+16,sim.T,s);
+}
+
+/* ---------- Écran 2 : Les 6 changements ---------- */
+const E2={noeuds:null,sel:'SL',mini:null,tm:0,zones:[]};
+function mini(etat,T,n=36,cols=6){const s=P.creer({substance:'eau',n,cols,largeur:24*10,hauteur:24*7.5,etat,T});s.fixer({T,[etat]:1});return s}
+function prep2(){
+ E2.noeuds={S:mini('S',-15),L:mini('L',40),G:mini('G',120)};choisirChg(E2.sel);legende('eau');$('#banner').hidden=true}
+function choisirChg(k){E2.sel=k;const c=CHG[k];E2.tm=0;E2.mini=mini(c.de,c.T);
+ const abs=P.ABSORBE[k];
+ $('#fiche').innerHTML=`<h2>${c.nom}</h2><dl><dt>Passage</dt><dd>${ETATS[c.de].toLowerCase()} → ${ETATS[c.vers].toLowerCase()}</dd><dt>Énergie</dt><dd style="color:${abs?'var(--chaud)':'var(--froid)'}">${abs?'absorbée':'libérée'}</dd></dl><canvas id="mini"></canvas><h2 style="font-size:15px;margin-top:8px">Exemples</h2><ul>${c.ex.map(e=>`<li>${e}</li>`).join('')}</ul><p class="muted" style="margin-top:8px">Touche une autre flèche du schéma pour voir un autre changement.</p>`;
+ dim($('#mini'))}
+function boucleTransition(sim,c,t){ // tient 1 s, change en 4 s, tient 1,5 s, recommence
+ const x=clamp((t-1)/4,0,1);sim.fixer({T:c.T,[c.de]:1-x,[c.vers]:x});return t>6.5}
+function avancer2(dt){
+ for(const k in E2.noeuds)E2.noeuds[k].etape(dt);
+ E2.tm+=dt;const c=CHG[E2.sel];if(boucleTransition(E2.mini,c,E2.tm)){E2.tm=0;E2.mini=mini(c.de,c.T)}E2.mini.etape(dt)}
+function dessiner2(){
+ const w=CW,h=CH,top=$('#modele').offsetHeight+10;const bw=Math.min(w*.25,(h-top)*.34*10/7.5),bh=bw*.75;
+ const pos={G:{x:w/2,y:top+bh/2+30},S:{x:Math.max(bw/2+16,w*.17),y:h-bh/2-34},L:{x:Math.min(w-bw/2-16,w*.83),y:h-bh/2-34}};
+ E2.zones=[];
+ // flèches
+ const paires=[['S','L'],['L','G'],['S','G']];
+ for(const [a,b] of paires){for(const sens of[1,-1]){
+  const A=sens>0?pos[a]:pos[b],B=sens>0?pos[b]:pos[a],k=sens>0?a+b:b+a;
+  const dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;
+  // côté : toujours la même règle pour séparer les deux sens
+  const nx=-uy,ny=ux,off=18;
+  const t0=Math.min((bw/2+12)/Math.abs(ux||1e-9),(bh/2+(uy*(sens>0?1:-1)<0?30:16))/Math.abs(uy||1e-9));const x0=A.x+ux*t0+nx*off,y0=A.y+uy*t0+ny*off,x1=B.x-ux*t0+nx*off,y1=B.y-uy*t0+ny*off;
+  const abs=P.ABSORBE[k],col=abs?'#e8692c':'#2f7fd6',selc=E2.sel===k;
+  ctx.globalAlpha=selc?1:.38;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=selc?6:4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-ux*12,y1-uy*12);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-ux*20+nx*10,y1-uy*20+ny*10);ctx.lineTo(x1-ux*20-nx*10,y1-uy*20-ny*10);ctx.closePath();ctx.fill();
+  const diag=Math.abs(uy)>.3,interieur=diag&&((nx>0)===(pos[a].x<w/2?true:false))===(sens<0)?false:true;const fr=diag&&interieur?(y1>y0?.72:.28):.5;const mx0=x0+(x1-x0)*fr,my0=y0+(y1-y0)*fr;ctx.font=police(selc?16:15,800);const tw=ctx.measureText(CHG[k].nom).width;
+  let lx,ly;if(diag){lx=nx>0?mx0+nx*14:mx0+nx*14-tw-18;ly=my0+ny*14-14}else{lx=mx0-tw/2-9;ly=my0+ny*26-14}
+  ctx.fillStyle=sombre?'rgba(30,36,50,.92)':'rgba(255,255,255,.92)';rrect(ctx,lx,ly,tw+18,28,14);ctx.fill();
+  ctx.fillStyle=col;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(CHG[k].nom,lx+9,ly+15);ctx.globalAlpha=1;
+  const mx=lx+tw/2+9,my=ly+14;
+  E2.zones.push({k,x0,y0,x1,y1,lx,ly,lw:tw+18,lh:28})}}
+ // boîtes des trois états
+ for(const e of['S','L','G']){const p=pos[e];
+  ctx.fillStyle=cS[e];ctx.font=police(18,800);ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(ETATS[e],p.x,p.y-bh/2-6);
+  contenant(ctx,E2.noeuds[e],p.x-bw/2,p.y-bh/2,bw,bh+10,{plaque:false})}
+ // légende des couleurs
+ ctx.font=police(13,700);ctx.textAlign='left';ctx.textBaseline='middle';const ly=h-14;let lx=16;
+ if(w>=700){for(const [c,t] of[['#e8692c','Absorbe de l\'énergie'],['#2f7fd6','Libère de l\'énergie']]){ctx.fillStyle=c;rrect(ctx,lx,ly-4,22,8,4);ctx.fill();ctx.fillStyle=sombre?'#e9eef6':'#1b2230';ctx.fillText(t,lx+28,ly);lx+=ctx.measureText(t).width+52}}
+ // mini animation dans la fiche
+ const m=$('#mini');if(m){const [g,mw,mh]=prep(m);const c=CHG[E2.sel];const sv=ctx;
+  contenantMini(g,E2.mini,mw,mh,P.ABSORBE[E2.sel])}
+}
+function contenantMini(g,sim,w,h,abs){
+ const old=window.__g;contenantG(g,sim,0,0,w,h,abs)}
+function contenantG(g,sim,x,y,w,h,abs){ // version du contenant pour un autre canevas
+ const sv=sombre;const r=contenant(g,sim,x+6,y+4,w-12,h-8,{puissance:abs==null?0:abs?1:-1});return r}
+cv.addEventListener('click',ev=>{
+ if(ecran!==2)return;const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
+ let best=null,bd=22;
+ for(const z of E2.zones){if(x>=z.lx&&x<=z.lx+z.lw&&y>=z.ly&&y<=z.ly+z.lh){best=z;bd=0;break}
+  const dx=z.x1-z.x0,dy=z.y1-z.y0,t=clamp(((x-z.x0)*dx+(y-z.y0)*dy)/(dx*dx+dy*dy),0,1),d=Math.hypot(z.x0+dx*t-x,z.y0+dy*t-y);if(d<bd){bd=d;best=z}}
+ if(best)choisirChg(best.k)});
+cv.addEventListener('mousemove',ev=>{if(ecran!==2){cv.style.cursor='';return}const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
+ cv.style.cursor=E2.zones.some(z=>{const dx=z.x1-z.x0,dy=z.y1-z.y0,t=clamp(((x-z.x0)*dx+(y-z.y0)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(z.x0+dx*t-x,z.y0+dy*t-y)<22||(x>=z.lx&&x<=z.lx+z.lw&&y>=z.ly&&y<=z.ly+z.lh)})?'pointer':''});
+
+/* ---------- Situations réelles (dessins simples) ---------- */
+const SITU={
+ buee:{txt:"De la buée se forme sur une fenêtre froide.",rep:'GL'},
+ givre:{txt:"Du givre se forme sur le gazon un matin froid.",rep:'GS'},
+ linge:{txt:"Du linge mouillé sèche sur une corde à linge.",rep:'LG'},
+ lac:{txt:"L'eau d'un lac gèle au début de l'hiver.",rep:'LS'},
+ glace:{txt:"Un bloc de glace sèche disparaît sans laisser de flaque.",rep:'SG'},
+ choco:{txt:"Un morceau de chocolat fond dans ta main.",rep:'SL'},
+ chaudron:{txt:"L'eau bout dans un chaudron sur la cuisinière.",rep:'LG'},
+ neige:{txt:"Un bonhomme de neige fond au soleil du printemps.",rep:'SL'}};
+function scene(g,k,x,y,w,h,t){
+ g.save();g.beginPath();rrect(g,x,y,w,h,18);g.clip();
+ const ciel=(a,b)=>{const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(x,y,w,h)};
+ const cx=x+w/2,sol=y+h*.72,sc=Math.min(w,h)/400;
+ if(k==='buee'){ciel('#2b3a5c','#4b5f87');g.fillStyle='#e9eef6';for(let i=0;i<40;i++){const sx=x+((i*97)%w),sy=y+((i*53)%(h*.6));g.fillRect(sx,sy,2,2)}
+  g.fillStyle='#8a6a4a';g.fillRect(x+w*.15,y+h*.08,w*.7,h*.04);g.fillRect(x+w*.15,y+h*.8,w*.7,h*.05);g.fillRect(x+w*.15,y+h*.08,w*.03,h*.77);g.fillRect(x+w*.82,y+h*.08,w*.03,h*.77);g.fillRect(x+w*.485,y+h*.08,w*.03,h*.77);
+  g.fillStyle='rgba(235,242,250,.55)';g.fillRect(x+w*.18,y+h*.35,w*.305,h*.45);g.fillRect(x+w*.515,y+h*.35,w*.305,h*.45);
+  g.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<60;i++){const sx=x+w*.19+((i*37)%(w*.62)),sy=y+h*.38+((i*71)%(h*.4));g.beginPath();g.arc(sx,sy,2+(i%3),0,7);g.fill()}
+  g.fillStyle='#d9534f';rrect(g,cx-38*sc,y+h*.62,76*sc,70*sc,10*sc);g.fill();g.strokeStyle='#d9534f';g.lineWidth=8*sc;g.beginPath();g.arc(cx+44*sc,y+h*.62+34*sc,18*sc,-1.2,1.2);g.stroke();
+  g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=4*sc;for(let i=-1;i<=1;i++){g.beginPath();const bx=cx+i*20*sc;g.moveTo(bx,y+h*.6);g.bezierCurveTo(bx-12*sc,y+h*.52-((t*20)%10),bx+12*sc,y+h*.47,bx,y+h*.4);g.stroke()}}
+ else if(k==='givre'){ciel('#f4c9a8','#cfe0f0');g.fillStyle='#ffe2a6';g.beginPath();g.arc(x+w*.8,sol-10,40*sc,Math.PI,0);g.fill();g.fillStyle='#3f7a45';g.fillRect(x,sol,w,h);
+  for(let i=0;i<70;i++){const bx=x+(i/70)*w+((i*13)%9),bh=30*sc+((i*29)%40)*sc;g.strokeStyle='#4f9a52';g.lineWidth=4*sc;g.beginPath();g.moveTo(bx,y+h);g.quadraticCurveTo(bx+6*sc,sol+20*sc,bx+((i%2)?10:-8)*sc,sol-bh+40*sc);g.stroke();
+   g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(bx+((i%2)?10:-8)*sc,sol-bh+40*sc,4*sc,0,7);g.fill()}}
+ else if(k==='linge'){ciel('#8fd0ff','#e6f6ff');g.fillStyle='#ffd34d';g.beginPath();g.arc(x+w*.85,y+h*.17,34*sc,0,7);g.fill();g.fillStyle='#7cc06a';g.fillRect(x,sol+20,w,h);
+  g.strokeStyle='#6b4a2a';g.lineWidth=8*sc;g.beginPath();g.moveTo(x+w*.08,y+h);g.lineTo(x+w*.08,y+h*.25);g.moveTo(x+w*.92,y+h);g.lineTo(x+w*.92,y+h*.25);g.stroke();
+  g.strokeStyle='#ddd';g.lineWidth=2;g.beginPath();g.moveTo(x+w*.08,y+h*.3);g.quadraticCurveTo(cx,y+h*.36,x+w*.92,y+h*.3);g.stroke();
+  [['#e85d75',.22],['#4f86e8',.45],['#f2b134',.68]].forEach(([c,f])=>{const sx=x+w*f,sy=y+h*.33;g.fillStyle=c;g.beginPath();g.moveTo(sx-40*sc,sy);g.lineTo(sx+40*sc,sy);g.lineTo(sx+52*sc,sy+26*sc);g.lineTo(sx+30*sc,sy+30*sc);g.lineTo(sx+30*sc,sy+100*sc);g.lineTo(sx-30*sc,sy+100*sc);g.lineTo(sx-30*sc,sy+30*sc);g.lineTo(sx-52*sc,sy+26*sc);g.closePath();g.fill();
+   g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=3*sc;for(let j=-1;j<=1;j++){const yy=sy-12*sc-((t*25+j*9)%30)*sc;g.beginPath();g.moveTo(sx+j*14*sc,yy);g.quadraticCurveTo(sx+j*14*sc+6*sc,yy-8*sc,sx+j*14*sc,yy-16*sc);g.stroke()}})}
+ else if(k==='lac'){ciel('#b9c7d8','#e8eef5');g.fillStyle='#e9f1f8';g.fillRect(x,sol-40,w,h);g.fillStyle='#bfdbef';g.beginPath();g.ellipse(cx,sol+40*sc,w*.42,60*sc,0,0,7);g.fill();
+  g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;for(let i=0;i<6;i++){g.beginPath();g.moveTo(cx-w*.3+i*w*.1,sol+20*sc);g.lineTo(cx-w*.26+i*w*.1,sol+60*sc);g.stroke()}
+  for(let i=0;i<7;i++){const tx=x+w*(.05+i*.15),ty=sol-40;g.fillStyle='#2f5b3f';g.beginPath();g.moveTo(tx,ty-90*sc);g.lineTo(tx+28*sc,ty);g.lineTo(tx-28*sc,ty);g.closePath();g.fill()}
+  g.fillStyle='#fff';for(let i=0;i<40;i++){const sx=x+((i*83+t*20)%w),sy=y+((i*47+t*40)%(h*.9));g.beginPath();g.arc(sx,sy,2.4,0,7);g.fill()}}
+ else if(k==='glace'){ciel(sombre?'#283044':'#dfe6ef',sombre?'#1b2130':'#c9d3df');g.fillStyle='#6b4a2a';g.fillRect(x,sol+30*sc,w,h);
+  g.fillStyle='#8fa3b8';g.beginPath();g.ellipse(cx,sol+20*sc,130*sc,30*sc,0,0,7);g.fill();
+  for(let i=0;i<5;i++){g.fillStyle=i%2?'#f4f8fc':'#e3ebf3';rrect(g,cx-100*sc+i*40*sc,sol-10*sc-(i%2)*12*sc,46*sc,34*sc,6*sc);g.fill()}
+  for(let i=0;i<9;i++){const p=((t*.25+i/9)%1);g.fillStyle=`rgba(255,255,255,${.65*(1-p)})`;g.beginPath();g.ellipse(cx-120*sc+i*30*sc+p*40*sc,sol-20*sc-p*90*sc,(30+p*40)*sc,(14+p*14)*sc,0,0,7);g.fill()}}
+ else if(k==='choco'){ciel('#ffe9c9','#ffd2a1');g.fillStyle='#f1c6a0';g.beginPath();g.ellipse(cx,sol+40*sc,150*sc,70*sc,0,0,7);g.fill();
+  g.fillStyle='#5a3418';rrect(g,cx-50*sc,sol-30*sc,100*sc,56*sc,8*sc);g.fill();g.strokeStyle='#7a4a26';g.lineWidth=3*sc;g.beginPath();g.moveTo(cx,sol-30*sc);g.lineTo(cx,sol+26*sc);g.moveTo(cx-50*sc,sol-2*sc);g.lineTo(cx+50*sc,sol-2*sc);g.stroke();
+  g.fillStyle='#5a3418';g.beginPath();g.ellipse(cx+10*sc,sol+34*sc,70*sc,16*sc,0,0,7);g.fill();g.beginPath();g.moveTo(cx+40*sc,sol+20*sc);g.quadraticCurveTo(cx+44*sc,sol+60*sc+((t*10)%10)*sc,cx+48*sc,sol+70*sc);g.lineWidth=8*sc;g.strokeStyle='#5a3418';g.stroke();
+  g.fillStyle='#ffd34d';g.beginPath();g.arc(x+w*.85,y+h*.17,34*sc,0,7);g.fill()}
+ else if(k==='chaudron'){ciel(sombre?'#2a2f3c':'#f1ece6',sombre?'#20242e':'#e2d9cf');g.fillStyle='#3c3f46';g.fillRect(x,sol+40*sc,w,h);g.fillStyle='#e0413a';g.fillRect(cx-90*sc,sol+34*sc,180*sc,8*sc);
+  g.fillStyle='#8b96a6';rrect(g,cx-80*sc,sol-60*sc,160*sc,96*sc,14*sc);g.fill();g.fillStyle='#6d7889';g.fillRect(cx-100*sc,sol-54*sc,22*sc,10*sc);g.fillRect(cx+78*sc,sol-54*sc,22*sc,10*sc);
+  g.fillStyle='#7fb6e0';g.fillRect(cx-72*sc,sol-50*sc,144*sc,10*sc);
+  g.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<8;i++){const p=(t*.8+i/8)%1;g.beginPath();g.arc(cx-60*sc+i*17*sc,sol-50*sc-p*6*sc,(3+i%3)*sc,0,7);g.fill()}
+  for(let i=0;i<6;i++){const p=((t*.3+i/6)%1);g.fillStyle=`rgba(255,255,255,${.55*(1-p)})`;g.beginPath();g.ellipse(cx-50*sc+i*20*sc,sol-70*sc-p*110*sc,(16+p*26)*sc,(10+p*10)*sc,0,0,7);g.fill()}}
+ else if(k==='neige'){ciel('#8fd0ff','#e6f6ff');g.fillStyle='#ffd34d';g.beginPath();g.arc(x+w*.85,y+h*.17,34*sc,0,7);g.fill();g.fillStyle='#7cc06a';g.fillRect(x,sol+30*sc,w,h);
+  g.fillStyle='#cfe6f7';g.beginPath();g.ellipse(cx,sol+34*sc,120*sc,18*sc,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(cx,sol,60*sc,0,7);g.fill();g.beginPath();g.arc(cx,sol-80*sc,40*sc,0,7);g.fill();g.beginPath();g.arc(cx,sol-138*sc,26*sc,0,7);g.fill();
+  g.fillStyle='#f08a24';g.beginPath();g.moveTo(cx,sol-138*sc);g.lineTo(cx+30*sc,sol-133*sc);g.lineTo(cx,sol-130*sc);g.fill();g.fillStyle='#222';[-9,9].forEach(d=>{g.beginPath();g.arc(cx+d*sc,sol-145*sc,3.5*sc,0,7);g.fill()})}
+ g.restore()}
+
+/* ---------- Courbe de chauffage ou de refroidissement (exercices) ---------- */
+function courbeEx(g,x,y,w,h,refroid,cible){
+ const L=54,B=40;const pw=w-L-20,ph=h-B-20;const X=f=>x+L+f*pw,Y=T=>y+10+ph-(T+30)/160*ph;
+ const larg=[1,1.5,1.5,2.4,1],tot=larg.reduce((a,b)=>a+b);let f=0;const pts=[];const Ts=[-30,0,0,100,100,130];
+ const segT=refroid?[[130,100],[100,100],[100,0],[0,0],[0,-30]]:[[-30,0],[0,0],[0,100],[100,100],[100,130]];
+ g.strokeStyle=sombre?'rgba(255,255,255,.14)':'rgba(0,0,0,.1)';g.lineWidth=1;g.font=police(13,700);g.fillStyle=sombre?'#aab4c6':'#566176';g.textAlign='right';g.textBaseline='middle';
+ for(const t of[-20,0,20,40,60,80,100,120]){g.beginPath();g.moveTo(x+L,Y(t));g.lineTo(x+L+pw,Y(t));g.stroke();g.fillText(fmt(t),x+L-8,Y(t))}
+ g.strokeStyle=sombre?'rgba(255,255,255,.5)':'rgba(0,0,0,.45)';g.lineWidth=2;g.beginPath();g.moveTo(x+L,y+10);g.lineTo(x+L,y+10+ph);g.lineTo(x+L+pw,y+10+ph);g.stroke();
+ g.textAlign='center';g.textBaseline='top';g.fillText('Temps',x+L+pw/2,y+16+ph);g.save();g.translate(x+14,y+10+ph/2);g.rotate(-Math.PI/2);g.textBaseline='middle';g.fillText('Température (°C)',0,0);g.restore();
+ g.font=police(13,800);g.textAlign='left';g.fillText(refroid?'On refroidit de la vapeur d\'eau':'On chauffe de la glace',x+L+10,y+4);
+ segT.forEach(([a,b],i)=>{const f0=f/tot,f1=(f+larg[i])/tot;f+=larg[i];
+  g.strokeStyle=i===cible?(sombre?'#ffb183':'#c4521a'):(sombre?'#8f9bb0':'#6b7588');g.lineWidth=i===cible?6:4;g.lineCap='round';g.beginPath();g.moveTo(X(f0),Y(a));g.lineTo(X(f1),Y(b));g.stroke();
+  const mx=X((f0+f1)/2),my=Y((a+b)/2);g.fillStyle=i===cible?(sombre?'#ffb183':'#c4521a'):(sombre?'#c6cfdc':'#3c4352');g.font=police(18,800);g.textAlign='center';g.textBaseline='bottom';g.fillText('ABCDE'[i],mx-(a===b?0:12),my-10)})}
+
+/* ---------- Écran 3 : Exercices ---------- */
+let EX=null;
+function genererEx(){
+ const L=[];
+ for(const e of shuffle(['S','L','G']).slice(0,2))L.push({type:'etat',e,q:"Dans quel état est la substance dans ce contenant?",choix:['S','L','G'].map(k=>[k,ETATS[k]]),rep:e,
+  expl:{S:"Les molécules sont très rapprochées, à des places fixes, et elles vibrent sur place : c'est un solide.",L:"Les molécules sont rapprochées, mais elles glissent les unes sur les autres et restent au fond : c'est un liquide.",G:"Les molécules sont éloignées, très rapides, et remplissent tout le contenant : c'est un gaz."}[e]});
+ for(const k of shuffle(NOMS6.slice()).slice(0,3))L.push({type:'chg',k,q:"Quel changement d'état montre l'animation?",choix:NOMS6.map(c=>[c,CHG[c].nom]),rep:k,deux:true,
+  expl:`On passe de l'état ${ETATS[CHG[k].de].toLowerCase()} à l'état ${ETATS[CHG[k].vers].toLowerCase()} : c'est la ${CHG[k].nom.toLowerCase()}.`});
+ const sits=shuffle(Object.keys(SITU));const vus=new Set();let ns=0;
+ for(const s of sits){if(ns>=3)break;if(vus.has(SITU[s].rep))continue;vus.add(SITU[s].rep);ns++;
+  L.push({type:'situ',s,q:SITU[s].txt+" Quel changement d'état est-ce?",choix:NOMS6.map(c=>[c,CHG[c].nom]),rep:SITU[s].rep,deux:true,
+   expl:`${ETATS[CHG[SITU[s].rep].de]} → ${ETATS[CHG[SITU[s].rep].vers].toLowerCase()} : c'est la ${CHG[SITU[s].rep].nom.toLowerCase()}.`})}
+ const ref=Math.random()<.5;const plat=Math.random()<.5?1:3;
+ const nomsP=ref?{1:'GL',3:'LS'}:{1:'SL',3:'LG'};
+ L.push({type:'courbe',ref,seg:plat,q:`Quel changement d'état se produit pendant le segment ${'ABCDE'[plat]}?`,choix:NOMS6.map(c=>[c,CHG[c].nom]),rep:nomsP[plat],deux:true,
+  expl:`Le segment ${'ABCDE'[plat]} est un plateau : la température reste à ${plat===1?(ref?'100':'0'):(ref?'0':'100')} °C pendant que l'eau change d'état. Ici, c'est la ${CHG[nomsP[plat]].nom.toLowerCase()}.`});
+ const seg2=[0,1,2,3,4][Math.random()*5|0];const ET=ref?['G','GL','L','LS','S']:['S','SL','L','LG','G'];
+ const etq={S:'Solide seulement',SL:'Solide et liquide',L:'Liquide seulement',LG:'Liquide et gazeux',G:'Gazeux seulement'};const v2=ET[seg2],cle2=v2.length===2?(v2==='GL'?'LG':v2==='LS'?'SL':v2):v2;
+ L.push({type:'courbe',ref,seg:seg2,q:`Pendant le segment ${'ABCDE'[seg2]}, dans quel état est l'eau?`,choix:Object.entries(etq),rep:cle2,
+  expl:cle2.length===2?`Le segment ${'ABCDE'[seg2]} est un plateau : pendant un changement d'état, les deux états sont présents en même temps.`:`Pendant le segment ${'ABCDE'[seg2]}, la température change : il n'y a qu'un seul état.`});
+ const ke=NOMS6[Math.random()*6|0];
+ L.push({type:'texte',q:`La ${CHG[ke].nom.toLowerCase()} absorbe-t-elle ou libère-t-elle de l'énergie?`,choix:[['a','Elle absorbe de l\'énergie'],['l','Elle libère de l\'énergie']],rep:P.ABSORBE[ke]?'a':'l',
+  expl:P.ABSORBE[ke]?`Pour passer de l'état ${ETATS[CHG[ke].de].toLowerCase()} à l'état ${ETATS[CHG[ke].vers].toLowerCase()}, les molécules doivent s'éloigner : il faut leur donner de l'énergie.`:`En passant de l'état ${ETATS[CHG[ke].de].toLowerCase()} à l'état ${ETATS[CHG[ke].vers].toLowerCase()}, les molécules se rapprochent et ralentissent : la substance libère de l'énergie.`});
+ const fin=[
+  {q:"Quand on chauffe de l'eau liquide de 20 °C à 80 °C, que font ses molécules?",choix:[['v','Elles bougent de plus en plus vite'],['g','Elles grossissent'],['l','Elles ralentissent'],['c','Elles deviennent d\'autres molécules']],rep:'v',expl:"Plus la température est élevée, plus les particules s'agitent. Elles ne grossissent pas et restent des molécules d'eau."},
+  {q:"Pendant que l'eau bout à 100 °C, on continue de chauffer. Que fait la température?",choix:[['m','Elle monte'],['r','Elle reste à 100 °C'],['d','Elle descend']],rep:'r',expl:"Pendant un changement d'état, la température reste constante : l'énergie sert à séparer les molécules du liquide pour en faire un gaz."},
+  {q:"Quand l'eau gèle, ses molécules…",choix:[['r','restent des molécules d\'eau (H₂O)'],['t','se transforment en une nouvelle substance'],['d','disparaissent en partie']],rep:'r',expl:"Un changement d'état est un changement physique : les molécules ne changent pas, seulement leur organisation et leur mouvement."}];
+ L.push({type:'texte',...fin[Math.random()*fin.length|0]});
+ return L}
+function exDemarrer(){EX={L:genererEx(),i:0,pts:0,rep:null,sim:null,tm:0};$('#banner').hidden=true;exQuestion()}
+function exQuestion(){
+ const Q=EX.L[EX.i];EX.rep=null;EX.tm=0;EX.sim=null;
+ if(Q.type==='etat'){const T={S:-15,L:40,G:120}[Q.e];EX.sim=P.creer({substance:'eau',n:70,cols:10,largeur:24*14,hauteur:24*10,etat:Q.e,T});EX.sim.fixer({T,[Q.e]:1})}
+ if(Q.type==='chg'){const c=CHG[Q.k];EX.sim=P.creer({substance:'eau',n:48,cols:8,largeur:24*12,hauteur:24*9,etat:c.de,T:c.T})}
+ $('#modele').hidden=!(Q.type==='etat'||Q.type==='chg');legende('eau');
+ const c=$('#exCard');
+ c.innerHTML=`<div class="qn"><span>Question ${EX.i+1} sur ${EX.L.length}</span><b>${EX.pts} pt${EX.pts>1?'s':''}</b></div><div class="q">${Q.q}</div><div class="choix${Q.deux?' deux':''}" id="exChoix"></div><div id="exRet"></div>`;
+ for(const [k,t] of Q.choix){const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.k=k;b.onclick=()=>exRepondre(k);$('#exChoix').appendChild(b)}}
+function exRepondre(k){
+ if(EX.rep)return;const Q=EX.L[EX.i];EX.rep=k;const ok=k===Q.rep;if(ok)EX.pts++;
+ $$('#exChoix button').forEach(b=>{b.disabled=true;if(b.dataset.k===Q.rep)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('bad')});
+ const der=EX.i===EX.L.length-1;
+ $('#exRet').innerHTML=`<p class="verdict ${ok?'ok':'bad'}" style="margin-top:12px">${ok?I.ok:I.non}${ok?'Bravo!':'Pas tout à fait'}</p><p class="expl">${Q.expl}</p><div class="nav"><button type="button" class="btn prim" id="exSuiv">${der?'Voir mon résultat':'Question suivante'}${I.suiv}</button></div>`;
+ $('.qn b').textContent=EX.pts+' pt'+(EX.pts>1?'s':'');
+ $('#exSuiv').onclick=()=>{if(der)exFin();else{EX.i++;exQuestion()}}}
+function exFin(){
+ EX.fin=true;EX.sim=null;$('#modele').hidden=true;const n=EX.L.length,p=EX.pts;
+ $('#exCard').innerHTML=`<div class="q">Résultat : ${p} sur ${n}</div><p class="expl">${p===n?'Parfait! Tu maîtrises les changements d\'état.':p>=n*.75?'Très bien! Revois les questions ratées dans « Les 6 changements ».':'Continue! Va voir « Les 6 changements » et « Chauffer et refroidir », puis réessaie.'}</p><div class="nav"><button type="button" class="btn prim" id="exRe">${I.recommencer}Nouvelle série</button></div>`;
+ $('#exRe').onclick=exDemarrer}
+function avancer3(dt){
+ if(!EX||EX.fin||!EX.sim)return;const Q=EX.L[EX.i];
+ if(Q.type==='chg'){EX.tm+=dt;const c=CHG[Q.k];if(boucleTransition(EX.sim,c,EX.tm)){EX.tm=0;EX.sim=P.creer({substance:'eau',n:48,cols:8,largeur:24*12,hauteur:24*9,etat:c.de,T:c.T})}}
+ EX.sim.etape(dt)}
+function dessiner3(){
+ if(!EX)return;const w=CW,h=CH;
+ if(EX.fin){ctx.fillStyle=sombre?'#e9eef6':'#1b2230';ctx.font=police(Math.min(64,w/9),800);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(EX.pts+' / '+EX.L.length,w/2,h/2);return}
+ const Q=EX.L[EX.i],m=Math.min(w,h)*.05,top=$('#modele').hidden?0:$('#modele').offsetHeight+4;
+ if(Q.type==='etat'||Q.type==='chg'){const bw=Math.min(w-2*m,(h-top-2*m)*1.33);contenant(ctx,EX.sim,(w-bw)/2,top+m,bw,h-top-2*m,{plaque:false})}
+ else if(Q.type==='situ'){const sw=Math.min(w-2*m,(h-top-2*m)*1.5),sh=Math.min(h-top-2*m,sw/1.5);scene(ctx,Q.s,(w-sw)/2,top+(h-top-sh)/2,sw,sh,tt)}
+ else if(Q.type==='courbe'){const sw=Math.min(w-2*m,900),sh=Math.min(h-top-2*m,560);courbeEx(ctx,(w-sw)/2,top+(h-top-sh)/2,sw,sh,Q.ref,Q.seg)}
+ else{ctx.fillStyle=sombre?'rgba(255,255,255,.06)':'rgba(0,0,0,.04)';ctx.font=police(Math.min(120,w/5),900);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',w/2,h/2)}
+}
+
+/* ---------- Boucle ---------- */
+let ecran=1,pause=false,vit=1,tt=0;
+let dernier=performance.now(),cumulEtat=0;
+function boucle(now){
+ const dtr=Math.min(.05,(now-dernier)/1000);dernier=now;
+ const dt=pause?0:dtr*vit;tt+=dt;
+ if(ecran===1){avancer1(dt);cumulEtat+=dtr;if(cumulEtat>.25){cumulEtat=0;majEtat()}}
+ else if(ecran===2)avancer2(dt);else avancer3(dt);
+ const d=devicePixelRatio||1;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,CW,CH);
+ if(ecran===1){dessiner1();graphe()}else if(ecran===2)dessiner2();else dessiner3();
+ requestAnimationFrame(boucle)}
+
+/* ---------- Interface ---------- */
+function choisirEcran(e){
+ ecran=e;AE.choisir($('.ae-onglets'),$(`.ae-onglets [data-e="${e}"]`));
+ for(const k of[1,2,3])$('#pan'+k).hidden=k!==e;
+ $('#banner').hidden=true;$('#modele').hidden=false;
+ if(e===1)prep1();else if(e===2)prep2();else exDemarrer();
+ requestAnimationFrame(dimensionner)}
+$$('.ae-onglets>button').forEach(b=>b.onclick=()=>choisirEcran(+b.dataset.e));
+$$('#subst button').forEach(b=>b.onclick=()=>{AE.choisir($('#subst'),b);E1.sub=b.dataset.s;prep1()});
+$$('#act button').forEach(b=>b.onclick=()=>{if(!$('#banner').hidden)return;AE.choisir($('#act'),b);E1.action=b.dataset.a;majPuiss();majEtat()});
+$('#puiss').oninput=e=>{E1.niv=+e.target.value;majPuiss()};
+const play=$('#play');AE.pause(play,true);
+const basculer=()=>{pause=!pause;AE.pause(play,!pause)};play.onclick=basculer;AE.espace(basculer);
+$$('.ae-temps [data-v]').forEach(b=>b.onclick=()=>{vit=+b.dataset.v;$$('.ae-temps [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#reset').onclick=()=>{if(ecran===1){E1.predFaite=false;E1.pred=null}choisirEcran(ecran)};
+mq.addEventListener('change',()=>{palette();if(ecran===1)majEtat()});
+
+palette();
+AE.hauteur($('#stage'),{reserve:90,min:420,actif:()=>innerWidth>1000});
+const majLong=()=>$('#wrap').classList.toggle('long',innerWidth>1000&&$('aside').offsetHeight>$('#stage').offsetHeight+1);
+new ResizeObserver(majLong).observe($('aside'));new ResizeObserver(majLong).observe($('#stage'));
+const ro=new ResizeObserver(()=>dimensionner());[$('#stage'),$('#graphe')].forEach(e=>ro.observe(e));
+choisirEcran(1);dimensionner();requestAnimationFrame(boucle);
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<script src="../partage.js" defer></script>
+</body>
+</html>
