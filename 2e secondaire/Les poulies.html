@@ -24,13 +24,13 @@
 --gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
 --bleu:#4f8fe6;--orange:#f08a24;--ardoise:light-dark(#5d6b80,#9fb0c6);--rouge:#e5484d;--vert:#2fa86a}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%}
-body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+html,body{margin:0}
+body{display:flex;flex-direction:column;color:var(--ink);
 background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#cfe0fb,#12274a) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#d9e6f2,#1d2f3f) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 88%,light-dark(#dcd9fb,#211f4d) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#d3eef0,#10343a) 0,transparent 70%) fixed,light-dark(#eef2f8,#0f1219);
 font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
 button,input{font-family:inherit}
 .ae-entete{padding:8px 22px 4px}
-.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:4px 22px 16px}
+.wrap{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:4px 22px 16px}
 .card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
 .stage{position:relative;min-height:0;overflow:hidden}
 .stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -73,7 +73,8 @@ button:focus-visible,input:focus-visible{outline:none}
 .hisser{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;min-height:44px;padding:0 20px 0 16px;font-weight:800;font-size:16px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#4f8fe6,#2a5fbf);box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
 .hisser svg{width:20px;height:20px}
 .hisser:disabled{opacity:.45;cursor:default}
-.ae-outils[hidden],.ae-temps[hidden]{display:none}
+.ae-temps[hidden]{display:none}
+#play,#play[aria-pressed=true]{background:linear-gradient(180deg,#3fcf86,#1f9a5c)!important;color:#fff!important}
 /* Mesures */
 .vals{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:baseline}
 .vals span{font-weight:600;font-size:14.5px;color:var(--sub)}
@@ -87,7 +88,7 @@ button:focus-visible,input:focus-visible{outline:none}
 ul.ret{margin:2px 0 0;padding-left:18px;font-size:13.8px;line-height:1.4}
 ul.ret li{margin:3px 0}
 .note{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(128,128,128,.12);font-size:13px}
-.flash{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:min(640px,92%);padding:10px 16px;border-radius:16px;background:light-dark(rgba(255,255,255,.95),rgba(40,46,62,.96));border:1px solid light-dark(rgba(60,90,140,.2),rgba(255,255,255,.18));box-shadow:0 8px 22px var(--gshadow);font-weight:600;font-size:15px;text-align:center;z-index:2;transition:opacity .4s}
+.flash{position:absolute;right:14px;top:62px;width:min(420px,calc(100% - 28px));padding:10px 16px;border-radius:16px;background:light-dark(rgba(255,255,255,.95),rgba(40,46,62,.96));border:1px solid light-dark(rgba(60,90,140,.2),rgba(255,255,255,.18));box-shadow:0 8px 22px var(--gshadow);font-weight:600;font-size:15px;text-align:center;z-index:2;transition:opacity .4s}
 .flash.off{opacity:0;pointer-events:none}
 .flash b.ok{color:var(--vert)}.flash b.non{color:var(--rouge)}
 /* Mises en situation */
@@ -115,9 +116,11 @@ ul.ret li{margin:3px 0}
 .points{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
 .points i{width:16px;height:6px;border-radius:3px;background:rgba(128,128,128,.3)}
 .points i.bon{background:var(--vert)}.points i.mauvais{background:var(--rouge)}.points i.cour{background:var(--bleu)}
+.legende-bas{margin:0 22px 22px;padding:14px 18px}
+.legende-bas h2{margin:0 0 6px;font-size:16px}.legende-bas p{margin:6px 0;font-size:14.5px;color:var(--sub);max-width:980px}.legende-bas b{color:var(--ink)}
 @media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.ctl{gap:8px}#graphe{height:128px}}
-@media (max-width:600px){.surdessin{flex-direction:row}.tg{font-size:12.5px;padding:5px 7px 5px 8px}.tg input{width:32px;height:19px}.tg input::after{width:13px;height:13px}.tg input:checked::after{transform:translateX(13px)}}
-@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:64vh}aside{overflow:visible}}
+@media (max-width:600px){.flash{top:auto;bottom:10px}.surdessin{flex-direction:row}.tg{font-size:12.5px;padding:5px 7px 5px 8px}.tg input{width:32px;height:19px}.tg input::after{width:13px;height:13px}.tg input:checked::after{transform:translateX(13px)}}
+@media (max-width:1000px){.wrap{height:auto!important;grid-template-columns:1fr}.stage{height:64vh}aside{overflow:visible}}
 </style>
 </head>
 <body>
@@ -132,9 +135,6 @@ ul.ret li{margin:3px 0}
       <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18"/><path d="M12 3v3"/><circle cx="12" cy="9" r="3"/><path d="M9 9v10M15 9v6"/><rect x="12.5" y="15" width="5" height="5" rx="1"/></svg>Explorer</button>
       <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><rect x="9.5" y="13" width="5" height="8"/></svg>Mises en situation</button>
       <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Exercices</button>
-    </div>
-    <div class="ae-seg ae-outils" id="outils">
-      <button type="button" class="hisser" id="hisser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg>Hisser</button>
     </div>
     <div class="ae-temps" id="temps" role="group" aria-label="Contrôles du temps">
       <button type="button" class="ae-rond pause" id="play"></button>
@@ -153,6 +153,7 @@ ul.ret li{margin:3px 0}
     <div class="surdessin" id="surdessin">
       <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v14M7 12l5 5 5-5"/><path d="M4 21h16"/></svg>Forces<input type="checkbox" id="tgForces" checked></label>
       <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M10 4v16M15 4v16"/><path d="M19 9l2 2-2 2"/></svg>Compter les brins<input type="checkbox" id="tgBrins"></label>
+      <label class="tg" title="Afficher les masses (kg) au lieu des forces (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 0 1 8 0"/><path d="M5 9h14l2 11H3z"/></svg>En kilogrammes<input type="checkbox" id="tgMasse" checked></label>
     </div>
     <div class="flash off" id="flash"></div>
   </section>
@@ -182,7 +183,7 @@ ul.ret li{margin:3px 0}
         <div class="vals" id="mesures"></div>
       </div>
       <div class="card">
-        <h2>Force à exercer selon le nombre de brins</h2>
+        <h2 id="titreGraphe">Force à exercer selon le nombre de brins</h2>
         <canvas id="graphe" role="img" aria-label="Diagramme : force à exercer pour 1 à 8 brins"></canvas>
       </div>
       <div class="card">
@@ -208,7 +209,7 @@ ul.ret li{margin:3px 0}
         <h3>Ton montage</h3>
         <div class="tuiles" id="tMontage2" role="group" aria-label="Montage"></div>
         <div class="rg" id="rgBrins2"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4v16M9.5 4v16M14 4v16M18.5 4v16"/></svg></span><label for="brins2">Brins qui soutiennent la charge</label><output id="brins2V"></output><input type="range" id="brins2" min="2" max="8" step="1" value="2"></div>
-        <p class="muted" style="font-size:13px">Choisis ton montage, puis appuie sur <b>Hisser</b>.</p>
+        <p class="muted" style="font-size:13px">Choisis ton montage, puis appuie sur le bouton <b>Lecture</b> vert.</p>
       </div>
       <div class="card" id="scenResultat" hidden>
         <p class="verdict" id="scenVerdict"></p>
@@ -238,13 +239,19 @@ ul.ret li{margin:3px 0}
     </div>
   </aside>
 </main>
+<section class="card legende-bas">
+  <h2>Pourquoi des kilogrammes plutôt que des newtons?</h2>
+  <p>Par défaut, l'animation affiche des <b>masses</b> (kg) : « on tire comme pour soulever 10 kg ». En 2e secondaire, les élèves se représentent beaucoup mieux une masse qu'une force en newtons : tout le monde sait ce que veut dire soulever un sac de 10 kg. Ce qu'on veut leur faire comprendre ici, c'est le <b>partage de la charge entre les brins</b> (charge ÷ nombre de brins) et la <b>longueur de corde à tirer</b>, pas la conversion des unités.</p>
+  <p>C'est un raccourci : une force se mesure en réalité en <b>newtons (N)</b>. Sur Terre, une masse de 1 kg a un poids d'environ 9,8 N. La bascule <b>En kilogrammes</b>, sur l'animation, permet de passer aux newtons pour les élèves prêts à faire le lien.</p>
+</section>
 
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const fr=(n,d=0)=>n.toLocaleString("fr-CA",{minimumFractionDigits:d,maximumFractionDigits:d});
-const frN=n=>fr(Math.round(n))+" N";
+let modeMasse=true;
+const frN=n=>modeMasse?(()=>{const m=n/9.8;return fr(m,m<10&&Math.abs(m-Math.round(m))>.05?1:0)+" kg"})():fr(Math.round(n))+" N";
 const frM=n=>fr(n,n<10&&Math.abs(n-Math.round(n))>.01?1:0)+" m";
 const G=9.8;
 const mqDark=matchMedia("(prefers-color-scheme: dark)");
@@ -260,15 +267,15 @@ let P=pal();mqDark.addEventListener("change",()=>{P=pal();drawGraphe()});
 
 /* ---------- Données ---------- */
 const CORDES={
-  ficelle:{nom:"Ficelle",lim:150,col:"#d8bf86",colF:"#a48a52",w:1.6,
+  ficelle:{nom:"Ficelle",lim:15*9.8,col:"#d8bf86",colF:"#a48a52",w:1.6,
     ic:'<path d="M5 26c4-2 2-8 6-10s6 4 10 2 2-8 6-10"/>'},
-  corde:{nom:"Corde",lim:1500,col:"#c48a43",colF:"#8a5a22",w:3,
+  corde:{nom:"Corde",lim:150*9.8,col:"#c48a43",colF:"#8a5a22",w:3,
     ic:'<path d="M5 26c4-2 2-8 6-10s6 4 10 2 2-8 6-10" stroke-width="4"/><path d="M8 21l3 1M14 16l2 3M20 18l2-2" stroke-width="1.5"/>'},
-  cable:{nom:"Câble d'acier",lim:20000,col:"#9aa6b6",colF:"#5c6778",w:3.2,
+  cable:{nom:"Câble d'acier",lim:2000*9.8,col:"#9aa6b6",colF:"#5c6778",w:3.2,
     ic:'<path d="M5 26c4-2 2-8 6-10s6 4 10 2 2-8 6-10" stroke-width="4.5"/><path d="M5 26c4-2 2-8 6-10s6 4 10 2 2-8 6-10" stroke-width="1.2" stroke-dasharray="2 2" opacity=".5"/>'}};
 const TIREURS={
-  eleve:{nom:"Élève",max:400,ic:'<circle cx="16" cy="7" r="3.5"/><path d="M16 11v10M16 21l-5 8M16 21l4 8M16 14l-7 2M16 14l6-5"/>'},
-  treuil:{nom:"Treuil",max:20000,ic:'<rect x="4" y="16" width="24" height="10" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M12 8V3M20 21h4M26 26v3M6 26v3"/>'}};
+  eleve:{nom:"Élève",max:40*9.8,ic:'<circle cx="16" cy="7" r="3.5"/><path d="M16 11v10M16 21l-5 8M16 21l4 8M16 14l-7 2M16 14l6-5"/>'},
+  treuil:{nom:"Treuil",max:2000*9.8,ic:'<rect x="4" y="16" width="24" height="10" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M12 8V3M20 21h4M26 26v3M6 26v3"/>'}};
 const OBJETS={
   seau:{nom:"Seau d'eau",m:12,w:.42,h:.45,ic:'<path d="M8 12h16l-2 16H10z"/><path d="M8 12c0-9 16-9 16 0"/><path d="M10 16h12"/>'},
   sac:{nom:"Sac de ciment",m:40,w:.62,h:.38,ic:'<path d="M5 14c0-3 3-4 11-4s11 1 11 4v9c0 3-3 4-11 4S5 26 5 23z"/><path d="M11 18h10"/>'},
@@ -288,8 +295,8 @@ const SCEN={
   piano:{nom:"Le piano",sous:"300 kg, élève",obj:"piano",m:300,tir:"eleve",corde:"corde",decor:"maison",poutre:7,cible:3.6,cibleNom:"Balcon",
     texte:"Il faut monter un piano au balcon du 2e étage. Tu tires seul, avec une bonne corde.",
     ic:'<rect x="4" y="5" width="24" height="22" rx="1.5"/><path d="M4 16h24M8 16v5M12 16v5M16 16v5M20 16v5M24 16v5"/>'},
-  chantier:{nom:"Le chantier",sous:"2 000 kg, treuil",obj:"poutre",m:2000,tir:"treuil",tirMax:8000,corde:"cable",decor:"grue",poutre:9,cible:6,cibleNom:"3e étage",
-    texte:"La grue doit monter une poutre d'acier au 3e étage. Son treuil tire au plus 8 000 N, le câble résiste à 20 000 N.",
+  chantier:{nom:"Le chantier",sous:"2 000 kg, treuil",obj:"poutre",m:2000,tir:"treuil",tirMax:800*9.8,corde:"cable",decor:"grue",poutre:9,cible:6,cibleNom:"3e étage",
+    texte:"La grue doit monter une poutre d'acier au 3e étage. Son treuil a une force limitée et le câble aussi : regarde les données.",
     ic:'<path d="M8 29V4M8 4h20M8 9l5-5M8 4L4 8M24 4v8"/><rect x="21" y="12" width="6" height="4"/><path d="M5 29h7"/>'}};
 
 /* ---------- État ---------- */
@@ -556,15 +563,15 @@ function forces(c,C,g){const q=calc(C),k=g.k;
   // Poids
   const xP=g.cx,yP=g.yHautCharge+g.oh*k/2;
   fleche(c,xP,yP,xP,yP+L,P.ardoise,5);
-  etiquette(c,"Poids : "+frN(q.poids),xP+(g.ow*k/2)+8,yP+L*.65,P.ardoise,13,"left");
+  etiquette(c,(modeMasse?"Charge : ":"Poids : ")+frN(q.poids),xP+(g.ow*k/2)+8,yP+L*.65,P.ardoise,13,"left");
   // Tension de chaque brin (sur la moufle)
   for(let i=0;i<q.n;i++){const x=g.xs[i];fleche(c,x,g.yb-4,x,g.yb-4-lb,P.bleu,3)}
-  etiquette(c,"Chaque brin : "+frN(q.F),g.xs[0]-12,g.yb-4-lb*.6,P.bleu,12.5,"right");
+  etiquette(c,(modeMasse?"Chaque brin retient : ":"Chaque brin : ")+frN(q.F),g.xs[0]-12,g.yb-4-lb*.6,P.bleu,12.5,"right");
   // Force motrice
   const xp=g.xp,ym=g.yMain;
   if(g.haut){fleche(c,xp+10,ym+lb+6,xp+10,ym+6,P.orange,5)}
   else{fleche(c,xp-10,ym-lb-6,xp-10,ym-6,P.orange,5)}
-  etiquette(c,"Force à exercer : "+frN(q.F),tireurX(g)+.45*k,g.haut?ym-.5*k:ym-.75*k,P.orange,13,"left");
+  etiquette(c,(modeMasse?"On tire comme pour soulever ":"Force à exercer : ")+frN(q.F),tireurX(g)+.45*k,g.haut?ym-.5*k:ym-.75*k,P.orange,13,"left");
 }
 
 function numeros(c,C,g){const ym=(g.yt+g.yb)/2;c.font="800 12px -apple-system,Inter,system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";
@@ -575,14 +582,14 @@ function numeros(c,C,g){const ym=(g.yt+g.yb)/2;c.font="800 12px -apple-system,In
     etiquette(c,"brin tiré : ne compte pas",x+14,y,P.sub,11.5,"left")}}
 
 /* ---------- Animation ---------- */
-function reinit(){R.phase="repos";R.h=cfg&&cfg.y0||0;R.F=0;R.vChute=0;R.casseA=null;R.tCasse=0;R.tEchec=0;R.secousse=0;R.poussiere=[];R.chute=0;R.casseXY=null;
+function reinit(){enPause=true;if(window.playBtn)AE.pause(playBtn,false);R.phase="repos";R.h=cfg&&cfg.y0||0;R.F=0;R.vChute=0;R.casseA=null;R.tCasse=0;R.tEchec=0;R.secousse=0;R.poussiere=[];R.chute=0;R.casseXY=null;
   flash("");majHisser();majMesures()}
-function hisser(){if(!cfg||R.phase!=="repos")return;R.phase="tension";R.F=0;flash("");majHisser();if(enPause){enPause=false;AE.pause($("#play"),true)}}
+function hisser(){if(!cfg)return;if(R.phase!=="repos"){if(ecran===2)$("#scenResultat").hidden=true;reinit()}R.phase="tension";R.F=0;flash("");enPause=false;AE.pause($("#play"),true)}
 function casser(){const g=geom(cfg,R.h),xp=g.xp;R.phase="casse";R.vChute=0;R.tCasse=1.2;R.casseXY=[xp,g.yt+20];R.F=0;R.secousse=.4;
-  const q=calc(cfg);flash(`<b class="non">La corde a cassé!</b> Chaque brin devait supporter ${frN(q.F)}, mais la ${CORDES[cfg.corde].nom.toLowerCase()} résiste à ${frN(q.lim)} au plus.`);fin(false)}
+  const q=calc(cfg);flash(`<b class="non">La corde a cassé!</b> Chaque brin devait ${modeMasse?"retenir":"supporter"} ${frN(q.F)}, mais la ${CORDES[cfg.corde].nom.toLowerCase()} résiste à ${frN(q.lim)} au plus.`);fin(false)}
 let dernier=performance.now();
 function boucle(t){const dt=Math.min(.05,(t-dernier)/1000);dernier=t;
-  if(cfg&&!enPause)avancer(dt*vitesse);
+  if(cfg&&(!enPause||R.phase==="brise"))avancer(dt*vitesse);
   if(R.secousse>0)R.secousse=Math.max(0,R.secousse-dt*1.4);
   if(R.tCasse>0)R.tCasse-=dt*.8;
   for(const p of R.poussiere){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=30*dt;p.v-=dt*.9}R.poussiere=R.poussiere.filter(p=>p.v>0);
@@ -593,22 +600,24 @@ function avancer(dt){if(!cfg)return;const q=calc(cfg),y0=cfg.y0||0;
     if(q.lim<cap&&R.F>=q.lim&&q.F>q.max){R.F=q.lim;casser();return}   // la corde lâche avant même que la charge bouge
     if(R.F>=cap){R.F=cap;
       if(q.F>q.max){R.phase="echec";R.tEchec=0;majMesures();
-        flash(`<b class="non">Trop lourd!</b> Il faudrait tirer ${frN(q.F)}, mais ${cfg.tir==="eleve"?"un élève tire au plus environ":"ce treuil tire au plus"} ${frN(q.max)}. Ajoute des brins.`);fin(false);return}
+        flash(`<b class="non">Trop lourd!</b> Il faudrait tirer ${frN(q.F)}, mais ${cfg.tir==="eleve"?"un élève peut tirer au plus":"ce treuil tire au plus"} ${modeMasse?"comme pour soulever ":""}${frN(q.max)}. Ajoute des brins.`);fin(false);return}
       R.phase="monte";if(q.F>q.lim)R.casseA=y0+.35+Math.random()*.5}
     majMesures()}
   else if(R.phase==="monte"){R.h+=1.5/q.n*dt;
     if(R.casseA!==null&&R.h>=R.casseA){casser();return}
     if(R.h>=cfg.cible){R.h=cfg.cible;R.phase="haut";const g=cfg;
-      flash(`<b class="ok">Réussi!</b> La charge est montée de ${frM(g.cible-y0)} : il a fallu tirer ${frM((g.cible-y0)*q.n)} de corde avec une force de ${frN(q.F)}.`);fin(true)}
+      flash(`<b class="ok">Réussi!</b> La charge est montée de ${frM(g.cible-y0)} : il a fallu tirer ${frM((g.cible-y0)*q.n)} de corde ${modeMasse?"comme pour soulever":"avec une force de"} ${frN(q.F)}.`);fin(true)}
     majMesures()}
   else if(R.phase==="casse"){R.chute=Math.min(1,R.chute+dt*3);R.vChute+=G*dt;R.h-=R.vChute*dt;
-    if(R.h<=y0){const v=R.vChute;R.h=y0;R.phase="brise";if(v>1){R.secousse=1;const g=geom(cfg,R.h);
+    if(R.h<=y0){const v=R.vChute;R.h=y0;R.phase="brise";arreter();if(v>1){R.secousse=1;const g=geom(cfg,R.h);
       for(let i=0;i<26;i++)R.poussiere.push({x:g.cx+(Math.random()-.5)*g.ow*g.k*1.2,y:g.sol-2,vx:(Math.random()-.5)*120,vy:-20-Math.random()*60,r:3+Math.random()*6,v:1})}}
     majMesures()}
   else if(R.phase==="brise"){R.chute=Math.min(1,R.chute+dt*3)}
 }
 function flash(html){const f=$("#flash");if(!html){f.classList.add("off");return}f.innerHTML=html;f.classList.remove("off")}
-function majHisser(){$("#hisser").disabled=R.phase!=="repos"}
+function majHisser(){}
+/* Pause automatique quand c'est fini (charge montée, trop lourde ou corde cassée) */
+function arreter(){enPause=true;AE.pause($("#play"),false)}
 
 /* ---------- Mesures et graphe (Explorer) ---------- */
 function majMesures(){if(ecran!==1||!cfg)return;const q=calc(cfg),y0=cfg.y0||0,monte=Math.max(0,R.h-y0);
@@ -616,9 +625,9 @@ function majMesures(){if(ecran!==1||!cfg)return;const q=calc(cfg),y0=cfg.y0||0,m
   const tension=R.phase==="repos"||casse?0:R.F;
   const pc=v=>clamp(v*100,0,100)+"%";
   const colT=tension>q.lim?P.rouge:tension>q.lim*.8?"#f0b429":P.vert,colE=tension>=q.max?P.rouge:tension>q.max*.8?"#f0b429":P.orange;
-  $("#mesures").innerHTML=`<span>Poids de la charge</span><b class="a">${frN(q.poids)}</b>
-  <span>Force à exercer (poids ÷ ${q.n})</span><b class="o">${frN(q.F)}</b>
-  <div class="jauge"><div class="l"><span>Tension dans la corde : ${casse?"cassée":frN(tension)}</span><span>casse à ${frN(q.lim)}</span></div><div class="b"><i style="width:${casse?100:pc(tension/q.lim)};background:${casse?P.rouge:colT}"></i></div></div>
+  $("#mesures").innerHTML=`<span>${modeMasse?"Masse de la charge":"Poids de la charge"}</span><b class="a">${frN(q.poids)}</b>
+  <span>${modeMasse?"On tire comme pour soulever":"Force à exercer"} (÷ ${q.n})</span><b class="o">${frN(q.F)}</b>
+  <div class="jauge"><div class="l"><span>${modeMasse?"Chaque brin retient":"Tension dans la corde"} : ${casse?"cassée":frN(tension)}</span><span>casse à ${frN(q.lim)}</span></div><div class="b"><i style="width:${casse?100:pc(tension/q.lim)};background:${casse?P.rouge:colT}"></i></div></div>
   <div class="jauge"><div class="l"><span>Effort ${cfg.tir==="eleve"?"de l'élève":"du treuil"}</span><span>max. ${frN(q.max)}</span></div><div class="b"><i style="width:${pc(tension/q.max)};background:${colE}"></i></div></div>
   <span>Corde tirée</span><b>${frM(casse?0:monte*q.n)}</b>
   <span>Hauteur de la charge</span><b>${frM(monte)}</b>`;
@@ -628,7 +637,7 @@ function drawGraphe(){if(ecran!==1||!cfg)return;const el=$("#graphe"),{c,W:w,H:h
   const Y=v=>bas-(bas-top)*clamp(v/poids,0,1.04);
   c.font="600 11px -apple-system,Inter,system-ui,sans-serif";c.fillStyle=P.sub;c.textAlign="right";c.textBaseline="middle";
   c.strokeStyle=P.d?"rgba(255,255,255,.12)":"rgba(30,50,90,.12)";c.lineWidth=1;
-  for(const f of [0,.5,1]){const y=Y(poids*f);c.beginPath();c.moveTo(gx,y);c.lineTo(w-4,y);c.stroke();c.fillText(f===0?"0":f===1?"P":"P/2",gx-6,y)}
+  for(const f of [0,.5,1]){const y=Y(poids*f);c.beginPath();c.moveTo(gx,y);c.lineTo(w-4,y);c.stroke();c.fillText(f===0?"0":(modeMasse?(f===1?"m":"m/2"):(f===1?"P":"P/2")),gx-6,y)}
   c.textAlign="center";
   for(let n=1;n<=8;n++){const x=gx+(n-.5)*dx,v=poids/n,y=Y(v),cur=n===q.n;
     c.fillStyle=P.orange;c.globalAlpha=cur?1:.35;c.beginPath();c.roundRect(x-dx*.32,y,dx*.64,bas-y,[4,4,0,0]);c.fill();c.globalAlpha=1;
@@ -661,6 +670,13 @@ $("#masse").oninput=e=>{EX.m=mDe(+e.target.value);const t=Object.keys(OBJETS).fi
 document.querySelectorAll("#tTireur [data-t]").forEach(b=>b.onclick=()=>{EX.tir=b.dataset.t;changeEX()});
 document.querySelectorAll("#tCorde [data-c]").forEach(b=>b.onclick=()=>{EX.corde=b.dataset.c;changeEX()});
 $("#tgForces").onchange=e=>{EX.forces=e.target.checked;if(cfg&&ecran!==3)cfg.forces=EX.forces};
+$("#tgMasse").onchange=e=>{modeMasse=e.target.checked;majUnites()};
+function majUnites(){$("#titreGraphe").textContent=modeMasse?"Ce qu'il faut tirer selon le nombre de brins":"Force à exercer selon le nombre de brins";
+  $("#tTireur").innerHTML=Object.entries(TIREURS).map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="false">${svgT(t.ic)}${t.nom}<small>max. ${frN(t.max)}</small></button>`).join("");
+  $("#tCorde").innerHTML=Object.entries(CORDES).map(([k,t])=>`<button type="button" data-c="${k}" aria-pressed="false">${svgT(t.ic)}${t.nom}<small>casse à ${frN(t.lim)}</small></button>`).join("");
+  document.querySelectorAll("#tTireur [data-t]").forEach(b=>b.onclick=()=>{EX.tir=b.dataset.t;changeEX()});
+  document.querySelectorAll("#tCorde [data-c]").forEach(b=>b.onclick=()=>{EX.corde=b.dataset.c;changeEX()});
+  majControles();majScen();majMesures();if(ecran===3&&!$("#qZone").hidden&&QZ.etat[QZ.i]===undefined)majQuestion()}
 $("#tgBrins").onchange=e=>{EX.nums=e.target.checked;if(cfg&&ecran!==3)cfg.nums=EX.nums};
 
 /* ---------- Écran 2 : mises en situation ---------- */
@@ -670,8 +686,8 @@ function majScen(){const s=SCEN[SC.id];
   document.querySelectorAll("#tScen [data-s]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===SC.id));
   $("#scenTexte").textContent=s.texte;
   const max=s.tirMax||TIREURS[s.tir].max;
-  $("#scenDonnees").innerHTML=[["charge",`${OBJETS[s.obj].nom} : <b>${fr(s.m)} kg</b> (poids ${frN(s.m*G)})`],
-    ["tir",`${s.tir==="eleve"?"Tu tires au plus":"Le treuil tire au plus"} <b>${frN(max)}</b>`],
+  $("#scenDonnees").innerHTML=[["charge",`${OBJETS[s.obj].nom} : <b>${fr(s.m)} kg</b>${modeMasse?"":` (poids ${frN(s.m*G)})`}`],
+    ["tir",`${s.tir==="eleve"?"Tu peux tirer au plus":"Le treuil tire au plus"} ${modeMasse?"comme pour soulever ":""}<b>${frN(max)}</b>`],
     ["corde",`${CORDES[s.corde].nom} : casse à <b>${frN(CORDES[s.corde].lim)}</b>`],
     ["cible",`Monter jusqu'à <b>${fr(s.cible,1)} m</b>`]].map(([i,t])=>`<span class="ico">${svgT(icDon[i],24)}</span><div>${t}</div>`).join("");
   document.querySelectorAll("#tMontage2 [data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===SC.mode));
@@ -680,11 +696,11 @@ function changeSC(){majScen();$("#scenResultat").hidden=true;if(ecran===2){cfg=c
 document.querySelectorAll("#tScen [data-s]").forEach(b=>b.onclick=()=>{SC.id=b.dataset.s;SC.mode="fixe";SC.nP=2;changeSC()});
 document.querySelectorAll("#tMontage2 [data-m]").forEach(b=>b.onclick=()=>{SC.mode=b.dataset.m;changeSC()});
 $("#brins2").oninput=e=>{SC.nP=+e.target.value;changeSC()};
-function fin(ok){if(ecran!==2)return;const s=SCEN[SC.id],q=calc(cfg);
+function fin(ok){if(R.phase!=="casse")arreter();if(ecran!==2)return;const s=SCEN[SC.id],q=calc(cfg);
   const nMin=(()=>{for(let n=1;n<=8;n++){const F=s.m*G/n;if(F<=q.max&&F<=q.lim)return n}return null})();
   $("#scenResultat").hidden=false;const v=$("#scenVerdict");v.className="verdict "+(ok?"ok":"non");
   v.textContent=ok?"Mission réussie!":R.phase==="echec"?"Trop lourd pour tirer.":"La corde a cassé.";
-  let t=`Avec ${q.n} brin${q.n>1?"s":""}, chaque brin porte ${frN(s.m*G)} ÷ ${q.n} = ${frN(q.F)}. `;
+  let t=`Avec ${q.n} brin${q.n>1?"s":""}, chaque brin retient ${frN(s.m*G)} ÷ ${q.n} = ${frN(q.F)}. `;
   if(ok)t+=`C'est moins que la limite de ${s.tir==="eleve"?"ta force":"du treuil"} (${frN(q.max)}) et de la corde (${frN(q.lim)}). Par contre, il a fallu tirer ${frM(s.cible*q.n)} de corde pour monter de ${frM(s.cible)}.`+(nMin!==null&&q.n>nMin?` Il aurait suffi de ${nMin} brins : moins de corde à tirer!`:q.n===nMin?" C'est le plus petit nombre de brins qui fonctionne.":"");
   else if(R.phase==="echec")t+=`C'est plus que ${s.tir==="eleve"?"ta force maximale":"la force du treuil"} (${frN(q.max)}). Essaie avec plus de brins.`;
   else t+=`C'est plus que ce que la ${CORDES[s.corde].nom.toLowerCase()} peut supporter (${frN(q.lim)}). Avec plus de brins, chaque brin porte moins de poids.`;
@@ -696,15 +712,23 @@ const QUESTIONS=[
  {q:"Combien de brins soutiennent la charge?",ill:ILL({nP:4}),c:["3","4","5","6"],b:1,e:"On compte les brins qui montent ou descendent de la charge (de la moufle du bas). Le brin qu'on tire ne compte pas : il passe sur une poulie fixe. Il y en a 4."},
  {q:"Et ici, combien de brins soutiennent la charge?",ill:ILL({nP:3}),c:["2","3","4","5"],b:1,e:"3 brins. Quand le nombre est impair, la corde est attachée à la moufle du bas (qui monte avec la charge)."},
  {q:"À quoi sert une poulie fixe utilisée seule?",ill:ILL({mode:"fixe",obj:"seau",m:12}),c:["Elle divise la force par 2.","Elle change la direction de la force.","Elle augmente la force.","Elle fait monter la charge plus vite."],b:1,e:"La poulie fixe ne diminue pas la force : on tire avec la même force que le poids, mais vers le bas, ce qui est plus pratique."},
- {q:"La charge pèse 200 N. Avec cette poulie mobile, quelle force faut-il exercer?",ill:ILL({mode:"mobile",obj:"sac",m:200/G,forces:false}),c:["400 N","200 N","100 N","50 N"],b:2,e:"La poulie mobile partage la charge entre 2 brins : 200 N ÷ 2 = 100 N."},
- {q:"La charge pèse 800 N. Quelle force faut-il exercer avec ce palan?",ill:ILL({nP:4,m:800/G}),c:["800 N","400 N","200 N","3 200 N"],b:2,e:"4 brins soutiennent la charge : 800 N ÷ 4 = 200 N."},
+ {q:"La charge pèse 200 N. Avec cette poulie mobile, quelle force faut-il exercer?",ill:ILL({mode:"mobile",obj:"sac",m:200/G,forces:false}),c:["400 N","200 N","100 N","50 N"],b:2,e:"La poulie mobile partage la charge entre 2 brins : 200 N ÷ 2 = 100 N.",
+  M:{q:"La charge a une masse de 20 kg. Avec cette poulie mobile, on tire comme pour soulever combien?",ill:{m:20},c:["40 kg","20 kg","10 kg","5 kg"],e:"La poulie mobile partage la charge entre 2 brins : 20 kg ÷ 2 = 10 kg."}},
+ {q:"La charge pèse 800 N. Quelle force faut-il exercer avec ce palan?",ill:ILL({nP:4,m:800/G}),c:["800 N","400 N","200 N","3 200 N"],b:2,e:"4 brins soutiennent la charge : 800 N ÷ 4 = 200 N.",
+  M:{q:"La charge a une masse de 80 kg. Avec ce palan, on tire comme pour soulever combien?",ill:{m:80},c:["80 kg","40 kg","20 kg","320 kg"],e:"4 brins soutiennent la charge : 80 kg ÷ 4 = 20 kg."}},
  {q:"Avec ce palan, pour monter la charge de 1 m, combien de corde faut-il tirer?",ill:ILL({nP:4}),c:["0,25 m","1 m","4 m","8 m"],b:2,e:"Chacun des 4 brins doit raccourcir de 1 m : il faut tirer 4 × 1 m = 4 m de corde. On gagne en force, mais on tire plus de corde."},
- {q:"Une ficelle qui casse à 150 N soutient une charge de 400 N avec 2 brins. Que va-t-il se passer?",ill:ILL({nP:2,corde:"ficelle",obj:"sac",m:400/G}),c:["La ficelle tient : 400 N ÷ 2 = 200 N, c'est correct.","La ficelle casse : chaque brin doit tenir 200 N.","La ficelle casse : elle doit tenir 800 N.","Rien : la ficelle ne porte aucun poids."],b:1,e:"Chaque brin porte 400 N ÷ 2 = 200 N, c'est plus que 150 N : la ficelle casse."},
- {q:"La même ficelle (casse à 150 N) doit soutenir 500 N. Combien de brins faut-il au minimum?",ill:ILL({nP:4,corde:"ficelle",m:500/G}),c:["2","3","4","5"],b:2,e:"500 ÷ 3 ≈ 167 N : trop pour la ficelle. 500 ÷ 4 = 125 N : ça tient. Il faut au moins 4 brins."},
- {q:"Ton amie tire avec une force de 300 N sur un palan de 6 brins. Quel poids peut-elle soulever au maximum?",ill:ILL({nP:6}),c:["50 N","300 N","1 800 N","3 600 N"],b:2,e:"Chaque brin porte 300 N, et il y a 6 brins : 6 × 300 N = 1 800 N (environ 180 kg)."},
+ {q:"Une ficelle qui casse à 150 N soutient une charge de 400 N avec 2 brins. Que va-t-il se passer?",ill:ILL({nP:2,corde:"ficelle",obj:"sac",m:400/G}),c:["La ficelle tient : 400 N ÷ 2 = 200 N, c'est correct.","La ficelle casse : chaque brin doit tenir 200 N.","La ficelle casse : elle doit tenir 800 N.","Rien : la ficelle ne porte aucun poids."],b:1,e:"Chaque brin porte 400 N ÷ 2 = 200 N, c'est plus que 150 N : la ficelle casse.",
+  M:{q:"Une ficelle qui casse au-delà de 15 kg soutient une charge de 40 kg avec 2 brins. Que va-t-il se passer?",ill:{m:40},c:["La ficelle tient : 40 kg ÷ 2 = 20 kg, c'est correct.","La ficelle casse : chaque brin doit retenir 20 kg.","La ficelle casse : elle doit retenir 80 kg.","Rien : la ficelle ne retient rien."],e:"Chaque brin retient 40 kg ÷ 2 = 20 kg, c'est plus que 15 kg : la ficelle casse."}},
+ {q:"La même ficelle (casse à 150 N) doit soutenir 500 N. Combien de brins faut-il au minimum?",ill:ILL({nP:4,corde:"ficelle",m:500/G}),c:["2","3","4","5"],b:2,e:"500 ÷ 3 ≈ 167 N : trop pour la ficelle. 500 ÷ 4 = 125 N : ça tient. Il faut au moins 4 brins.",
+  M:{q:"La même ficelle (casse au-delà de 15 kg) doit soutenir 50 kg. Combien de brins faut-il au minimum?",ill:{m:50},e:"50 ÷ 3 ≈ 16,7 kg : trop pour la ficelle. 50 ÷ 4 = 12,5 kg : ça tient. Il faut au moins 4 brins."}},
+ {q:"Ton amie tire avec une force de 300 N sur un palan de 6 brins. Quel poids peut-elle soulever au maximum?",ill:ILL({nP:6}),c:["50 N","300 N","1 800 N","3 600 N"],b:2,e:"Chaque brin porte 300 N, et il y a 6 brins : 6 × 300 N = 1 800 N (environ 180 kg).",
+  M:{q:"Ton amie tire comme pour soulever 30 kg sur un palan de 6 brins. Quelle masse peut-elle soulever au maximum?",c:["5 kg","30 kg","180 kg","360 kg"],e:"Chaque brin retient 30 kg, et il y a 6 brins : 6 × 30 kg = 180 kg."}},
  {q:"Quand on ajoute des brins à un palan, qu'est-ce qui augmente?",ill:ILL({nP:6}),c:["La force à exercer","Le poids de la charge","La longueur de corde à tirer","La vitesse de montée de la charge"],b:2,e:"La force diminue, mais la longueur de corde à tirer augmente (hauteur × nombre de brins). La charge monte donc plus lentement."},
- {q:"Dans une grue, où se trouvent les poulies mobiles?",ill:ILL({nP:4,decor:"grue",poutre:9,cible:6,obj:"poutre",m:2000,tir:"treuil",tirMax:8000,corde:"cable"}),c:["Dans le mât de la grue","Dans le crochet qui monte avec la charge","Dans le moteur du treuil","Dans la cabine"],b:1,e:"Les poulies fixes sont en haut, dans la flèche. Les poulies mobiles sont dans le crochet : elles montent et descendent avec la charge."},
- {q:"Un élève tire au plus 400 N. Peut-il monter un baril de 1 960 N (200 kg) avec ce palan de 6 brins?",ill:ILL({nP:6,m:200}),c:["Non : il faudrait 1 960 N.","Oui : il faut environ 327 N.","Non : il faudrait 11 760 N.","Oui : il faut seulement 6 N."],b:1,e:"1 960 N ÷ 6 ≈ 327 N, c'est moins que 400 N : il y arrive (mais il doit tirer 6 m de corde pour monter le baril de 1 m)."}];
+ {q:"Dans une grue, où se trouvent les poulies mobiles?",ill:ILL({nP:4,decor:"grue",poutre:9,cible:6,obj:"poutre",m:2000,tir:"treuil",tirMax:800*9.8,corde:"cable"}),c:["Dans le mât de la grue","Dans le crochet qui monte avec la charge","Dans le moteur du treuil","Dans la cabine"],b:1,e:"Les poulies fixes sont en haut, dans la flèche. Les poulies mobiles sont dans le crochet : elles montent et descendent avec la charge."},
+ {q:"Un élève tire au plus 400 N. Peut-il monter un baril de 1 960 N (200 kg) avec ce palan de 6 brins?",ill:ILL({nP:6,m:200}),c:["Non : il faudrait 1 960 N.","Oui : il faut environ 327 N.","Non : il faudrait 11 760 N.","Oui : il faut seulement 6 N."],b:1,e:"1 960 N ÷ 6 ≈ 327 N, c'est moins que 400 N : il y arrive (mais il doit tirer 6 m de corde pour monter le baril de 1 m).",
+  M:{q:"Un élève peut tirer au plus comme pour soulever 40 kg. Peut-il monter un baril de 200 kg avec ce palan de 6 brins?",c:["Non : il faudrait tirer 200 kg.","Oui : il tire comme pour soulever environ 33 kg.","Non : il faudrait tirer 1 200 kg.","Oui : il tire seulement 6 kg."],e:"200 kg ÷ 6 ≈ 33 kg, c'est moins que 40 kg : il y arrive (mais il doit tirer 6 m de corde pour monter le baril de 1 m)."}}];
+/* Version de la question selon l'unité affichée */
+function laQ(i){const Q=QUESTIONS[i];if(!modeMasse||!Q.M)return Q;return Object.assign({},Q,Q.M,{ill:Object.assign({},Q.ill,Q.M.ill||{})})}
 const QZ={i:0,score:0,choix:null,etat:[]};
 function majQuestion(){const fini=QZ.i>=QUESTIONS.length;$("#qZone").hidden=fini;$("#qFin").hidden=!fini;
   $("#qScore").textContent=QZ.score+" / "+QUESTIONS.length;
@@ -712,12 +736,12 @@ function majQuestion(){const fini=QZ.i>=QUESTIONS.length;$("#qZone").hidden=fini
   if(fini){$("#qNum").textContent="Terminé";const p=QZ.score/QUESTIONS.length;
     $("#qFinTexte").textContent=`Tu as obtenu ${QZ.score} sur ${QUESTIONS.length}. `+(p===1?"Parfait! Tu maîtrises les poulies.":p>=.75?"Très bien!":p>=.5?"Pas mal. Retourne dans Explorer pour revoir les brins et les forces.":"Retourne dans Explorer pour compter les brins et observer les forces, puis réessaie.");
     cfg=ILL({nP:4,forces:true,nums:true});R.h=1;return}
-  const Q=QUESTIONS[QZ.i];$("#qNum").textContent=`Question ${QZ.i+1} sur ${QUESTIONS.length}`;$("#qTexte").textContent=Q.q;
+  const Q=laQ(QZ.i);$("#qNum").textContent=`Question ${QZ.i+1} sur ${QUESTIONS.length}`;$("#qTexte").textContent=Q.q;
   QZ.choix=null;$("#qChoix").innerHTML=Q.c.map((t,j)=>`<button type="button" data-j="${j}" aria-pressed="false">${t}</button>`).join("");
   document.querySelectorAll("#qChoix button").forEach(b=>b.onclick=()=>{QZ.choix=+b.dataset.j;document.querySelectorAll("#qChoix button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#qValider").disabled=false});
   $("#qExplic").hidden=true;$("#qValider").hidden=false;$("#qValider").disabled=true;$("#qSuivant").hidden=true;
   cfg=Object.assign({},Q.ill);R.phase="repos";R.h=Q.ill.h;R.F=0;R.poussiere=[];flash("")}
-$("#qValider").onclick=()=>{const Q=QUESTIONS[QZ.i],ok=QZ.choix===Q.b;if(ok)QZ.score++;QZ.etat[QZ.i]=ok?"bon":"mauvais";
+$("#qValider").onclick=()=>{const Q=laQ(QZ.i),ok=QZ.choix===Q.b;if(ok)QZ.score++;QZ.etat[QZ.i]=ok?"bon":"mauvais";
   document.querySelectorAll("#qChoix button").forEach((b,j)=>{b.disabled=true;b.setAttribute("aria-pressed","false");if(j===Q.b)b.classList.add("bon");else if(j===QZ.choix)b.classList.add("mauvais")});
   const ex=$("#qExplic");ex.hidden=false;ex.innerHTML=`<b style="color:${ok?"var(--vert)":"var(--rouge)"}">${ok?"Bonne réponse!":"Pas tout à fait."}</b> ${Q.e}`;
   $("#qValider").hidden=true;$("#qSuivant").hidden=false;$("#qSuivant").textContent=QZ.i===QUESTIONS.length-1?"Voir mon résultat":"Question suivante";
@@ -731,21 +755,21 @@ $("#qRecommencer").onclick=()=>{QZ.i=0;QZ.score=0;QZ.etat=[];majQuestion()};
 function choisirEcran(n){ecran=n;
   document.querySelectorAll("[data-e]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n));
   for(const i of [1,2,3])$("#p"+i).hidden=i!==n;
-  $("#outils").hidden=n===3;$("#temps").hidden=n===3;$("#surdessin").hidden=n===3;
+  $("#temps").hidden=n===3;$("#surdessin").hidden=n===3;
   if(n===1){cfg=cfgExplorer();reinit()}
   else if(n===2){majScen();$("#scenResultat").hidden=true;cfg=cfgScen();reinit()}
   else{flash("");majQuestion()}}
 document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>choisirEcran(+b.dataset.e));
 
 /* ---------- Temps ---------- */
-const playBtn=$("#play");
-playBtn.onclick=()=>{enPause=!enPause;AE.pause(playBtn,!enPause)};AE.pause(playBtn,true);AE.espace(()=>{if(ecran!==3)playBtn.click()});
+window.playBtn=$("#play");
+playBtn.onclick=()=>{const fini=["repos","haut","echec","brise"].includes(R.phase);if(fini){hisser();return}enPause=!enPause;AE.pause(playBtn,!enPause)};AE.pause(playBtn,false);AE.espace(()=>{if(ecran!==3)playBtn.click()});
 document.querySelectorAll("#temps [data-v]").forEach(b=>b.onclick=()=>{vitesse=+b.dataset.v;document.querySelectorAll("#temps [data-v]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
 $("#reset").onclick=()=>{if(ecran===2)$("#scenResultat").hidden=true;reinit()};
-$("#hisser").onclick=hisser;
 addEventListener("resize",()=>{drawGraphe()});
 
-majControles();choisirEcran(1);requestAnimationFrame(boucle);
+majControles();majUnites();choisirEcran(1);requestAnimationFrame(boucle);
+AE.hauteur($(".wrap"),{reserve:90,min:460,actif:()=>innerWidth>1000});
 </script>
 <style>
   .retour-selecteur {
