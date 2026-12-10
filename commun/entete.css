@@ -30,11 +30,14 @@
 .ae-seg svg{width:19px;height:19px;flex:none}
 .ae-seg.petit button{min-height:36px;font-size:14px;padding:0 12px;font-weight:650}
 /* Outils de l'écran (facultatif) : entre les onglets et la bulle de temps, s'il y a la place */
-.ae-outils{align-self:center}
-.ae-outils.ae-seg button{min-height:40px;font-size:14.5px;font-weight:650;padding:0 13px}
+/* Toolbar : tous les éléments ont la même hauteur (54 px); les outils sont collés à la bulle de temps, à droite */
+.ae-actions>*{min-height:54px;box-sizing:border-box}
+.ae-outils{align-self:center;margin-left:auto}
+.ae-outils~.ae-temps{margin-left:0}
+.ae-outils.ae-seg button{min-height:44px;font-size:14.5px;font-weight:650;padding:0 13px}
 /* Bulle des contrôles de temps : 4 boutons ronds (Pause, ×1, ×4, Recommencer), toujours à droite */
 .ae-actions{flex:1 1 100%}
-.ae-temps{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:5px;border-radius:999px;border:1px solid var(--ae-gedge);background:var(--ae-glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 8px 24px var(--ae-gshadow),inset 0 1px 0 var(--ae-gedge)}
+.ae-temps{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:4px;border-radius:999px;border:1px solid var(--ae-gedge);background:var(--ae-glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 8px 24px var(--ae-gshadow),inset 0 1px 0 var(--ae-gedge)}
 .ae-rond{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--ae-gedge);font:750 14.5px var(--ae-font);color:var(--ae-ink);cursor:pointer;background:radial-gradient(120% 90% at 50% 0%,light-dark(rgba(255,255,255,.95),rgba(255,255,255,.2)),light-dark(rgba(255,255,255,.45),rgba(255,255,255,.04)) 60%);box-shadow:0 3px 10px var(--ae-gshadow),inset 0 1px 0 var(--ae-gedge),inset 0 -2px 5px light-dark(rgba(30,60,110,.08),rgba(0,0,0,.25));transition:transform .15s,background .2s}
 .ae-rond:hover{transform:translateY(-1px) scale(1.04)}
 .ae-rond svg{width:20px;height:20px}

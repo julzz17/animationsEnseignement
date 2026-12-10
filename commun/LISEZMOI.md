@@ -22,7 +22,7 @@ Toutes les animations utilisent le même menu supérieur. Il est inspiré des *O
 │   └── p.ae-libelle            une phrase qui dit de quoi parle l'animation
 └── .ae-actions                 rangée pleine largeur
     ├── .ae-seg.ae-onglets      à gauche : écrans avec icône, <button><svg …/>Nom</button>
-    ├── .ae-seg.ae-outils       (facultatif) boutons de l'écran (zoom, suivre…), entre les onglets et la bulle s'il y a la place, sans étiquette
+    ├── .ae-seg.ae-outils       (facultatif) boutons de l'écran (zoom, suivre…), alignés à droite, collés à la bulle de temps, sans étiquette
     └── .ae-temps               à droite : UNE bulle de boutons ronds .ae-rond
         ├── .ae-rond.pause      icône pause/lecture (AE.pause), toujours orange
         ├── .sep                petit diviseur
@@ -46,3 +46,8 @@ Toutes les animations utilisent le même menu supérieur. Il est inspiré des *O
   - du contenu en dessous : elle laisse voir le haut de ce contenu (≈ 90 px) pour montrer qu'on peut défiler, comme *Les cycles ovarien et menstruel* ou *Plasma, liquide interstitiel et lymphe*.
   - `AE.hauteur(case, {reserve: 90, min: 360, actif: () => …})` le calcule et le refait quand la fenêtre change.
 - Garder le bloc `.retour-selecteur` et `<script src="../partage.js" defer></script>` (règles du projet).
+
+## Règles de la barre d'outils (Julien, 2026-12-10)
+- Tous les éléments de `.ae-actions` ont la même hauteur : 54 px (onglets, outils, bulle de temps).
+- Les onglets sont à gauche; les outils (`.ae-outils`) sont alignés à droite, juste à côté de la bulle de temps; la bulle de temps est toujours la plus à droite.
+- Les contrôles qui ne tiennent pas dans la barre vont dans la carte de contrôles (`.ctl`) en haut du menu de droite.
