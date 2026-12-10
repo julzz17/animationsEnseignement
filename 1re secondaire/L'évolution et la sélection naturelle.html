@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'évolution et la sélection naturelle</title>
+<meta name="claude:search" content="Simulateur d'évolution pour la 1re secondaire : de petites créatures rondes mangent, se reproduisent avec des mutations qui parlent dans des bulles et subissent prédateurs et changements du milieu. Écrans : camouflage, climat, compétition entre deux espèces, séduction (sélection sexuelle), laboratoire pour inventer son espèce, et exercices. L'élève prédit d'abord, puis observe la sélection naturelle avec des compteurs simples.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* L'évolution et la sélection naturelle : 1re secondaire.
+   Simulateur façon 3Blue1Brown : des « Bloups » (formes simples) se déplacent, mangent des baies,
+   se reproduisent (un seul parent) et meurent. Chaque petit est une copie de son parent, sauf s'il y a
+   une MUTATION (erreur génétique), utile ou nuisible. Des prédateurs mangent ceux qu'ils voient.
+   Écrans : Camouflage (couleur), Climat, Compétition (2 espèces, bec, graines), Séduction (2 parents, panache), Laboratoire (réaliste/créatif), Exercices (14 questions). Climat : (fourrure, glaciation lente, événements brusques, piège de Lamarck).
+   Écrans prévus : ressources et climat, compétition, sélection sexuelle (2 parents), laboratoire, Exercices. */
+:root{color-scheme:light dark;--ae-accent1:#4fb06a;--ae-accent2:#25803e;
+--ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
+--glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
+--vert:light-dark(#1f8a3c,#5fd07c);--rouge:light-dark(#cc3b3f,#ff7a7d)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#d4f1d9,#12391f) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#f8e7c4,#4a3510) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 88%,light-dark(#d9f0cf,#1d3d14) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#efe1c9,#3b2a12) 0,transparent 70%) fixed,light-dark(#f0f3ec,#0f1310);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.ae-entete{padding:8px 22px 4px}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;padding:4px 22px 16px}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+aside .card{padding:13px 16px}
+aside h2{margin:0 0 8px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:14px;margin:0}
+/* Carte de contrôles */
+.ctl{display:flex;flex-direction:column;gap:12px}
+.ctl h2{margin:0}
+.sous{font-weight:700;font-size:13.5px;color:var(--sub);margin:0 0 -6px}
+.tuiles{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px;border-radius:16px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28))}
+.tuiles button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:12px;padding:7px 2px 6px;background:transparent;color:var(--ink);font-weight:700;font-size:12px;line-height:1.1;cursor:pointer;transition:background .2s}
+.tuiles button i{display:block;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),inset 0 -4px 6px rgba(0,0,0,.12)}
+.tuiles button[aria-pressed=true]{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(37,128,62,.13),rgba(79,176,106,.2));color:var(--vert);flex:none}
+.ico svg{width:20px;height:20px}
+.rg label{font-weight:700;font-size:14.5px}
+.rg output{font-weight:800;font-size:15px;padding:3px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rg input[type=range]{grid-column:1/-1;width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;height:12px;border-radius:6px;background:linear-gradient(90deg,#bfe5c8,#25803e);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.tg{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(128,128,128,.12);font-weight:700;font-size:14px;cursor:pointer}
+.tg svg{width:18px;height:18px;flex:none;color:var(--vert)}
+.tg input{appearance:none;-webkit-appearance:none;margin:0 0 0 auto;width:38px;height:22px;border-radius:11px;background:rgba(128,128,128,.45);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:#25803e}.tg input:checked::after{transform:translateX(16px)}
+/* Compteurs */
+.cpt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cpt div{padding:7px 10px;border-radius:14px;background:rgba(128,128,128,.11)}
+.cpt span{display:block;font-size:12.5px;font-weight:650;color:var(--sub);line-height:1.2}
+.cpt b{font-size:21px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cpt .utile b{color:var(--vert)}.cpt .nuisible b{color:var(--rouge)}
+.couleurs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}
+.couleurs i{display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),inset 0 -4px 6px rgba(0,0,0,.12)}
+.couleurs b{font-size:18px;font-weight:850;font-variant-numeric:tabular-nums;display:block;transition:color .3s}
+.couleurs small{display:block;font-size:11px;font-weight:650;color:var(--sub);line-height:1.1}
+.couleurs .max b{color:var(--vert)}
+.def{font-size:13.6px;line-height:1.4;margin:0}
+.def b{font-weight:800}
+/* Bandeau et question sur l'animation */
+.flash{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(640px,92%);padding:9px 16px;border-radius:16px;background:light-dark(rgba(255,255,255,.94),rgba(40,46,62,.95));border:1px solid light-dark(rgba(60,90,140,.2),rgba(255,255,255,.18));box-shadow:0 8px 22px var(--gshadow);font-weight:600;font-size:15px;text-align:center;z-index:2;transition:opacity .4s}
+.flash.off{opacity:0;pointer-events:none}
+.question{position:absolute;inset:0;display:grid;place-items:center;z-index:3;background:rgba(10,14,20,.28);padding:16px}
+.question[hidden]{display:none}
+.question .boite{width:min(560px,100%);padding:20px 22px;border-radius:24px;background:light-dark(rgba(255,255,255,.95),rgba(34,40,54,.96));border:1px solid var(--gedge);box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center}
+.question .boite{position:relative}
+.fermer{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(128,128,128,.16);color:var(--sub);cursor:pointer}
+.fermer:hover{background:rgba(128,128,128,.28);color:var(--ink)}
+.fermer svg{width:16px;height:16px}
+.question h3{margin:0 0 6px;font-size:21px;letter-spacing:-.02em}
+.question p{margin:0 0 14px;color:var(--sub);font-size:15px}
+.choix{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.choix button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:16px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;transition:transform .15s}
+.choix button:hover{transform:translateY(-2px)}
+.choix i{display:block;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),inset 0 -5px 8px rgba(0,0,0,.14)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,.5);background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));box-shadow:0 4px 14px var(--gshadow)}
+.btn svg{width:20px;height:20px}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.verdict{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:4px;font-size:18px;font-weight:800}
+.verdict svg{width:22px;height:22px}
+.choix.texte{grid-template-columns:1fr 1fr}
+.choix.texte button{align-items:flex-start;text-align:left;font-size:14.5px;line-height:1.3;padding:12px 14px;font-weight:650}
+.evts{grid-template-columns:repeat(4,1fr)}
+.evts button svg{width:26px;height:26px;color:var(--vert)}
+.evts button:hover{background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.07))}
+.couleurs .four{display:block;height:26px;margin:0 auto 3px}
+[hidden]{display:none!important}
+input.thermo{background:linear-gradient(90deg,#4a8ee6,#9cc7f0 30%,#f1c75a 75%,#e5534b)}
+@media (max-width:620px){.choix.texte{grid-template-columns:1fr}}
+.graines{grid-template-columns:1fr 1fr}
+.graines button{font-size:13px}.graines button small{font-weight:600;font-size:11.5px;opacity:.75}
+.graines button svg{width:34px;height:34px}
+.esp{display:grid;gap:8px}
+.esp .ligne{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(128,128,128,.11)}
+.esp .ligne>svg{width:34px;height:34px;grid-row:span 2}
+.esp .nom{font-weight:800;font-size:14.5px;display:flex;justify-content:space-between;gap:8px}
+.esp .nom b{font-size:19px;font-variant-numeric:tabular-nums}
+.esp .becs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:12px;color:var(--sub);font-weight:650;text-align:center}
+.esp .becs b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.esp .becs .max b{color:var(--vert)}
+.eteinte{color:var(--rouge);font-weight:800}
+.cpt b .eteinte{display:inline;font-size:17px;color:var(--rouge);font-weight:800}
+.esp .eteinte{color:var(--rouge);font-weight:800}
+.btn.large{width:100%;justify-content:center}
+.exos{position:absolute;inset:0;overflow:auto;padding:clamp(16px,3vw,34px);z-index:4;background:light-dark(rgba(246,249,244,.92),rgba(18,24,20,.94))}
+.quiz{max-width:760px;margin:0 auto}
+.quiz .num{font-weight:750;color:var(--sub);font-size:14px;margin:0 0 6px}
+.quiz h3{font-size:clamp(19px,2vw,24px);line-height:1.25;letter-spacing:-.02em;margin:0 0 16px}
+.quiz .rep{display:grid;gap:10px}
+.quiz .rep button{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 16px;border-radius:16px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:650;font-size:16px;line-height:1.3;cursor:pointer;box-shadow:0 4px 14px var(--gshadow)}
+.quiz .rep button:hover:not(:disabled){transform:translateY(-1px)}
+.quiz .rep button:disabled{cursor:default}
+.quiz .rep button .l{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(128,128,128,.18);font-weight:800}
+.quiz .rep button.bon{background:light-dark(#d9f3df,#1d4a2a);border-color:transparent}
+.quiz .rep button.bon .l{background:#25803e;color:#fff}
+.quiz .rep button.mauvais{background:light-dark(#fbe0e0,#4d2224);border-color:transparent}
+.quiz .rep button.mauvais .l{background:#cc3b3f;color:#fff}
+.quiz .rep button.estompe{opacity:.55}
+.quiz .expl{margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(128,128,128,.12);font-size:15.5px;line-height:1.45}
+.quiz .expl .verdict{justify-content:flex-start}
+.quiz .suite{margin-top:16px;display:flex;justify-content:flex-end}
+.quiz .mini{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
+.quiz .mini span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(128,128,128,.12);font-weight:700;font-size:13.5px}
+.quiz .mini i{display:inline-block;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.score{display:flex;align-items:baseline;gap:6px}.score b{font-size:40px;font-weight:850;letter-spacing:-.03em}.score span{font-size:18px;font-weight:700;color:var(--sub)}
+.pastilles{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pastilles i{width:16px;height:16px;border-radius:50%;background:rgba(128,128,128,.25)}
+.pastilles i.ok{background:#25803e}.pastilles i.non{background:#cc3b3f}.pastilles i.ici{background:rgba(128,128,128,.25);box-shadow:inset 0 0 0 3px var(--ae-accent1)}
+/* Laboratoire : concepteur d'espèce */
+.labo{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;text-align:left;margin-bottom:14px}
+.labo .rg{grid-template-columns:1fr auto;padding:8px 10px;border-radius:14px;background:rgba(128,128,128,.1)}
+.labo .cout{grid-column:1/-1;font-size:12px;color:var(--sub);font-weight:600;line-height:1.25;margin-top:-2px}
+.labo .modes{grid-column:1/-1}
+.labo .coul{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.labo .coul span{font-weight:700;font-size:14px;margin-right:4px}
+.labo .coul button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.labo .coul button[aria-pressed=true]{border-color:var(--ae-accent1)}
+.question .boite.large{width:min(720px,100%);max-height:100%;overflow:auto}
+@media (max-width:640px){.labo{grid-template-columns:1fr}}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.cpt b{font-size:19px}}
+@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:64vh}aside{overflow:visible}}
+@media (max-width:520px){.choix{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>L'évolution et la sélection naturelle</h1>
+    <p class="ae-libelle">Les individus les mieux adaptés à leur milieu survivent plus longtemps et ont plus de petits : leurs caractères se répandent de génération en génération.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" id="onglets" role="group" aria-label="Écran">
+      <button type="button" data-e="camo" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>Camouflage</button>
+      <button type="button" data-e="climat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 9v6"/><path d="M18 6h3M18 10h2"/></svg>Climat</button>
+      <button type="button" data-e="compet" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="14" r="4.5"/><path d="M17 9.5l4.5 8h-9z"/><circle cx="12" cy="5" r="1.6"/><path d="M9.5 9.5L11 7M14.5 9.5L13 7"/></svg>Compétition</button>
+      <button type="button" data-e="sexe" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="15" r="4"/><path d="M13 13L4 6M13.5 12L7 3.5M14.5 11.2L11 3M12.2 14.5L3 10.5"/></svg>Séduction</button>
+      <button type="button" data-e="labo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7 15h10"/></svg>Laboratoire</button>
+      <button type="button" data-e="exos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg>Exercices</button>
+    </div>
+    <div class="ae-temps" id="temps" role="group" aria-label="Contrôles du temps">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep"></span>
+      <button type="button" class="ae-rond" data-v="1" aria-pressed="true" title="Vitesse normale">×1</button>
+      <button type="button" class="ae-rond" data-v="4" aria-pressed="false" title="4 fois plus vite">×4</button>
+      <button type="button" class="ae-rond" data-v="10" aria-pressed="false" title="10 fois plus vite">×10</button>
+      <span class="sep"></span>
+      <button type="button" class="ae-rond" id="reset" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card stage" id="stage">
+    <canvas id="cv" role="img" aria-label="Terrain vu du dessus : des Bloups, des baies et parfois des prédateurs"></canvas>
+    <div class="flash off" id="flash"></div>
+    <div class="exos" id="exos" hidden></div>
+    <div class="question" id="question">
+      <div class="boite">
+        <button type="button" class="fermer" id="qFermer" title="Ignorer la prédiction" aria-label="Ignorer la prédiction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+        <h3 id="qTitre">Ta prédiction</h3>
+        <p id="qTexte"></p>
+        <div class="choix" id="qChoix"></div>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <div class="card ctl" data-pour-non="exos">
+      <h2>Contrôle</h2>
+      <!-- Camouflage -->
+      <p class="sous" data-pour="camo labo">Le sol du milieu</p>
+      <div class="tuiles" id="sols" data-pour="camo labo" role="group" aria-label="Sol du milieu"></div>
+      <div class="rg" data-pour="camo sexe labo"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9c3-2 6-2 10 2 4-4 7-4 10-2"/><path d="M12 11v3"/></svg></span><label for="pred">Prédateurs</label><output id="predV"></output><input type="range" id="pred" min="0" max="6" step="1" value="3"></div>
+      <!-- Climat -->
+      <div class="rg" data-pour="climat labo"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 9v6"/></svg></span><label for="temp">Climat visé</label><output id="tempV"></output><input type="range" id="temp" min="-20" max="35" step="5" value="15" class="thermo"></div>
+      <p class="sous" data-pour="climat labo">Événements brusques</p>
+      <div class="tuiles evts" id="evts" data-pour="climat labo" role="group" aria-label="Événements brusques">
+        <button type="button" data-ev="glace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></svg>Glaciation</button>
+        <button type="button" data-ev="chaud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Canicule</button>
+        <button type="button" data-ev="seche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M6 20l2-4 3 1 2-4 3 2 2-3"/><path d="M12 3s-3 3.5-3 5.5a3 3 0 0 0 6 0C15 6.5 12 3 12 3z"/><path d="M8 4l8 7"/></svg>Sécheresse</button>
+        <button type="button" data-ev="pred"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9c3-2 6-2 10 2 4-4 7-4 10-2"/><path d="M12 11v3"/><path d="M5 16c2-1 3-1 4 1M15 17c1-2 2-2 4-1"/></svg>Prédateurs</button>
+      </div>
+      <!-- Compétition -->
+      <p class="sous" data-pour="compet">Les graines du milieu</p>
+      <div class="tuiles graines" id="graines" data-pour="compet" role="group" aria-label="Graines du milieu">
+        <button type="button" data-g="moy" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="7" cy="13" rx="3" ry="2.3" fill="#c99a4b"/><ellipse cx="16" cy="11" rx="3" ry="2.3" fill="#c99a4b"/><ellipse cx="12" cy="18" rx="3" ry="2.3" fill="#c99a4b"/></svg>Une seule sorte<small>moyennes</small></button>
+        <button type="button" data-g="deux" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="8" r="1.6" fill="#e9c75a"/><circle cx="9" cy="15" r="1.6" fill="#e9c75a"/><circle cx="4.5" cy="18" r="1.6" fill="#e9c75a"/><ellipse cx="16.5" cy="9" rx="4.6" ry="3.6" fill="#8a5a32"/><ellipse cx="16" cy="18" rx="4.6" ry="3.6" fill="#8a5a32"/></svg>Deux sortes<small>petites et grosses</small></button>
+      </div>
+      <!-- Séduction -->
+      <p class="sous" data-pour="sexe">Les femelles choisissent…</p>
+      <div class="tuiles graines" id="choixF" data-pour="sexe" role="group" aria-label="Choix des femelles">
+        <button type="button" data-c="hasard" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>Au hasard<small>n'importe quel mâle</small></button>
+        <button type="button" data-c="beau" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="15" r="3.5"/><path d="M13 13L4 6M13.5 12L7 3.5M14.5 11.2L11 3M12.2 14.5L3 10.5"/></svg>Le plus beau<small>le plus grand panache</small></button>
+      </div>
+      <!-- Laboratoire -->
+      <button type="button" class="btn large" id="modifier" data-pour="labo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7 15h10"/></svg>Modifier mon espèce</button>
+      <label class="tg" data-pour="labo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 9.5l4.5 8h-9z"/><circle cx="7" cy="14" r="4.5"/></svg>Compétiteurs (Pointus)<input type="checkbox" id="labComp"></label>
+      <!-- Commun -->
+      <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><circle cx="16" cy="15" r="4"/><path d="M12 4c0 3-2 5-4 7M12 4c0 3 2 5 4 7M12 4l2-1.5"/></svg></span><label for="nour">Nourriture</label><output id="nourV"></output><input type="range" id="nour" min="0" max="4" step="1" value="2"></div>
+      <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12s-10 3-10 6M17 3c0 6-10 6-10 12s10 3 10 6"/><path d="M8.5 6h7M8.5 18h7M10 12h4"/></svg></span><label for="mut">Mutations</label><output id="mutV"></output><input type="range" id="mut" min="0" max="3" step="1" value="2"></div>
+      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg>Bulles des mutants<input type="checkbox" id="voirMut" checked></label>
+    </div>
+    <div class="card" data-pour="compet">
+      <h2>Les deux espèces</h2>
+      <div class="esp" id="especes"></div>
+    </div>
+    <div class="card" data-pour-non="compet labo exos">
+      <h2 id="binsTitre">Couleurs de la population</h2>
+      <div class="couleurs" id="couleurs"></div>
+    </div>
+    <div class="card" data-pour="labo">
+      <h2>Ton espèce</h2>
+      <div class="cpt" id="labStats"></div>
+    </div>
+    <div class="card" data-pour="exos">
+      <h2>Ton score</h2>
+      <div class="score"><b id="scoreV">0</b><span id="scoreSur">/ 14</span></div>
+      <div class="pastilles" id="pastilles"></div>
+      <p class="muted" style="margin-top:10px">Une question à la fois. Choisis ta réponse : l'explication apparaît ensuite.</p>
+    </div>
+    <div class="card" data-pour-non="exos">
+      <h2>Compteurs</h2>
+      <div class="cpt">
+        <div><span>Génération</span><b id="cGen">1</b></div>
+        <div><span>Bloups vivants</span><b id="cPop">0</b></div>
+        <div><span>Naissances</span><b id="cNai">0</b></div>
+        <div><span>Mangés par un prédateur</span><b id="cMan">0</b></div>
+        <div data-pour="climat labo"><span>Morts de froid ou de chaleur</span><b id="cTemp">0</b></div>
+        <div data-pour="sexe"><span>Mâles</span><b id="cMal">0</b></div>
+        <div data-pour="sexe"><span>Femelles</span><b id="cFem">0</b></div>
+        <div><span>Morts de faim ou de vieillesse</span><b id="cFaim">0</b></div>
+        <div class="utile"><span>Mutations utiles</span><b id="cUt">0</b></div>
+        <div class="nuisible"><span>Mutations nuisibles</span><b id="cNu">0</b></div>
+      </div>
+    </div>
+    <div class="card" id="carteLamarck" hidden>
+      <h2>Un Bloup peut-il épaissir sa fourrure ?</h2>
+      <p class="def">Non. Un Bloup garde <b>toute sa vie</b> la fourrure avec laquelle il est né. Ce sont ses <b>petits</b> qui peuvent être différents, à cause d'une mutation. Quand il fait froid, ceux qui sont nés avec une fourrure plus épaisse survivent mieux et ont plus de petits.</p>
+      <p class="def" style="margin-top:8px">C'est l'erreur de <b>Lamarck</b> : il croyait que la girafe avait allongé son cou à force de s'étirer pour manger les feuilles. En réalité, les girafes nées avec un cou un peu plus long mangeaient mieux et avaient plus de petits : c'est la <b>sélection naturelle</b> de <b>Darwin</b>.</p>
+    </div>
+    <div class="card" data-pour-non="exos">
+      <h2>Qu'est-ce qu'une mutation ?</h2>
+      <p class="def" id="defMut"></p>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+/* ===================== Données ===================== */
+const PAL=[[0,[244,246,248]],[.25,[217,190,132]],[.5,[143,154,78]],[.75,[66,108,56]],[1,[54,40,34]]];
+function melange(pal,t){t=Math.max(pal[0][0],Math.min(pal[pal.length-1][0],t));for(let i=1;i<pal.length;i++){if(t<=pal[i][0]){const[a,ca]=pal[i-1],[b,cb]=pal[i],k=(t-a)/(b-a||1);return ca.map((v,j)=>Math.round(v+(cb[j]-v)*k))}}return pal[pal.length-1][1]}
+const coul=t=>melange(PAL,t);
+const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
+const SOLS=[{nom:"Neige",le:"la neige",t:0},{nom:"Sable",le:"le sable",t:.25},{nom:"Prairie",le:"la prairie",t:.5},{nom:"Forêt",le:"la forêt",t:.75},{nom:"Roche",le:"la roche",t:1}];
+const NOMS_COUL=["Blanc","Beige","Olive","Vert","Brun foncé"];
+const NOMS_FOUR=["Très mince","Mince","Moyenne","Épaisse","Très épaisse"];
+const NOUR=[{n:"Très rare",m:.35},{n:"Rare",m:.6},{n:"Normale",m:1},{n:"Abondante",m:1.4},{n:"Très abondante",m:1.8}];
+const MUT=[{n:"Aucune",p:0},{n:"Rares",p:.06},{n:"Normales",p:.15},{n:"Fréquentes",p:.35}];
+// Climat : sol selon la température (froid = neige, tempéré = herbe, chaud = sol sec)
+const SOL_T=[[-20,[236,242,247]],[-5,[214,226,232]],[5,[150,168,110]],[18,[124,158,82]],[27,[190,172,100]],[35,[221,183,118]]];
+const COUL_CLIMAT=[150,104,70];  // pelage brun des Bloups de l'écran Climat
+const T0=15,T_FROID=-20;
+// Compétition : deux espèces (Bloups ronds orange, Pointus triangulaires bleus); trait = grosseur du bec (0 petit, 1 gros)
+const ESP=[{nom:"Bloups",c:[226,140,62]},{nom:"Pointus",c:[74,143,216]}];
+const NOMS_BEC=["Petit","Moyen","Gros"];
+const efficacite=(m,s)=>Math.max(0,1-1.4*Math.abs(m-s));  // part de l'énergie d'une graine que le bec réussit à manger
+const fIdeal=T=>Math.max(0,Math.min(1,(25-T)/45));  // fourrure idéale : 0 à 25 °C, 1 à −20 °C
+// Séduction : panache des mâles (0 petit, 1 très grand)
+const NOMS_PAN=["Très petit","Petit","Moyen","Grand","Très grand"];
+const COUL_SEXE=[196,170,128];
+// Laboratoire
+const labo={mode:"reel",t:.5,f:.3,v:.4,z:.4,c:0,n:1};
+const NOMS_LAB={v:"Vitesse",z:"Taille",f:"Fourrure",c:"Carapace"};
+const COUTS={v:"Coût : dépense beaucoup d'énergie.",z:"Avantage : mange plus, échappe aux prédateurs. Coût : plus d'énergie, plus lent.",f:"Protège du froid, mais nuit quand il fait chaud.",c:"Avantage : les prédateurs abandonnent. Coût : lent et lourd."};
+const fmtT=T=>`${T>0?"+":T<0?"−":""}${Math.abs(Math.round(T))} °C`;
+
+/* ===================== Interface ===================== */
+const $=id=>document.getElementById(id);
+const cv=$("cv"),ctx=cv.getContext("2d"),stage=$("stage"),question=$("question");
+let ecran="camo",sol=0,vitesse=1,enMarche=false,voirMut=true;
+let T=T0,Tcible=T0,Tvit=.22,secheresse=0,predEv=0,graines="deux",choixF="beau";
+$("sols").innerHTML=SOLS.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===sol}"><i style="background:${rgb(coul(s.t))}"></i>${s.nom}</button>`).join("");
+$("sols").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;if(i===sol)return;
+  sol=i;AE.choisir($("sols"),b);fondPret=false;
+  if(question.hidden&&monde.pop.length)flash(`Le milieu a changé : le sol est maintenant « ${SOLS[i].nom.toLowerCase()} ». Qui sera le mieux camouflé ?`,5);
+  else majQuestion()});
+const pred=$("pred"),nour=$("nour"),mut=$("mut"),temp=$("temp");
+function majCtl(){$("predV").textContent=pred.value==0?"Aucun":pred.value;$("nourV").textContent=NOUR[nour.value].n;$("mutV").textContent=MUT[mut.value].n;$("tempV").textContent=fmtT(+temp.value);ajusterPredateurs()}
+[pred,nour,mut].forEach(x=>x.addEventListener("input",majCtl));
+temp.addEventListener("input",()=>{majCtl();Tcible=+temp.value;Tvit=.22;if(question.hidden)flash(`Le climat change lentement vers ${fmtT(Tcible)}.`,3)});
+$("graines").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.g===graines)return;graines=b.dataset.g;AE.choisir($("graines"),b);
+  if(question.hidden){monde.baies.forEach(f=>f.s=tailleGraine());flash(graines==="moy"?"Il ne pousse plus que des graines moyennes.":"Il pousse maintenant des petites et des grosses graines.",4)}else majQuestion()});
+function tailleGraine(){return ecran!=="compet"?undefined:graines==="moy"?.56:(Math.random()<.5?.12:.88)}
+$("choixF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.c===choixF)return;choixF=b.dataset.c;AE.choisir($("choixF"),b);
+  if(question.hidden)flash(choixF==="beau"?"Les femelles choisissent maintenant le mâle au plus grand panache.":"Les femelles choisissent maintenant leur partenaire au hasard.",4);else majQuestion()});
+$("modifier").addEventListener("click",()=>{setMarche(false);majQuestion();question.hidden=false});
+$("labComp").addEventListener("change",()=>{if(!question.hidden)return;if($("labComp").checked){ajouterPointus();flash("Des Pointus sauvages arrivent : ils mangent les mêmes baies que ton espèce.",4)}else{monde.pop=monde.pop.filter(b=>b.sp!==1);flash("Les Pointus sont partis.",3)}});
+$("evts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!question.hidden)return;evenement(b.dataset.ev)});
+$("voirMut").addEventListener("change",e=>voirMut=e.target.checked);
+const play=$("play");
+function setMarche(v){enMarche=v;AE.pause(play,v)}
+play.addEventListener("click",()=>{if(!question.hidden)return;setMarche(!enMarche)});
+AE.espace(()=>play.click());
+document.querySelectorAll(".ae-temps [data-v]").forEach(b=>b.addEventListener("click",()=>{vitesse=+b.dataset.v;document.querySelectorAll(".ae-temps [data-v]").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
+$("reset").addEventListener("click",()=>recommencer());
+$("onglets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.e===ecran)return;AE.choisir($("onglets"),b);ecran=b.dataset.e;montrerEcran();recommencer()});
+let flashT=0;function flash(t,s=4){const f=$("flash");f.innerHTML=t;f.classList.remove("off");flashT=s}
+function icoFour(i,px=26){const r=7,n=14,L=1+i*2.1;let p="";for(let k=0;k<n;k++){const a=k/n*6.283;p+=`M${(13+Math.cos(a)*r*.85).toFixed(1)} ${(13+Math.sin(a)*r*.85).toFixed(1)}L${(13+Math.cos(a)*(r+L)).toFixed(1)} ${(13+Math.sin(a)*(r+L)).toFixed(1)}`}
+  return `<svg viewBox="0 0 26 26" width="${px}" height="${px}" aria-hidden="true"><path d="${p}" stroke="rgb(112,76,48)" stroke-width="1.6" stroke-linecap="round"/><circle cx="13" cy="13" r="${r}" fill="${rgb(COUL_CLIMAT)}"/></svg>`}
+function icoEsp(i,px=34){const c=rgb(ESP[i].c);return i===0?`<svg viewBox="0 0 34 34" width="${px}" height="${px}" aria-hidden="true"><circle cx="24" cy="17" r="5" fill="${c}" opacity=".8"/><circle cx="15" cy="17" r="10" fill="${c}"/></svg>`
+  :`<svg viewBox="0 0 34 34" width="${px}" height="${px}" aria-hidden="true"><circle cx="25" cy="17" r="5" fill="${c}" opacity=".8"/><path d="M27 17L7 6.5Q4 5 4 8.5v17Q4 29 7 27.5z" fill="${c}"/></svg>`}
+function icoPan(i,px=26){const L=3+i*2.6;let p="";for(let k=-2;k<=2;k++){const a=Math.PI+k*.38;p+=`<ellipse cx="${(15+Math.cos(a)*L*.6).toFixed(1)}" cy="${(13+Math.sin(a)*L*.6).toFixed(1)}" rx="${(L*.6).toFixed(1)}" ry="1.9" transform="rotate(${(a*57.3).toFixed(0)} ${(15+Math.cos(a)*L*.6).toFixed(1)} ${(13+Math.sin(a)*L*.6).toFixed(1)})" fill="${k%2?"#f2c14e":"#c04fc6"}"/>`}
+  return `<svg viewBox="0 0 26 26" width="${px}" height="${px}" aria-hidden="true">${p}<circle cx="17" cy="13" r="5.5" fill="${rgb(COUL_SEXE)}"/></svg>`}
+function montrerEcran(){
+  document.querySelectorAll("[data-pour]").forEach(el=>el.hidden=!el.dataset.pour.split(" ").includes(ecran));
+  document.querySelectorAll("[data-pour-non]").forEach(el=>el.hidden=el.dataset.pourNon.split(" ").includes(ecran));
+  $("temps").hidden=ecran==="exos";$("exos").hidden=ecran!=="exos";
+  $("especes").innerHTML=ESP.map((e,i)=>`<div class="ligne" id="esp${i}">${icoEsp(i)}<div class="nom">${e.nom}<span><b>0</b> vivants</span></div><div class="becs">${NOMS_BEC.map(n=>`<div>${n}<b>0</b></div>`).join("")}</div></div>`).join("");
+  $("binsTitre").textContent=ecran==="camo"?"Couleurs de la population":ecran==="sexe"?"Panache des mâles":"Fourrure de la population";
+  $("couleurs").innerHTML=(ecran==="camo"?NOMS_COUL:ecran==="sexe"?NOMS_PAN:NOMS_FOUR).map((n,i)=>`<div id="bin${i}">${ecran==="camo"?`<i style="background:${rgb(coul(i/4))}"></i>`:ecran==="sexe"?`<span class="four">${icoPan(i)}</span>`:`<span class="four">${icoFour(i)}</span>`}<b>0</b><small>${n}</small></div>`).join("");
+  $("defMut").innerHTML=`Un petit Bloup est une <b>copie</b> de son parent. Parfois, il y a une <b>erreur génétique</b> : c'est une <b>mutation</b>. Elle peut être <b style="color:var(--vert)">utile</b> (${{camo:"pelage plus difficile à voir sur ce sol",climat:"fourrure mieux adaptée à la température",compet:"bec mieux adapté aux graines qui restent",sexe:"panache qui aide à trouver une partenaire",labo:"un caractère qui aide à survivre ou à avoir des petits"}[ecran]||""}) ou <b style="color:var(--rouge)">nuisible</b> (${{camo:"pelage plus visible",climat:"fourrure moins bien adaptée",compet:"bec moins bien adapté",sexe:"panache qui attire les prédateurs ou les femelles moins",labo:"un caractère qui coûte plus qu'il ne rapporte"}[ecran]||""}, ou un corps qui gaspille son énergie). Le milieu « choisit » ensuite : c'est la <b>sélection naturelle</b>.`;
+  fondPret=false}
+
+/* ===================== Prédictions (avant de démarrer) ===================== */
+let prediction=null,verdictFait=false,genFroid=null;const GEN_VERDICT=12;
+const CHOIX_COMPET=[
+  {t:"Une des deux espèces va disparaître.",k:"exclusion"},
+  {t:"Les deux espèces vont se partager les graines : l'une aura un petit bec, l'autre un gros bec.",k:"partage"},
+  {t:"Rien ne va changer.",k:"rien"}];
+const CHOIX_SEXE=[
+  {t:"Les panaches vont devenir plus petits : un grand panache attire les prédateurs.",k:"petit"},
+  {t:"Les panaches vont devenir plus grands : les femelles les préfèrent.",k:"grand"},
+  {t:"Les panaches vont rester pareils.",k:"pareil"}];
+const CHOIX_CLIMAT=[
+  {t:"Chaque Bloup va faire pousser une fourrure plus épaisse pour s'adapter au froid.",k:"lamarck"},
+  {t:"Au fil des générations, les Bloups à fourrure épaisse vont devenir plus nombreux.",k:"darwin"},
+  {t:"Ils vont tous mourir de froid.",k:"mort"},
+  {t:"Rien ne va changer.",k:"rien"}];
+function majQuestion(){
+  $("qTitre").textContent="Ta prédiction";const q=$("qChoix");$("question").querySelector(".boite").classList.remove("large");
+  if(ecran==="camo"){q.className="choix";
+    $("qTexte").innerHTML=`Les Bloups vivent sur <b>${SOLS[sol].le}</b> et ont des pelages de toutes les couleurs. Des prédateurs les chassent… à la vue. Après ${GEN_VERDICT} générations, quelle couleur sera la plus fréquente ?<br><small>Tu peux d'abord changer le sol dans le menu Contrôle.</small>`;
+    q.innerHTML=NOMS_COUL.map((n,i)=>`<button type="button" data-i="${i}"><i style="background:${rgb(coul(i/4))}"></i>${n}</button>`).join("")}
+  else if(ecran==="compet"){q.className="choix texte";
+    $("qTexte").innerHTML=`Deux espèces, les <b>Bloups</b> et les <b>Pointus</b>, ont des becs moyens presque pareils et mangent les mêmes graines. ${graines==="moy"?"Il ne pousse que des <b>graines moyennes</b>.":"Il pousse des <b>petites</b> et des <b>grosses graines</b>."} Que va-t-il arriver au fil des générations ?<br><small>Tu peux d'abord changer les graines dans le menu Contrôle.</small>`;
+    q.innerHTML=CHOIX_COMPET.map((c,i)=>`<button type="button" data-i="${i}">${c.t}</button>`).join("")}
+  else if(ecran==="sexe"){q.className="choix texte";
+    $("qTexte").innerHTML=`Chez cette espèce, il faut <b>deux parents</b> : un mâle et une femelle. Les mâles ont un petit <b>panache</b> coloré, qui se voit de loin… même par les prédateurs. ${choixF==="beau"?"Les femelles choisissent le mâle au <b>plus grand panache</b>.":"Les femelles choisissent leur partenaire <b>au hasard</b>."} Après 20 générations, que va-t-il arriver ?<br><small>Tu peux d'abord changer le choix des femelles ou les prédateurs dans le menu Contrôle.</small>`;
+    q.innerHTML=CHOIX_SEXE.map((c,i)=>`<button type="button" data-i="${i}">${c.t}</button>`).join("")}
+  else if(ecran==="labo"){q.className="choix";formLabo();return}
+  else if(ecran==="exos"){return}
+  else{q.className="choix texte";
+    $("qTexte").innerHTML=`Il fait ${fmtT(T0)} et les Bloups ont une fourrure plutôt mince. Une <b>glaciation</b> commence : le climat va se refroidir <b>lentement</b> jusqu'à ${fmtT(T_FROID)}. Que va-t-il arriver aux Bloups ?`;
+    q.innerHTML=CHOIX_CLIMAT.map((c,i)=>`<button type="button" data-i="${i}">${c.t}</button>`).join("")}}
+// petit x : ignorer la prédiction (Julien) : la simulation démarre sans verdict
+$("qFermer").addEventListener("click",()=>{if(ecran==="labo"){relacher();return}question.hidden=true;if(!monde.pop.length)return;prediction=null;setMarche(true);
+  if(ecran==="climat"){Tcible=T_FROID;Tvit=.22;temp.value=T_FROID;majCtl();flash("La glaciation commence : le climat se refroidit lentement.",4)}});
+$("qChoix").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.i===undefined)return;
+  prediction=+b.dataset.i;question.hidden=true;setMarche(true);
+  if(ecran==="camo")flash(`Prédiction : <b>${NOMS_COUL[prediction].toLowerCase()}</b>. Observe qui se fait manger… et qui a des petits.`,5);
+  else if(ecran==="compet")flash(`Observe qui mange quelles graines… et qui a des petits.`,5);
+  else if(ecran==="sexe")flash(`Observe les mâles : qui trouve une partenaire ? Qui se fait manger ?`,5);
+  else{Tcible=T_FROID;Tvit=.22;temp.value=T_FROID;majCtl();flash(`La glaciation commence. Observe bien un Bloup : sa fourrure change-t-elle pendant sa vie ?`,6)}});
+
+/* ===================== Monde ===================== */
+let W=800,H=500,S=1;
+const monde={pop:[],baies:[],preds:[],etiq:[],bulles:[],neige:[],cpt:{}};
+let idSuiv=1;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp01=x=>Math.max(0,Math.min(1,x));
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function nouveauBloup(x,y,t,f,gen,cout,e,sp=0,m=.5){return{id:idSuiv++,x,y,a:rnd(0,7),t,f,gen,cout,e,age:0,vie:rnd(22,30),sp,m,sx:Math.random()<.5?1:0,p:.25,v:.4,z:.4,c:0,n:1}}
+const GENES=["t","f","m","p","v","z","c","n","sp"];
+function recommencer(){
+  monde.pop=[];monde.baies=[];monde.preds=[];monde.etiq=[];monde.bulles=[];
+  monde.cpt={nai:0,man:0,faim:0,temp:0,mut:0,ut:0,nu:0};
+  T=Tcible=T0;Tvit=.22;secheresse=0;predEv=0;temp.value=T0;
+  for(let i=0;i<50;i++){
+    if(ecran==="compet"){const b=nouveauBloup(rnd(20,W-20),rnd(20,H-20),.5,.3,1,1,rnd(45,70),i%2,clamp01((i%2?.62:.38)+gauss()*.04));b.age=rnd(0,10);monde.pop.push(b);continue}
+    if(ecran==="labo"||ecran==="exos")break;
+    const t=ecran==="camo"?clamp01((i%5)/4+rnd(-.08,.08)):.5;
+    const f=ecran==="climat"?clamp01(fIdeal(T0)+gauss()*.07):.3;
+    const b=nouveauBloup(rnd(20,W-20),rnd(20,H-20),t,f,1,1,rnd(45,70));b.age=rnd(0,10);if(ecran==="sexe"){b.p=clamp01(.25+gauss()*.06);b.sx=i%2}monde.pop.push(b)}
+  const nb=maxBaies();for(let i=0;i<nb;i++)monde.baies.push({x:rnd(10,W-10),y:rnd(10,H-10),s:tailleGraine()});
+  majCtl();prediction=null;verdictFait=false;genFroid=null;$("carteLamarck").hidden=true;fondPret=false;
+  setMarche(false);$("flash").classList.add("off");
+  if(ecran==="exos"){question.hidden=true;quiz.reset();return}
+  majQuestion();question.hidden=false;majCompteurs()}
+function maxBaies(){return Math.round((ecran==="compet"?230:150)*NOUR[nour.value].m*(W*H/(S*S))/(900*560))}
+function nbPred(){return ["camo","sexe","labo"].includes(ecran)?+pred.value+(predEv>0?3:0):ecran==="climat"&&predEv>0?4:0}
+function ajusterPredateurs(){const n=nbPred();while(monde.preds.length<n)monde.preds.push({x:rnd(0,W),y:rnd(0,H),a:rnd(0,7),cible:null,repos:rnd(0,2)});monde.preds.length=n}
+
+/* ===================== Événements brusques (écran Climat) ===================== */
+function evenement(k){
+  if(k==="glace"){Tcible=T_FROID;Tvit=4;temp.value=T_FROID;flash("Glaciation brusque ! La température chute en quelques secondes.",5)}
+  if(k==="chaud"){Tcible=35;Tvit=4;temp.value=35;flash("Canicule ! La température grimpe en quelques secondes.",5)}
+  if(k==="seche"){secheresse=40;flash("Sécheresse ! Presque plus aucune baie ne pousse pendant 40 s.",5)}
+  if(k==="pred"){predEv=40;ajusterPredateurs();flash("Des prédateurs arrivent dans la région pendant 40 s !",5)}
+  majCtl()}
+
+/* ===================== Simulation ===================== */
+function visibilite(b){
+  if(ecran==="camo"||ecran==="labo"){const d=Math.abs(b.t-SOLS[sol].t);return .025+.975*Math.pow(Math.min(1,d/.32),1.5)}
+  if(ecran==="sexe")return b.sx?.03+1.4*b.p*b.p:.03;
+  return .45}
+function ecartTemp(b){return Math.abs(b.f-fIdeal(T))}
+const reel=()=>labo.mode==="reel";
+// Laboratoire : effets des caractères (mode réaliste = chaque avantage a un coût; créatif = aucun coût)
+function vitesseDe(b){if(ecran!=="labo")return 1;let k=.55+1.1*b.v;if(reel())k*=(1-.45*b.c)*(1-.25*b.z);return k}
+function coutDe(b){let k=b.cout;
+  if(ecran==="sexe"&&b.sx)k*=1+.5*b.p;
+  if(ecran==="labo"&&reel()&&b.sp===0)k*=(1+1.3*b.v*b.v)*(1+.8*b.z)*(1+.5*b.c);
+  return k}
+function echappe(b){if(ecran!=="labo")return false;return Math.random()<Math.max(0,b.c*.85)+Math.max(0,(b.z-.55)*1.4)}
+function pas(dt){
+  const v0=38*S,R=7*S,mp=MUT[mut.value].p,cap=maxBaies(),clim=ecran==="climat"||ecran==="labo";
+  if(clim){if(T!==Tcible){const d=Tcible-T,st=Tvit*dt;T=Math.abs(d)<=st?Tcible:T+Math.sign(d)*st}
+    if(secheresse>0){secheresse-=dt;if(secheresse<=0)flash("Fin de la sécheresse : les baies repoussent.",3)}}
+  if(predEv>0){predEv-=dt;if(predEv<=0){ajusterPredateurs();flash("Les prédateurs sont partis.",3)}}
+  const repousse=secheresse>0?.012:.12;
+  if(monde.baies.length<cap){let n=cap*repousse*dt;while(n>0){if(Math.random()<n)monde.baies.push({x:rnd(10,W-10),y:rnd(10,H-10),s:tailleGraine()});n--}}
+  else if(monde.baies.length>cap)monde.baies.length=cap;
+  const nes=[];
+  for(const b of monde.pop){
+    b.age+=dt;
+    let cout=coutDe(b);
+    if(clim){const d=ecartTemp(b);cout*=1+3*Math.pow(d,1.5);if(d>.4&&Math.random()<.6*(d-.4)*dt){b.mortTemp=true}}
+    b.e-=4.5*cout*dt;
+    let best=null,bd=(70*S)**2;
+    for(const f of monde.baies){if(f.s!==undefined&&efficacite(b.m,f.s)<.25)continue;const dx=f.x-b.x,dy=f.y-b.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=f}}
+    if(best&&b.e<95){const ang=Math.atan2(best.y-b.y,best.x-b.x);let da=((ang-b.a+Math.PI*3)%(Math.PI*2))-Math.PI;b.a+=Math.max(-4*dt,Math.min(4*dt,da))}
+    else b.a+=gauss()*2.2*Math.sqrt(dt);
+    const vb=v0*vitesseDe(b);b.x+=Math.cos(b.a)*vb*dt;b.y+=Math.sin(b.a)*vb*dt;
+    if(b.x<R){b.x=R;b.a=Math.PI-b.a}if(b.x>W-R){b.x=W-R;b.a=Math.PI-b.a}
+    if(b.y<R){b.y=R;b.a=-b.a}if(b.y>H-R){b.y=H-R;b.a=-b.a}
+    if(best&&bd<(R*(ecran==="labo"?.8+.6*b.z:1)+3*S)**2){
+      const gain=best.s!==undefined?34*efficacite(b.m,best.s):ecran==="labo"?28*(.8+.5*b.z):28;
+      b.e=Math.min(100,b.e+gain);monde.baies.splice(monde.baies.indexOf(best),1)}
+    if(b.e>=78&&b.age>5){
+      if(ecran==="sexe"){if(b.sx===0)accouplement(b,nes,mp)}
+      else if(ecran==="labo"&&b.sp===0){const n=Math.max(1,Math.round(b.n));b.e-=40;for(let k=0;k<n;k++){const c=naissance(b,mp);if(reel())c.e=Math.max(14,36/n*1.15);nes.push(c)}}
+      else{b.e-=40;nes.push(naissance(b,mp))}}
+  }
+  monde.pop=monde.pop.filter(b=>{if(b.mortTemp){monde.cpt.temp++;monde.etiq.push({x:b.x,y:b.y,v:.9,type:"mange"});return false}
+    if(b.e<=0||b.age>=b.vie){monde.cpt.faim++;return false}return true});
+  monde.pop.push(...nes);monde.cpt.nai+=nes.length;
+  for(const p of monde.preds){
+    if(p.repos>0){p.repos-=dt;p.cible=null}
+    if(p.cible&&!monde.pop.includes(p.cible))p.cible=null;
+    if(!p.cible&&p.repos<=0){const Rv=95*S;
+      for(const b of monde.pop){const dx=b.x-p.x,dy=b.y-p.y;if(dx*dx+dy*dy<Rv*Rv&&Math.random()<3*visibilite(b)*dt){p.cible=b;break}}}
+    let vp=60*S;
+    if(p.cible){const ang=Math.atan2(p.cible.y-p.y,p.cible.x-p.x);let da=((ang-p.a+Math.PI*3)%(Math.PI*2))-Math.PI;p.a+=Math.max(-6*dt,Math.min(6*dt,da));vp=150*S;
+      if(Math.hypot(p.cible.x-p.x,p.cible.y-p.y)<10*S){
+        if(echappe(p.cible)){monde.etiq.push({x:p.cible.x,y:p.cible.y,v:.6,type:"rate"});p.repos=rnd(.8,1.4)}else{mange(p.cible);p.repos=rnd(.3,.6)}
+        p.cible=null}}
+    else p.a+=gauss()*1.2*Math.sqrt(dt)+.35*dt;
+    p.x+=Math.cos(p.a)*vp*dt;p.y+=Math.sin(p.a)*vp*dt;
+    const m=30*S;if(p.x<-m)p.x=W+m;if(p.x>W+m)p.x=-m;if(p.y<-m)p.y=H+m;if(p.y>H+m)p.y=-m;
+  }
+  monde.etiq=monde.etiq.filter(e=>(e.v-=dt)>0);
+}
+// Séduction : une femelle prête choisit un mâle proche (au hasard, ou le plus grand panache)
+function accouplement(f,nes,mp){
+  const Rm=(200*S)**2,males=monde.pop.filter(b=>b.sx===1&&b.age>4&&b.e>30&&(b.x-f.x)**2+(b.y-f.y)**2<Rm);
+  if(!males.length)return;
+  let m;
+  if(choixF==="hasard")m=pick(males);
+  else{const w=males.map(b=>Math.pow(.05+b.p,4)),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;m=males[0];for(let i=0;i<males.length;i++){r-=w[i];if(r<=0){m=males[i];break}}}
+  f.e-=40;m.e-=4;monde.etiq.push({x:(f.x+m.x)/2,y:(f.y+m.y)/2,v:.8,type:"couple"});
+  const c=naissance(f,mp,m);nes.push(c)}
+// valeur d'un bec : énergie moyenne qu'il tire des graines qui restent dans le milieu
+function valeurBec(m){const L=monde.baies;if(!L.length)return 0;let s=0,n=Math.min(60,L.length);for(let i=0;i<n;i++)s+=efficacite(m,L[(i*7919)%L.length].s??.5);return s/n}
+function mange(b){const i=monde.pop.indexOf(b);if(i>=0){monde.pop.splice(i,1);monde.cpt.man++;monde.etiq.push({x:b.x,y:b.y,v:.9,type:"mange"})}}
+function naissance(b,mp,pere){
+  const c=nouveauBloup(b.x+rnd(-6,6)*S,b.y+rnd(-6,6)*S,b.t,b.f,b.gen+1,b.cout,36,b.sp,b.m);
+  for(const g of GENES)c[g]=b[g];
+  c.sx=Math.random()<.5?1:0;
+  if(pere){c.p=(b.p+pere.p)/2;c.gen=Math.max(b.gen,pere.gen)+1}  // deux parents : le petit tient des deux
+  if(Math.random()<mp&&!(ecran==="labo"&&b.sp===1)){
+    monde.cpt.mut++;
+    if(Math.random()<.3){c.cout=b.cout*1.35;monde.cpt.nu++;monde.etiq.push({ref:c,v:3,type:"nu"});parler(c,"energie",0,0);return c}
+    let cle=ecran==="camo"?"t":ecran==="climat"?"f":ecran==="compet"?"m":ecran==="sexe"?"p":pick(["t","f","v","z","c","n"]);
+    const v0=c[cle];let nv=v0;
+    if(cle==="n")nv=Math.max(1,Math.min(3,v0+(Math.random()<.5?-1:1)));
+    else for(let k=0;k<6&&Math.abs(nv-v0)<.04;k++)nv=clamp01(v0+gauss()*(cle==="p"?.2:.14));
+    c[cle]=nv;
+    let utile;
+    if(cle==="t")utile=Math.abs(nv-SOLS[sol].t)<Math.abs(v0-SOLS[sol].t);
+    else if(cle==="f")utile=Math.abs(nv-fIdeal(T))<Math.abs(v0-fIdeal(T));
+    else if(cle==="m")utile=valeurBec(nv)>valeurBec(v0);
+    else if(cle==="p")utile=choixF==="beau"?nv>v0:nv<v0;
+    else utile=(nv>v0)===(!reel()||(cle==="n"?true:+pred.value>0||predEv>0));
+    if(utile)monde.cpt.ut++;else monde.cpt.nu++;
+    monde.etiq.push({ref:c,v:3,type:utile?"ut":"nu"});parler(c,utile?"ut":"nu",v0,nv,cle)}
+  return c}
+
+/* ===================== Bulles des mutants (demande de Julien) =====================
+   Le mutant « parle » environ 6 s (temps réel, même en ×10), sans arrêter la simulation.
+   Au plus 2 bulles à la fois pour garder l'animation lisible. */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const maj=s=>s[0].toUpperCase()+s.slice(1);
+function parler(c,type,v0,v1,cle){
+  if(!voirMut||monde.bulles.length>=2)return;
+  // pas deux bulles l'une sur l'autre
+  if(monde.bulles.some(e=>Math.hypot(e.ref.x-c.x,e.ref.y-c.y)<Math.min(320,W*.5)))return;
+  let txt;
+  if(type==="energie")txt=pick([`Je suis un mutant ! Mon corps gaspille son énergie… j'ai tout le temps faim.`,`Mutation ! Je brûle mon énergie trop vite. Pas de chance…`]);
+  else if(ecran==="camo"){
+    const meme=Math.round(v0*4)===Math.round(v1*4);
+    const nuance=meme?(v1<v0?"un peu plus pâle que mon parent":"un peu plus foncé que mon parent"):NOMS_COUL[Math.round(v1*4)].toLowerCase();
+    const sur="sur "+SOLS[sol].le;
+    txt=type==="ut"?pick([`Je suis un mutant : je suis ${nuance} ! ${maj(sur)}, on me voit moins.`,`Mutation ! Je suis ${nuance}. Parfait pour me cacher ${sur} !`])
+      :pick([`Je suis un mutant : je suis ${nuance}… ${maj(sur)}, on me voit de loin !`,`Mutation ! Je suis ${nuance}. Oups, je ne suis pas très bien caché ${sur}…`,`Je suis un mutant ! Hé les oiseaux… ne me regardez pas !`])}
+  else if(ecran==="sexe"){
+    const plus=v1>v0;
+    txt=c.sx?(plus?pick([`Je suis un mutant : mon panache est plus grand ! Les femelles vont m'adorer… les oiseaux aussi.`,`Mutation ! Regardez-moi ce panache !`]):pick([`Je suis un mutant : mon panache est plus petit… plus discret, mais moins séduisant.`,`Mutation ! Petit panache : les oiseaux ne me voient pas, les femelles non plus…`]))
+      :(plus?`Je suis une mutante ! Je ne montre pas de panache, mais je porte le gène d'un panache plus grand pour mes fils.`:`Je suis une mutante ! Mes fils auront un panache un peu plus petit.`)}
+  else if(ecran==="labo"){
+    const plus=v1>v0,nom={t:"ma couleur",f:"ma fourrure",v:"ma vitesse",z:"ma taille",c:"ma carapace",n:"le nombre de petits par portée"}[cle];
+    const dit={t:plus?"est plus foncée":"est plus pâle",f:plus?"est plus épaisse":"est plus mince",v:plus?"est plus grande":"est plus petite",z:plus?"est plus grande":"est plus petite",c:plus?"est plus solide":"est plus mince",n:plus?"est plus grand":"est plus petit"}[cle];
+    txt=`Je suis un mutant : ${nom} ${dit} que chez mon parent${type==="ut"?" ! Ça m'aide.":"… pas sûr que ça m'aide."}`}
+  else if(ecran==="compet"){
+    const bec=v1>v0?"plus gros":"plus petit",g=v1>v0?"les grosses graines":"les petites graines";
+    txt=type==="ut"?pick([`Je suis un mutant : mon bec est ${bec} que celui de mon parent ! Parfait pour ${g}.`,`Mutation ! Bec ${bec} : moins de compétition pour moi !`])
+      :pick([`Je suis un mutant : mon bec est ${bec}… Il ne reste presque rien que je peux manger !`,`Mutation ! Bec ${bec}… ces graines ne sont pas faites pour moi.`])}
+  else{
+    const plus=v1>v0,four=`ma fourrure est ${plus?"plus épaisse":"plus mince"} que celle de mon parent`,froid=fIdeal(T)>v0;
+    if(type==="ut")txt=plus?pick([`Je suis un mutant : ${four} ! À ${fmtT(T)}, ça tombe bien.`,`Mutation ! Fourrure plus épaisse : le froid, ça ne me dérange pas !`])
+      :pick([`Je suis un mutant : ${four} ! À ${fmtT(T)}, j'ai moins chaud.`,`Mutation ! Fourrure plus mince : enfin un peu de fraîcheur !`]);
+    else txt=plus&&!froid?pick([`Je suis un mutant : ${four}… À ${fmtT(T)}, j'ai beaucoup trop chaud !`,`Mutation ! Un manteau d'hiver en pleine chaleur… mauvaise idée.`])
+      :pick([`Je suis un mutant : ${four}… Brrr ! À ${fmtT(T)}, je gèle !`,`Mutation ! Fourrure plus mince… je claque des dents.`])}
+  monde.bulles.push({ref:c,txt,type,v:6.2})}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function bulle(b,txt,type,k){
+  const fs=Math.max(12,Math.min(15,13*S));ctx.font=`700 ${fs}px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif`;
+  const maxW=Math.min(250,W*.45),mots=txt.split(" "),lignes=[];let l="";
+  for(const m of mots){const e=l?l+" "+m:m;if(ctx.measureText(e).width>maxW&&l){lignes.push(l);l=m}else l=e}lignes.push(l);
+  const lw=Math.max(...lignes.map(x=>ctx.measureText(x).width)),pad=9,lh=fs*1.25,bw=lw+pad*2+8,bh=lignes.length*lh+pad*2-2;
+  const R=7*S;let bx=b.x+R*1.6,by=b.y-R*2-bh;const aDroite=bx+bw<=W-6;if(!aDroite)bx=b.x-R*1.6-bw;if(by<6)by=b.y+R*2;bx=Math.max(6,bx);
+  const sombre=matchMedia("(prefers-color-scheme: dark)").matches;
+  ctx.globalAlpha=Math.min(1,k*2.5);
+  ctx.fillStyle="rgba(0,0,0,.18)";rr(bx+2,by+3,bw,bh,12);ctx.fill();
+  ctx.fillStyle=sombre?"rgba(36,42,58,.96)":"rgba(255,255,255,.97)";rr(bx,by,bw,bh,12);ctx.fill();
+  const px=aDroite?bx+14:bx+bw-14,py=by<b.y?by+bh:by;ctx.beginPath();ctx.moveTo(px-7,py);ctx.lineTo(px+7,py);ctx.lineTo(b.x+(aDroite?R*.6:-R*.6),b.y+(by<b.y?-R*.9:R*.9));ctx.fill();
+  ctx.fillStyle=type==="ut"?"#1f9a46":"#d23b40";rr(bx+5,by+6,4,bh-12,2);ctx.fill();
+  ctx.fillStyle=sombre?"#e9eef6":"#1b2230";ctx.textAlign="left";ctx.textBaseline="top";
+  lignes.forEach((x,i)=>ctx.fillText(x,bx+pad+8,by+pad+i*lh));ctx.globalAlpha=1}
+
+/* ===================== Dessin ===================== */
+let fond=null,fondPret=false,fondT=null;
+function couleurSol(){return ecran==="camo"||ecran==="labo"?coul(SOLS[sol].t):ecran==="compet"||ecran==="sexe"||ecran==="exos"?[118,150,84]:melange(SOL_T,T)}
+function faireFond(){fond=fond||document.createElement("canvas");const d=devicePixelRatio||1;fond.width=W*d;fond.height=H*d;const g=fond.getContext("2d");g.setTransform(d,0,0,d,0,0);
+  const base=couleurSol();g.fillStyle=rgb(base);g.fillRect(0,0,W,H);
+  const solA=ecran==="camo"||ecran==="labo";let s=1234+(solA?sol*77:999);const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<Math.round(W*H/900);i++){const l=(r()-.5)*26,k=r();
+    const c=solA?coul(SOLS[sol].t+(k-.5)*.1):base;
+    g.fillStyle=`rgba(${c[0]+l|0},${c[1]+l|0},${c[2]+l|0},.55)`;g.beginPath();g.ellipse(r()*W,r()*H,(4+r()*14)*S,(3+r()*9)*S,r()*3,0,7);g.fill()}
+  fondPret=true;fondT=T}
+function redim(){const r=stage.getBoundingClientRect(),d=devicePixelRatio||1;const nw=Math.max(200,r.width),nh=Math.max(200,r.height);
+  const kx=nw/W,ky=nh/H;for(const o of [...monde.pop,...monde.baies,...monde.preds]){o.x*=kx;o.y*=ky}
+  W=nw;H=nh;S=Math.min(W,H)/560;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);fondPret=false}
+function dessiner(dt){
+  if(!fondPret||(ecran==="climat"&&Math.abs(T-fondT)>1.2))faireFond();ctx.drawImage(fond,0,0,W,H);
+  const R=7*S,clim=ecran==="climat",ther=clim||ecran==="labo";
+  for(const f of monde.baies){
+    if(f.s!==undefined){const rs=(1.8+f.s*2.8)*S;ctx.fillStyle=f.s>.7?"#7a4c28":f.s<.3?"#f0cf5f":"#c99a4b";ctx.beginPath();ctx.ellipse(f.x,f.y,rs*1.2,rs,.6,0,7);ctx.fill();ctx.fillStyle="rgba(255,255,255,.35)";ctx.beginPath();ctx.arc(f.x-rs*.35,f.y-rs*.3,rs*.35,0,7);ctx.fill();continue}
+    ctx.fillStyle="#d8343f";ctx.beginPath();ctx.arc(f.x,f.y,2.6*S,0,7);ctx.fill();ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.arc(f.x-.8*S,f.y-.8*S,.9*S,0,7);ctx.fill()}
+  const comp=ecran==="compet",lab=ecran==="labo",sex=ecran==="sexe";
+  for(const b of monde.pop){
+    const c=clim?COUL_CLIMAT:comp?ESP[b.sp].c:sex?COUL_SEXE:coul(b.t);
+    const r=R*(comp?1.3:lab?.75+.65*b.z:1)*(b.age<2?.6+.2*b.age:1),fur=clim||(lab&&b.sp===0&&b.f>.08);
+    ctx.fillStyle="rgba(0,0,0,.13)";ctx.beginPath();ctx.ellipse(b.x+r*.25,b.y+r*.45,r*(1.05+(fur?b.f*.5:0)),r*(.8+(fur?b.f*.4:0)),0,0,7);ctx.fill();
+    if(sex&&b.sx&&b.age>1.5){// panache du mâle : un éventail coloré derrière le corps
+      const L=r*(.5+2.6*b.p);for(let k=-2;k<=2;k++){const a=b.a+Math.PI+k*.36,cx=b.x+Math.cos(a)*(r*.5+L*.5),cy=b.y+Math.sin(a)*(r*.5+L*.5);
+        ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.fillStyle=k%2?"#f2c14e":"#c04fc6";ctx.beginPath();ctx.ellipse(0,0,L*.55,r*.32,0,0,7);ctx.fill();ctx.restore()}}
+    if(fur){// fourrure : des poils plus ou moins longs autour du corps
+      const n=16,L=r*(.12+b.f*1.05);ctx.strokeStyle=lab?rgb(c.map(v=>v*.7|0)):"rgb(112,76,48)";ctx.lineWidth=Math.max(1,1.3*S);ctx.lineCap="round";ctx.beginPath();
+      for(let k=0;k<n;k++){const a=k/n*6.283+b.id;ctx.moveTo(b.x+Math.cos(a)*r*.8,b.y+Math.sin(a)*r*.8);ctx.lineTo(b.x+Math.cos(a+.15)*(r+L),b.y+Math.sin(a+.15)*(r+L))}ctx.stroke()}
+    const tri=(comp||lab)&&b.sp===1;
+    if(comp){// bec : plus ou moins gros devant le corps
+      const rb=r*(.25+.55*b.m),d=(b.sp?r*1.1:r*.85)+rb*.55;ctx.fillStyle=rgb(c.map(v=>v*.72|0));ctx.beginPath();ctx.arc(b.x+Math.cos(b.a)*d,b.y+Math.sin(b.a)*d,rb,0,7);ctx.fill()}
+    else{ctx.fillStyle=rgb(c.map(v=>v*.9|0));ctx.beginPath();ctx.arc(b.x+Math.cos(b.a)*r*(tri?1.05:.75),b.y+Math.sin(b.a)*r*(tri?1.05:.75),r*.5,0,7);ctx.fill()}
+    ctx.fillStyle=rgb(c);
+    if(tri){const k=r*1.15;ctx.beginPath();ctx.moveTo(b.x+Math.cos(b.a)*k,b.y+Math.sin(b.a)*k);ctx.lineTo(b.x+Math.cos(b.a+2.4)*k,b.y+Math.sin(b.a+2.4)*k);ctx.lineTo(b.x+Math.cos(b.a-2.4)*k,b.y+Math.sin(b.a-2.4)*k);ctx.closePath();ctx.lineJoin="round";ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=r*.35;ctx.stroke();ctx.fill()}
+    else{ctx.beginPath();ctx.arc(b.x,b.y,r,0,7);ctx.fill()}
+    if(lab&&b.c>.08&&!tri){// carapace : des plaques plus foncées sur le dos
+      ctx.fillStyle=`rgba(40,30,20,${.15+.45*b.c})`;ctx.beginPath();ctx.arc(b.x,b.y,r*.82,0,7);ctx.fill();
+      ctx.fillStyle=rgb(c);for(let k=0;k<5;k++){const a=k/5*6.283;ctx.beginPath();ctx.arc(b.x+Math.cos(a)*r*.45,b.y+Math.sin(a)*r*.45,r*.2*(1.2-b.c*.5),0,7);ctx.fill()}}
+    if(sex&&!b.sx){ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.arc(b.x,b.y,r*.32,0,7);ctx.fill()}  // petit point pâle : femelle
+    ctx.fillStyle="rgba(255,255,255,.18)";ctx.beginPath();ctx.arc(b.x-r*.3,b.y-r*.3,r*.45,0,7);ctx.fill()}
+  for(const e of monde.etiq){
+    if(e.type==="couple"){const k=e.v/.8;ctx.fillStyle=`rgba(236,72,153,${k*.8})`;ctx.beginPath();ctx.arc(e.x,e.y-R*(1-k)*2,R*.45,0,7);ctx.fill();continue}
+    if(e.type==="rate"){const k=e.v/.6;ctx.strokeStyle=`rgba(255,210,63,${k})`;ctx.lineWidth=2.2*S;ctx.beginPath();ctx.arc(e.x,e.y,R*(2.6-k),0,7);ctx.stroke();continue}
+    if(e.type==="mange"){const k=e.v/.9;ctx.strokeStyle=`rgba(255,255,255,${k*.9})`;ctx.lineWidth=2*S;ctx.beginPath();ctx.arc(e.x,e.y,R*(2.4-k*1.2),0,7);ctx.stroke();continue}
+    if(!voirMut||!monde.pop.includes(e.ref))continue;
+    const b=e.ref,k=Math.min(1,e.v),ut=e.type==="ut",cx=b.x+R*1.1,cy=b.y-R*1.3,q=R*.42;
+    ctx.globalAlpha=k;ctx.fillStyle=ut?"#1f9a46":"#d23b40";ctx.beginPath();ctx.arc(cx,cy,R*.85,0,7);ctx.fill();
+    ctx.strokeStyle="#fff";ctx.lineWidth=1.8*S;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(cx-q,cy);ctx.lineTo(cx+q,cy);if(ut){ctx.moveTo(cx,cy-q);ctx.lineTo(cx,cy+q)}ctx.stroke();ctx.globalAlpha=1}
+  if(ther)neige(dt);
+  for(const p of monde.preds){const sz=(p.cible?15:18)*S;
+    ctx.save();ctx.translate(p.x+9*S,p.y+12*S);ctx.rotate(p.a);ctx.fillStyle="rgba(0,0,0,.22)";oiseau(sz);ctx.restore();
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.cible?"#c2410c":"#3a4152";oiseau(sz);ctx.restore()}
+  if(ther)thermometre();
+}
+function oiseau(s){ctx.beginPath();ctx.moveTo(s*.75,0);ctx.quadraticCurveTo(s*.35,-s*.12,s*.05,-s*.16);ctx.quadraticCurveTo(-s*.15,-s*.75,-s*.55,-s*1.05);ctx.quadraticCurveTo(-s*.35,-s*.45,-s*.32,-s*.12);ctx.lineTo(-s*.75,-s*.28);ctx.lineTo(-s*.62,0);ctx.lineTo(-s*.75,s*.28);ctx.lineTo(-s*.32,s*.12);ctx.quadraticCurveTo(-s*.35,s*.45,-s*.55,s*1.05);ctx.quadraticCurveTo(-s*.15,s*.75,s*.05,s*.16);ctx.quadraticCurveTo(s*.35,s*.12,s*.75,0);ctx.fill()}
+// flocons quand il fait sous zéro (plus nombreux quand il fait plus froid)
+function neige(dt){const voulu=T<2?Math.round((2-T)*4):0;const fl=monde.neige;
+  while(fl.length<voulu)fl.push({x:rnd(0,W),y:rnd(-H,H),v:rnd(18,40),r:rnd(1,2.4)});if(fl.length>voulu)fl.length=voulu;
+  ctx.fillStyle="rgba(255,255,255,.85)";
+  for(const f of fl){if(enMarche){f.y+=f.v*S*dt*vitesse**.5;f.x+=Math.sin(f.y*.03)*.3}if(f.y>H+4){f.y=-4;f.x=rnd(0,W)}ctx.beginPath();ctx.arc(f.x,f.y,f.r*S,0,7);ctx.fill()}}
+// pastille en bas à gauche : température actuelle (+ sécheresse ou prédateurs en cours)
+function thermometre(){
+  const sombre=matchMedia("(prefers-color-scheme: dark)").matches;
+  const fs=Math.max(13,Math.min(17,15*S));ctx.font=`800 ${fs}px -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif`;
+  let txt=`Température : ${fmtT(T)}`;if(T!==Tcible)txt+=T>Tcible?"  (se refroidit)":"  (se réchauffe)";
+  const lig=[txt];if(secheresse>0)lig.push(`Sécheresse : encore ${Math.ceil(secheresse)} s`);if(predEv>0)lig.push(`Prédateurs : encore ${Math.ceil(predEv)} s`);
+  const w=Math.max(...lig.map(l=>ctx.measureText(l).width))+56,h=lig.length*fs*1.35+16,x=12,y=H-h-12;
+  ctx.fillStyle=sombre?"rgba(30,36,50,.86)":"rgba(255,255,255,.88)";rr(x,y,w,h,14);ctx.fill();
+  const k=clamp01((T+20)/55),col=rgb(melange([[0,[70,140,230]],[.6,[240,180,60]],[1,[230,70,60]]],k));
+  const tx=x+20,ty=y+10,th=h-20;ctx.fillStyle="rgba(128,128,128,.35)";rr(tx-3,ty,6,th-6,3);ctx.fill();
+  ctx.fillStyle=col;rr(tx-3,ty+(th-6)*(1-k),6,(th-6)*k+2,3);ctx.fill();ctx.beginPath();ctx.arc(tx,ty+th-4,6,0,7);ctx.fill();
+  ctx.fillStyle=sombre?"#e9eef6":"#1b2230";ctx.textAlign="left";ctx.textBaseline="top";
+  lig.forEach((l,i)=>{ctx.font=`${i?650:800} ${i?fs*.85:fs}px -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif`;ctx.fillText(l,x+38,y+9+i*fs*1.35+(i?2:0))})}
+function dessinerBulles(dt){
+  // en pause, la bulle reste affichée (Julien)
+  monde.bulles=monde.bulles.filter(e=>(enMarche?(e.v-=dt):e.v)>0&&monde.pop.includes(e.ref));
+  if(voirMut)for(const e of monde.bulles)bulle(e.ref,e.txt,e.type==="ut"?"ut":"nu",e.v)}
+
+/* ===================== Compteurs ===================== */
+const fmt=n=>n.toLocaleString("fr-CA");
+function bins(){const n=[0,0,0,0,0],cle=ecran==="camo"?"t":ecran==="sexe"?"p":"f";for(const b of monde.pop){if(ecran==="sexe"&&!b.sx)continue;n[Math.round(b[cle]*4)]++}return n}
+function genMoy(){if(!monde.pop.length)return 0;let s=0;for(const b of monde.pop)s+=b.gen;return s/monde.pop.length}
+function majCompteurs(){const c=monde.cpt;
+  $("cGen").textContent=fmt(Math.max(1,Math.floor(genMoy())));$("cPop").textContent=fmt(monde.pop.length);
+  $("cNai").textContent=fmt(c.nai);$("cMan").textContent=fmt(c.man);$("cFaim").textContent=fmt(c.faim);$("cTemp").textContent=fmt(c.temp);
+  $("cUt").textContent=fmt(c.ut);$("cNu").textContent=fmt(c.nu);
+  if(ecran==="sexe"){let m=0;for(const b of monde.pop)m+=b.sx;$("cMal").textContent=fmt(m);$("cFem").textContent=fmt(monde.pop.length-m)}
+  if(ecran==="labo"){majLabo();return}
+  if(ecran==="exos")return;
+  if(ecran==="compet"){ESP.forEach((e,i)=>{const L=monde.pop.filter(b=>b.sp===i),k=[0,0,0];L.forEach(b=>k[b.m<1/3?0:b.m<2/3?1:2]++);const el=$("esp"+i);
+    el.querySelector(".nom span").innerHTML=L.length?`<b>${fmt(L.length)}</b> vivants`:`<span class="eteinte">Éteinte</span>`;const mx=Math.max(...k);
+    el.querySelectorAll(".becs>div").forEach((d,j)=>{d.querySelector("b").textContent=k[j];d.classList.toggle("max",k[j]>0&&k[j]===mx)})});return}
+  const n=bins(),mx=Math.max(...n);n.forEach((v,i)=>{const el=$("bin"+i);el.querySelector("b").textContent=v;el.classList.toggle("max",v>0&&v===mx)})}
+
+/* ===================== Verdicts et extinction ===================== */
+const ICO_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--vert)"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const ICO_NON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="color:var(--rouge)"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function verifier(){
+  if(!monde.pop.length&&question.hidden&&ecran!=="labo"&&ecran!=="exos"){
+    setMarche(false);$("qTitre").textContent="La population s'est éteinte";
+    $("qTexte").innerHTML=ecran==="climat"
+      ?"Plus aucun Bloup n'est vivant. Le milieu a changé <b>trop vite</b> : il n'y a pas eu assez de générations pour que les mutations utiles se répandent. C'est ce qui arrive lors des grandes <b>extinctions</b> : les espèces qui ne s'adaptent pas assez vite disparaissent."
+      :"Plus aucun Bloup n'est vivant. Les prédateurs, le manque de nourriture ou des mutations nuisibles ont eu raison d'eux. Quand une espèce ne s'adapte pas assez vite à son milieu, elle peut disparaître : c'est une <b>extinction</b>.";
+    if(ecran==="climat"&&prediction!==null&&!verdictFait)$("carteLamarck").hidden=false;
+    const q=$("qChoix");q.className="choix";q.innerHTML=`<button type="button" class="btn" style="grid-column:1/-1;justify-self:center;color:#fff" id="qRec">${AE.icones.recommencer}Recommencer</button>`;
+    $("qRec").onclick=recommencer;question.hidden=false;return}
+  if(ecran==="labo"){if(!monde.pop.some(b=>b.sp===0)&&!verdictFait&&question.hidden){verdictFait=true;flash("Ton espèce s'est éteinte ! Clique sur « Modifier mon espèce » pour essayer d'autres caractères, ou change le milieu.",10)}return}
+  if(verdictFait||prediction===null)return;
+  if(ecran==="camo"&&genMoy()>=GEN_VERDICT){
+    verdictFait=true;const n=bins(),gagn=n.indexOf(Math.max(...n)),ok=gagn===prediction;
+    flash(`<div class="verdict">${ok?ICO_OK:ICO_NON}${ok?"Bonne prédiction !":"Ce n'est pas ce que tu avais prédit."}</div>Après ${GEN_VERDICT} générations sur ${SOLS[sol].le}, la couleur la plus fréquente est <b>${NOMS_COUL[gagn].toLowerCase()}</b>. Les Bloups bien camouflés se font moins manger, vivent plus longtemps et ont plus de petits, qui leur ressemblent. Essaie maintenant de <b>changer le sol</b> pendant que la simulation roule.`,14)}
+  if(ecran==="sexe"&&genMoy()>=20){
+    verdictFait=true;const M=monde.pop.filter(b=>b.sx),pm=M.length?M.reduce((s,b)=>s+b.p,0)/M.length:.25;
+    const res=pm>.34?"grand":pm<.19?"petit":"pareil",ok=CHOIX_SEXE[prediction].k===res;
+    const exp={grand:`Les panaches sont devenus <b>plus grands</b>. Les mâles au grand panache se font plus souvent manger… mais ils ont beaucoup plus de petits, parce que les femelles les choisissent. C'est la <b>sélection sexuelle</b>, comme la queue du paon ou les bois du cerf.`,
+      petit:`Les panaches sont devenus <b>plus petits</b> : ${choixF==="hasard"?"les femelles choisissent au hasard, donc un grand panache n'apporte rien… sauf l'attention des prédateurs.":"les prédateurs ont mangé tellement de mâles à grand panache que la séduction n'a pas suffi."}`,
+      pareil:`Les panaches ont peu changé : l'avantage auprès des femelles et le danger des prédateurs s'équilibrent.`}[res];
+    flash(`<div class="verdict">${ok?ICO_OK:ICO_NON}${ok?"Bonne prédiction !":"Ce n'est pas ce que tu avais prédit."}</div>${exp} Essaie maintenant de changer le choix des femelles ou le nombre de prédateurs !`,16)}
+  if(ecran==="compet"&&genMoy()>=GEN_VERDICT+3){
+    const nb=[0,1].map(i=>monde.pop.filter(b=>b.sp===i)),moy=nb.map(L=>L.length?L.reduce((s,b)=>s+b.m,0)/L.length:null);
+    const res=nb.some(L=>!L.length)?"exclusion":Math.abs(moy[0]-moy[1])>.3?"partage":"rien",ok=CHOIX_COMPET[prediction].k===res;
+    if(res==="rien"&&genMoy()<35)return;  // pas encore de résultat clair : on attend
+    verdictFait=true;
+    const exp={exclusion:`Les <b>${ESP[nb[0].length?1:0].nom}</b> ont disparu : les deux espèces voulaient exactement les mêmes graines, et l'une avait un bec un tout petit peu mieux adapté : elle en mangeait un peu plus que l'autre. C'est la <b>compétition</b> : deux espèces qui ont besoin des mêmes ressources ne peuvent pas vivre longtemps ensemble.`,
+      partage:`Les deux espèces ont survécu en se <b>spécialisant</b> : les ${ESP[moy[0]<moy[1]?0:1].nom} ont surtout un petit bec (petites graines), les ${ESP[moy[0]<moy[1]?1:0].nom} un gros bec (grosses graines). Elles ne se font presque plus concurrence. C'est ce qui est arrivé aux <b>pinsons de Darwin</b>.`,
+      rien:`Les becs ont peu changé pour l'instant : les deux espèces se partagent encore les mêmes graines. Laisse rouler la simulation : la compétition finit souvent par trancher.`}[res];
+    flash(`<div class="verdict">${ok?ICO_OK:ICO_NON}${ok?"Bonne prédiction !":"Ce n'est pas ce que tu avais prédit."}</div>${exp} Essaie maintenant l'autre sorte de graines !`,16)}
+  if(ecran==="climat"){
+    if(genFroid===null&&T<=T_FROID+.01)genFroid=genMoy();
+    if(genFroid!==null&&genMoy()>=genFroid+2){
+      verdictFait=true;const k=CHOIX_CLIMAT[prediction].k,ok=k==="darwin",n=bins();
+      const msg={lamarck:"Aucun Bloup n'a fait pousser sa fourrure : chacun garde la même toute sa vie. C'est l'idée de Lamarck, et elle est fausse.",
+        mort:"Les Bloups ne sont pas tous morts : ceux qui sont nés avec une fourrure plus épaisse ont survécu.",
+        rien:"Leur fourrure a bien changé… mais d'une génération à l'autre, pas pendant la vie d'un Bloup.",darwin:""}[k];
+      flash(`<div class="verdict">${ok?ICO_OK:ICO_NON}${ok?"Bonne prédiction !":"Ce n'est pas ce que tu avais prédit."}</div>${msg} Les petits mutants à fourrure plus épaisse ont mieux résisté au froid et ont eu plus de petits : maintenant, la plupart des Bloups ont une fourrure <b>${NOMS_FOUR[n.indexOf(Math.max(...n))].toLowerCase()}</b>. Essaie maintenant un <b>événement brusque</b> !`,16);
+      $("carteLamarck").hidden=false}}
+}
+
+/* ===================== Laboratoire « Invente ton espèce » ===================== */
+function formLabo(){
+  $("qTitre").textContent="Invente ton espèce";
+  $("question").querySelector(".boite").classList.add("large");
+  const sl=k=>`<div class="rg"><label for="lab_${k}">${NOMS_LAB[k]}</label><output id="lab_${k}V"></output><input type="range" id="lab_${k}" min="0" max="10" step="1" value="${Math.round(labo[k]*10)}"><span class="cout lc">${COUTS[k]}</span></div>`;
+  $("qTexte").innerHTML=`Choisis les caractères de ton espèce, puis relâche-la dans le milieu choisi dans le menu Contrôle. Ses petits pourront ensuite muter.`;
+  $("qChoix").className="";
+  $("qChoix").innerHTML=`<div class="labo">
+    <div class="tuiles graines modes" id="labMode" role="group" aria-label="Mode">
+      <button type="button" data-m="reel" aria-pressed="${labo.mode==="reel"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></svg>Réaliste<small>chaque avantage a un coût</small></button>
+      <button type="button" data-m="crea" aria-pressed="${labo.mode==="crea"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Créatif<small>aucune limite</small></button>
+    </div>
+    ${["v","z","f","c"].map(sl).join("")}
+    <div class="rg"><label for="lab_n">Petits par portée</label><output id="lab_nV"></output><input type="range" id="lab_n" min="1" max="3" step="1" value="${labo.n}"><span class="cout lc">Plus de petits… mais chacun reçoit moins d'énergie.</span></div>
+    <div class="coul"><span>Couleur</span>${NOMS_COUL.map((n,i)=>`<button type="button" data-t="${i/4}" title="${n}" aria-label="${n}" aria-pressed="${Math.abs(labo.t-i/4)<.01}" style="background:${rgb(coul(i/4))}"></button>`).join("")}</div>
+  </div>
+  <button type="button" class="btn" id="relacher">Relâcher dans le milieu</button>`;
+  const maj=()=>{["v","z","f","c"].forEach(k=>$("lab_"+k+"V").textContent=$("lab_"+k).value+" / 10");$("lab_nV").textContent=$("lab_n").value;
+    document.querySelectorAll(".labo .lc").forEach(x=>x.hidden=labo.mode!=="reel")};
+  $("qChoix").querySelectorAll("input").forEach(x=>x.addEventListener("input",maj));maj();
+  $("labMode").onclick=e=>{const b=e.target.closest("button");if(!b)return;labo.mode=b.dataset.m;AE.choisir($("labMode"),b);maj()};
+  $("qChoix").querySelector(".coul").onclick=e=>{const b=e.target.closest("button");if(!b)return;labo.t=+b.dataset.t;AE.choisir($("qChoix").querySelector(".coul"),b)};
+  $("relacher").onclick=relacher}
+function relacher(){
+  if($("lab_v")){["v","z","f","c"].forEach(k=>labo[k]=+$("lab_"+k).value/10);labo.n=+$("lab_n").value}
+  $("question").querySelector(".boite").classList.remove("large");
+  monde.pop=[];monde.etiq=[];monde.bulles=[];monde.cpt={nai:0,man:0,faim:0,temp:0,mut:0,ut:0,nu:0};
+  for(let i=0;i<40;i++){const b=nouveauBloup(rnd(20,W-20),rnd(20,H-20),labo.t,labo.f,1,1,rnd(50,75));Object.assign(b,{v:labo.v,z:labo.z,c:labo.c,n:labo.n,age:rnd(0,10)});monde.pop.push(b)}
+  if($("labComp").checked)ajouterPointus();
+  question.hidden=true;setMarche(true);
+  flash(`Ton espèce est relâchée sur ${SOLS[sol].le} à ${fmtT(T)}${labo.mode==="reel"?" (mode réaliste)":" (mode créatif)"}. Va-t-elle survivre ?`,5)}
+function ajouterPointus(){for(let i=0;i<30;i++){const b=nouveauBloup(rnd(20,W-20),rnd(20,H-20),.5,fIdeal(15),1,1,rnd(50,75),1);b.age=rnd(0,10);monde.pop.push(b)}}
+function majLabo(){
+  const L=monde.pop.filter(b=>b.sp===0),P=monde.pop.length-L.length,moy=k=>L.length?L.reduce((s,b)=>s+b[k],0)/L.length:0;
+  const d10=k=>L.length?(moy(k)*10).toLocaleString("fr-CA",{maximumFractionDigits:1}):"–";
+  $("labStats").innerHTML=`<div><span>Ton espèce</span><b>${L.length?fmt(L.length):'<span class="eteinte">Éteinte</span>'}</b></div>`+
+    ($("labComp").checked||P?`<div><span>Pointus</span><b>${fmt(P)}</b></div>`:"")+
+    `<div><span>Couleur</span><b style="font-size:16px">${L.length?NOMS_COUL[Math.round(moy("t")*4)]:"–"}</b></div>`+
+    ["v","z","f","c"].map(k=>`<div><span>${NOMS_LAB[k]} moyenne</span><b>${d10(k)}<small style="font-size:13px;color:var(--sub)"> / 10</small></b></div>`).join("")+
+    `<div><span>Petits par portée</span><b>${L.length?moy("n").toLocaleString("fr-CA",{maximumFractionDigits:1}):"–"}</b></div>`}
+
+/* ===================== Exercices ===================== */
+const QUESTIONS=[
+ {q:"Qu'est-ce qu'une mutation ?",r:["Un changement que l'individu fait pendant sa vie pour s'adapter.","Une erreur génétique qui rend un petit un peu différent de son parent.","Une maladie causée par un prédateur.","Le choix d'un partenaire par une femelle."],b:1,e:"Une mutation est une <b>erreur génétique</b>. Elle apparaît à la naissance : le petit est un peu différent de son parent."},
+ {q:"Une mutation est-elle toujours utile ?",r:["Oui, une mutation aide toujours à survivre.","Non, elle est toujours nuisible.","Non : selon le milieu, elle peut être utile, nuisible ou sans effet."],b:2,e:"Une même mutation peut être <b>utile</b> dans un milieu et <b>nuisible</b> dans un autre. Un pelage blanc aide sur la neige, mais nuit sur la roche."},
+ {q:"Qu'est-ce que la sélection naturelle ?",r:["Les individus les mieux adaptés à leur milieu survivent et ont plus de petits.","Les humains choisissent les animaux qui vont se reproduire.","Les animaux choisissent de changer pour s'adapter.","Tous les individus ont le même nombre de petits."],b:0,e:"C'est le mécanisme décrit par <b>Darwin</b> : le milieu « trie » les individus. Ceux qui sont mieux adaptés laissent plus de descendants."},
+ {q:"Une girafe étire son cou toute sa vie pour atteindre les feuilles. Ses petits auront-ils un cou plus long à cause de ça ?",r:["Oui, les petits héritent du cou étiré.","Non : ce qu'un animal acquiert pendant sa vie ne se transmet pas à ses petits."],b:1,e:"C'était l'idée de <b>Lamarck</b>, et elle est fausse. Les girafes <b>nées</b> avec un cou un peu plus long mangeaient mieux et avaient plus de petits."},
+ {q:"Sur la neige, des Bloups blancs et des Bloups bruns sont chassés par des oiseaux. Après plusieurs générations, que verra-t-on ?",mini:[[0,"Blancs"],[1,"Bruns"]],r:["Plus de Bloups bruns.","Plus de Bloups blancs.","Autant de blancs que de bruns."],b:1,e:"Les Bloups blancs sont <b>camouflés</b> sur la neige : ils se font moins manger, vivent plus longtemps et ont plus de petits blancs."},
+ {q:"Le sol passe de la neige au sable. Que fait un Bloup blanc qui vit déjà ?",r:["Il devient beige pour se cacher.","Il garde sa couleur blanche toute sa vie.","Il fait des petits obligatoirement beiges."],b:1,e:"Un individu ne change pas de couleur pour s'adapter. Ce sont les <b>générations suivantes</b> qui changent, grâce aux mutations et à la sélection naturelle."},
+ {q:"Au début : 10 Bloups blancs et 10 bruns foncés. Après 12 générations : 3 blancs et 41 bruns foncés. Sur quel sol vivent-ils probablement ?",r:["La neige","La roche foncée","Impossible de le savoir"],b:1,e:"Les Bloups <b>bruns foncés</b> ont été avantagés : ils sont camouflés sur un sol foncé comme la roche."},
+ {q:"Il n'y a aucun prédateur. Les Bloups ont toutes les couleurs. Après 12 générations, la couleur aura-t-elle beaucoup d'importance ?",r:["Oui, la couleur la plus pâle gagnera toujours.","Non : sans prédateurs, la couleur ne change presque rien à la survie."],b:1,e:"La couleur aide seulement à se <b>cacher des prédateurs</b>. Sans eux, aucune couleur n'est vraiment favorisée."},
+ {q:"Le climat se refroidit très lentement pendant des centaines de générations. Que peut-il arriver à une espèce ?",r:["Elle s'adapte peu à peu : les individus à fourrure plus épaisse deviennent plus nombreux.","Chaque individu fait pousser sa fourrure.","Elle disparaît toujours."],b:0,e:"Quand le changement est <b>lent</b>, il y a assez de générations pour que les mutations utiles se répandent."},
+ {q:"Une glaciation arrive en quelques années seulement. Pourquoi une espèce peut-elle disparaître ?",r:["Parce que les animaux refusent de s'adapter.","Parce qu'il n'y a pas assez de générations pour que les mutations utiles se répandent.","Parce que le froid empêche toutes les mutations."],b:1,e:"Un changement <b>brusque</b> ne laisse pas le temps à l'espèce de s'adapter : c'est ce qui se passe lors des grandes <b>extinctions</b>."},
+ {q:"Deux espèces mangent exactement les mêmes graines, et il n'y en a pas assez pour tout le monde. Que peut-il arriver ?",r:["Les deux espèces deviennent plus nombreuses.","Une des deux espèces peut disparaître.","Rien du tout."],b:1,e:"C'est la <b>compétition</b> : si deux espèces ont besoin exactement des mêmes ressources, celle qui est un peu mieux adaptée finit par l'emporter."},
+ {q:"Sur les îles Galápagos, les pinsons de Darwin ont des becs différents d'une île à l'autre. Pourquoi ?",r:["Chaque île offre une nourriture différente : le bec le mieux adapté à cette nourriture a été favorisé.","Les pinsons ont fait grandir leur bec en mangeant.","Les becs ont changé au hasard, sans lien avec la nourriture."],b:0,e:"La <b>sélection naturelle</b> a favorisé, sur chaque île, le bec le mieux adapté aux graines ou aux insectes disponibles."},
+ {q:"La queue du paon attire les prédateurs. Pourquoi est-elle quand même devenue si grande ?",r:["Parce qu'elle aide à attirer les femelles : les mâles au grand panache ont plus de petits.","Parce qu'elle fait peur aux prédateurs.","Parce que les paons l'étirent chaque jour."],b:0,e:"C'est la <b>sélection sexuelle</b> : un caractère peut se répandre s'il aide à trouver un partenaire, même s'il nuit à la survie."},
+ {q:"Qu'est-ce qu'une adaptation ?",r:["Un caractère qui aide un être vivant à survivre et à se reproduire dans son milieu.","Un changement qu'un animal décide de faire.","Un animal qui déménage dans un autre milieu."],b:0,e:"Une <b>adaptation</b> est un caractère (camouflage, fourrure, forme du bec…) qui donne un avantage dans un milieu donné."}];
+const quiz={i:0,pts:0,rep:[],
+  reset(){this.i=0;this.pts=0;this.rep=[];this.afficher()},
+  afficher(){const el=$("exos"),n=QUESTIONS.length;$("scoreSur").textContent="/ "+n;$("scoreV").textContent=this.pts;
+    $("pastilles").innerHTML=QUESTIONS.map((_,k)=>`<i class="${this.rep[k]===true?"ok":this.rep[k]===false?"non":k===this.i?"ici":""}"></i>`).join("");
+    if(this.i>=n){el.innerHTML=`<div class="quiz"><p class="num">Terminé !</p><h3>Ton score : ${this.pts} / ${n}</h3><p>${this.pts>=n-2?"Excellent ! Tu as très bien compris la sélection naturelle.":this.pts>=n/2?"Bon travail ! Relis les explications des questions manquées.":"Retourne explorer les simulations, puis réessaie !"}</p><div class="suite"><button type="button" class="btn" id="qzRec">${AE.icones.recommencer}Recommencer</button></div></div>`;$("qzRec").onclick=()=>this.reset();return}
+    const Q=QUESTIONS[this.i];
+    el.innerHTML=`<div class="quiz"><p class="num">Question ${this.i+1} sur ${n}</p><h3>${Q.q}</h3>${Q.mini?`<div class="mini">${Q.mini.map(([t,n])=>`<span><i style="background:${rgb(coul(t*.999))}"></i>${n}</span>`).join("")}</div>`:""}<div class="rep">${Q.r.map((r,k)=>`<button type="button" data-k="${k}"><span class="l">${"ABCD"[k]}</span>${r}</button>`).join("")}</div><div id="qzSuite"></div></div>`;
+    el.querySelector(".rep").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;this.repondre(+b.dataset.k)};el.scrollTop=0},
+  repondre(k){const Q=QUESTIONS[this.i],ok=k===Q.b;this.rep[this.i]=ok;if(ok)this.pts++;
+    $("exos").querySelectorAll(".rep button").forEach((b,j)=>{b.disabled=true;if(j===Q.b)b.classList.add("bon");else if(j===k)b.classList.add("mauvais");else b.classList.add("estompe")});
+    $("qzSuite").innerHTML=`<div class="expl"><div class="verdict">${ok?ICO_OK:ICO_NON}${ok?"Bonne réponse !":"Pas tout à fait."}</div>${Q.e}</div><div class="suite"><button type="button" class="btn" id="qzNext">${this.i+1<QUESTIONS.length?"Question suivante":"Voir mon score"}</button></div>`;
+    $("qzNext").onclick=()=>{this.i++;this.afficher()};$("scoreV").textContent=this.pts;
+    $("pastilles").innerHTML=QUESTIONS.map((_,j)=>`<i class="${this.rep[j]===true?"ok":this.rep[j]===false?"non":""}"></i>`).join("")}};
+
+/* ===================== Boucle ===================== */
+let last=performance.now(),acc=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(enMarche&&ecran!=="exos"){for(let i=0;i<vitesse;i++)pas(dt);verifier()}
+  if(flashT>0){flashT-=dt;if(flashT<=0)$("flash").classList.add("off")}
+  dessiner(dt);dessinerBulles(dt);acc+=dt;if(acc>.15){acc=0;majCompteurs()}
+  requestAnimationFrame(frame)}
+addEventListener("resize",redim);
+redim();montrerEcran();recommencer();
+requestAnimationFrame(frame);
+window.__evo={labo,relacher,quiz,get choixF(){return choixF},set choixF(c){choixF=c},get graines(){return graines},set graines(g){graines=g},valeurBec,monde,pas,bins,genMoy,recommencer,evenement,get T(){return T},set ecranTest(e){ecran=e;montrerEcran();recommencer()}};
+}
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  .retour-selecteur:focus-visible { outline: 3px solid #93aaff; outline-offset: 2px; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
