@@ -120,6 +120,10 @@ input.thermo{background:linear-gradient(90deg,#4a8ee6,#9cc7f0 30%,#f1c75a 75%,#e
 .esp .becs b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
 .esp .becs .max b{color:var(--vert)}
 .eteinte{color:var(--rouge);font-weight:800}
+.gr{position:relative;height:170px;margin-top:2px}.gr canvas{display:block;width:100%;height:100%;touch-action:none}
+.grtip{position:absolute;top:4px;pointer-events:none;padding:6px 9px;border-radius:10px;font-size:12px;font-weight:650;line-height:1.35;white-space:nowrap;background:light-dark(rgba(255,255,255,.96),rgba(30,36,50,.96));color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.grtip i,.grleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.grleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;font-weight:650;color:var(--sub)}
 .cpt div{position:relative}.cpt .dl{position:absolute;bottom:9px;right:8px;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1));color:var(--sub)}.cpt .dl.plus{color:light-dark(#1d6fb8,#7cc0ff)}.cpt .dl.moins{color:light-dark(#b4521b,#ffb27a)}
 .cpt .depuis{grid-column:1/-1;background:none;padding:0 2px;font-size:12px;font-weight:650;color:var(--sub)}
 .cpt b .eteinte{display:inline;font-size:17px;color:var(--rouge);font-weight:800}
@@ -299,6 +303,11 @@ input.thermo{background:linear-gradient(90deg,#4a8ee6,#9cc7f0 30%,#f1c75a 75%,#e
       <div class="couleurs" id="couleurs"></div>
     </div>
     <div class="card" data-pour="reel">
+      <h2 id="grTitre">Au fil des générations</h2>
+      <div class="gr" id="grBoite"><canvas id="gr" role="img" aria-label="Graphique : nombre d'individus de chaque sorte au fil des générations"></canvas><div class="grtip" id="grTip" hidden></div></div>
+      <div class="grleg" id="grLeg"></div>
+    </div>
+    <div class="card" data-pour="reel">
       <h2>L'histoire vraie</h2>
       <p class="def" id="reelInfo"></p>
     </div>
@@ -419,7 +428,7 @@ function montrerEcran(){
   if(ecran==="labo"){document.querySelectorAll("[data-sous]").forEach(el=>{if(!el.hidden)el.hidden=!el.dataset.sous.split(" ").includes(labSous)});
     $("modifierT").textContent={inventer:"Modifier mon espèce",elever:"Changer d'objectif",defis:"Choisir un autre défi"}[labSous]}
   if(ecran==="reel"){document.querySelectorAll("[data-cas]").forEach(el=>{if(!el.hidden)el.hidden=!el.dataset.cas.split(" ").includes(cas)});
-    $("reelInfo").innerHTML=INFO_REEL[cas];if(cas==="pesticide")$("cMan").parentElement.hidden=true}
+    $("reelInfo").innerHTML=INFO_REEL[cas];legendeGr();$("grTitre").textContent={phalene:"Couleur des ailes au fil des générations",pesticide:"Résistance au fil des générations",lievre:"Temps en blanc au fil des générations"}[cas];if(cas==="pesticide")$("cMan").parentElement.hidden=true}
   $("cPopT").textContent=ecran==="reel"?{phalene:"Phalènes vivantes",pesticide:"Doryphores vivants",lievre:"Lièvres vivants"}[cas]:"Bloups vivants";
   $("especes").innerHTML=ESP.map((e,i)=>`<div class="ligne" id="esp${i}">${icoEsp(i)}<div class="nom">${e.nom}<span><b>0</b> vivants</span></div><div class="becs">${NOMS_BEC.map(n=>`<div>${n}<b>0</b></div>`).join("")}</div></div>`).join("");
   $("couleurs").classList.toggle("trois",ecran==="reel");
@@ -779,6 +788,7 @@ function majCompteurs(){const c=monde.cpt;if(sel)majFiche();
   if(ecran==="compet"){ESP.forEach((e,i)=>{const L=monde.pop.filter(b=>b.sp===i),k=[0,0,0];L.forEach(b=>k[b.m<1/3?0:b.m<2/3?1:2]++);const el=$("esp"+i);
     el.querySelector(".nom span").innerHTML=L.length?`<b>${fmt(L.length)}</b> vivants`:`<span class="eteinte">Éteinte</span>`;const mx=Math.max(...k);
     el.querySelectorAll(".becs>div").forEach((d,j)=>{d.querySelector("b").textContent=k[j];d.classList.toggle("max",k[j]>0&&k[j]===mx)})});return}
+  if(ecran==="reel")dessinerGr();
   const n=bins(),mx=Math.max(...n);n.forEach((v,i)=>{const el=$("bin"+i);el.querySelector("b").textContent=v;el.classList.toggle("max",v>0&&v===mx)})}
 
 /* ===================== Verdicts et extinction ===================== */
@@ -886,18 +896,18 @@ function caracReel(o){
   if(cas==="pesticide")return o.r>=.6?"Résistant au pesticide":o.r>=.3?"Un peu résistant au pesticide":"Sensible au pesticide";
   return `Reste blanc environ ${Math.round(o.w*12)} mois par an`}
 $("cas").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.c===cas)return;cas=b.dataset.c;AE.choisir($("cas"),b);montrerEcran();recommencer()});
-$("epoque").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;AE.choisir($("epoque"),b);ecorceCible=+b.dataset.k;
+$("epoque").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;AE.choisir($("epoque"),b);ecorceCible=+b.dataset.k;if(question.hidden)noter(b.textContent.trim());
   if(question.hidden)flash(b.dataset.k>.5?"La suie des usines noircit peu à peu les troncs…":ecorceCible<.1&&b.dataset.n==="air"?"Air pur : la suie disparaît et les lichens repoussent sur les troncs.":"Les troncs sont pâles, couverts de lichens.",5)});
-$("hiver").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;AE.choisir($("hiver"),b);neigeFr=+b.dataset.k;if(question.hidden)flash(`Il y a maintenant de la neige environ ${Math.round(neigeFr*12)} mois par an.`,4)});
+$("hiver").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;AE.choisir($("hiver"),b);neigeFr=+b.dataset.k;if(question.hidden)noter("neige "+Math.round(neigeFr*12)+" mois");if(question.hidden)flash(`Il y a maintenant de la neige environ ${Math.round(neigeFr*12)} mois par an.`,4)});
 $("epandre").addEventListener("click",()=>{if(question.hidden)epandre()});
 $("autoPest").addEventListener("change",()=>{});
 $("voirRes").addEventListener("change",e=>voirRes=e.target.checked);
 function epandre(){const n=monde.pop.length;if(!n)return;let morts=0;
   monde.pop=monde.pop.filter(b=>{if(Math.random()<(1-b.r)*.95){b.cause="pest";morts++;return false}return true});
-  nbPest++;monde.cpt.pest+=morts;tauxPest=morts/n;monde.etiq.push({type:"brume",v:1.6,x:0,y:0});minuteurPest=0;
+  nbPest++;monde.cpt.pest+=morts;noter("P");tauxPest=morts/n;monde.etiq.push({type:"brume",v:1.6,x:0,y:0});minuteurPest=0;
   flash(`Pesticide épandu (${nbPest}<sup>e</sup> fois) : ${Math.round(tauxPest*100)} % des doryphores sont morts.`,4)}
 function debutReel(){ // population de départ
-  ecorce=ecorceCible=.05;jour=0;neigeFr=.5;nbPest=0;tauxPest=null;minuteurPest=0;
+  ecorce=ecorceCible=.05;jour=0;neigeFr=.5;nbPest=0;tauxPest=null;minuteurPest=0;histo=[];histoT=0;marque=null;grSurvol=null;
   AE.choisir($("epoque"),$("epoque").children[0]);AE.choisir($("hiver"),$("hiver").children[0]);
   for(let i=0;i<60;i++){const b=nouveauBloup(rnd(20,W-20),rnd(20,H-20),.5,.3,1,1,rnd(45,70));b.age=rnd(0,10);
     if(cas==="phalene")b.t=i<3?clamp01(.9+gauss()*.04):clamp01(.08+gauss()*.04);
@@ -911,6 +921,7 @@ function visibiliteReel(b){
 function pasReel(dt){
   if(cas==="phalene"&&ecorce!==ecorceCible){const d=ecorceCible-ecorce,st=.03*dt;ecorce=Math.abs(d)<=st?ecorceCible:ecorce+Math.sign(d)*st;}
   if(cas==="lievre"){const avant=aNeige();jour+=dt/ANNEE;if(aNeige()!==avant)fondPret=false}
+  histoT+=dt;if(histoT>=.5){histoT=0;echantillon()}
   if(cas==="pesticide"&&$("autoPest").checked&&nbPest>0){minuteurPest+=dt;if(minuteurPest>=9)epandre()}}
 function questionReel(){const q=$("qChoix");q.className="choix texte";
   const Q={phalene:[`Vers 1850, en Angleterre, la fumée des usines commence à couvrir les troncs de <b>suie noire</b>. Presque toutes les phalènes sont pâles : seules quelques rares mutantes sont foncées. Après 15 générations, quelle forme sera la plus fréquente ?`,["Les phalènes pâles.","Les phalènes foncées.","Moitié pâles, moitié foncées."]],
@@ -918,9 +929,10 @@ function questionReel(){const q=$("qChoix");q.className="choix texte";
     lievre:[`Avec le réchauffement climatique, il y a de la neige <b>4 mois</b> par an au lieu de 6. Mais les lièvres deviennent blancs pendant environ 6 mois. Que va-t-il arriver au fil des générations ?`,["Les lièvres qui restent blancs moins longtemps vont devenir plus nombreux.","Chaque lièvre va décider de rester brun plus longtemps.","Rien : la couleur du lièvre n'a pas d'importance."]]}[cas];
   $("qTexte").innerHTML=Q[0]+"<br><small>Tu peux d'abord choisir un autre cas dans le menu Contrôle.</small>";q.innerHTML=Q[1].map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join("")}
 function demarrerReel(){
-  if(cas==="phalene"){ecorceCible=1;AE.choisir($("epoque"),$("epoque").children[1]);flash("La révolution industrielle commence : la suie noircit les troncs…",5)}
+  echantillon();
+  if(cas==="phalene"){ecorceCible=1;AE.choisir($("epoque"),$("epoque").children[1]);noter("Usines");flash("La révolution industrielle commence : la suie noircit les troncs…",5)}
   if(cas==="pesticide"){epandre()}
-  if(cas==="lievre"){neigeFr=4/12;AE.choisir($("hiver"),$("hiver").children[1]);flash("Le climat se réchauffe : il neige maintenant 4 mois par an.",5)}}
+  if(cas==="lievre"){neigeFr=4/12;AE.choisir($("hiver"),$("hiver").children[1]);noter("neige 4 mois");flash("Le climat se réchauffe : il neige maintenant 4 mois par an.",5)}}
 function verdictReel(){
   let res,clair,txt;const g=genMoy();
   if(cas==="phalene"){if(g<15)return;const n=bins(),k=n.indexOf(Math.max(...n));res=k===2?1:k===0?0:2;clair=res===1;
@@ -970,6 +982,48 @@ function pastilleSaison(){const sombre=matchMedia("(prefers-color-scheme: dark)"
   ctx.strokeStyle=sombre?"#fff":"#1b2230";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(ph*6.283)*9,Math.sin(ph*6.283)*9);ctx.stroke();ctx.restore();
   ctx.fillStyle=sombre?"#e9eef6":"#1b2230";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(txt,x+40,y+h/2+1)}
 
+
+/* ===================== Cas réels : graphique en temps réel (demande de Julien) =====================
+   Aires empilées : nombre d'individus de chaque sorte, échantillonné toutes les 0,5 s de simulation.
+   Les couleurs reprennent l'apparence réelle (ailes, pelage); le légende, les noms et l'infobulle les nomment. */
+const COUL_GR={phalene:[["#d6cfb8","#cfc8b0"],["#8c8576","#9a9384"],["#2f2a26","#5a524b"]],pesticide:[["#eda33a","#eda33a"],["#7eaaf0","#7eaaf0"],["#1f5fbf","#4a8ae8"]],lievre:[["#7d5c3c","#9a7652"],["#c9b08c","#c9b08c"],["#e9e6dc","#f2f0ea"]]};
+let histo=[],histoT=0,marque=null,grSurvol=null;
+function noter(m){marque=m}
+function echantillon(){histo.push({g:genMoy(),n:bins(),m:marque});marque=null;
+  if(histo.length>360){const H2=[];for(let i=0;i<histo.length;i+=2){const a=histo[i],b=histo[i+1];H2.push(b?{...b,m:a.m||b.m}:a)}histo=H2}}
+function legendeGr(){const sombre=matchMedia("(prefers-color-scheme: dark)").matches;$("grLeg").innerHTML=NOM_REEL[cas].bins.map((n,i)=>`<span><i style="background:${COUL_GR[cas][i][sombre?1:0]}"></i>${n}</span>`).join("")}
+function dessinerGr(){const bx=$("grBoite"),cvg=$("gr");if(!bx.offsetWidth)return;const d=devicePixelRatio||1,w=bx.clientWidth,h=bx.clientHeight;
+  if(cvg.width!==Math.round(w*d)||cvg.height!==Math.round(h*d)){cvg.width=Math.round(w*d);cvg.height=Math.round(h*d)}
+  const g=cvg.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  const sombre=matchMedia("(prefers-color-scheme: dark)").matches,enc=sombre?"rgba(233,238,246,.62)":"rgba(27,34,48,.6)",grille=sombre?"rgba(255,255,255,.1)":"rgba(0,0,0,.08)",fondC=sombre?"#20263a":"#f7f8f6";
+  const L=histo.map((e,i,A)=>{if(i===0||i===A.length-1)return e;return{...e,n:[0,1,2].map(k=>(A[i-1].n[k]+e.n[k]+A[i+1].n[k])/3)}}),gx=30,gy=8,pw=w-gx-6,ph=h-gy-20;
+  const tot=L.map(e=>e.n[0]+e.n[1]+e.n[2]),mx=Math.max(10,...tot),pasY=mx>120?50:mx>60?20:10,top=Math.ceil(mx*1.08/pasY)*pasY;
+  const X=i=>gx+(L.length<2?0:i/(L.length-1)*pw),Y=v=>gy+ph*(1-v/top);
+  g.font=`600 10.5px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;g.fillStyle=enc;g.textAlign="right";g.textBaseline="middle";
+  for(let v=0;v<=top;v+=pasY){g.strokeStyle=grille;g.lineWidth=1;g.beginPath();g.moveTo(gx,Y(v)+.5);g.lineTo(gx+pw,Y(v)+.5);g.stroke();g.fillText(fmt(v),gx-5,Y(v))}
+  if(L.length>1){
+    for(let k=2;k>=0;k--){// aires empilées, de la base vers le haut
+      g.fillStyle=COUL_GR[cas][k][sombre?1:0];g.beginPath();
+      for(let i=0;i<L.length;i++){let v=0;for(let j=0;j<=k;j++)v+=L[i].n[j];i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v))}
+      g.lineTo(X(L.length-1),Y(0));g.lineTo(X(0),Y(0));g.closePath();g.fill()}
+    g.strokeStyle=fondC;g.lineWidth=1.5;for(let k=0;k<2;k++){g.beginPath();for(let i=0;i<L.length;i++){let v=0;for(let j=0;j<=k;j++)v+=L[i].n[j];i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v))}g.stroke()}
+    // repères d'événements : trait pointillé et étiquette courte
+    g.textAlign="left";g.textBaseline="top";let dern=-99;
+    let premierP=true;
+    L.forEach((e,i)=>{if(!e.m)return;const x=X(i);g.fillStyle=enc;
+      if(e.m==="P"){// épandage : petit triangle en haut (le premier est nommé)
+        g.beginPath();g.moveTo(x-4,gy);g.lineTo(x+4,gy);g.lineTo(x,gy+6);g.closePath();g.fill();if(premierP){g.fillText("épandages",Math.min(x+6,w-62),gy+7);premierP=false}return}
+      g.strokeStyle=enc;g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.moveTo(x+.5,gy);g.lineTo(x+.5,gy+ph);g.stroke();g.setLineDash([]);
+      const tw=g.measureText(e.m).width,lx=Math.min(x+3,w-tw-4);if(lx>dern){g.fillText(e.m,lx,gy+1);dern=lx+tw+6}});}
+  else{g.fillStyle=enc;g.textAlign="center";g.fillText("Le graphique commence quand la simulation démarre.",gx+pw/2,gy+ph/2)}
+  g.fillStyle=enc;g.textBaseline="top";g.textAlign="left";g.fillText(`gén. ${L.length?Math.max(1,Math.floor(L[0].g)):1}`,gx,gy+ph+5);g.textAlign="right";g.fillText(`gén. ${L.length?Math.max(1,Math.floor(L[L.length-1].g)):1}`,gx+pw,gy+ph+5);
+  if(grSurvol!==null&&L.length>1){const i=Math.max(0,Math.min(L.length-1,Math.round((grSurvol-gx)/pw*(L.length-1)))),x=X(i),e=L[i];
+    g.strokeStyle=sombre?"#fff":"#1b2230";g.lineWidth=1;g.beginPath();g.moveTo(x+.5,gy);g.lineTo(x+.5,gy+ph);g.stroke();
+    const tip=$("grTip");tip.hidden=false;tip.innerHTML=`Génération ${Math.max(1,Math.floor(e.g))}<br>`+[2,1,0].map(k=>`<i style="background:${COUL_GR[cas][k][sombre?1:0]}"></i>${NOM_REEL[cas].bins[k]} : <b>${histo[i].n[k]}</b>`).join("<br>");
+    tip.style.left=(x>w/2?Math.max(0,x-tip.offsetWidth-10):x+10)+"px"}
+  else $("grTip").hidden=true}
+$("gr").addEventListener("pointermove",e=>{grSurvol=e.clientX-$("gr").getBoundingClientRect().left;dessinerGr()});
+$("gr").addEventListener("pointerleave",()=>{grSurvol=null;dessinerGr()});
 /* ===================== Laboratoire « Invente ton espèce » ===================== */
 function formLabo(){
   $("qTitre").textContent="Invente ton espèce";
