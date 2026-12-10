@@ -20,7 +20,7 @@
 --ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
 --glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
 --gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
---accent:#7a5cf0;--S:#3d6bff;--M:#22a85a;--L:#e5484d;--good:#2f9e5b;--bad:#d9434a}
+--accent:#7a5cf0;--S:#3d6bff;--M:#0cc04a;--L:#e5484d;--good:#2f9e5b;--bad:#d9434a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
@@ -92,7 +92,20 @@ ul.ret li{margin:3px 0}
 .note{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(128,128,128,.12);font-size:13px}
 @media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}ul.ret{font-size:13.2px}.sl{min-height:50px}}
 @media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:68vh}aside{overflow:visible}}
-.ae-entete{padding:8px 22px 4px}.ae-entete .bar{padding:0;gap:8px 10px;align-items:center}
+.ae-entete{padding:8px 22px 4px}
+@media(min-width:701px){.ae-entete{flex-wrap:nowrap;align-items:flex-end}.ae-entete .ae-titre{flex:1 1 auto}.ae-entete .ae-actions{flex:0 0 auto}}
+.ctl{display:flex;flex-direction:column;gap:12px}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(122,92,240,.13),rgba(150,125,255,.2));color:light-dark(#5b3fd0,#b6a4ff);flex:none}
+.ico svg{width:20px;height:20px}
+.rg label{font-weight:700;font-size:15px}
+.rg output{font-weight:800;font-size:18px;padding:3px 12px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl input[type=range]{grid-column:1/-1;width:100%}
+.ctl .selw{grid-column:1/-1;border-radius:14px;background:light-dark(rgba(0,0,0,.05),rgba(0,0,0,.25));border:1px solid var(--gedge);padding:2px 8px}
+.ctl select{width:100%;max-width:none;font-size:15px}
+.ctl .chips button{padding:5px 10px;font-size:13px}
+.ctl #scan{width:100%;min-height:44px}
+.ae-entete .bar{padding:0;gap:8px 10px;align-items:center}
 .btn .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
 </style>
 </head>
@@ -103,12 +116,22 @@ ul.ret li{margin:3px 0}
     <h1>Les cônes et la longueur d'onde</h1>
     <p class="ae-libelle">La rétine a trois types de cônes. Le cerveau compare leurs signaux pour percevoir la couleur.</p>
   </div>
-  <div class="ae-actions bar" id="bar1">
-  <div class="sl"><label for="lam">Longueur d'onde</label><input type="range" id="lam" min="390" max="700" step="1" value="530"><output id="lamv"></output></div>
-  <button class="btn" id="scan"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/><path d="M18 5l3 3-3 3" /></svg>Balayer le spectre</button>
-  <div class="chips" id="chips"></div>
-  <div class="sl"><label for="vision">Vision</label>
-    <select id="vision">
+  <div class="ae-actions">
+  <div class="ae-temps" role="group" aria-label="Contrôles">
+      <button type="button" class="ae-rond pause" id="play"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stage card" id="stage"><canvas id="cv" aria-label="Lumière qui entre dans l'œil, cônes de la rétine et graphique de sensibilité des cônes"></canvas></section>
+  <aside>
+    <div class="card ctl">
+      <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/></svg></span><label for="lam">Longueur d'onde</label><output id="lamv"></output><input type="range" id="lam" min="390" max="700" step="1" value="530"></div>
+      <div class="chips" id="chips"></div>
+      <button class="btn large" id="scan"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/><path d="M18 5l3 3-3 3" /></svg>Balayer le spectre</button>
+      <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><label for="vision">Vision</label><span></span>
+      <div class="selw"><select id="vision">
       <option value="normale">Normale (trichromatie)</option>
       <optgroup label="Un type de cône absent">
         <option value="protanopie">Protanopie (pas de cône rouge)</option>
@@ -123,16 +146,8 @@ ul.ret li{margin:3px 0}
       <optgroup label="Aucun cône fonctionnel">
         <option value="achromatopsie">Achromatopsie (vision en gris)</option>
       </optgroup>
-    </select></div>
-  <div class="ae-temps" role="group" aria-label="Contrôles">
-      <button type="button" class="ae-rond pause" id="play"></button>
+    </select></div></div>
     </div>
-  </div>
-</header>
-
-<main class="wrap">
-  <section class="stage card" id="stage"><canvas id="cv" aria-label="Lumière qui entre dans l'œil, cônes de la rétine et graphique de sensibilité des cônes"></canvas></section>
-  <aside>
     <!-- Explorer -->
     <div class="card" id="cExc">
       <h2>Excitation des cônes</h2>
@@ -178,7 +193,7 @@ const val=(k,l)=>{l=Math.max(L0,Math.min(L1,l));const i=Math.floor(l-L0),f=l-L0-
 const couleur=l=>COUL[Math.round(Math.max(L0,Math.min(L1,l)))-L0];
 const PIC={};for(const k of "SML"){let m=0;D[k].forEach((v,i)=>{if(v>D[k][m])m=i});PIC[k]=L0+m}
 function nomCouleur(l){if(l<450)return"violet";if(l<485)return"bleu";if(l<500)return"bleu-vert";if(l<555)return"vert";if(l<570)return"jaune-vert";if(l<590)return"jaune";if(l<620)return"orange";return"rouge"}
-const NOMS={S:"Bleu (S)",M:"Vert (M)",L:"Rouge (L)"},CC={S:"#3d6bff",M:"#22a85a",L:"#e5484d"};
+const NOMS={S:"Bleu (S)",M:"Vert (M)",L:"Rouge (L)"},CC={S:"#3d6bff",M:"#0cc04a",L:"#e5484d"};
 
 /* ── Daltonisme ──
    absent : type de cône manquant (dichromatie); decal : décalage de la courbe en nm (trichromatie anormale, modèle simplifié);
@@ -295,7 +310,7 @@ function scene(x0,y0,w,h,dt){
   ctx.fillStyle=c;ctx.globalAlpha=vis?1:.5;ctx.fillRect(lx+lw-3,cy-lh*.46,4,lh*.92);ctx.globalAlpha=1;
   ctx.fillStyle=sub();ctx.font="600 12px Inter,system-ui,sans-serif";ctx.textAlign="left";ctx.fillText("source de lumière",Math.max(x0+6,lx+lw/2-ctx.measureText("source de lumière").width/2),cy+lh*.5+16);
   // Œil (vue de côté)
-  const er=Math.min(h*.40,w*.15),ex=x0+w*.50,ey=cy;
+  const zr=Math.min(h*.43,w*.2),zx=x0+w-zr-14,er=Math.min(h*.40,w*.14),ex=Math.min(x0+w*.50,zx-zr-er*1.35),ey=cy;
   const xs=lx+lw+4,xe=ex-er*1.02;
   // Onde
   const lpx=vis?lam*.085:46,amp=Math.min(16,h*.09);
@@ -329,7 +344,7 @@ function scene(x0,y0,w,h,dt){
   ctx.fillText("œil",ex-er*.2,ey-er-8);
   ctx.textAlign="left";ctx.fillText("rétine",ex+er*.55,ey-er*.92);
   // Loupe sur la rétine
-  const zr=Math.min(h*.43,w*.19),zx=Math.min(x0+w-zr-14,ex+er+zr*1.25),zy=cy;
+  const zy=cy;
   ctx.strokeStyle=sub();ctx.lineWidth=1.2;ctx.setLineDash([4,4]);ctx.beginPath();
   ctx.moveTo(fx,ey);ctx.lineTo(zx-zr*.72,zy-zr*.7);ctx.moveTo(fx,ey);ctx.lineTo(zx-zr*.72,zy+zr*.7);ctx.stroke();ctx.setLineDash([]);
   ctx.beginPath();ctx.arc(fx,ey,5,0,Math.PI*2);ctx.stroke();
@@ -337,9 +352,9 @@ function scene(x0,y0,w,h,dt){
   // lumière qui arrive dans la loupe (de gauche)
   if(vis){const g=ctx.createLinearGradient(zx-zr,0,zx+zr*.2,0);g.addColorStop(0,hexA(c,.35));g.addColorStop(1,hexA(c,0));ctx.fillStyle=g;ctx.fillRect(zx-zr,zy-zr,zr*1.2,zr*2)}
   // trois cônes, couchés : segment externe pointé vers la droite (fond de la rétine)
-  const types=[["S",S],["M",M],["L",L]],gap=zr*.52;
+  const types=[["S",S],["M",M],["L",L]],gap=zr*.56;
   types.forEach(([k,v],i)=>{
-    const y=zy+(i-1)*gap,abs=absent(k),col=abs?"#8a93a6":CC[k],len=zr*.95,x1=zx-len*.55;
+    const y=zy+(i-1)*gap,abs=absent(k),col=abs?"#8a93a6":CC[k],len=zr*1.48,x1=zx-zr*.8;
     if(abs)ctx.setLineDash([5,4]);
     // fibre nerveuse vers la gauche (vers le nerf optique)
     ctx.strokeStyle=hexA(col,.55);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(zx-zr,y);ctx.stroke();
@@ -348,23 +363,29 @@ function scene(x0,y0,w,h,dt){
     if(!paused){if(v>.02&&Math.random()<v*dt*9)arr.push(x1);for(let j=arr.length-1;j>=0;j--){arr[j]-=dt*zr*.9;if(arr[j]<zx-zr)arr.splice(j,1)}}
     if(!vis)arr.length=0;
     ctx.fillStyle=col;for(const xx of arr){ctx.beginPath();ctx.arc(xx,y,3.2,0,Math.PI*2);ctx.fill()}
-    // corps cellulaire
-    ctx.save();ctx.shadowColor=col;ctx.shadowBlur=30*v;
-    ctx.fillStyle=abs?"rgba(138,147,166,.08)":hexA(col,.18+.82*v);ctx.strokeStyle=col;ctx.lineWidth=2;
-    ctx.beginPath();ctx.ellipse(x1+len*.22,y,len*.16,gap*.26,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-    // segment externe (cône)
-    ctx.beginPath();ctx.moveTo(x1+len*.36,y-gap*.22);ctx.lineTo(x1+len,y);ctx.lineTo(x1+len*.36,y+gap*.22);ctx.closePath();ctx.fill();ctx.stroke();
+    // cellule en cône (forme anatomique) : terminaison synaptique, noyau, segment interne, segment externe
+    const P=t=>x1+len*t,hh=gap*.23,fill=abs?"rgba(138,147,166,.08)":hexA(col,.18+.82*v);
+    ctx.save();ctx.shadowColor=col;ctx.shadowBlur=30*v;ctx.fillStyle=fill;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.lineJoin="round";
+    // terminaison synaptique (pédicule)
+    ctx.beginPath();ctx.moveTo(P(0),y-hh*.75);ctx.quadraticCurveTo(P(.05),y-hh*.55,P(.08),y-hh*.12);ctx.lineTo(P(.08),y+hh*.12);ctx.quadraticCurveTo(P(.05),y+hh*.55,P(0),y+hh*.75);ctx.closePath();ctx.fill();ctx.stroke();
+    // fibre (axone) jusqu'au noyau
+    ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(P(.08),y);ctx.lineTo(P(.24),y);ctx.stroke();ctx.lineWidth=2;
+    // noyau
+    ctx.beginPath();ctx.ellipse(P(.32),y,len*.085,hh*.85,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    // segment interne (renflé)
+    ctx.beginPath();ctx.moveTo(P(.4),y-hh*.3);ctx.bezierCurveTo(P(.5),y-hh*1.15,P(.66),y-hh*1.05,P(.74),y-hh*.85);ctx.lineTo(P(.74),y+hh*.85);ctx.bezierCurveTo(P(.66),y+hh*1.05,P(.5),y+hh*1.15,P(.4),y+hh*.3);ctx.closePath();ctx.fill();ctx.stroke();
+    // segment externe (effilé, avec ses disques)
+    ctx.beginPath();ctx.moveTo(P(.765),y-hh*.8);ctx.lineTo(P(.98),y-hh*.25);ctx.quadraticCurveTo(P(1.01),y,P(.98),y+hh*.25);ctx.lineTo(P(.765),y+hh*.8);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.restore();ctx.setLineDash([]);
-    // rayures du segment externe
-    ctx.strokeStyle=hexA("#ffffff",.35);ctx.lineWidth=1;
-    for(let s=.44;s<.95;s+=.08){const xx=x1+len*s,hh=gap*.22*(1-(s-.36)/.64);ctx.beginPath();ctx.moveTo(xx,y-hh);ctx.lineTo(xx,y+hh);ctx.stroke()}
-    ctx.fillStyle="#fff";ctx.font="800 15px Inter,system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(k,x1+len*.22,y+1);ctx.textBaseline="alphabetic";
-    ctx.fillStyle=ink();ctx.font="800 13px Inter,system-ui,sans-serif";ctx.fillText(NOMS[k]+" : "+(abs?"absent":vis?pct(v):"?"),x1+len*.62,y-gap*.3);
+    ctx.strokeStyle=hexA("#ffffff",.45);ctx.lineWidth=1;
+    for(let t=.79;t<.97;t+=.035){const k2=(t-.765)/(.98-.765),hy=hh*(.8-.55*k2)-2;ctx.beginPath();ctx.moveTo(P(t),y-hy);ctx.lineTo(P(t),y+hy);ctx.stroke()}
+    ctx.fillStyle="#fff";ctx.font="800 14px Inter,system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(k,P(.32),y+1);
+    ctx.fillStyle=ink();ctx.font="800 13px Inter,system-ui,sans-serif";ctx.textBaseline="bottom";ctx.fillText(NOMS[k]+" : "+(abs?"absent":vis?pct(v):"?"),P(.57),y-hh*1.05-9);ctx.textBaseline="alphabetic";
   });
   ctx.restore();
   ctx.strokeStyle=sub();ctx.lineWidth=2;ctx.beginPath();ctx.arc(zx,zy,zr,0,Math.PI*2);ctx.stroke();
   ctx.fillStyle=sub();ctx.font="600 12px Inter,system-ui,sans-serif";ctx.textAlign="center";
-  ctx.fillText("cônes de la rétine (agrandis)",zx,zy+zr+15);
+  ctx.fillText("cônes de la rétine (grossis)",zx,zy+zr+15);
   ctx.textAlign="center";ctx.fillText("← influx nerveux vers le cerveau",zx,zy-zr-7);
 }
 let drag=false;
