@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le plan incliné et la vis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Le plan incliné et la vis : 2e secondaire, thème « Les machines simples » (famille des plans inclinés).
+   4 écrans : 1) plan incliné (pente, force à fournir, distance; élève qui pousse, 400 N max)
+              2) la vis (plan incliné enroulé, pas de la vis, tours et force)
+              3) la vis d'Archimède (godets, inclinaison, sens, substances de la vraie vie)
+              4) Exercices.
+   Contenu : Allô Prof (Le plan incliné, La vis, Les machines simples). Frottement négligé (charges sur roulettes). */
+:root{color-scheme:light dark;--ae-accent1:#f0a23a;--ae-accent2:#c46a12;
+--ink:light-dark(#1d1a16,#f1ece4);--sub:light-dark(#5f5648,#bcb2a2);
+--glass:light-dark(rgba(255,255,255,.52),rgba(40,34,28,.55));--glass2:light-dark(rgba(255,255,255,.75),rgba(80,70,58,.45));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(90,60,20,.15),rgba(0,0,0,.45));
+--force:#f0861c;--ok:#2f9e5b;--bad:#d9434a;--tint:light-dark(rgba(240,134,28,.14),rgba(240,162,58,.2));--tintInk:light-dark(#a6550a,#ffbd6b)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#fde2bd,#4a2a0b) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#f8d3c6,#43170f) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 90%,light-dark(#f3e6b8,#3a300c) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#e9d9cb,#2e1d14) 0,transparent 70%) fixed,light-dark(#f6f1ea,#14110e);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.ae-entete{padding:8px 22px 4px}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;padding:6px 22px 16px}
+.wrap[hidden]{display:none}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+aside .card{padding:13px 16px}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+ul.ret{margin:2px 0 0;padding-left:18px;font-size:13.8px;line-height:1.4}
+ul.ret li{margin:3px 0}
+.note{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(128,128,128,.12);font-size:13px}
+.muted{color:var(--sub);font-size:13.5px;margin:0}
+/* Carte de contrôles */
+.ctl{display:flex;flex-direction:column;gap:12px}
+.ctl h2{margin:0}
+.tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:16px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28))}
+.tuiles.t3{grid-template-columns:repeat(3,1fr)}.tuiles.t2{grid-template-columns:repeat(2,1fr)}
+.tuiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:12px;padding:7px 3px 6px;background:transparent;color:var(--ink);font-weight:700;font-size:12.5px;line-height:1.1;cursor:pointer;transition:background .2s;min-height:62px;text-align:center}
+.tuiles button small{font-weight:600;font-size:11.5px;opacity:.75}
+.tuiles button svg{width:28px;height:28px;margin-bottom:2px}
+.tuiles button[aria-pressed=true]{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--tint);color:var(--tintInk);flex:none}
+.ico svg{width:20px;height:20px}
+.rg label{font-weight:700;font-size:14.5px}
+.rg output{font-weight:800;font-size:16px;padding:3px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rg input[type=range]{grid-column:1/-1;width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;height:12px;border-radius:6px;background:linear-gradient(90deg,#f7d39a,#e07a12);outline:none;cursor:pointer;margin:4px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.tgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tg{display:flex;align-items:center;gap:7px;padding:8px 9px 8px 10px;border-radius:14px;background:rgba(128,128,128,.12);font-weight:700;font-size:13.5px;cursor:pointer}
+.tg svg{width:18px;height:18px;flex:none;color:var(--tintInk)}
+.tg input{appearance:none;-webkit-appearance:none;margin:0 0 0 auto;width:38px;height:22px;border-radius:11px;background:rgba(128,128,128,.45);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:#e07a12}.tg input:checked::after{transform:translateX(16px)}
+button:focus-visible,input:focus-visible{outline:none}
+/* Essais */
+table.essais{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.essais th{font-size:12px;color:var(--sub);text-align:left;font-weight:700;padding:2px 4px}
+.essais td{padding:4px;border-top:1px solid rgba(128,128,128,.2);font-weight:600}
+.essais td.f{color:var(--tintInk);font-weight:800}
+.essais td.trop{color:var(--bad);font-weight:800}
+.vide{color:var(--sub);font-size:13.5px;margin:0}
+/* Exemple de la vraie vie */
+.vraie{display:flex;gap:12px;align-items:flex-start}
+.vraie svg{width:46px;height:46px;flex:none;color:var(--tintInk)}
+.vraie p{margin:0;font-size:14px}
+.vraie b{display:block;font-size:15px;margin-bottom:2px}
+/* Messages et prédictions */
+.flash{position:absolute;left:50%;top:96px;transform:translateX(-50%);width:min(620px,90%);padding:9px 16px;border-radius:16px;background:light-dark(rgba(255,255,255,.94),rgba(48,40,32,.95));box-shadow:0 8px 22px var(--gshadow);font-weight:600;font-size:15px;text-align:center;z-index:2;transition:opacity .4s}
+.flash.off{opacity:0;pointer-events:none}
+.pred{position:absolute;inset:0;display:grid;place-items:center;padding:18px;z-index:3;background:light-dark(rgba(246,241,234,.55),rgba(20,17,14,.55));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pred[hidden]{display:none}
+.pred .boite{width:min(640px,100%);max-height:100%;overflow:auto;padding:20px 22px;border-radius:24px;background:light-dark(rgba(255,255,255,.9),rgba(44,37,30,.92));box-shadow:0 18px 40px var(--gshadow)}
+.pred .tag{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--tintInk);margin-bottom:4px}
+.q{font-size:18px;font-weight:750;margin:0 0 4px;line-height:1.3}
+.choix{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.choix button{display:flex;align-items:center;gap:12px;min-height:46px;border-radius:14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;text-align:left;padding:8px 14px;line-height:1.25}
+.choix button:hover:not(:disabled){background:var(--tint)}
+.choix button svg{width:74px;height:40px;flex:none}
+.choix button.ok{background:rgba(47,158,91,.25);border-color:var(--ok)}
+.choix button.bad{background:rgba(217,67,74,.22);border-color:var(--bad)}
+.choix button:disabled{cursor:default}
+.verdict{font-size:17px;font-weight:800;margin:12px 0 2px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.expl{margin:4px 0 0;font-size:14.5px}
+.nav{display:flex;justify-content:flex-end;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge)}
+.btn.prim{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;border-color:rgba(255,255,255,.5)}
+.btn svg{width:19px;height:19px}
+/* Exercices */
+.exo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;padding:22px;overflow:auto;align-content:start}
+.exo.sans-img{grid-template-columns:minmax(0,1fr)}
+.exo .ill{display:grid;place-items:center;border-radius:20px;background:rgba(128,128,128,.10);padding:14px;min-height:220px}
+.exo .ill svg{width:100%;max-height:340px}
+.exo .qn{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;color:var(--sub);margin-bottom:6px}
+.exo .qn b{color:var(--tintInk);font-size:15px}
+.pts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pts i{width:12px;height:12px;border-radius:50%;background:rgba(128,128,128,.3)}
+.pts i.ok{background:var(--ok)}.pts i.bad{background:var(--bad)}.pts i.cur{background:var(--force)}
+.surdessin{position:absolute;left:12px;bottom:12px;z-index:2}
+.surdessin .tg{background:var(--glass2);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--gedge);box-shadow:0 4px 14px var(--gshadow)}
+.surdessin .tg input{margin-left:6px}
+.legende-bas{margin:0 22px 22px;padding:14px 18px}
+.legende-bas h2{margin:0 0 6px;font-size:16px}.legende-bas p{margin:6px 0;font-size:14.5px;color:var(--sub);max-width:980px}.legende-bas b{color:var(--ink)}
+body{overflow:auto}
+.wrap{flex:none}
+.grand{font-size:44px;font-weight:900;letter-spacing:-.03em;margin:6px 0}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}ul.ret{font-size:13.2px}.tuiles button{min-height:54px}.tuiles button svg{width:24px;height:24px}}
+@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:64vh;min-height:380px}aside{overflow:visible}.exo{grid-template-columns:1fr}}
+@media (max-width:560px){.wrap{padding:6px 10px 14px}.ae-entete{padding:8px 10px 4px}.ae-entete .ae-onglets{border-radius:22px}.ae-entete .ae-onglets>button{flex:1 1 40%;font-size:13px;padding:0 10px}.choix button svg{width:56px}}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>Le plan incliné et la vis</h1>
+    <p class="ae-libelle">Avec une rampe, on pousse moins fort pour monter une charge, mais sur une plus grande distance.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écran">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20M3 20l17-9v9"/><rect x="8" y="10.5" width="5" height="4" rx=".8" transform="rotate(-28 10.5 12.5)"/></svg>Le plan incliné</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8M12 3v2"/><path d="M9 5h6v12l-3 4-3-4z"/><path d="M9 8l6 2M9 11.5l6 2M9 15l5 1.7"/></svg>La vis</button>
+      <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19L19 5"/><path d="M5 14c2 3 4 4 5 3M8.5 11c2 3 4 4 5 3M12 8c2 3 4 4 5 3"/><path d="M2 21h6"/></svg>La vis d'Archimède</button>
+      <button type="button" data-e="4" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button>
+    </div>
+    <div class="ae-temps" id="temps" role="group" aria-label="Contrôles">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" data-sp="1" aria-pressed="true" title="Vitesse normale">×1</button><button type="button" class="ae-rond" data-sp="3" aria-pressed="false" title="Vitesse ×3">×3</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" id="recommencer" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+
+<!-- Écran 1 : le plan incliné -->
+<main class="wrap" id="e1">
+  <section class="card stage">
+    <canvas id="cv1" role="img" aria-label="Une personne pousse une charge sur une rampe jusqu'au quai de chargement"></canvas>
+    <div class="flash off" id="flash1"></div>
+    <div class="surdessin"><label class="tg" title="Afficher les masses (kg) au lieu des forces (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 0 1 8 0"/><path d="M5 9h14l2 11H3z"/></svg>En kilogrammes<input type="checkbox" id="tgMasse" checked></label></div>
+    <div class="pred" id="pred1">
+      <div class="boite">
+        <span class="tag">Ta prédiction</span>
+        <p class="q">Il faut monter ce réfrigérateur sur le quai, à 1 m de hauteur. Avec quelle rampe poussera-t-on le moins fort?</p>
+        <div class="choix" id="pred1c"></div>
+        <div id="pred1v"></div>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <div class="card ctl">
+      <h2>Contrôle du plan incliné</h2>
+      <div class="tuiles" id="charges" role="group" aria-label="Charge"></div>
+      <div class="tuiles" id="rampes" role="group" aria-label="Rampe"></div>
+    </div>
+    <div class="card">
+      <h2>Tes essais</h2>
+      <div id="essais"><p class="vide">Monte une charge jusqu'au quai : chaque essai s'inscrit ici pour comparer.</p></div>
+    </div>
+    <div class="card">
+      <h2>À retenir</h2>
+      <ul class="ret">
+        <li>Le <b>plan incliné</b> est une surface en pente. C'est une <b>machine simple</b>.</li>
+        <li>Rampe <b>longue</b> (peu inclinée) : on pousse <b>moins fort</b>, mais sur une <b>plus grande distance</b>.</li>
+        <li>Rampe <b>courte</b> (très inclinée) : la distance est courte, mais on pousse <b>plus fort</b>.</li>
+        <li>Sans rampe, il faut soulever <b>toute la charge</b>.</li>
+      </ul>
+      <div class="note">Ceci est un modèle : les charges roulent, on néglige le frottement.</div>
+    </div>
+  </aside>
+</main>
+
+<!-- Écran 2 : la vis -->
+<main class="wrap" id="e2" hidden>
+  <section class="card stage">
+    <canvas id="cv2" role="img" aria-label="Un plan incliné en papier s'enroule autour d'une tige pour former une vis; une vis s'enfonce dans le bois"></canvas>
+    <div class="flash off" id="flash2"></div>
+  </section>
+  <aside>
+    <div class="card ctl">
+      <h2>Contrôle de la vis</h2>
+      <div class="tuiles t3" id="pas" role="group" aria-label="Pas de la vis"></div>
+      
+    </div>
+    <div class="card">
+      <h2>À retenir</h2>
+      <ul class="ret">
+        <li>La <b>vis</b> est une tige entourée d'un <b>filet</b>. Le filet est un <b>plan incliné enroulé</b> autour de la tige : la vis fait partie de la famille des plans inclinés.</li>
+        <li>Le <b>pas</b> est la distance entre deux portions de filet qui se suivent.</li>
+        <li><b>Petit pas</b> : pente faible. Il faut <b>plus de tours</b>, mais l'<b>effort</b> est <b>plus petit</b>.</li>
+        <li><b>Grand pas</b> : pente abrupte. <b>Moins de tours</b>, mais <b>plus d'effort</b>.</li>
+      </ul>
+      <div class="note">Exemple : une vis à bois à petit pas s'enfonce avec peu d'effort. Une souffleuse à neige utilise une vis à grand pas pour déplacer la neige rapidement.</div>
+    </div>
+  </aside>
+</main>
+
+<!-- Écran 3 : la vis d'Archimède -->
+<main class="wrap" id="e3" hidden>
+  <section class="card stage">
+    <canvas id="cv3" role="img" aria-label="Une vis d'Archimède inclinée monte une substance d'un bassin du bas vers un bassin du haut"></canvas>
+    <div class="flash off" id="flash3"></div>
+    <div class="pred" id="pred3">
+      <div class="boite">
+        <span class="tag">Ta prédiction</span>
+        <p class="q">Cette vis tourne dans un tube incliné, le bas dans l'eau. Comment l'eau va-t-elle monter jusqu'en haut?</p>
+        <div class="choix" id="pred3c"></div>
+        <div id="pred3v"></div>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <div class="card ctl">
+      <h2>Contrôle de la vis d'Archimède</h2>
+      <div class="tuiles t3" id="subst" role="group" aria-label="Ce que la vis transporte"></div>
+      <div class="tuiles t2" id="incls" role="group" aria-label="Inclinaison de la vis"></div>
+    </div>
+    <div class="card">
+      <h2>Dans la vraie vie</h2>
+      <div class="vraie" id="vraie"></div>
+    </div>
+    <div class="card">
+      <h2>À retenir</h2>
+      <ul class="ret">
+        <li>La <b>vis d'Archimède</b> est une grande vis qui tourne dans un tube ou une auge inclinés.</li>
+        <li>Une portion de matière reste au fond de chaque « <b>godet</b> » entre deux filets. Quand la vis tourne, les godets avancent et la matière <b>monte</b>, sans être aspirée.</li>
+        <li>Si la vis est <b>trop inclinée</b>, la matière déborde par-dessus les filets : il en monte moins.</li>
+        <li>Elle monte des <b>liquides</b> et des <b>solides</b> en petits morceaux (grains, neige).</li>
+      </ul>
+    </div>
+  </aside>
+</main>
+
+<!-- Écran 4 : exercices -->
+<main class="wrap" id="e4" hidden>
+  <section class="card exo" id="exo"></section>
+  <aside>
+    <div class="card">
+      <h2>Ta progression</h2>
+      <p class="muted" id="exScoreTxt"></p>
+      <div class="pts" id="exPts"></div>
+    </div>
+    <div class="card">
+      <h2>Rappel</h2>
+      <ul class="ret">
+        <li>Famille des plans inclinés : le <b>plan incliné</b>, la <b>vis</b> et le <b>coin</b>.</li>
+        <li>Moins d'effort = plus de distance (ou plus de tours).</li>
+        <li>Revois les trois premiers écrans au besoin.</li>
+      </ul>
+    </div>
+  </aside>
+</main>
+
+<section class="card legende-bas">
+  <h2>Pourquoi des kilogrammes plutôt que des newtons?</h2>
+  <p>Par défaut, l'animation affiche des <b>masses</b> (kg) : « on pousse comme pour soulever 30 kg ». En 2e secondaire, les élèves se représentent beaucoup mieux une masse qu'une force en newtons : tout le monde sait ce que veut dire soulever un sac de 30 kg. Ce qu'on veut leur faire comprendre ici, c'est qu'une <b>rampe plus longue demande moins d'effort, mais plus de distance</b>, pas la conversion des unités.</p>
+  <p>C'est un raccourci : une force se mesure en réalité en <b>newtons (N)</b>. Sur Terre, une masse de 1 kg a un poids d'environ 9,8 N. La bascule <b>En kilogrammes</b>, sur l'animation, permet de passer aux newtons pour les élèves prêts à faire le lien.</p>
+</section>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fr=(n,d=0)=>n.toLocaleString("fr-CA",{minimumFractionDigits:d,maximumFractionDigits:d});
+const RAD=Math.PI/180,G=9.8,FMAX=400;
+let modeMasse=true;
+const frN=n=>n===400?(modeMasse?"40 kg":"400 N"):modeMasse?fr(Math.round(n/G))+" kg":fr(Math.round(n))+" N";
+const mqDark=matchMedia("(prefers-color-scheme: dark)");
+function pal(){const d=mqDark.matches;return{d,
+  ink:d?"#f1ece4":"#1d1a16",sub:d?"#bcb2a2":"#5f5648",
+  sol:d?"#3a3128":"#d9cbb5",sol2:d?"#2c251e":"#c7b69c",ciel:d?"rgba(255,255,255,.03)":"rgba(255,255,255,.25)",
+  beton:d?"#6d6a66":"#b8b3ab",beton2:d?"#57544f":"#a29d95",bois:d?"#b07a45":"#c48a4f",bois2:d?"#8a5a2e":"#9c6634",
+  force:"#f0861c",forceTxt:d?"#ffb15c":"#b85a00",gris:d?"#8f99a8":"#6b7686",grisF:d?"rgba(143,153,168,.45)":"rgba(107,118,134,.35)",
+  red:"#e5484d",ok:"#2f9e5b",perso:d?"#d9cfc2":"#3b342c",metal:d?"#b8c0cc":"#8e98a6",metal2:d?"#7d8794":"#5f6874",metalC:d?"#e7ecf2":"#c4ccd6",
+  papier:d?"rgba(255,236,200,.85)":"rgba(255,246,226,.95)",panel:d?"rgba(255,255,255,.05)":"rgba(255,255,255,.4)",
+  eau:d?"rgba(70,160,240,.8)":"rgba(45,140,225,.75)",tube:d?"rgba(200,220,240,.10)":"rgba(80,110,140,.10)",tubeB:d?"rgba(200,220,240,.35)":"rgba(70,95,125,.35)"}}
+let P=pal();mqDark.addEventListener("change",()=>{P=pal()});
+function setupCanvas(cv){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return{c,W:r.width,H:r.height}}
+const FONT='-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif';
+function label(c,txt,x,y,col,size=14,align="center",bg=true,w8=700){c.font=`${w8} ${size}px ${FONT}`;
+  c.textAlign=align;c.textBaseline="middle";if(bg){const w=c.measureText(txt).width+14,x0=align==="center"?x-w/2:align==="left"?x-7:x-w+7;
+    c.fillStyle=P.d?"rgba(30,25,20,.85)":"rgba(255,255,255,.88)";c.beginPath();c.roundRect(x0,y-size*.8,w,size*1.6,9);c.fill()}
+  c.fillStyle=col;c.fillText(txt,x,y)}
+function fleche(c,x1,y1,x2,y2,col,lw=3,tete=11,deux=false){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.lineCap="round";
+  const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<2)return;
+  const xe=x2-Math.cos(a)*tete*.7,ye=y2-Math.sin(a)*tete*.7,xs=deux?x1+Math.cos(a)*tete*.7:x1,ys=deux?y1+Math.sin(a)*tete*.7:y1;
+  c.beginPath();c.moveTo(xs,ys);c.lineTo(xe,ye);c.stroke();
+  const head=(xb,yb,an)=>{c.beginPath();c.moveTo(xb,yb);c.lineTo(xb-tete*Math.cos(an-.45),yb-tete*Math.sin(an-.45));c.lineTo(xb-tete*Math.cos(an+.45),yb-tete*Math.sin(an+.45));c.closePath();c.fill()};
+  head(x2,y2,a);if(deux)head(x1,y1,a+Math.PI)}
+const flashT={};
+function flash(n,txt,ms=4200){const el=$("#flash"+n);el.innerHTML=txt;el.classList.remove("off");clearTimeout(flashT[n]);flashT[n]=setTimeout(()=>el.classList.add("off"),ms)}
+
+/* ---------- État général ---------- */
+let ecran=1,enMarche=true,vit=1;
+const playBtn=$("#play");
+playBtn.onclick=()=>{enMarche=!enMarche;AE.pause(playBtn,enMarche)};AE.pause(playBtn,true);AE.espace(()=>{if(ecran<4)playBtn.click()});
+$$("[data-sp]").forEach(b=>b.onclick=()=>{vit=+b.dataset.sp;$$("[data-sp]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("#recommencer").onclick=()=>{if(ecran===1)reset1();else if(ecran===2)reset2();else if(ecran===3)reset3();if(!enMarche)playBtn.click()};
+$$("[data-e]").forEach(b=>b.onclick=()=>choisirEcran(+b.dataset.e));
+const hauteurs=[1,2,3,4].map(i=>AE.hauteur($("#e"+i),{reserve:90,min:420,actif:()=>innerWidth>1000&&!$("#e"+i).hidden}));
+function choisirEcran(n){ecran=n;$$("[data-e]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n));
+  for(const i of [1,2,3,4])$("#e"+i).hidden=i!==n;$("#temps").style.visibility=n===4?"hidden":"visible";if(n===4&&!exListe)exDemarrer();hauteurs.forEach(f=>f())}
+
+/* Petites icônes SVG (traits arrondis) */
+const S=(d,vb="0 0 32 32")=>`<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={suiv:S('<path d="M9 16h14M17 10l6 6-6 6"/>'),
+  boite:S('<path d="M5 11l11-5 11 5v12l-11 5-11-5z"/><path d="M5 11l11 5 11-5M16 16v12"/>'),
+  laveuse:S('<rect x="7" y="4" width="18" height="24" rx="2.5"/><path d="M7 10h18"/><circle cx="16" cy="19" r="5"/><path d="M11 7h2"/>'),
+  frigo:S('<rect x="8" y="3" width="16" height="26" rx="2.5"/><path d="M8 12h16M11 7v2M11 15v4"/>'),
+  moto:S('<circle cx="7" cy="22" r="4"/><circle cx="25" cy="22" r="4"/><path d="M7 22l5-8h7l6 8M12 14l-2-4h-3M19 14l2-5h3"/>'),
+  eau:S('<path d="M16 4c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z"/>'),
+  usee:S('<path d="M16 4c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z"/><path d="M12 19h2M17 22h2M15 15h1"/>'),
+  grain:S('<path d="M16 29V12"/><path d="M16 12c-3-1-4-4-3-7 3 1 4 4 3 7zM16 18c-4-1-5-4-4-7 3 1 4 4 4 7zM16 18c4-1 5-4 4-7-3 1-4 4-4 7zM16 24c-4-1-5-4-4-7 3 1 4 4 4 7zM16 24c4-1 5-4 4-7-3 1-4 4-4 7z"/>'),
+  neige:S('<path d="M16 3v26M5 9.5l22 13M5 22.5l22-13"/><path d="M13 5l3 3 3-3M13 27l3-3 3 3"/>'),
+  poisson:S('<path d="M4 16c4-6 12-7 18-2l5-4v12l-5-4c-6 5-14 4-18-2z"/><circle cx="10" cy="15" r="1" fill="currentColor"/>'),
+  vis:(p)=>{let d='<path d="M10 4h12M16 4v3"/><path d="M12 7h8v16l-4 6-4-6z"/>';for(let y=9;y<23;y+=p)d+=`<path d="M12 ${y}l8 ${p/2}"/>`;return S(d)}};
+
+/* =================================================================
+   ÉCRAN 1 : LE PLAN INCLINÉ
+   ================================================================= */
+const CHARGES=[
+ {id:"boite",nom:"Boîte",m:25,w:.55,h:.5,ic:I.boite},
+ {id:"laveuse",nom:"Laveuse",m:60,w:.65,h:.85,ic:I.laveuse},
+ {id:"frigo",nom:"Réfrigérateur",m:90,w:.7,h:1.55,ic:I.frigo},
+ {id:"moto",nom:"Moto",m:200,w:1.85,h:1.05,ic:I.moto}];
+const HQ=1; // hauteur du quai (m)
+let s1={ci:2,ang:15,p:0,etat:"pret",t:0,pred:false,essais:[],bloqueT:0,fin:0,pts:CHARGES.map(()=>new Map())};
+const ch=()=>CHARGES[s1.ci];
+const poids=()=>ch().m*G;
+const force=()=>s1.ang>=90?poids():poids()*Math.sin(s1.ang*RAD);
+const longueur=()=>s1.ang>=90?HQ:HQ/Math.sin(s1.ang*RAD);
+const p0=()=>s1.ang>=90?0:ch().w/2+.06;
+const pFin=()=>s1.ang>=90?HQ+ch().w/2+.25:longueur()+ch().w/2+.25;
+$("#charges").innerHTML=CHARGES.map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${i===s1.ci}">${c.ic}${c.nom}<small>${c.m} kg</small></button>`).join("");
+$$("#charges button").forEach(b=>b.onclick=()=>{s1.ci=+b.dataset.c;AE.choisir($("#charges"),b);reset1()});
+const RAMPES=[{ang:15,nom:"Longue"},{ang:30,nom:"Moyenne"},{ang:50,nom:"Courte"},{ang:90,nom:"Sans rampe"}];
+const icRampe=a=>a>=90?S('<path d="M3 28h26"/><path d="M20 28V12h9"/><path d="M12 24V10M8 14l4-4 4 4"/>'):S(`<path d="M3 28h26"/><path d="M${({15:4,30:13,50:20})[a]} 28L29 12v16"/>`);
+$("#rampes").innerHTML=RAMPES.map(r=>`<button type="button" data-a="${r.ang}" aria-pressed="${r.ang===s1.ang}">${icRampe(r.ang)}${r.nom}</button>`).join("");
+$$("#rampes button").forEach(b=>b.onclick=()=>{s1.ang=+b.dataset.a;AE.choisir($("#rampes"),b);reset1()});
+const nomRampe=a=>(RAMPES.find(r=>r.ang===a)||{nom:a+"°"}).nom;
+function majAng(){}
+$("#tgMasse").onchange=e=>{modeMasse=e.target.checked;majEssais()};
+function reset1(){$("#flash1").classList.add("off");s1.p=p0();s1.etat=s1.pred?"monte":"pret";s1.bloqueT=0;s1.fin=0}
+function noter1(trop){const k=s1.ci+"-"+s1.ang;s1.essais=s1.essais.filter(e=>e.k!==k);
+  s1.pts[s1.ci].set(s1.ang,{F:force(),L:longueur(),trop});s1.essais.unshift({k,nom:ch().nom,ang:s1.ang,F:force(),L:longueur(),trop});s1.essais=s1.essais.slice(0,7);
+  majEssais()}
+function majEssais(){if(!s1.essais.length)return;$("#essais").innerHTML=`<table class="essais"><tr><th>Charge</th><th>Rampe</th><th>${modeMasse?"Tu pousses":"Force"}</th><th>Distance</th></tr>${s1.essais.map(e=>`<tr><td>${e.nom}</td><td>${nomRampe(e.ang)}</td><td class="${e.trop?"trop":"f"}">${e.trop?"trop lourd":frN(e.F)}</td><td>${fr(e.L,2)} m</td></tr>`).join("")}</table>`}
+function step1(dt){s1.t+=dt;if(s1.etat==="monte"){
+    if(force()>FMAX){s1.etat="bloque";s1.bloqueT=0;noter1(true);
+      flash(1,`<b>Trop lourd!</b> Il faudrait pousser ${modeMasse?"comme pour soulever ":""}${frN(force())}, mais un élève peut pousser au plus ${modeMasse?"comme pour soulever ":""}${frN(FMAX)}. Essaie une rampe plus longue.`,5200);return}
+    s1.p+=.75*dt;if(s1.p>=pFin()){s1.p=pFin();s1.etat="arrive";s1.fin=0;noter1(false)}}
+  else if(s1.etat==="bloque")s1.bloqueT+=dt;
+  else if(s1.etat==="arrive")s1.fin+=dt}
+/* Prédiction */
+const PRED1=[
+ {t:"La rampe courte et très inclinée",svg:'<svg viewBox="0 0 74 40"><path d="M4 36h66" stroke="currentColor" stroke-width="2"/><path d="M44 36L58 14h12v22" fill="currentColor" opacity=".25"/><path d="M44 36L58 14" stroke="#f0861c" stroke-width="4" stroke-linecap="round"/></svg>'},
+ {t:"La rampe longue et peu inclinée",svg:'<svg viewBox="0 0 74 40"><path d="M4 36h66" stroke="currentColor" stroke-width="2"/><path d="M58 14h12v22H58z" fill="currentColor" opacity=".25"/><path d="M6 36L58 14" stroke="#f0861c" stroke-width="4" stroke-linecap="round"/></svg>'},
+ {t:"Pareil pour les deux, car la hauteur est la même",svg:'<svg viewBox="0 0 74 40"><path d="M4 36h66" stroke="currentColor" stroke-width="2"/><path d="M58 14h12v22H58z" fill="currentColor" opacity=".25"/><path d="M6 36L58 14M44 36L58 14" stroke="#f0861c" stroke-width="3" stroke-linecap="round"/></svg>'}];
+$("#pred1c").innerHTML=PRED1.map((o,i)=>`<button type="button" data-p="${i}">${o.svg}<span>${o.t}</span></button>`).join("");
+$$("#pred1c button").forEach(b=>b.onclick=()=>{const i=+b.dataset.p,ok=i===1;
+  $$("#pred1c button").forEach(x=>{x.disabled=true;if(+x.dataset.p===1)x.classList.add("ok");else if(x===b)x.classList.add("bad")});
+  $("#pred1v").innerHTML=`<p class="verdict ${ok?"ok":"bad"}">${ok?"Bonne prédiction!":"Pas tout à fait."}</p><p class="expl">Avec une rampe longue et peu inclinée, la rampe porte une plus grande partie de la charge : on pousse moins fort. Mais il faut pousser plus longtemps, sur une plus grande distance. Vérifie-le en essayant les rampes!</p><div class="nav"><button class="btn prim" id="go1">Essayer${I.suiv}</button></div>`;
+  $("#go1").onclick=()=>{$("#pred1").hidden=true;s1.pred=true;reset1()}});
+
+function draw1(){const cv=$("#cv1");const {c,W,H}=setupCanvas(cv);c.clearRect(0,0,W,H);
+  const C=ch(),th=s1.ang*RAD,vert=s1.ang>=90;
+  const haut=s1.pred?70:24;
+  const pxm=Math.max(30,Math.min((W-50)/(1/Math.tan(10*RAD)+2.1+1.3),(H-haut-70)/2.95));
+  const yg=H-44,xe=W-22-2.1*pxm,yq=yg-HQ*pxm;
+  /* sol et quai */
+  c.fillStyle=P.sol;c.fillRect(0,yg,W,H-yg);c.fillStyle=P.sol2;c.fillRect(0,yg,W,3);
+  c.fillStyle=P.beton;c.fillRect(xe,yq,W-xe,yg-yq);c.fillStyle=P.beton2;c.fillRect(xe,yq,W-xe,6);
+  for(let x=xe;x<W;x+=22){c.fillStyle=((x-xe)/22|0)%2?"#1d1a16":"#f2c230";c.fillRect(x,yq,Math.min(22,W-x),6)}
+  label(c,"Quai",xe+(W-xe)/2,yq+(yg-yq)/2,P.ink,13,"center",false,700);
+  /* rampe */
+  const ux=Math.cos(th),uy=-Math.sin(th),xf=vert?xe:xe-HQ*pxm/Math.tan(th);
+  if(!vert){c.strokeStyle=P.bois2;c.lineWidth=9;c.lineCap="butt";c.beginPath();c.moveTo(xf+3,yg-4);c.lineTo(xe+4,yq-1);c.stroke();
+    c.strokeStyle=P.bois;c.lineWidth=6;c.beginPath();c.moveTo(xf+3,yg-5.5);c.lineTo(xe+4,yq-2.5);c.stroke();
+    /* angle */
+    c.strokeStyle=P.sub;c.lineWidth=1.6;c.beginPath();c.arc(xf,yg,34,-th,0);c.stroke();
+    }
+  /* mesures : hauteur et distance */
+  if(s1.pred){c.save();c.setLineDash([]);fleche(c,xe+16,yg-4,xe+16,yq+10,P.sub,1.6,8,true);label(c,"1 m",xe+22,(yg+yq)/2+12,P.ink,13,"left",true);
+    if(!vert){const off=16,nx=Math.sin(th)*off,ny=Math.cos(th)*off;
+      fleche(c,xf+nx+3,yg+ny-3,xe+nx,yq+ny,P.forceTxt,1.8,8,true);
+      const mx=(xf+xe)/2+nx*1.9,my=(yg+yq)/2+ny*1.9;label(c,"Distance : "+fr(longueur(),2)+" m",mx,my+8,P.forceTxt,13.5,"center",true,800)}
+    else{fleche(c,xe-ch().w*pxm-26,yg-4,xe-ch().w*pxm-26,yq+8,P.forceTxt,1.8,8,true);label(c,"Distance : 1,00 m",xe-ch().w*pxm-32,yq-12,P.forceTxt,13.5,"right",true,800)}
+    c.restore()}
+  /* position de la charge */
+  const pt=p=>{ if(vert){ if(p<=HQ)return{x:xe-C.w/2*pxm-3,y:yg-p*pxm,a:0}; return{x:xe-C.w/2*pxm-3+(p-HQ)*pxm*1.0+C.w*pxm/2,y:yq,a:0}}
+    if(p<0)return{x:xf+p*pxm,y:yg,a:0}; if(p<=longueur())return{x:xf+ux*p*pxm,y:yg+uy*p*pxm,a:-th};
+    return{x:xe+(p-longueur())*pxm,y:yq,a:0}};
+  let jit=s1.etat==="bloque"?Math.sin(s1.t*48)*1.6:0;
+  const lp=pt(s1.p);
+  /* l'élève */
+  const marche=s1.etat==="monte"&&enMarche?s1.t*7:0;
+  if(!vert){const pp=pt(s1.p-C.w/2-.34);
+    const effort=clamp(force()/FMAX,0,1.3);
+    const hand={x:lp.x-Math.cos(lp.a)*C.w/2*pxm+Math.sin(-lp.a)*0+Math.sin(lp.a)*Math.min(C.h*.45,.75)*pxm,y:lp.y+Math.sin(-lp.a)*C.w/2*pxm-Math.cos(lp.a)*Math.min(C.h*.45,.75)*pxm};
+    perso(c,pp.x+jit*.5,pp.y,pxm,.12+.42*Math.min(effort,1),marche,hand,s1.etat==="bloque")}
+  else{const xl=lp.x,xp=Math.max(xe+.45*pxm,xl+C.w/2*pxm+.38*pxm);
+    const hy=yq-1.15*pxm;perso(c,xp,yq,pxm,-.22,0,{x:xl+.12*pxm,y:hy},s1.etat==="bloque");
+    if(s1.p<=HQ){c.strokeStyle=P.sub;c.lineWidth=2;c.beginPath();c.moveTo(xl,lp.y-C.h*pxm-.12*pxm);c.lineTo(xl+.12*pxm,hy);c.stroke()}}
+  /* la charge */
+  c.save();c.translate(lp.x+jit,lp.y);c.rotate(lp.a);dessinCharge(c,C,pxm);c.restore();
+  /* flèche de force */
+  if(s1.pred){const F=force(),len=clamp(26+F/FMAX*70,26,190),cx0=lp.x+Math.sin(-lp.a)*0,
+      hc=Math.min(C.h*.5,.8)*pxm, ox=lp.x+Math.sin(lp.a)*hc+jit, oy=lp.y-Math.cos(lp.a)*hc;
+    const dx=vert&&s1.p<=HQ?0:Math.cos(lp.a),dy=vert&&s1.p<=HQ?-1:Math.sin(lp.a);
+    const sx=vert&&s1.p<=HQ?lp.x:ox,sy=vert&&s1.p<=HQ?lp.y-C.h*pxm-4:oy;
+    if(s1.etat!=="arrive"&&!(vert&&s1.p>HQ)){fleche(c,sx,sy,sx+dx*len,sy+dy*len,P.force,5,15);
+      label(c,(modeMasse?"Tu pousses : ":"Force : ")+frN(F),sx+dx*len+(vert?14:10),sy+dy*len-(vert?0:16),F>FMAX?P.red:P.forceTxt,14.5,"left",true,800)}}
+  if(s1.etat==="bloque"){const pp=pt(s1.p-C.w/2-.34);label(c,"Trop lourd!",vert?xe+.6*pxm:pp.x,(vert?yq:pp.y)-1.95*pxm,P.red,16,"center",true,800)}
+  if(s1.etat==="arrive"&&s1.fin<2.5)label(c,"Arrivé!",xe+(W-xe)/2,yq-C.h*pxm-26,P.ok,16,"center",true,800);
+  /* barre du poids partagé */
+  if(s1.pred)barrePoids(c,W);
+}
+function graphe1(c,W,yb){if(W<560)return;const x0=58,y0=104,w=Math.min(W-130,560),h=yb-y0-22;if(h<80)return;
+  const Pd=poids(),Lm=6,X=a=>x0+(a-10)/80*w,YF=F=>y0+h-F/Pd*h,YL=L=>y0+h-L/Lm*h;
+  c.fillStyle=P.panel;c.beginPath();c.roundRect(x0-48,y0-30,w+100,h+62,14);c.fill();
+  label(c,"Force et distance selon la pente (tes essais)",x0-36,y0-14,P.ink,13.5,"left",false,800);
+  c.strokeStyle=P.grisF;c.lineWidth=1;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0,y0+h);c.lineTo(x0+w,y0+h);c.lineTo(x0+w,y0);c.stroke();
+  c.font=`600 11px ${FONT}`;c.fillStyle=P.sub;c.textAlign="center";c.textBaseline="top";
+  for(const a of[10,30,50,70,90])c.fillText(a+"°",X(a),y0+h+4);
+  c.textAlign="right";c.textBaseline="middle";c.fillStyle=P.forceTxt;c.fillText(fr(Math.round(Pd))+" N",x0-5,y0);c.fillText("0",x0-5,y0+h);
+  c.textAlign="left";c.fillStyle=P.d?"#d9b88f":"#7a4f22";c.fillText(Lm+" m",x0+w+5,y0);c.fillText("0",x0+w+5,y0+h);
+  if(FMAX<Pd){c.save();c.strokeStyle=P.red;c.setLineDash([5,5]);c.lineWidth=1.5;c.beginPath();c.moveTo(x0,YF(FMAX));c.lineTo(x0+w,YF(FMAX));c.stroke();c.restore();
+    c.fillStyle=P.red;c.textAlign="right";c.font=`700 11px ${FONT}`;c.fillText(FMAX+" N",x0+w-4,YF(FMAX)-8)}
+  const pts=[...s1.pts[s1.ci].entries()].sort((a,b)=>a[0]-b[0]);
+  const serie=(Y,k,col)=>{c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();pts.forEach(([a,v],i)=>{const y=Y(Math.min(v[k],k==="L"?Lm:1e9));i?c.lineTo(X(a),y):c.moveTo(X(a),y)});if(pts.length>1)c.stroke();
+    c.fillStyle=col;pts.forEach(([a,v])=>{c.beginPath();c.arc(X(a),Y(Math.min(v[k],k==="L"?Lm:1e9)),4.5,0,7);c.fill()})};
+  const colL=P.d?"#d9b88f":"#7a4f22";serie(YL,"L",colL);serie(YF,"F",P.force);
+  const xa=X(s1.ang);c.strokeStyle=P.sub;c.lineWidth=1;c.setLineDash([3,4]);c.beginPath();c.moveTo(xa,y0);c.lineTo(xa,y0+h);c.stroke();c.setLineDash([]);
+  c.font=`800 12px ${FONT}`;c.textBaseline="middle";c.textAlign="left";
+  c.fillStyle=P.forceTxt;c.fillText("● Force",x0+8,y0+10);c.fillStyle=colL;c.fillText("● Distance",x0+70,y0+10);
+  if(!pts.length){c.fillStyle=P.sub;c.font=`600 12.5px ${FONT}`;c.textAlign="center";c.fillText("Monte la charge avec différentes pentes : tes points apparaîtront ici.",x0+w/2,y0+h/2)}}
+function barrePoids(c,W){const Pd=poids(),F=force(),x0=20,w=W-40,y=40,h=26,f=clamp(F/Pd,0,1);
+  label(c,modeMasse?`${ch().nom} : ${frN(Pd)}`:`Poids de la charge (${ch().nom.toLowerCase()}) : ${frN(Pd)}`,x0,18,P.ink,14.5,"left",false,800);
+  c.fillStyle=P.grisF;c.beginPath();c.roundRect(x0,y,w,h,8);c.fill();
+  c.fillStyle=P.force;c.beginPath();c.roundRect(x0,y,Math.max(8,w*f),h,8);c.fill();
+  c.font=`800 13px ${FONT}`;c.textBaseline="middle";
+  let t1=(modeMasse?"Tu pousses comme pour soulever ":"Ta force : ")+frN(F);const t2=(modeMasse?"La rampe porte : ":"Porté par le plan : ")+frN(Pd-F);
+  c.textAlign="left";c.fillStyle="#fff";if(c.measureText(t1).width+16>=w*f)t1=(modeMasse?"Tu pousses : ":"Ta force : ")+frN(F);if(c.measureText(t1).width+16<w*f)c.fillText(t1,x0+9,y+h/2);
+  else{c.fillStyle=P.forceTxt;c.fillText(t1,x0+w*f+8,y+h/2+(f<.98&&c.measureText(t2).width+c.measureText(t1).width+40<w*(1-f)?0:h+10))}
+  if(f<.999){c.textAlign="right";c.fillStyle=P.ink;if(c.measureText(t2).width+20<w*(1-f))c.fillText(t2,x0+w-9,y+h/2)}
+  else{c.textAlign="right";c.fillStyle=P.sub;c.fillText("Sans rampe : tu soulèves toute la charge",x0+w,y+h+12)}
+  if(FMAX<Pd){const xm=x0+w*FMAX/Pd;c.fillStyle=P.red;c.fillRect(xm-1.5,y-5,3,h+10);
+    c.font=`700 12px ${FONT}`;c.textAlign=xm>W*.6?"right":"left";c.fillText(`Maximum d'un élève : ${frN(FMAX)}`,xm+(xm>W*.6?-6:6),y+h+12)}}
+function perso(c,x,y,pxm,pench,marche,main,force){const s=pxm,col=P.perso;
+  c.save();c.strokeStyle=col;c.fillStyle=col;c.lineCap="round";c.lineJoin="round";
+  const hanche={x:x,y:y-.92*s},a=pench,epaule={x:hanche.x+Math.sin(a)*.62*s,y:hanche.y-Math.cos(a)*.62*s};
+  const tete={x:epaule.x+Math.sin(a)*.24*s,y:epaule.y-Math.cos(a)*.24*s};
+  const sw=Math.sin(marche)*.22*s;
+  c.lineWidth=Math.max(4,.13*s);
+  c.beginPath();c.moveTo(hanche.x,hanche.y);c.lineTo(x-.12*s+sw,y);c.moveTo(hanche.x,hanche.y);c.lineTo(x+.12*s-sw,y);c.stroke();
+  c.lineWidth=Math.max(6,.22*s);c.beginPath();c.moveTo(hanche.x,hanche.y);c.lineTo(epaule.x,epaule.y);c.stroke();
+  c.lineWidth=Math.max(3.5,.1*s);c.beginPath();c.moveTo(epaule.x,epaule.y);
+  const mx=(epaule.x+main.x)/2,my=(epaule.y+main.y)/2+.08*s;c.quadraticCurveTo(mx,my,main.x,main.y);c.stroke();
+  c.beginPath();c.arc(tete.x,tete.y,.13*s,0,7);c.fill();
+  if(force){c.lineWidth=2;c.strokeStyle=P.red;for(const k of[-1,1]){c.beginPath();c.moveTo(tete.x+k*.2*s,tete.y-.12*s);c.lineTo(tete.x+k*.29*s,tete.y-.2*s);c.stroke()}}
+  c.restore()}
+function dessinCharge(c,C,s){const w=C.w*s,h=C.h*s,r=.07*s;
+  if(C.id==="moto"){c.fillStyle="#2a2a2e";for(const k of[-1,1]){c.beginPath();c.arc(k*w*.36,-r*2.3,r*2.3,0,7);c.fill();c.fillStyle="#9aa3ad";c.beginPath();c.arc(k*w*.36,-r*2.3,r*1,0,7);c.fill();c.fillStyle="#2a2a2e"}
+    c.fillStyle="#d64545";c.beginPath();c.moveTo(-w*.36,-r*2.6);c.lineTo(-w*.12,-h*.62);c.lineTo(w*.18,-h*.66);c.lineTo(w*.36,-r*2.6);c.closePath();c.fill();
+    c.fillStyle="#1f1f22";c.beginPath();c.roundRect(-w*.2,-h*.8,w*.32,h*.16,6);c.fill();
+    c.strokeStyle="#9aa3ad";c.lineWidth=3;c.beginPath();c.moveTo(w*.22,-h*.64);c.lineTo(w*.28,-h*.95);c.lineTo(w*.18,-h);c.stroke();return}
+  /* chariot à roulettes */
+  c.fillStyle="#3a3a40";c.fillRect(-w/2-2,-r*2.2,w+4,r*.7);
+  for(const k of[-.32,.32]){c.beginPath();c.arc(k*w,-r*.95,r*.95,0,7);c.fill()}
+  const b=-r*2.2;
+  if(C.id==="boite"){c.fillStyle="#c9955a";c.beginPath();c.roundRect(-w/2,b-h,w,h,3);c.fill();c.fillStyle="#e1b47a";c.fillRect(-w*.08,b-h,w*.16,h);}
+  else if(C.id==="laveuse"){c.fillStyle=P.d?"#dfe4ea":"#f4f6f8";c.beginPath();c.roundRect(-w/2,b-h,w,h,5);c.fill();
+    c.fillStyle="#9aa6b4";c.fillRect(-w/2,b-h*.82,w,2);c.beginPath();c.arc(0,b-h*.42,w*.27,0,7);c.fill();c.fillStyle="#6fa8dc";c.beginPath();c.arc(0,b-h*.42,w*.2,0,7);c.fill()}
+  else{c.fillStyle=P.d?"#e4e8ee":"#f6f8fa";c.beginPath();c.roundRect(-w/2,b-h,w,h,6);c.fill();
+    c.fillStyle="#a3adba";c.fillRect(-w/2,b-h*.68,w,2);c.fillRect(w*.3,b-h*.92,3,h*.16);c.fillRect(w*.3,b-h*.6,3,h*.2)}}
+
+/* =================================================================
+   ÉCRAN 2 : LA VIS (plan incliné enroulé)
+   ================================================================= */
+const PAS=[{id:"petit",nom:"Petit pas",mm:1.5,px:34},{id:"moyen",nom:"Pas moyen",mm:3,px:68},{id:"grand",nom:"Grand pas",mm:6,px:136}];
+const PROF=30,R_RESIST=600,R_MANCHE=15; // mm, N, mm
+let s2={pi:1,enr:0,auto:true,prof:0,fini:false};
+$("#pas").innerHTML=PAS.map((p,i)=>`<button type="button" data-p="${i}" aria-pressed="${i===s2.pi}">${I.vis([2.2,4,7][i])}${p.nom}<small>${fr(p.mm,1)} mm</small></button>`).join("");
+$$("#pas button").forEach(b=>b.onclick=()=>{s2.pi=+b.dataset.p;AE.choisir($("#pas"),b);s2.prof=0;s2.fini=false});
+function reset2(){s2.enr=0;s2.auto=true;s2.prof=0;s2.fini=false}
+const force2=()=>R_RESIST*PAS[s2.pi].mm/(2*Math.PI*R_MANCHE);
+function step2(dt){if(s2.auto&&s2.enr<1){s2.enr=Math.min(1,s2.enr+dt/6)}
+  if(!s2.fini){s2.prof+=PAS[s2.pi].mm*.9*dt;if(s2.prof>=PROF){s2.prof=PROF;s2.fini=true;flash(2,`Vis enfoncée en ${fr(PROF/PAS[s2.pi].mm,0)} tours, avec un effort ${["petit","moyen","grand"][s2.pi]}. Essaie un autre pas!`)}}}
+function draw2(){const cv=$("#cv2");const {c,W,H}=setupCanvas(cv);c.clearRect(0,0,W,H);
+  const large=W>540&&W>H*.75,split=large?W*.47:W;
+  const pa=PAS[s2.pi];
+  /* ---- Panneau gauche : enrouler le plan incliné ---- */
+  const zoneH=large?H:H*.42;
+  {const R=Math.max(14,Math.min(40,(split-60)/(4*Math.PI+2))),B=2*2*Math.PI*R,hT=pa.px*2*Math.min(1.15,zoneH/560);
+    const x0=Math.max(24,(split-B-2*R)/2),yb=zoneH*.74;
+    label(c,"Le filet = un plan incliné enroulé",split/2,26,P.ink,15,"center",false,800);
+    const s=s2.enr*B,cx=x0+s;
+    /* partie plate qui reste */
+    c.fillStyle=P.papier;c.beginPath();c.moveTo(cx,yb);c.lineTo(x0+B,yb);c.lineTo(x0+B,yb-hT);c.lineTo(cx,yb-hT*s/B);c.closePath();c.fill();
+    c.strokeStyle=P.force;c.lineWidth=3.5;c.beginPath();c.moveTo(cx,yb-hT*s/B);c.lineTo(x0+B,yb-hT);c.stroke();
+    if(s2.enr<.02){label(c,"hauteur",x0+B+8,yb-hT/2,P.sub,12,"left",false,600);label(c,"Un plan incliné en papier",x0+B/2,yb+22,P.sub,13,"center",false,600)}
+    /* tige */
+    const top=yb-Math.max(hT,30)-50,bot=yb+14;
+    const gr=c.createLinearGradient(cx-R,0,cx+R,0);gr.addColorStop(0,P.metal2);gr.addColorStop(.45,P.metalC);gr.addColorStop(1,P.metal2);
+    c.fillStyle=gr;c.beginPath();c.roundRect(cx-R,top,2*R,bot-top,R*.4);c.fill();
+    /* hélice enroulée : arrière puis avant */
+    const pts=[];for(let i=0;i<=160;i++){const x=s*i/160,ph=(s-x)/R;pts.push({X:cx-R*Math.sin(ph),Y:yb-hT*x/B,av:Math.cos(ph)<0})}
+    for(const av of[false,true]){c.strokeStyle=av?P.force:"rgba(240,134,28,.35)";c.lineWidth=av?3.5:2.5;c.beginPath();let on=false;
+      for(const p of pts){if(p.av===av){if(!on){c.moveTo(p.X,p.Y);on=true}else c.lineTo(p.X,p.Y)}else on=false}c.stroke()}
+    if(s2.enr>.15){c.fillStyle="rgba(255,236,200,.18)";c.fillRect(cx-R,yb-hT*s/B,2*R,hT*s/B)}
+    if(s2.enr>.97){const yA=yb-hT*.25,yB=yb-hT*.75;fleche(c,cx+R+14,yA,cx+R+14,yB,P.ink,1.8,8,true);label(c,"pas",cx+R+22,(yA+yB)/2,P.ink,13.5,"left",true,800);
+      label(c,"Une vis!",cx,top-16,P.forceTxt,15,"center",true,800)}
+    if(!large){c.strokeStyle=P.grisF;c.lineWidth=1;c.beginPath();c.moveTo(14,zoneH);c.lineTo(W-14,zoneH);c.stroke()}
+    else{c.strokeStyle=P.grisF;c.lineWidth=1;c.beginPath();c.moveTo(split,20);c.lineTo(split,H-20);c.stroke()}}
+  /* ---- Panneau droit : enfoncer la vis ---- */
+  {const X0=large?split:0,Y0=large?0:zoneH,w=large?W-split:W,h=large?H:H-zoneH;
+    const pxmm=Math.max(3,Math.min((h-150)/(2*PROF+5),w/15)),cx=X0+w*.36,yw=Y0+118+PROF*pxmm;/*mesures plus compactes*/
+    label(c,"Enfoncer une vis dans le bois",X0+w/2,Y0+26,P.ink,15,"center",false,800);
+    /* bois */
+    c.fillStyle=P.bois;c.beginPath();c.roundRect(X0+18,yw,w-36,Y0+h-16-yw,6);c.fill();
+    c.strokeStyle=P.bois2;c.lineWidth=1.2;for(let k=1;k<6;k++){const yy=yw+k*(Y0+h-16-yw)/6;c.beginPath();c.moveTo(X0+24,yy);c.bezierCurveTo(X0+w*.3,yy-4,X0+w*.6,yy+5,X0+w-24,yy);c.stroke()}
+    const rc=2.4*pxmm,ro=4*pxmm,L=PROF*pxmm,ytip=yw+s2.prof*pxmm,yhead=ytip-L,pp=pa.mm*pxmm;
+    /* trou dans le bois */
+    c.fillStyle="rgba(60,35,15,.35)";c.fillRect(cx-ro,yw,2*ro,Math.max(0,ytip-yw));
+    /* corps de la vis : profil en dents (crêtes fixes par rapport au bois) */
+    const gr=c.createLinearGradient(cx-ro,0,cx+ro,0);gr.addColorStop(0,P.metal2);gr.addColorStop(.45,P.metalC);gr.addColorStop(1,P.metal2);
+    c.fillStyle=gr;c.beginPath();c.moveTo(cx-rc,yhead+3*pxmm);
+    const k0=Math.ceil((yhead+3*pxmm-yw)/pp)-1,yEnd=ytip-6*pxmm;
+    for(let k=k0;;k++){const y=yw+k*pp;if(y>yEnd)break;if(y<yhead+3*pxmm)continue;c.lineTo(cx-rc,y-pp*.25);c.lineTo(cx-ro,y);c.lineTo(cx-rc,y+pp*.25)}
+    c.lineTo(cx-rc,yEnd);c.lineTo(cx,ytip);c.lineTo(cx+rc,yEnd);
+    const right=[];for(let k=k0;;k++){const y=yw+k*pp+pp/2;if(y>yEnd)break;if(y<yhead+3*pxmm)continue;right.push(y)}
+    right.reverse().forEach(y=>{c.lineTo(cx+rc,y+pp*.25);c.lineTo(cx+ro,y);c.lineTo(cx+rc,y-pp*.25)});
+    c.lineTo(cx+rc,yhead+3*pxmm);c.closePath();c.fill();
+    c.strokeStyle=P.d?"rgba(255,255,255,.55)":"rgba(255,255,255,.8)";c.lineWidth=1.6;
+    for(let k=k0;;k++){const y=yw+k*pp;if(y>yEnd)break;if(y<yhead+3*pxmm)continue;c.beginPath();c.moveTo(cx-ro,y);c.lineTo(cx+ro,y+pp/2);c.stroke()}
+    /* tête */
+    c.fillStyle=P.metal;c.beginPath();c.moveTo(cx-6*pxmm,yhead);c.lineTo(cx+6*pxmm,yhead);c.lineTo(cx+rc,yhead+3*pxmm);c.lineTo(cx-rc,yhead+3*pxmm);c.closePath();c.fill();
+    /* tournevis */
+    const tours=s2.prof/pa.mm,ang=tours*2*Math.PI;
+    c.fillStyle=P.metal2;c.fillRect(cx-2.5,yhead-22,5,22);
+    const hy=yhead-22-62;const g2=c.createLinearGradient(cx-16,0,cx+16,0);g2.addColorStop(0,"#b8540a");g2.addColorStop(.5,"#f0a23a");g2.addColorStop(1,"#b8540a");
+    c.fillStyle=g2;c.beginPath();c.roundRect(cx-16,hy,32,62,12);c.fill();
+    c.strokeStyle="rgba(0,0,0,.25)";c.lineWidth=2;for(let k=0;k<6;k++){const a=ang+k*Math.PI/3,x=Math.sin(a);if(Math.cos(a)>0){c.beginPath();c.moveTo(cx+x*14,hy+8);c.lineTo(cx+x*14,hy+54);c.stroke()}}
+    /* flèche de rotation */
+    c.strokeStyle=P.force;c.lineWidth=2.5;c.beginPath();c.ellipse(cx,hy+20,28,8,0,.2,Math.PI-.2);c.stroke();
+    fleche(c,cx-26,hy+22,cx-29,hy+17,P.force,2.5,8);
+    /* mesures */
+    const xm=X0+w-22;
+    c.textAlign="right";c.textBaseline="alphabetic";
+    c.fillStyle=P.sub;c.font=`700 13px ${FONT}`;c.fillText("Tours",xm,Y0+70);
+    c.fillStyle=P.ink;c.font=`900 34px ${FONT}`;c.fillText(fr(tours,1),xm,Y0+104);
+    c.fillStyle=P.sub;c.font=`700 13px ${FONT}`;c.fillText("Effort pour tourner",xm,Y0+130);
+    c.fillStyle=P.forceTxt;c.font=`900 24px ${FONT}`;c.fillText(["Petit","Moyen","Grand"][s2.pi],xm,Y0+158);
+    const bw=Math.min(130,w*.32);c.fillStyle=P.grisF;c.beginPath();c.roundRect(xm-bw,Y0+168,bw,10,5);c.fill();
+    c.fillStyle=P.force;c.beginPath();c.roundRect(xm-bw,Y0+168,bw*[.22,.5,1][s2.pi],10,5);c.fill();
+    /* pas */
+    if(ytip>yw+10){const ya=yw+Math.ceil(5/pa.mm)*pp,xb=cx-ro-12;fleche(c,xb,ya,xb,ya+pp,P.ink,1.6,7,true);label(c,"pas",xb-6,ya+pp/2,P.ink,12.5,"right",true,800)}}
+}
+
+/* =================================================================
+   ÉCRAN 3 : LA VIS D'ARCHIMÈDE
+   ================================================================= */
+const SUBST=[
+ {id:"eau",nom:"Eau",ic:I.eau,liq:true,unite:"L",par:60,col:()=>P.eau,
+  titre:"Irrigation",txt:"Depuis l'Antiquité (Archimède, il y a plus de 2000 ans), on monte l'eau d'une rivière ou d'un canal vers les champs. On en voit encore en Égypte."},
+ {id:"usee",nom:"Eaux usées",ic:I.usee,liq:true,unite:"L",par:60,col:()=>P.d?"rgba(140,128,70,.85)":"rgba(120,108,55,.75)",
+  titre:"Stations d'épuration",txt:"De grandes vis d'Archimède montent les eaux usées vers les bassins de traitement. Elles ne se bouchent pas, même avec des déchets solides."},
+ {id:"grain",nom:"Grains",ic:I.grain,liq:false,unite:"kg",par:45,col:()=>"#d7a43b",
+  titre:"Agriculture",txt:"Des vis à grains (vis sans fin) montent le blé, le maïs ou le soya dans les silos et les remorques."},
+ {id:"neige",nom:"Neige",ic:I.neige,liq:false,unite:"kg",par:25,col:()=>P.d?"#e8f1fb":"#ffffff",
+  titre:"Souffleuse à neige",txt:"Dans une souffleuse, une vis à grand pas tourne à l'avant et ramène vite la neige vers le centre, puis elle est projetée. La vis y est presque horizontale."},
+ {id:"poisson",nom:"Poissons",ic:I.poisson,liq:true,unite:"poissons",par:2,col:()=>P.eau,
+  titre:"Passes à poissons",txt:"Certaines vis d'Archimède montent les poissons avec l'eau, par-dessus un barrage. Elles tournent lentement et ne blessent pas les poissons."}];
+let s3={si:0,incl:30,rpm:30,inv:false,filet:false,phi:0,vol:0,cont:new Map(),t:0,pred:false,fuite:0};
+$("#subst").innerHTML=SUBST.map((s,i)=>`<button type="button" data-s="${i}" aria-pressed="${i===s3.si}">${s.ic}${s.nom}</button>`).join("");
+$$("#subst button").forEach(b=>b.onclick=()=>{s3.si=+b.dataset.s;AE.choisir($("#subst"),b);reset3();majVraie()});
+function majVraie(){const s=SUBST[s3.si];$("#vraie").innerHTML=`${s.ic}<p><b>${s.titre}</b>${s.txt}</p>`}
+const INCLS=[{a:30,nom:"Peu inclinée"},{a:55,nom:"Très inclinée"}];
+$("#incls").innerHTML=INCLS.map(o=>`<button type="button" data-i="${o.a}" aria-pressed="${o.a===s3.incl}">${S(`<path d="M3 28h26"/><path d="M5 28L${5+22*Math.cos(o.a*RAD)} ${28-22*Math.sin(o.a*RAD)}"/>`)}${o.nom}</button>`).join("");
+$$("#incls button").forEach(b=>b.onclick=()=>{s3.incl=+b.dataset.i;AE.choisir($("#incls"),b)});
+function reset3(){s3.phi=0;s3.vol=0;s3.cont=new Map();s3.fuite=0}
+/* Remplissage possible d'un godet selon l'inclinaison (les solides glissent moins que les liquides) */
+function remplMax(){const a=s3.incl,liq=SUBST[s3.si].liq;return liq?clamp(1-(a-35)/22,0,1):clamp(1-(a-45)/20,.15,1)}
+function step3(dt){if(!s3.pred)return;s3.t+=dt;const w=(s3.inv?-1:1)*s3.rpm/60*2*Math.PI;s3.phi+=w*dt;
+  const geo=s3.geo;if(!geo)return;const p=geo.p,Ls=geo.Ls,f=remplMax();
+  const kMin=Math.floor(-s3.phi/(2*Math.PI)-2),kMax=kMin+Math.ceil(Ls/p)+4;let perte=0;
+  for(const k of [...s3.cont.keys()])if(k<kMin||k>kMax)s3.cont.delete(k);
+  for(let k=kMin;k<=kMax;k++){const s=(k+.5)*p+s3.phi/(2*Math.PI)*p;let v=s3.cont.get(k)||0;
+    if(s<geo.sub)v=f;           // ouvert sur le bassin du bas : se remplit
+    if(v>f){perte+=v-f;v=f}     // trop incliné : déborde
+    if(s>Ls-p*.15&&v>0){s3.vol+=v*SUBST[s3.si].par;v=0;s3.verse=.5}
+    s3.cont.set(k,v)}
+  s3.fuite=Math.max(s3.fuite*Math.pow(.2,dt),perte>0?1:0,f<1&&!s3.inv?.6*(1-f):0);
+  if(s3.verse>0)s3.verse-=dt}
+const PRED3=[
+ {t:"La vis aspire l'eau, comme une paille."},
+ {t:"L'eau reste au fond de chaque « godet » entre deux filets, et les godets avancent vers le haut quand la vis tourne."},
+ {t:"La vis tourne si vite qu'elle projette l'eau vers le haut."}];
+$("#pred3c").innerHTML=PRED3.map((o,i)=>`<button type="button" data-p="${i}"><span>${o.t}</span></button>`).join("");
+$$("#pred3c button").forEach(b=>b.onclick=()=>{const i=+b.dataset.p,ok=i===1;
+  $$("#pred3c button").forEach(x=>{x.disabled=true;if(+x.dataset.p===1)x.classList.add("ok");else if(x===b)x.classList.add("bad")});
+  $("#pred3v").innerHTML=`<p class="verdict ${ok?"ok":"bad"}">${ok?"Bonne prédiction!":"Pas tout à fait."}</p><p class="expl">La vis tourne lentement et n'aspire rien. Chaque filet est un plan incliné enroulé : une portion d'eau reste coincée au fond de chaque godet, entre deux filets. Quand la vis tourne, les godets avancent, et l'eau monte avec eux.</p><div class="nav"><button class="btn prim" id="go3">Voir la vis tourner${I.suiv}</button></div>`;
+  $("#go3").onclick=()=>{$("#pred3").hidden=true;s3.pred=true;reset3()}});
+
+function clipDemiPlan(poly,yw){const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ia=a.y>=yw,ib=b.y>=yw;
+  if(ia)out.push(a);if(ia!==ib){const t=(yw-a.y)/(b.y-a.y);out.push({x:a.x+(b.x-a.x)*t,y:yw})}}return out}
+function draw3(){const cv=$("#cv3");const {c,W,H}=setupCanvas(cv);c.clearRect(0,0,W,H);
+  const al=s3.incl*RAD,ux=Math.cos(al),uy=-Math.sin(al),nx=-Math.sin(al),ny=-Math.cos(al);
+  const sub=SUBST[s3.si];
+  /* bassin du bas */
+  const bx1=W*.33,byS=H*.7,A={x:W*.1,y:H-34};
+  const Ls=Math.min((W*.78-A.x)/ux,(A.y-H*.13)/-uy);
+  const r=clamp(Ls*.1,18,58),p=r*2.6,r0=r*.28;A.y-=r*.75;
+  s3.geo={p,Ls,sub:p*.9};
+  const B={x:A.x+ux*Ls,y:A.y+uy*Ls};
+  const Pt=(s,t)=>({x:A.x+ux*s+nx*t,y:A.y+uy*s+ny*t});
+  /* sol */
+  c.fillStyle=P.sol;c.fillRect(0,H-22,W,22);
+  c.fillStyle=P.sol2;c.fillRect(0,byS-6,8,H-byS);c.fillRect(bx1,byS-6,8,H-byS);c.fillRect(0,H-26,bx1+8,6);
+  /* bassin du haut */
+  const ux1=Math.min(W-24,B.x+r*1.3+170),ub={x0:B.x+r*.6,x1:ux1,y0:B.y+r*1.6,y1:B.y+r*1.6+Math.min(110,H*.22)};
+  /* tube : arrière */
+  const tA1=Pt(0,-r-4),tA2=Pt(Ls,-r-4),tB1=Pt(0,r+4),tB2=Pt(Ls,r+4);
+  c.fillStyle=P.tube;c.beginPath();c.moveTo(tA1.x,tA1.y);c.lineTo(tA2.x,tA2.y);c.lineTo(tB2.x,tB2.y);c.lineTo(tB1.x,tB1.y);c.closePath();c.fill();
+  /* hélice */
+  const phi0=s3.phi,N=Math.ceil(Ls/p*48);
+  const hel=[];for(let i=0;i<=N;i++){const s=Ls*i/N,ph=2*Math.PI*s/p-phi0;hel.push({s,co:Math.cos(ph),si:Math.sin(ph),ph})}
+  function trace(av,col,lw){c.strokeStyle=col;c.lineWidth=lw;c.lineCap="round";c.beginPath();let on=false;
+    for(const h of hel){const vis=(h.si>0)===av;if(vis){const q=Pt(h.s,r*h.co);if(!on){c.moveTo(q.x,q.y);on=true}else c.lineTo(q.x,q.y)}else on=false}c.stroke()}
+  /* lames : surfaces entre l'arbre et le bord (arrière) */
+  function lames(av,col){c.strokeStyle=col;c.lineWidth=1.2;c.beginPath();for(const h of hel){if((h.si>0)!==av)continue;const q1=Pt(h.s,r0*h.co),q2=Pt(h.s,r*h.co);c.moveTo(q1.x,q1.y);c.lineTo(q2.x,q2.y)}c.stroke()}
+  lames(false,P.d?"rgba(180,190,205,.16)":"rgba(90,100,115,.16)");trace(false,P.d?"rgba(180,190,205,.5)":"rgba(90,100,115,.5)",2.5);
+  /* arbre */
+  const a1=Pt(0,-r0),a2=Pt(Ls+r*.6,-r0),a3=Pt(Ls+r*.6,r0),a4=Pt(0,r0);
+  const ga=c.createLinearGradient(a1.x,a1.y,a4.x,a4.y);ga.addColorStop(0,P.metal2);ga.addColorStop(.5,P.metalC);ga.addColorStop(1,P.metal2);
+  c.fillStyle=ga;c.beginPath();c.moveTo(a1.x,a1.y);c.lineTo(a2.x,a2.y);c.lineTo(a3.x,a3.y);c.lineTo(a4.x,a4.y);c.closePath();c.fill();
+  /* contenu des godets */
+  const kMin=Math.floor(-phi0/(2*Math.PI)-2),kMax=kMin+Math.ceil(Ls/p)+4;
+  for(let k=kMin;k<=kMax;k++){const v=s3.pred?(s3.cont.get(k)||0):0;if(v<=.01)continue;
+    const sa=(k+.5)*p+phi0/(2*Math.PI)*p;if(sa>Ls||sa+p<0)continue;
+    const s1_=Math.max(0,sa),s2_=Math.min(Ls,sa+p);
+    const poly=[Pt(s1_,-r),Pt(s2_,-r),Pt(s2_,-r0),Pt(s1_,-r0)];
+    const yw=Pt(sa,-r+(r-r0)*.95*Math.sqrt(v)).y;
+    const cl=clipDemiPlan(poly,yw);if(cl.length<3)continue;
+    c.save();c.beginPath();cl.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.fillStyle=sub.col();c.fill();c.clip();
+    if(!sub.liq){c.fillStyle=sub.id==="grain"?"#a8761c":(P.d?"#b9cde3":"#c9d9ea");for(let i=0;i<40;i++){const ss=sa+((i*37)%100)/100*p,tt=-r+((i*53)%100)/100*r*1.3,q=Pt(ss,tt);c.beginPath();c.ellipse(q.x,q.y,sub.id==="grain"?2.4:2,sub.id==="grain"?1.5:2,al,0,7);c.fill()}}
+    if(sub.id==="poisson"){const q=Pt(sa+p*.45,-r*.55);poissonD(c,q.x,q.y,r*.55,s3.t+k)}
+    c.restore()}
+  /* fuite : la matière qui redescend au fond du tube */
+  if(s3.pred&&s3.fuite>.05){c.save();c.globalAlpha=clamp(s3.fuite,0,1)*.9;c.strokeStyle=sub.col();c.lineWidth=3;c.setLineDash([6,8]);c.lineDashOffset=s3.t*40;
+    const f1=Pt(0,-r+3),f2=Pt(Ls,-r+3);c.beginPath();c.moveTo(f2.x,f2.y);c.lineTo(f1.x,f1.y);c.stroke();c.restore()}
+  /* lames et bord avant */
+  lames(true,P.d?"rgba(220,228,240,.22)":"rgba(70,80,95,.22)");
+  if(s3.filet){/* un seul tour de filet, en orange : c'est un plan incliné enroulé */
+    const k=Math.round(Ls/p/2),sA=(k+.5)*p+phi0/(2*Math.PI)*p-p/2;
+    c.strokeStyle=P.force;c.lineWidth=5;c.beginPath();let on=false;
+    for(let i=0;i<=60;i++){const s=sA+p*i/60;if(s<0||s>Ls)continue;const ph=2*Math.PI*s/p-phi0,q=Pt(s,r*Math.cos(ph));on?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y);on=true}c.stroke()}
+  trace(true,P.d?"#dfe6ef":"#4f5966",3);
+  /* bord du tube (avant, translucide) */
+  c.strokeStyle=P.tubeB;c.lineWidth=2;c.beginPath();c.moveTo(tA1.x,tA1.y);c.lineTo(tA2.x,tA2.y);c.moveTo(tB1.x,tB1.y);c.lineTo(tB2.x,tB2.y);c.stroke();
+  /* bassin du bas (devant le bas de la vis) */
+  c.fillStyle=sub.col();c.globalAlpha=.75;c.fillRect(8,byS,bx1-8,H-26-byS);c.globalAlpha=1;
+  if(!sub.liq){c.fillStyle=sub.id==="grain"?"#a8761c":(P.d?"#b9cde3":"#c9d9ea");for(let i=0;i<120;i++){c.beginPath();c.arc(10+((i*73)%100)/100*(bx1-20),byS+4+((i*41)%100)/100*(H-34-byS),1.8,0,7);c.fill()}}
+  if(sub.id==="poisson")for(let i=0;i<3;i++)poissonD(c,30+i*(bx1-60)/2,byS+18+((i*29)%30),9,s3.t*1.3+i);
+  label(c,"Bassin du bas",bx1/2+4,byS-18,P.sub,12.5,"center",false,700);
+  /* bassin du haut */
+  c.fillStyle=P.sol2;c.fillRect(ub.x0,ub.y1,ub.x1-ub.x0,6);c.fillRect(ub.x0,ub.y0,6,ub.y1-ub.y0);c.fillRect(ub.x1-6,ub.y0,6,ub.y1-ub.y0);
+  const cap=sub.par*60,niv=clamp(s3.vol/cap,0,1);
+  if(niv>0){c.fillStyle=sub.col();c.globalAlpha=.8;const hh=(ub.y1-ub.y0-4)*niv;c.fillRect(ub.x0+6,ub.y1-hh,ub.x1-ub.x0-12,hh);c.globalAlpha=1}
+  if(s3.verse>0&&!s3.inv){c.fillStyle=sub.col();const sx=B.x+ux*4+r*.2;c.fillRect(sx,B.y+4,7,ub.y1-B.y-4-(ub.y1-ub.y0-4)*niv)}
+  /* moteur en haut */
+  const M=Pt(Ls+r*.6,0);c.fillStyle=P.d?"#4a4f58":"#6f7782";c.beginPath();c.arc(M.x,M.y,r*.62,0,7);c.fill();
+  c.strokeStyle="#f0a23a";c.lineWidth=3;for(let k=0;k<3;k++){const a=-phi0+k*2*Math.PI/3;c.beginPath();c.moveTo(M.x,M.y);c.lineTo(M.x+Math.cos(a)*r*.5,M.y+Math.sin(a)*r*.5);c.stroke()}
+  /* textes */
+  const u=sub.unite;label(c,"Monté : "+fr(Math.round(s3.vol))+" "+u,(ub.x0+ub.x1)/2,ub.y1+24,P.ink,15,"center",true,800);
+  label(c,"Bassin du haut",(ub.x0+ub.x1)/2,ub.y0-14,P.sub,12.5,"center",false,700);
+  /* angle */
+  c.strokeStyle=P.sub;c.lineWidth=1.5;c.beginPath();c.arc(A.x,A.y,60,-al,0);c.stroke();
+  label(c,s3.incl+"°",A.x+74*Math.cos(al/2),A.y-74*Math.sin(al/2),P.ink,13.5,"left",true,800);
+  if(s3.pred){const f=remplMax();if(f<.999)label(c,f<.2?"Trop incliné : presque tout redescend!":"Inclinaison forte : les godets débordent",W/2,22,P.red,14,"center",true,800);
+    else if(s3.filet)label(c,"En orange : un tour de filet, un plan incliné enroulé autour de l'arbre",W/2,22,P.forceTxt,13.5,"center",true,700)}
+}
+function poissonD(c,x,y,s,t){c.save();c.translate(x+Math.sin(t*2)*s*.2,y);c.fillStyle="#f08a3a";c.beginPath();c.ellipse(0,0,s,s*.45,0,0,7);c.fill();
+  c.beginPath();c.moveTo(-s*.8,0);c.lineTo(-s*1.5,-s*.45+Math.sin(t*6)*s*.1);c.lineTo(-s*1.5,s*.45+Math.sin(t*6)*s*.1);c.closePath();c.fill();
+  c.fillStyle="#1d1a16";c.beginPath();c.arc(s*.5,-s*.1,s*.1,0,7);c.fill();c.restore()}
+
+/* =================================================================
+   ÉCRAN 4 : EXERCICES
+   ================================================================= */
+const SV={
+ rampes:`<svg viewBox="0 0 320 200"><path d="M10 180h300" stroke="currentColor" stroke-width="3"/><rect x="220" y="110" width="90" height="70" fill="currentColor" opacity=".18"/><path d="M180 180L220 110" stroke="#f0861c" stroke-width="7" stroke-linecap="round"/><path d="M20 180L220 110" stroke="#c46a12" stroke-width="7" stroke-linecap="round" opacity=".75"/><text x="168" y="148" font-size="17" font-weight="800" fill="currentColor">A</text><text x="70" y="150" font-size="17" font-weight="800" fill="currentColor">B</text><text x="262" y="150" font-size="13" font-weight="700" fill="currentColor" text-anchor="middle">même</text><text x="262" y="166" font-size="13" font-weight="700" fill="currentColor" text-anchor="middle">hauteur</text></svg>`,
+ vis:`<svg viewBox="0 0 320 220" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M60 20h40M80 20v10M66 30h28v140l-14 24-14-24z"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>`<path d="M66 ${40+k*11}l28 6"/>`).join("")}<path d="M220 20h40M240 20v10M226 30h28v140l-14 24-14-24z"/>${[0,1,2,3,4].map(k=>`<path d="M226 ${44+k*27}l28 13"/>`).join("")}<text x="80" y="214" font-size="18" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle">A</text><text x="240" y="214" font-size="18" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle">B</text></svg>`,
+ archi:`<svg viewBox="0 0 320 200" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M10 190h120M10 150v40M130 150v40" /><rect x="12" y="155" width="116" height="33" fill="#2d8ce1" opacity=".45" stroke="none"/><path d="M50 175L270 45"/>${[0,1,2,3,4,5,6].map(k=>{const x=70+k*28,y=163-k*16.5;return `<path d="M${x-10} ${y-14}c8 6 14 20 20 24" />`}).join("")}<path d="M250 70h60v40h-60" /></svg>`,
+ ski:`<svg viewBox="0 0 320 200" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 190L170 20l140 170z" fill="currentColor" opacity=".1"/><path d="M160 40l-40 30 60 25-75 30 85 30-90 30" stroke="#f0861c" stroke-dasharray="7 7"/></svg>`};
+const EX=[
+ {q:"Laquelle de ces machines simples fait partie de la famille des plans inclinés?",c:["La poulie","La vis","Le levier"],b:1,e:"La famille des plans inclinés regroupe le plan incliné, la vis et le coin. La poulie fait partie de la famille des leviers."},
+ {q:"Même charge, même hauteur. Avec quelle rampe pousse-t-on le moins fort?",img:"rampes",c:["La rampe A","La rampe B","Pareil pour les deux"],b:1,e:"La rampe B est moins inclinée : elle porte une plus grande partie de la charge, donc on pousse moins fort."},
+ {q:"Avec les mêmes rampes, sur laquelle la distance à parcourir est-elle la plus grande?",img:"rampes",c:["La rampe A","La rampe B","La même distance pour les deux"],b:1,e:"La rampe B est plus longue. Moins d'effort, mais plus de distance : c'est l'échange que fait une machine simple."},
+ {q:"Une caisse a une masse de 40 kg. Sans rampe, que faut-il soulever?",c:["Environ 20 kg","Toute la caisse : 40 kg","Presque rien, si on la soulève vite"],b:1,e:"Sans rampe, rien ne porte une partie de la charge : il faut soulever toute la caisse, 40 kg."},
+ {q:"Sur une rampe, on pousse moins fort que si on soulevait la charge. Pourquoi?",c:["La charge devient plus légère","La rampe porte une partie de la charge","On pousse plus vite"],b:1,e:"La rampe porte une partie de la charge. Plus la rampe est longue et peu inclinée, plus elle en porte."},
+ {q:"Pourquoi les skieurs de haute route montent-ils une pente en zigzag?",img:"ski",c:["Le chemin est plus court","Le chemin est moins abrupt, donc l'effort est plus petit","Pour aller plus vite"],b:1,e:"En zigzag, le chemin est plus long, mais la pente est plus faible : comme sur une rampe longue, l'effort est plus petit."},
+ {q:"Qu'est-ce que le pas d'une vis?",c:["La longueur de la vis","La distance entre deux portions de filet qui se suivent","La largeur de la tête de la vis"],b:1,e:"Le pas est la distance entre deux portions de filet consécutives. Il montre la pente du filet."},
+ {q:"Pour enfoncer ces deux vis de la même profondeur, laquelle demande le plus de tours?",img:"vis",c:["La vis A (petit pas)","La vis B (grand pas)","Le même nombre de tours"],b:0,e:"À chaque tour, la vis avance d'un pas. Avec un petit pas, elle avance moins à chaque tour : il faut plus de tours."},
+ {q:"Laquelle de ces deux vis demande le plus d'effort pour la tourner?",img:"vis",c:["La vis A (petit pas)","La vis B (grand pas)","Le même effort"],b:1,e:"Un grand pas, c'est un filet plus abrupt : moins de tours, mais plus d'effort."},
+ {q:"Comment l'eau monte-t-elle dans une vis d'Archimède?",img:"archi",c:["La vis aspire l'eau comme une paille","L'eau reste au fond de godets, entre deux filets, qui avancent quand la vis tourne","L'eau est projetée vers le haut par la vitesse"],b:1,e:"Chaque godet garde une portion d'eau. Quand la vis tourne lentement, les godets avancent vers le haut."},
+ {q:"Que se passe-t-il si on incline beaucoup trop une vis d'Archimède?",c:["L'eau monte plus vite","L'eau déborde par-dessus les filets et redescend : il en monte moins","Rien ne change"],b:1,e:"Si la vis est trop inclinée, les godets ne peuvent plus garder l'eau : elle passe par-dessus les filets et redescend."}];
+let exListe=null,exI=0,exScore=0,exRes=[],exRep=false;
+function melanger(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function exDemarrer(){exListe=EX.map(q=>{const ord=melanger(q.c.map((t,i)=>i));return{...q,c:ord.map(i=>q.c[i]),b:ord.indexOf(q.b)}});
+  /* garder l'ordre des choix A/B quand ils sont nommés ainsi */
+  exListe.forEach((q,n)=>{if(/^La (rampe|vis) A/.test(EX[n].c[0])||/^La poulie/.test(EX[n].c[0])){q.c=EX[n].c;q.b=EX[n].b}});
+  exI=0;exScore=0;exRes=[];exRep=false;exAfficher()}
+function exProg(){$("#exScoreTxt").textContent=`${exScore} point${exScore>1?"s":""} sur ${exListe.length}`;
+  $("#exPts").innerHTML=exListe.map((q,i)=>`<i class="${exRes[i]===true?"ok":exRes[i]===false?"bad":i===exI?"cur":""}"></i>`).join("")}
+function exAfficher(){const el=$("#exo");exProg();
+  if(exI>=exListe.length){el.className="card exo sans-img";const pct=exScore/exListe.length;
+    el.innerHTML=`<div><h2>Résultat</h2><p class="grand">${exScore} / ${exListe.length}</p><p class="expl">${pct===1?"Parfait!":pct>=.7?"Très bien!":"Revois les écrans du plan incliné, de la vis et de la vis d'Archimède, puis réessaie."}</p><div class="nav" style="justify-content:flex-start"><button class="btn prim" id="exRe">${AE.icones.recommencer}Recommencer</button></div></div>`;
+    $("#exRe").onclick=exDemarrer;return}
+  const q=exListe[exI];el.className="card exo"+(q.img?"":" sans-img");
+  el.innerHTML=`${q.img?`<div class="ill">${SV[q.img]}</div>`:""}<div><div class="qn"><span>Question ${exI+1} sur ${exListe.length}</span><b>${exScore} pt${exScore>1?"s":""}</b></div><p class="q">${q.q}</p><div class="choix">${q.c.map((t,i)=>`<button type="button" data-c="${i}">${t}</button>`).join("")}</div><div id="exV"></div></div>`;
+  $$("#exo [data-c]").forEach(b=>b.onclick=()=>exRepondre(+b.dataset.c))}
+function exRepondre(i){if(exRep)return;exRep=true;const q=exListe[exI],ok=i===q.b;if(ok)exScore++;exRes[exI]=ok;
+  $$("#exo [data-c]").forEach(b=>{const k=+b.dataset.c;b.disabled=true;if(k===q.b)b.classList.add("ok");else if(k===i)b.classList.add("bad")});
+  $("#exV").innerHTML=`<p class="verdict ${ok?"ok":"bad"}">${ok?"Bonne réponse!":"Pas tout à fait."}</p><p class="expl">${q.e}</p><div class="nav"><button class="btn prim" id="exS">${exI+1<exListe.length?"Question suivante":"Voir le résultat"}${I.suiv}</button></div>`;
+  $("#exo .qn b").textContent=exScore+" pt"+(exScore>1?"s":"");exProg();
+  $("#exS").onclick=()=>{exI++;exRep=false;exAfficher()}}
+
+/* ---------- Boucle ---------- */
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000)*vit;last=now;
+  if(ecran===1){if(enMarche)step1(dt);draw1()}
+  else if(ecran===2){if(enMarche)step2(dt);draw2()}
+  else if(ecran===3){if(enMarche)step3(dt);draw3()}
+  requestAnimationFrame(frame)}
+majVraie();reset1();
+requestAnimationFrame(frame);
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
