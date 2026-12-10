@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'oreille : anatomie et audition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* L'oreille : anatomie et audition. 3e secondaire, thème « Le système nerveux ».
+   Couleurs et noms du diaporama 8.2 L'audition de Julien (oreille externe gris-bleu, cavité de l'oreille moyenne bleue,
+   tympan rose, osselets beige/gris, oreille interne dorée, nerfs jaunes, traits de repère rouges).
+   4 écrans : 1) Explorer (coupe cliquable + fiche)
+              2) Trajet du son (prédiction d'abord, onde dans l'air → tympan → osselets → liquide de la cochlée → cellules ciliées → nerf → aire auditive)
+              3) Équilibre (mouvements de la tête, liquide des canaux semi-circulaires et du vestibule, cils qui plient)
+              4) Exercices (Anatomie / Trajet du son / Équilibre), sans indice avant la réponse.
+   Style Liquid Glass, un seul écran. */
+:root{color-scheme:light dark;--ae-accent1:#6aa6b9;--ae-accent2:#3b6878;
+--ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
+--glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
+--ok:#2f9e5b;--bad:#d9434a;--rouge:#d9463f;
+--peau:light-dark(#cfdce7,#8ea3b4);--peau2:light-dark(#b4c7d6,#738aa0);--os:light-dark(#eceff1,#b9c2c9);--ospt:light-dark(#c9d2d8,#97a3ad);
+--air:light-dark(#eaf5fb,#c7dbe7)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#cfe6ee,#10323d) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#f7e2c2,#40300f) 0,transparent 70%),radial-gradient(48vw 44vw at 72% 90%,light-dark(#f3d6d1,#3e1c1c) 0,transparent 70%),radial-gradient(44vw 44vw at 10% 94%,light-dark(#d6e4ee,#182a3a) 0,transparent 70%) fixed,light-dark(#eef1f4,#10141b);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 6px 16px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.prim{background:linear-gradient(180deg,#6aa6b9,#3b6878);color:#fff;border-color:rgba(255,255,255,.6)}
+.btn svg{width:19px;height:19px}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:4px 22px 16px}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:26px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+aside .card{padding:13px 16px}
+aside .pan{display:flex;flex-direction:column;gap:12px}
+aside .pan[hidden]{display:none}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:14px;margin:0}
+/* Groupes (légende comme le diaporama) */
+.groupes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.groupes h3{margin:0 0 5px;font-size:12.5px;font-weight:800;line-height:1.15;text-align:center}
+.groupes .col{display:flex;flex-direction:column;gap:5px}
+.pill{border:0;border-radius:10px;padding:6px 4px;font-weight:700;font-size:12.5px;line-height:1.1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12);transition:transform .12s,box-shadow .12s;text-align:center}
+.pill:hover{transform:translateY(-1px)}
+.pill[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink),0 4px 10px rgba(0,0,0,.2)}
+/* Fiche */
+.fiche{display:flex;flex-direction:column;gap:8px}
+.tile{border-radius:14px;padding:9px 12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tile .gr{font-size:12.5px;font-weight:700;opacity:.9;text-transform:uppercase;letter-spacing:.04em}
+.tile .nom{font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.tile .alt{font-size:13px;font-weight:600;opacity:.85}
+.roles{display:flex;gap:6px;flex-wrap:wrap}
+.role{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 8px;border-radius:999px;font-weight:700;font-size:13.5px;color:#fff}
+.role svg{width:18px;height:18px}
+.role.ouie{background:#5ab6cc}.role.equilibre{background:#3e6475}.role.pression{background:#2aa7de}
+.fiche ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.4}
+.fiche li{margin:4px 0}
+.fiche.vide{border:2px solid #6aa6b9;box-shadow:0 0 0 4px rgba(106,166,185,.2),0 12px 30px var(--gshadow)}
+.appel{display:flex;gap:12px;align-items:center}
+.appel .main{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(180deg,#6aa6b9,#3b6878);color:#fff;animation:tape 1.6s ease-in-out infinite}
+.appel .main svg{width:26px;height:26px}
+.appel h2{margin:0;font-size:18px}
+@keyframes tape{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px) scale(1.05)}}
+/* Contrôles (carte à droite) */
+.ctl{display:flex;flex-direction:column;gap:12px}
+.ctl h2{margin:0}
+.ctl.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.ctl.deux .rg{grid-template-columns:auto 1fr;gap:6px 8px}.ctl.deux .rg output{grid-column:1/-1;justify-self:start;order:3;display:none}.ctl.deux .rg label{display:flex;flex-direction:column;line-height:1.15}.ctl.deux .rg label small{font-weight:800;font-size:13.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(59,104,120,.14),rgba(106,166,185,.2));color:light-dark(#2f5d6c,#8cc8da);flex:none}
+.ico svg{width:20px;height:20px}
+.rg label{font-weight:700;font-size:14.5px}
+.rg output{font-weight:800;font-size:15px;padding:3px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;grid-column:1/-1;width:100%;height:14px;border-radius:7px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#freq{background:linear-gradient(90deg,#3e6475,#5ab6cc 50%,#f2c14e)}
+#intens{background:linear-gradient(90deg,#c9d6df,#5ab6cc 50%,#d9463f)}
+.tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tuiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:14px;padding:8px 4px;min-height:62px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28));color:var(--ink);font-weight:700;font-size:13px;line-height:1.1;cursor:pointer;text-align:center;transition:background .2s}
+.tuiles button svg{width:26px;height:26px}
+.tuiles button[aria-pressed=true]{background:linear-gradient(180deg,#6aa6b9,#3b6878);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.tg{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;border-radius:14px;background:rgba(128,128,128,.12);font-weight:700;font-size:14.5px;cursor:pointer}
+.tg svg{width:19px;height:19px;flex:none;color:light-dark(#2f5d6c,#8cc8da)}
+.tg input{appearance:none;-webkit-appearance:none;margin:0 0 0 auto;width:40px;height:24px;border-radius:12px;background:rgba(128,128,128,.45);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:#3b6878}.tg input:checked::after{transform:translateX(16px)}
+.tg.sur{position:absolute;top:12px;left:12px;z-index:3;background:var(--glass2);border:1px solid var(--gedge);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 4px 14px var(--gshadow);border-radius:999px;padding:6px 8px 6px 12px;font-size:14px}
+.tg.sur[hidden]{display:none}
+/* Chaîne du trajet (comme le diaporama) */
+.chaine{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.chaine .et small{display:none;font-weight:600;font-size:13.5px;line-height:1.35;margin:4px 0 2px}.chaine .et.on small{display:block}.chaine .et .l1{display:flex;align-items:center;gap:8px}
+.chaine .et{display:block;padding:4px 10px;border-radius:11px;font-weight:700;font-size:14px;background:light-dark(#d9d6cf,#3b4250);color:light-dark(#3c3f45,#cfd5de);cursor:pointer;transition:background .25s,color .25s,transform .25s}
+.chaine .et svg{width:18px;height:18px;flex:none}
+.chaine .et .mil{margin-left:auto;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.1)}
+.chaine .et.fait{background:light-dark(#c3d5dc,#35505c);color:var(--ink)}
+.chaine .et.on{background:linear-gradient(180deg,#6aa6b9,#3b6878);color:#fff;transform:scale(1.02)}
+.chaine .et.on .mil{background:rgba(255,255,255,.22)}
+.chaine .lien{color:var(--sub);text-align:center;height:13px;line-height:12px}
+.desc{font-size:14.5px;margin:8px 0 0}
+canvas.zoom{width:100%;height:136px;display:block;border-radius:14px;background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.25))}
+.flux{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.flux span{padding:4px 10px;border-radius:9px;font-weight:700;font-size:13px;background:light-dark(#d9d6cf,#3b4250);transition:background .3s,color .3s}
+.flux span.on{background:#3e6475;color:#fff}
+.flux span.snc.on{background:#2f9e5b}.flux span.yeux.on{background:#1f9bd8}.flux span.mus.on{background:#e0407a}
+.flux svg{width:14px;height:14px;color:var(--sub)}
+/* Exercices */
+.q{font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+.qn{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--sub);font-weight:700;margin-bottom:6px}
+.qn b{font-size:16px;color:var(--ink);padding:2px 10px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge)}
+.choix{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.choix button{min-height:44px;border-radius:14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;text-align:left;padding:8px 14px;line-height:1.25}
+.choix button.ok{background:rgba(47,158,91,.25);border-color:var(--ok)}
+.choix button.bad{background:rgba(217,67,74,.22);border-color:var(--bad)}
+.choix button.pris{background:rgba(106,166,185,.28)}
+.choix button:disabled{cursor:default}
+.choix button .ord{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;margin-right:8px;background:var(--ink);color:var(--glass2);font-size:13px}
+.verdict{font-size:17px;font-weight:800;margin:12px 0 2px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.expl{font-size:14px;margin:4px 0 0}
+.consigne{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;border-radius:10px;background:rgba(128,128,128,.14);font-size:13.5px;font-weight:700}
+.consigne svg{width:18px;height:18px}
+.nav{display:flex;gap:8px;margin-top:12px}.nav .btn{flex:1}
+/* Sous-modes des exercices, dans l'onglet */
+.ae-onglets .sous{display:inline-flex;align-items:center;gap:3px;margin-left:-14px;padding:4px 5px 4px 12px;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#6aa6b9,#3b6878);box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.ae-onglets .sous[hidden]{display:none}
+.grp-ex{display:inline-flex;align-items:stretch}
+.ae-onglets:has(.sous:not([hidden])) [data-e="4"]{border-radius:999px 0 0 999px;padding-right:20px}
+.ae-onglets .sous button{min-height:34px;padding:0 12px;font-size:13.5px;color:#fff;background:rgba(255,255,255,.16);border-radius:999px}
+.ae-onglets .sous button:hover{background:rgba(255,255,255,.26)}
+.ae-onglets .sous button[aria-pressed=true]{background:#24505e;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+@media(max-width:560px){.grp-ex:has(.sous:not([hidden])){flex:1 1 100%}.grp-ex{flex:1 1 40%;min-width:0;flex-direction:column}.grp-ex>button{width:100%}.ae-onglets:has(.sous:not([hidden])) .grp-ex>[data-e="4"]{border-radius:18px 18px 0 0;padding-right:15px}.ae-onglets .sous{margin:0;padding:4px;min-width:0;max-width:100%;border-radius:0 0 18px 18px;justify-content:stretch}.ae-onglets .sous button{flex:1;white-space:normal;font-size:12.5px;line-height:1.1}.ae-entete .ae-onglets{flex-wrap:wrap;border-radius:24px}.ae-entete .ae-onglets>button{flex:1 1 40%;font-size:13px;border-radius:18px}}
+/* SVG de l'oreille */
+#ear [data-s]{cursor:pointer}
+#ear.fige [data-s]{cursor:default}
+#ear [data-s]>.vis{transition:opacity .25s}
+#ear .dim>.vis{opacity:.3}
+#ear .sel>.vis{filter:drop-shadow(0 0 5px rgba(255,214,80,.95)) drop-shadow(0 0 2px rgba(255,214,80,.95))}
+#ear .bon>.vis{filter:drop-shadow(0 0 6px rgba(47,158,91,1)) drop-shadow(0 0 2px rgba(47,158,91,1))}
+#ear .faux>.vis{filter:drop-shadow(0 0 6px rgba(217,67,74,1)) drop-shadow(0 0 2px rgba(217,67,74,1))}
+#ear:not(.fige) [data-s]:hover>.vis{filter:drop-shadow(0 0 4px rgba(90,182,204,.95))}
+#ear .hit{fill:none;stroke:transparent;pointer-events:stroke}
+#ear .lbl rect{fill:light-dark(rgba(255,255,255,.9),rgba(30,36,50,.9));stroke:light-dark(rgba(0,0,0,.12),rgba(255,255,255,.2))}
+#ear .lbl text{font-size:16px;font-weight:700;fill:var(--ink)}
+#ear .lbl line{stroke:var(--rouge);stroke-width:1.5}
+#ear .lbl circle{fill:var(--rouge)}
+#ear .lbl.on rect{stroke:#e0a800;stroke-width:2.5}
+#ear .zone text{font-size:15px;font-weight:800;paint-order:stroke;stroke:light-dark(rgba(255,255,255,.9),rgba(16,20,27,.9));stroke-width:5px;stroke-linejoin:round}
+#ear .petit{font-size:14px;font-weight:700;fill:var(--sub)}
+.bulle{position:absolute;right:18px;bottom:16px;max-width:min(480px,62%);padding:10px 15px;border-radius:18px 18px 6px 18px;background:light-dark(rgba(255,255,255,.92),rgba(40,46,62,.94));border:1px solid var(--gedge);box-shadow:0 10px 26px var(--gshadow);font-size:15px;font-weight:600;transition:opacity .3s;z-index:3}
+.bulle.off{opacity:0;pointer-events:none}
+.bulle b.ok{color:var(--ok)}.bulle b.bad{color:var(--bad)}
+.milieu{position:absolute;top:12px;right:14px;z-index:3;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 4px 14px var(--gshadow);font-weight:700;font-size:14px}
+.milieu[hidden]{display:none}
+.milieu i{font-style:normal;color:var(--sub);font-weight:600}
+.milieu b{padding:2px 10px;border-radius:999px;color:#fff;background:#5ab6cc;transition:background .3s}
+.tete{position:absolute;left:14px;bottom:14px;z-index:3;width:150px;padding:8px 8px 6px;text-align:center}
+.tete[hidden]{display:none}
+.tete svg{width:100%;height:110px;display:block}
+.tete span{font-size:13px;font-weight:800}
+.pred{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:light-dark(rgba(238,242,246,.55),rgba(16,19,27,.55));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pred[hidden]{display:none}
+.pred .box{width:min(560px,92%);padding:20px 22px;text-align:center}
+.pred .box h2{margin:0 0 6px;font-size:21px;letter-spacing:-.02em}
+.pred .box .grille{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.fiche ul{font-size:13.5px}.tile .nom{font-size:20px}canvas.zoom{height:118px}.chaine .et{padding:4px 10px;font-size:13px}.chaine .lien{font-size:10.5px}.tuiles button{min-height:52px;padding:5px 4px}.tuiles button svg{width:22px;height:22px}.desc{font-size:13.5px}.q{font-size:16.5px}.choix button{min-height:40px;font-size:14px;padding:6px 12px}}
+@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:62vh}aside{overflow:visible}}
+@media (max-width:1200px) and (min-width:1001px){.wrap{grid-template-columns:minmax(0,1fr) 330px}.tuiles button{font-size:12px}}
+@media (max-width:560px){.wrap{padding:4px 10px 12px}.stage{height:auto;aspect-ratio:1000/760}.tete{width:110px}.tete svg{height:80px}.milieu{font-size:12.5px;top:auto;bottom:10px;right:10px}.bulle{max-width:88%;right:10px;bottom:52px;font-size:14px}}
+.ae-entete{padding:8px 22px 4px}
+.ae-temps[hidden]{display:none}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>L'oreille : anatomie et audition</h1>
+    <p class="ae-libelle">Les parties de l'oreille, le trajet du son jusqu'à la cochlée et le rôle de l'oreille interne dans l'équilibre.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écran">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg>Explorer</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h3l4 4V5L6 9H3z"/><path d="M14 8.5a5 5 0 0 1 0 7M17 6a8.5 8.5 0 0 1 0 12"/></svg>Trajet du son</button>
+      <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l4.5-3"/><path d="M5 15h3M16 15h3"/></svg>Équilibre</button>
+      <span class="grp-ex"><button type="button" data-e="4" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button><span class="sous" id="choixEx" role="group" aria-label="Choix des exercices" hidden><button type="button" data-ex="anatomie" aria-pressed="true">Anatomie</button><button type="button" data-ex="trajet" aria-pressed="false">Trajet du son</button><button type="button" data-ex="equilibre" aria-pressed="false">Équilibre</button></span></span>
+    </div>
+    <div class="ae-temps" id="temps" role="group" aria-label="Contrôles" hidden>
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep"></span>
+      <button type="button" class="ae-rond" data-v="1" aria-pressed="true" title="Vitesse normale (déjà au ralenti)">×1</button>
+      <button type="button" class="ae-rond" data-v="3" aria-pressed="false" title="Trois fois plus vite">×3</button>
+      <span class="sep"></span>
+      <button type="button" class="ae-rond" id="reco" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card stage" id="stage">
+    <svg id="ear" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Coupe de l'oreille humaine : oreille externe, moyenne et interne. On peut cliquer sur chaque partie.">
+      <defs>
+        <pattern id="pOs" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="var(--os)"/><circle cx="3" cy="4" r="1.1" fill="var(--ospt)"/><circle cx="10" cy="10" r="1.3" fill="var(--ospt)"/><circle cx="11" cy="2.5" r=".8" fill="var(--ospt)"/></pattern>
+        <linearGradient id="gPeau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--peau)"/><stop offset="1" stop-color="var(--peau2)"/></linearGradient>
+        <radialGradient id="gOr" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#f6c766"/><stop offset="1" stop-color="#d8902a"/></radialGradient>
+        <linearGradient id="gAir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55bde8"/><stop offset="1" stop-color="#1f98d2"/></linearGradient>
+        <clipPath id="cpConduit"><path id="cpConduitP"/></clipPath>
+        <linearGradient id="gFondu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".1" stop-color="#fff"/><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="gFonduH" x1="0" y1="0" x2="1" y2="0"><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <mask id="mFondu" maskUnits="userSpaceOnUse" x="-100" y="0" width="1500" height="620"><rect x="-100" y="0" width="1500" height="620" fill="url(#gFondu)"/></mask>
+        <clipPath id="cpDehors"><rect x="0" y="0" width="250" height="620"/></clipPath>
+      </defs>
+      <g id="ondesDehors" clip-path="url(#cpDehors)"></g>
+      <g id="anat"></g>
+      <g id="zones"></g>
+      <g id="ondesConduit" clip-path="url(#cpConduit)"></g>
+      <g id="fx"></g>
+      <g id="cerveau"></g>
+      <g id="labels"></g>
+    </svg>
+    <label class="tg sur" id="tgNoms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Noms des parties<input type="checkbox" id="noms" checked></label>
+    <div class="milieu" id="milieu" hidden><i>L'onde voyage dans</i><b id="milieuB">l'air</b></div>
+    <div class="card tete" id="tete" hidden><svg id="teteSvg" viewBox="-60 -60 120 120" aria-hidden="true"></svg><span id="teteT">Immobile</span></div>
+    <div class="bulle off" id="bulle"></div>
+    <div class="pred" id="pred" hidden><div class="card box"><h2 id="predQ"></h2><p class="muted" id="predS"></p><div class="grille" id="predC"></div></div></div>
+  </section>
+  <aside>
+    <!-- Écran 1 : Explorer -->
+    <div class="pan" id="pan1">
+      <div class="card fiche vide" id="fiche"></div>
+      <div class="card"><div class="groupes" id="groupes"></div></div>
+    </div>
+    <!-- Écran 2 : Trajet du son -->
+    <div class="pan" id="pan2" hidden>
+      <div class="card ctl deux">
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l2-6 4 12 2-6h8"/></svg></span><label for="freq">Fréquence<small id="freqS"></small></label><output id="freqV"></output><input type="range" id="freq" min="0" max="100" step="1" value="50"></div>
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></span><label for="intens">Intensité<small id="intensS"></small></label><output id="intensV"></output><input type="range" id="intens" min="30" max="100" step="5" value="65"></div>
+      </div>
+      <div class="card">
+        <h2>Zoom : la cochlée déroulée</h2>
+        <canvas class="zoom" id="zoomC"></canvas>
+      </div>
+      <div class="card">
+        <h2>Le trajet du son</h2>
+        <div class="chaine" id="chaine"></div>
+      </div>
+    </div>
+    <!-- Écran 3 : Équilibre -->
+    <div class="pan" id="pan3" hidden>
+      <div class="card ctl">
+        <h2>Bouge la tête</h2>
+        <div class="tuiles" id="mouvs"></div>
+      </div>
+      <div class="card">
+        <h2 id="zoomEh">Zoom : les cellules ciliées</h2>
+        <canvas class="zoom" id="zoomE"></canvas>
+        <p class="desc" id="descE"></p>
+      </div>
+      <div class="card">
+        <h2>Le maintien de l'équilibre</h2>
+        <div class="flux" id="fluxE"></div>
+      </div>
+    </div>
+    <!-- Écran 4 : Exercices -->
+    <div class="pan" id="pan4" hidden>
+      <div class="card" id="exCarte"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,at={},par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e};
+const ear=$('#ear'),anat=$('#anat'),fx=$('#fx');
+const reduit=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Icônes ---------- */
+const I={
+ ouie:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5 2"/><path d="M10 9.5a2 2 0 0 1 4 0c0 1.2-1 1.6-1.5 2.4"/></svg>',
+ equilibre:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l4.5-3"/><path d="M5 15h3M16 15h3"/></svg>',
+ pression:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h10M10 4l4 4-4 4"/><path d="M20 16H10M14 12l-4 4 4 4"/></svg>',
+ main:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 11a1.5 1.5 0 0 1 3 0v3a6 6 0 0 1-6 6h-.5a5 5 0 0 1-4-2l-2.8-3.8a1.5 1.5 0 0 1 2.3-1.9L9 14"/></svg>',
+ fleche:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+ bas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+ suiv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
+ clic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v3M3 9h3M4.8 4.8l2 2M14 9l7 3-3 1.5L16.5 17z"/></svg>',
+ pavillon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5 2"/></svg>',
+ conduit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h13l5 4-5 4H3"/></svg>',
+ tympan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="5" ry="8"/></svg>',
+ osselets:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><path d="M6 9.5V19"/><path d="M10 6c2 0 3 2 3 4v5"/><path d="M14 16h5M15 13v6M19 13v6"/></svg>',
+ cochlee:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a1.5 1.5 0 1 1 1.5-1.5 3.5 3.5 0 0 1-3.5 3.5A5 5 0 0 1 5 9a6.5 6.5 0 0 1 13 0 8 8 0 0 1-8 8"/></svg>',
+ cils:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 20v-6M7 14l-1-6M10 20v-6M10 14V7M13 20v-6M13 14l1-7M16 20v-6M16 14l2-5"/></svg>',
+ nerf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7M12 10l-6 10M12 10l6 10M12 10v11"/></svg>',
+ cerveau:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg>',
+ eclair:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M12 10.5V21M8 21h8"/></svg>',
+ non:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="11" rx="5" ry="6"/><path d="M3 20c3 2 15 2 18 0M18.5 18l2.5 2-2.5 2M5.5 18 3 20l2.5 2"/></svg>',
+ oui:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="11" cy="12" rx="5" ry="6"/><path d="M20 4c2 3 2 13 0 16M18 6l2-2 2 2M18 18l2 2 2-2"/></svg>',
+ pencher:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="11" rx="5" ry="6" transform="rotate(-20 12 11)"/><path d="M4 6a10 10 0 0 0 0 10M4 6 2 8M4 6l2 1.5"/></svg>',
+ avancer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="4"/><path d="M8 13v7M14 12h8M19 9l3 3-3 3"/></svg>',
+ tourner:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v4h-4"/></svg>'};
+
+/* ---------- Couleurs du diaporama ---------- */
+const C={peauL:'var(--peau)',airMoy:'url(#gAir)',tympan:'#e8958a',tympan2:'#c96a62',marteau:'#ecdcbc',marteau2:'#a98f66',enclume:'#aeb5bb',enclume2:'#6f777e',etrier:'#c9a39b',etrier2:'#8e6a63',
+ or:'url(#gOr)',or2:'#a8691c',nerf:'#f3cf4f',nerf2:'#c69d22',onde:'#1f9bd8',influx:'#ffe066',rouge:'#d9463f'};
+const G={ext:{nom:'Oreille externe',c:'#6f93ad',t:'#fff'},moy:{nom:'Oreille moyenne',c:'#e0796f',t:'#fff'},int:{nom:'Oreille interne',c:'#e3a032',t:'#2a1a00'},nerf:{nom:'Nerfs',c:'#efc93d',t:'#2a1a00'}};
+
+/* ---------- Les parties (textes du diaporama) ---------- */
+const P={
+ pavillon:{n:'Pavillon',g:'ext',r:['ouie'],t:["Sa forme permet de concentrer les sons et d'éviter leur dispersion.","C'est la seule partie de l'oreille qu'on voit de l'extérieur."]},
+ conduit:{n:'Conduit auditif',g:'ext',r:['ouie'],t:["Il amène les ondes sonores jusqu'au tympan.","Sa première partie est tapissée de poils et de glandes qui sécrètent le cérumen (« cire d'oreille »).","Le cérumen est un exemple de la première ligne de défense du système immunitaire : il retient les éléments indésirables."]},
+ tympan:{n:'Tympan',g:'moy',r:['ouie'],t:["C'est la membrane qui vibre au même rythme que les ondes sonores qui la percutent.","Il sépare l'oreille externe de l'oreille moyenne."]},
+ marteau:{n:'Marteau',g:'moy',alt:'Un des trois osselets',r:['ouie'],t:["Premier osselet : il est attaché au tympan et vibre avec lui.","Les osselets transmettent et amplifient la vibration du tympan vers la cochlée."]},
+ enclume:{n:'Enclume',g:'moy',alt:'Un des trois osselets',r:['ouie'],t:["Deuxième osselet, entre le marteau et l'étrier.","Les osselets transmettent et amplifient la vibration du tympan vers la cochlée."]},
+ etrier:{n:'Étrier',g:'moy',alt:'Un des trois osselets',r:['ouie'],t:["Troisième osselet : il pousse sur la fenêtre ovale de la cochlée, comme un petit piston.","Il fait passer la vibration de l'air au milieu liquide de l'oreille interne.","C'est le plus petit os du corps humain (environ 3 mm)."]},
+ trompe:{n:'Trompe auditive',g:'moy',alt:"Trompe d'Eustache",r:['pression'],t:["Elle relie l'oreille moyenne à la gorge.","Elle équilibre les pressions avec le milieu intérieur et extérieur du corps (les oreilles qui « débouchent » en avion quand on avale)."]},
+ cochlee:{n:'Cochlée',g:'int',r:['ouie'],t:["Elle est remplie de liquide qui ondule au rythme des vibrations transmises par la chaîne d'osselets.","Son intérieur est tapissé de cellules ciliées : les récepteurs auditifs. Leurs cils vibrent différemment selon la fréquence des sons.","Ces mécanorécepteurs transforment les ondes sonores en influx nerveux : la cochlée contient les récepteurs sensoriels de l'audition."]},
+ vestibule:{n:'Vestibule',g:'int',r:['equilibre'],t:["Il contient du liquide et des cellules ciliées reliées au nerf vestibulaire.","Ses cellules ciliées détectent la vitesse et la position de la tête en ligne droite : avancer, reculer, aller vers la gauche ou la droite."]},
+ canaux:{n:'Canaux semi-circulaires',g:'int',r:['equilibre'],t:["Trois anneaux, chacun disposé dans un plan différent de l'espace (x, y, z).","Ils contiennent du liquide et des cellules ciliées reliées au nerf vestibulaire.","Ils détectent la rotation de la tête : signe de non, signe de oui…"]},
+ nerfCoch:{n:'Nerf cochléaire',g:'nerf',r:['ouie'],t:["Il part de la cochlée et transporte l'influx nerveux produit par les récepteurs auditifs.","Il fait partie du nerf auditif."]},
+ nerfVest:{n:'Nerf vestibulaire',g:'nerf',r:['equilibre'],t:["Il part du vestibule et des canaux semi-circulaires : il transporte l'influx nerveux de l'équilibre.","Il fait partie du nerf auditif."]},
+ nerfAud:{n:'Nerf auditif',g:'nerf',r:['ouie','equilibre'],t:["Il est formé du nerf cochléaire et du nerf vestibulaire.","Il transmet l'information au système nerveux central (SNC) : à l'aire auditive du cerveau pour les sons."]}
+};
+const ROLES={ouie:'Ouïe',equilibre:'Équilibre',pression:'Pressions'};
+
+/* ---------- Géométrie ---------- */
+const CO={x:805,y:442};                         // centre de la cochlée
+const spir=u=>{const a=(200+u*2.55*360)*Math.PI/180,r=80-62*u;return[CO.x+r*Math.cos(a),CO.y+r*Math.sin(a)]};
+const larg=u=>25-14*u;
+const CAN={ant:{cx:706,cy:214,rx:44,ry:80,rot:-6},post:{cx:760,cy:236,rx:24,ry:66,rot:25},lat:{cx:752,cy:306,rx:62,ry:20,rot:0}};
+const ellD=c=>{const p=[];for(let i=0;i<=64;i++){const a=i/64*2*Math.PI,x=c.rx*Math.cos(a),y=c.ry*Math.sin(a),r=c.rot*Math.PI/180;p.push((i?'L':'M')+(c.cx+x*Math.cos(r)-y*Math.sin(r)).toFixed(1)+' '+(c.cy+x*Math.sin(r)+y*Math.cos(r)).toFixed(1))}return p.join('')+'Z'};
+const D={
+ tete:'M262 0H1300V620H262C250 560 236 480 238 420 240 380 250 300 246 240 242 170 252 80 262 0Z',
+ os:'M318 34C450 20 700 22 1300 30V620H340C316 540 300 470 306 400 312 330 296 250 300 170 302 110 306 60 318 34Z',
+ pavillon:'M250 152C226 84 150 56 104 100 70 134 70 214 84 290 96 356 108 404 104 448 100 500 122 556 164 566 206 576 236 548 248 512 252 470 236 420 232 392',
+ pavillonPli:'M118 140C136 96 196 96 214 150M100 300C110 360 122 410 120 450',
+ conque:'M252 262C214 254 186 282 186 318 186 356 214 384 254 386Z',
+ conduit:'M234 298C300 292 410 288 504 288L537 402C440 386 320 370 234 364Z',
+ moy:'M503 288C515 226 565 202 612 203 652 206 670 236 668 276L666 376C662 406 646 418 626 424L537 402Z',
+ trompe:'M590 414C610 480 660 562 706 620H742C694 548 652 474 634 421Z',
+ nerfCoch:'M806 442C832 404 852 362 880 333',
+ nerfVest:'M728 310C782 302 832 306 880 320',
+ nerfAud:'M876 327C916 302 942 244 958 150'
+};
+
+/* ---------- Dessin de l'oreille ---------- */
+const part={};
+function grp(id){const g=el('g',{'data-s':id},anat);const v=el('g',{class:'vis'},g);part[id]={g,v};g.addEventListener('click',()=>clicPartie(id));return v}
+function dessiner(){
+ // tête : peau puis os (fond, non cliquable)
+ const fond=el('g',{mask:'url(#mFondu)'},anat);
+ el('path',{d:D.tete,fill:'url(#gPeau)'},fond);
+ el('path',{d:D.os,fill:'url(#pOs)',stroke:'var(--ospt)','stroke-width':1.5},fond);
+ // pavillon
+ let v=grp('pavillon');
+ el('path',{d:D.pavillon+'L262 400V250Z',fill:'url(#gPeau)',stroke:'#7f9bb2','stroke-width':2.5,'stroke-linejoin':'round'},v);
+ el('path',{d:D.pavillonPli,fill:'none',stroke:'#8ea8bd','stroke-width':6,'stroke-linecap':'round',opacity:.7},v);
+ el('path',{d:D.conque,fill:'#a9bfd0'},v);
+ // conduit auditif (air clair, parois de peau)
+ v=grp('conduit');
+ el('path',{d:D.conduit,fill:'var(--air)',stroke:'#8aa5ba','stroke-width':3},v);
+ for(let i=0;i<9;i++){const x=246+i*11;el('path',{d:`M${x} ${297-i*.3}l${3+i%3} 10M${x+4} ${364+i*.2}l${2+i%2} -10`,stroke:'#6b5a46','stroke-width':1.3,'stroke-linecap':'round'},v)}
+ [[300,300],[330,362],[276,362]].forEach(([x,y])=>el('ellipse',{cx:x,cy:y,rx:7,ry:4,fill:'#c8963c',opacity:.9},v));
+ el('path',{d:D.conduit,class:'hit','stroke-width':4},part.conduit.g);
+ // cavité de l'oreille moyenne (air, bleu du diaporama) : fond, non cliquable
+ el('path',{d:D.moy,fill:C.airMoy,stroke:'#1677a8','stroke-width':2},anat);
+ // trompe auditive
+ v=grp('trompe');
+ el('path',{d:D.trompe,fill:C.airMoy,stroke:'#1677a8','stroke-width':2},v);
+ // tympan
+ v=grp('tympan');
+ part.tympan.p=el('path',{d:'M503 288Q528 352 537 402',fill:'none',stroke:C.tympan,'stroke-width':9,'stroke-linecap':'round'},v);
+ part.tympan.p2=el('path',{d:'M503 288Q528 352 537 402',fill:'none',stroke:C.tympan2,'stroke-width':2,'stroke-dasharray':'3 5'},v);
+ el('path',{d:'M503 288Q528 352 537 402',class:'hit','stroke-width':16},part.tympan.g);
+ // osselets (groupe mobile)
+ const os=el('g',{id:'osMobiles'},anat);anat.appendChild(part.tympan.g);
+ // marteau
+ v=grp('marteau');os.appendChild(part.marteau.g);
+ el('path',{d:'M526 352L516 262',stroke:C.marteau2,'stroke-width':12,'stroke-linecap':'round'},v);
+ el('path',{d:'M526 352L516 262',stroke:C.marteau,'stroke-width':8,'stroke-linecap':'round'},v);
+ el('circle',{cx:532,cy:246,r:19,fill:C.marteau,stroke:C.marteau2,'stroke-width':2},v);
+ // enclume
+ v=grp('enclume');os.appendChild(part.enclume.g);
+ el('ellipse',{cx:568,cy:242,rx:20,ry:17,fill:C.enclume,stroke:C.enclume2,'stroke-width':2},v);
+ el('path',{d:'M576 254L592 318',stroke:C.enclume2,'stroke-width':11,'stroke-linecap':'round'},v);
+ el('path',{d:'M576 254L592 318',stroke:C.enclume,'stroke-width':7,'stroke-linecap':'round'},v);
+ el('path',{d:'M556 232L590 224',stroke:C.enclume,'stroke-width':8,'stroke-linecap':'round'},v);
+ // étrier
+ v=grp('etrier');part.etrier.mob=el('g',{},v);
+ el('circle',{cx:595,cy:321,r:5.5,fill:C.etrier,stroke:C.etrier2,'stroke-width':1.5},part.etrier.mob);
+ el('path',{d:'M598 318L652 306M598 324L652 337',stroke:C.etrier2,'stroke-width':7,'stroke-linecap':'round',fill:'none'},part.etrier.mob);
+ el('path',{d:'M598 318L652 306M598 324L652 337',stroke:C.etrier,'stroke-width':4,'stroke-linecap':'round',fill:'none'},part.etrier.mob);
+ el('path',{d:'M657 300V343',stroke:C.etrier2,'stroke-width':8,'stroke-linecap':'round'},part.etrier.mob);
+ el('rect',{x:584,y:296,width:80,height:52,fill:'transparent'},part.etrier.g);
+ part.os=os;
+ // oreille interne : canaux semi-circulaires
+ v=grp('canaux');
+ for(const k in CAN){const d=ellD(CAN[k]);el('path',{d,fill:'none',stroke:C.or2,'stroke-width':17},v);el('path',{d,fill:'none',stroke:'#e9a83c','stroke-width':12},v);el('path',{d,fill:'none',stroke:'#f8d88c','stroke-width':3,opacity:.8},v)}
+ [[692,276],[736,282],[700,300]].forEach(([x,y])=>el('ellipse',{cx:x,cy:y,rx:11,ry:9,fill:'#e9a83c',stroke:C.or2,'stroke-width':2},v));
+ part.canaux.liq={};for(const k in CAN)part.canaux.liq[k]=el('path',{d:ellD(CAN[k]),fill:'none',stroke:C.onde,'stroke-width':5,'stroke-dasharray':'2 13','stroke-linecap':'round',opacity:0},part.canaux.g);
+ for(const k in CAN)el('path',{d:ellD(CAN[k]),class:'hit','stroke-width':18},part.canaux.g);
+ // cochlée (spirale dorée, plus large à la base)
+ v=grp('cochlee');
+ el('path',{d:`M688 346Q712 380 ${spir(0).map(n=>n.toFixed(1)).join(' ')}`,stroke:C.or2,'stroke-width':29,fill:'none','stroke-linecap':'round'},v);
+ el('path',{d:`M688 346Q712 380 ${spir(0).map(n=>n.toFixed(1)).join(' ')}`,stroke:'#e9a83c','stroke-width':24,fill:'none','stroke-linecap':'round'},v);
+ const N=70;
+ for(const pass of [0,1,2])for(let i=0;i<N;i++){const u0=i/N,u1=(i+1.15)/N,a=spir(u0),b=spir((u0+u1)/2),c=spir(Math.min(1,u1)),w=larg(u0);
+  el('path',{d:`M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${b[0].toFixed(1)} ${b[1].toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`,fill:'none','stroke-linecap':'round',stroke:pass==0?C.or2:pass==1?'#e9a83c':'#f8d88c','stroke-width':pass==0?w+4:pass==1?w:w*.22,opacity:pass==2?.75:1},v)}
+ el('circle',{cx:CO.x,cy:CO.y,r:100,fill:'transparent'},part.cochlee.g);
+ part.cochlee.liq=el('g',{},part.cochlee.g);
+ // vestibule
+ v=grp('vestibule');
+ el('ellipse',{cx:700,cy:322,rx:32,ry:40,fill:C.or,stroke:C.or2,'stroke-width':2.5},v);
+ el('ellipse',{cx:694,cy:308,rx:13,ry:10,fill:'#f8d88c',opacity:.55},v);
+ part.vestibule.liq=el('g',{},part.vestibule.g);
+ anat.appendChild(part.etrier.g);
+ // nerfs
+ const nerf=(id,d,w)=>{const v=grp(id);el('path',{d,fill:'none',stroke:C.nerf2,'stroke-width':w+4,'stroke-linecap':'round'},v);el('path',{d,fill:'none',stroke:C.nerf,'stroke-width':w,'stroke-linecap':'round'},v);el('path',{d,fill:'none',stroke:'#fff3b8','stroke-width':w*.25,'stroke-linecap':'round',opacity:.8},v);el('path',{d,class:'hit','stroke-width':w+16},part[id].g);part[id].path=el('path',{d,fill:'none',stroke:'none'},part[id].g)};
+ nerf('nerfVest',D.nerfVest,12);nerf('nerfCoch',D.nerfCoch,13);nerf('nerfAud',D.nerfAud,24);
+ part.versCerveau=el('text',{x:968,y:132,'text-anchor':'end',class:'petit'},anat);part.versCerveau.textContent='vers le cerveau';
+ // conduit : zone de découpe des ondes
+ $('#cpConduitP').setAttribute('d',D.conduit);
+ // zones (accolades du diaporama)
+ const z=$('#zones');
+ [['ext',96,502],['moy',505,666],['int',668,890]].forEach(([g,a,b])=>{const zz=el('g',{class:'zone'},z);
+  el('path',{d:`M${a+3} 34V22H${b-3}V34M${(a+b)/2} 22V12`,stroke:G[g].c,'stroke-width':3,fill:'none','stroke-linecap':'round'},zz);
+  const t=el('text',{x:(a+b)/2,y:52,'text-anchor':'middle',fill:G[g].c},zz);t.textContent=G[g].nom});
+ // ne pas laisser la zone moyenne cacher le texte de l'externe
+}
+dessiner();
+
+/* ---------- Étiquettes ---------- */
+const LAB=[
+ ['pavillon','Pavillon',20,600,128,520],
+ ['conduit','Conduit auditif',258,468,372,330],
+ ['tympan','Tympan',412,540,528,376],
+ ['marteau','Marteau',402,152,524,238],
+ ['enclume','Enclume',500,96,566,226],
+ ['etrier','Étrier',586,166,626,316],
+ ['trompe','Trompe auditive',476,596,664,526],
+ ['canaux','Canaux semi-circulaires',590,96,700,136],
+ ['vestibule','Vestibule',620,490,692,350],
+ ['cochlee','Cochlée',880,560,866,488],
+ ['nerfVest','Nerf vestibulaire',824,262,836,312],
+ ['nerfCoch','Nerf cochléaire',846,402,866,352],
+ ['nerfAud','Nerf auditif',800,214,944,214]];
+const lblG={};
+function etiquettes(){const L=$('#labels');L.innerHTML='';
+ LAB.forEach(([id,t,x,y,ax,ay])=>{const g=el('g',{class:'lbl','data-s':id},L);const w=t.length*8.6+20;
+  const cx=Math.min(Math.max(ax,x),x+w),cy=ay<y?y-14:y+14;
+  el('line',{x1:cx,y1:cy,x2:ax,y2:ay},g);el('circle',{cx:ax,cy:ay,r:3.2},g);
+  el('rect',{x,y:y-14,width:w,height:28,rx:9},g);const tx=el('text',{x:x+10,y:y+5.5},g);tx.textContent=t;
+  g.addEventListener('click',()=>clicPartie(id));g.style.cursor='pointer';lblG[id]=g})}
+etiquettes();
+
+/* ---------- État ---------- */
+let ecran=1,enMarche=true,vit=1,sel=null;
+const play=$('#play');AE.pause(play,true);
+play.onclick=()=>{enMarche=!enMarche;AE.pause(play,enMarche)};
+AE.espace(()=>play.click());
+$$('#temps [data-v]').forEach(b=>b.onclick=()=>{vit=+b.dataset.v;$$('#temps [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#reco').onclick=()=>{if(ecran==2)tT=0;if(ecran==3)tE=0;enMarche=true;AE.pause(play,true)};
+const noms=$('#noms');noms.onchange=()=>majLabels();
+
+/* ---------- Écran 1 : Explorer ---------- */
+function groupes(){const g=$('#groupes');g.innerHTML='';
+ ['ext','moy','int'].forEach(k=>{const col=document.createElement('div');col.className='col';col.innerHTML=`<h3 style="color:${G[k].c}">${G[k].nom}</h3>`;
+  Object.keys(P).filter(id=>P[id].g==k||(k=='int'&&P[id].g=='nerf')).forEach(id=>{const b=document.createElement('button');b.className='pill';b.dataset.p=id;b.textContent=P[id].n;b.style.background=G[P[id].g].c;b.style.color=G[P[id].g].t;b.setAttribute('aria-pressed','false');b.onclick=()=>clicPartie(id);col.appendChild(b)});g.appendChild(col)})}
+groupes();
+function fiche(){const f=$('#fiche');
+ if(!sel){f.classList.add('vide');f.innerHTML=`<div class="appel"><span class="main">${I.main}</span><div><h2>Clique sur une partie de l'oreille</h2><p class="muted">Sur le dessin, sur son nom ou dans la liste plus bas.</p></div></div>`;return}
+ f.classList.remove('vide');const p=P[sel],g=G[p.g];
+ f.innerHTML=`<div class="tile" style="background:${g.c};color:${g.t}"><div class="gr">${p.g=='nerf'?'Oreille interne · nerf':g.nom}</div><div class="nom">${p.n}</div>${p.alt?`<div class="alt">${p.alt}</div>`:''}</div>
+ <div class="roles">${p.r.map(r=>`<span class="role ${r}">${I[r]}${ROLES[r]}</span>`).join('')}</div><ul>${p.t.map(x=>`<li>${x}</li>`).join('')}</ul>`}
+function clicPartie(id){
+ if(ecran==4){repondreClic(id);return}
+ if(ecran!=1)return;
+ sel=sel===id?null:id;fiche();majSel()}
+function majSel(){for(const id in part){if(!P[id])continue;part[id].g.classList.toggle('sel',ecran==1&&sel===id);part[id].g.classList.toggle('dim',ecran==1&&!!sel&&sel!==id)}
+ $$('.pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===sel));
+ for(const id in lblG)lblG[id].classList.toggle('on',ecran==1&&id===sel)}
+function majLabels(){const vis=noms.checked&&ecran!=4;$('#labels').style.display=vis?'':'none';const interne=['canaux','vestibule','cochlee','nerfVest','nerfCoch','nerfAud'];for(const id in lblG)lblG[id].style.display=ecran==3&&!interne.includes(id)?'none':'';$('#zones').style.display=(ecran==3||(ecran==4&&exMode=='anatomie'))?'none':''}
+
+/* ---------- Écran 2 : Trajet du son ---------- */
+// Temps (au ralenti) où le front de l'onde arrive à chaque étape
+const T={conduit:2.2,tympan:4.6,osselets:5.2,cochlee:6.4,cils:9.4,nerf:10.6,cerveau:12.6};
+const ETAPES=[
+ {k:'pavillon',n:'Pavillon',ic:'pavillon',m:'air',t0:0,d:"Le pavillon capte l'onde sonore et la concentre vers le conduit auditif."},
+ {k:'conduit',n:'Conduit auditif',ic:'conduit',m:'air',t0:T.conduit,d:"L'onde sonore (des compressions et des raréfactions de l'air) voyage dans le conduit auditif jusqu'au tympan.",lien:'les vibrations font vibrer le'},
+ {k:'tympan',n:'Tympan',ic:'tympan',m:'solide',t0:T.tympan,d:"Le tympan vibre au même rythme que l'onde sonore qui le percute.",lien:'les vibrations du tympan font vibrer les'},
+ {k:'osselets',n:'Osselets',ic:'osselets',m:'solide',t0:T.osselets,d:"Le marteau, l'enclume et l'étrier transmettent et amplifient la vibration. L'étrier pousse sur la fenêtre ovale de la cochlée.",lien:"qui amplifient les ondes qui passent de l'air au milieu liquide de l'oreille interne"},
+ {k:'cochlee',n:'Cochlée (liquide)',ic:'cochlee',m:'liquide',t0:T.cochlee,d:"Le liquide de la cochlée ondule au rythme des vibrations transmises par l'étrier."},
+ {k:'cils',n:'Récepteurs auditifs',ic:'cils',m:'liquide',t0:T.cils,d:"Les cils vibratiles des cellules ciliées bougent et transforment les ondes sonores en influx nerveux. Les cils ne vibrent pas tous de la même façon : ça dépend de la fréquence.",lien:'transforment les ondes sonores en'},
+ {k:'nerf',n:'Nerf auditif',ic:'nerf',m:'influx',t0:T.nerf,d:"L'influx nerveux voyage dans le nerf cochléaire, puis dans le nerf auditif."},
+ {k:'cerveau',n:'Aire auditive du cerveau',ic:'cerveau',m:'influx',t0:T.cerveau,d:"L'aire auditive du cerveau analyse l'influx nerveux : c'est là qu'on perçoit le son."}];
+const MIL={air:["l'air",'#5ab6cc'],solide:['un solide','#b08a5a'],liquide:['un liquide','#1f9bd8'],influx:['le nerf (influx nerveux)','#d6a400']};
+function chaine(){const c=$('#chaine');c.innerHTML='';
+ ETAPES.forEach((e,i)=>{if(i){const l=document.createElement('div');l.className='lien';l.innerHTML=I.bas.replace('<svg','<svg style="width:12px;height:12px"');if(ETAPES[i-1].lien)l.title=ETAPES[i-1].lien;c.appendChild(l)}
+  const d=document.createElement('div');d.className='et';d.dataset.i=i;d.innerHTML=`<div class="l1">${I[e.ic]}${e.n}<span class="mil">${e.m=='influx'?'influx':MIL[e.m][0].replace(/^(l'|un )/,'')}</span></div><small>${e.d}${e.k=='cils'?' <span class="zt"></span>':''}</small>`;
+  d.onclick=()=>{tT=e.t0+.01;enMarche=true;AE.pause(play,true)};c.appendChild(d)})}
+chaine();
+const freq=$('#freq'),intens=$('#intens');
+const fHz=()=>20*Math.pow(1000,freq.value/100);
+const fmt=n=>n>=1000?(Math.round(n/100)/10).toString().replace('.',',')+' kHz':Math.round(n)+' Hz';
+const upeak=()=>1-freq.value/100;              // aigu → base (u≈0), grave → apex (u≈1)
+let zoomT='';
+function majCtl(){const f=fHz();$('#freqV').textContent=fmt(f)+(freq.value<34?' grave':freq.value>66?' aigu':'');$('#intensV').textContent=intens.value+' dB';$('#freqS').textContent=$('#freqV').textContent;$('#intensS').textContent=$('#intensV').textContent;
+ zoomT=freq.value>66?"Son aigu : ce sont surtout les cils près de la base (près de l'étrier) qui vibrent.":freq.value<34?"Son grave : ce sont surtout les cils vers le bout de la cochlée qui vibrent.":"Son moyen : ce sont surtout les cils du milieu de la cochlée qui vibrent."}
+freq.oninput=majCtl;intens.oninput=majCtl;majCtl();
+let tT=0,predT=null,predTFaite=false,bulleT=0;
+const fvis=()=>.55+1.25*freq.value/100;       // fréquence montrée (très ralentie)
+const ampl=()=>(intens.value-25)/75;
+// pools d'éléments
+const ondesD=$('#ondesDehors'),ondesC=$('#ondesConduit');
+const poolArcs=[],poolBandes=[],poolLiq=[],poolInf=[];
+for(let i=0;i<14;i++){poolArcs.push(el('path',{fill:'none',stroke:C.onde,'stroke-linecap':'round'},ondesD));poolBandes.push(el('rect',{y:280,height:130,fill:C.onde},ondesC))}
+for(let i=0;i<46;i++)poolLiq.push(el('circle',{r:3,fill:'#bfeaff',stroke:C.onde,'stroke-width':1.5},part.cochlee.liq));
+const infG=el('g',{},fx);for(let i=0;i<40;i++)poolInf.push(el('circle',{r:5,fill:'#fff',stroke:'#e8641f','stroke-width':3,opacity:0},infG));
+const halo=el('circle',{r:14,fill:'none',stroke:'#ffe066','stroke-width':5,opacity:0},fx);
+const hautP=el('g',{},fx);
+// haut-parleur (source) en dehors du pavillon
+el('rect',{x:-6,y:302,width:22,height:56,rx:5,fill:'#3e4652'},hautP);el('path',{d:'M16 312L44 288V372L16 348Z',fill:'#5a6573',stroke:'#3e4652','stroke-width':2},hautP);
+const hpCone=el('path',{d:'M44 288Q52 330 44 372',fill:'none',stroke:'#c7d0da','stroke-width':4},hautP);
+// cerveau (aire auditive)
+const cer=$('#cerveau');
+const cerG=el('g',{transform:'translate(928 112)'},cer);
+el('path',{d:'M-62 6C-70-22-50-46-22-48-6-60 22-58 36-46 60-46 74-24 68 0 76 18 62 40 40 40 30 54 4 56-10 46-30 52-54 42-58 26-68 20-66 12-62 6Z',fill:'light-dark(#f2d7d3,#6e4c4a)',stroke:'#b88580','stroke-width':2.5},cerG);
+el('path',{d:'M-40-28C-30-20-36-8-24-4M-8-44C-6-30 8-30 6-16M20-40C24-26 40-28 40-12M-50 10C-36 4-26 14-14 8M16 4C28-4 44 4 54 0',fill:'none',stroke:'#b88580','stroke-width':2,'stroke-linecap':'round'},cerG);
+const aire=el('path',{d:'M-30 18C-18 6 10 6 24 18 30 30 10 44-8 40-26 38-38 30-30 18Z',fill:'#2f9e5b',opacity:.25},cerG);
+const cerT=el('text',{x:0,y:-60,'text-anchor':'middle',class:'petit'},cerG);cerT.textContent='Aire auditive';
+const cerBox=cer;
+function trajet(dt){
+ const t=tT,f=fvis(),A=ampl(),c=110,lam=c/f;
+ // haut-parleur
+ hpCone.setAttribute('d',`M44 288Q${52+6*A*Math.sin(2*Math.PI*f*t)} 330 44 372`);
+ // ondes dans l'air : fronts de compression (arcs) qui partent du haut-parleur
+ const front=c*t+50;
+ for(let i=0;i<poolArcs.length;i++){const ph=f*t-i;const x=50+c*(t-i/f)-((f*t)%1)*0+0;
+  const xx=50+c*((f*t%1)+i)/f; const xr=front-(xx-50);
+ }
+ let k=0;const ph=(f*t)%1;
+ for(let i=0;i<poolArcs.length;i++){const r=(ph+i)*lam;const x=50+r,a=poolArcs[i];
+  if(x>front||x>260||r<4){a.setAttribute('opacity',0);continue}
+  const R=r+40;a.setAttribute('d',`M${10+R*Math.cos(.9)} ${330-R*Math.sin(.9)}A${R} ${R} 0 0 1 ${10+R*Math.cos(.9)} ${330+R*Math.sin(.9)}`);
+  a.setAttribute('stroke-width',4+6*A);a.setAttribute('opacity',(.35+.55*A)*(1-x/330))}
+ // dans le conduit : bandes de compression (seulement quand le front y est entré)
+ const xc0=236,frontC=xc0+c*(t-T.conduit)*1.1;
+ for(let i=0;i<poolBandes.length;i++){const b=poolBandes[i];const x=xc0+((f*(t-T.conduit)%1)+i)*lam*1.1-lam*1.1;
+  if(t<T.conduit||x>frontC||x<xc0-10||x>540){b.setAttribute('opacity',0);continue}
+  b.setAttribute('x',x-5-4*A);b.setAttribute('width',10+8*A);b.setAttribute('opacity',.25+.5*A)}
+ // tympan
+ const vT=t>T.tympan?Math.min(1,(t-T.tympan)/.6)*Math.sin(2*Math.PI*f*(t-T.tympan)):0;
+ const off=14*A*vT;
+ const dT=`M503 288Q${528+off} ${352} 537 402`;part.tympan.p.setAttribute('d',dT);part.tympan.p2.setAttribute('d',dT);
+ // osselets : marteau + enclume pivotent, l'étrier pousse (amplifié)
+ const vO=t>T.osselets?Math.min(1,(t-T.osselets)/.5)*Math.sin(2*Math.PI*f*(t-T.osselets)):0;
+ part.os.setAttribute('transform',`rotate(${(-5*A*vT).toFixed(2)} 552 238)`);
+ part.etrier.mob.setAttribute('transform',`translate(${(7*A*vO).toFixed(2)} 0)`);
+ // liquide de la cochlée : ondulation qui part de la base et meurt après l'endroit qui correspond à la fréquence
+ const up=upeak(),uf=t>T.cochlee?Math.min(1,(t-T.cochlee)/3):0;
+ for(let i=0;i<poolLiq.length;i++){const u=i/(poolLiq.length-1),p=poolLiq[i];
+  if(u>uf||u>up+.14){p.setAttribute('opacity',0);continue}
+  const env=Math.min(1,.25+.75*Math.pow(u/Math.max(.02,up),1.6))*(u>up?Math.max(0,1-(u-up)/.14):1);
+  const s=Math.sin(2*Math.PI*(f*(t-T.cochlee)-u*(4+6*up)));
+  const [x,y]=spir(u);p.setAttribute('cx',x);p.setAttribute('cy',y);p.setAttribute('r',(2+3*env*A*(1+s)/2+1).toFixed(2));p.setAttribute('opacity',(.35+.65*env*(s+1)/2).toFixed(2))}
+ // halo sur les cellules ciliées stimulées
+ if(t>T.cils){const [x,y]=spir(up);halo.setAttribute('cx',x);halo.setAttribute('cy',y);halo.setAttribute('opacity',.55+.4*Math.sin(t*6));halo.setAttribute('r',12+larg(up)*.5)}else halo.setAttribute('opacity',0);
+ // influx nerveux : impulsions le long du nerf cochléaire puis du nerf auditif
+ const Lc=part.nerfCoch.path.getTotalLength(),La=part.nerfAud.path.getTotalLength(),tot=Lc+La,vitN=170,rate=1.2+3*A;
+ for(let i=0;i<poolInf.length;i++){const p=poolInf[i];const t0=T.cils+i/rate+Math.floor(Math.max(0,(t-T.cils)*rate-i)/poolInf.length)*poolInf.length/rate;
+  const s=(t-t0)*vitN;if(t<T.cils||t0>t||s<0||s>tot){p.setAttribute('opacity',0);continue}
+  const pt=s<Lc?part.nerfCoch.path.getPointAtLength(s):part.nerfAud.path.getPointAtLength(s-Lc);p.setAttribute('cx',pt.x);p.setAttribute('cy',pt.y);p.setAttribute('opacity',.95)}
+ // cerveau
+ aire.setAttribute('fill',t>T.cerveau?'#2f9e5b':'#9aa3ab');aire.setAttribute('opacity',t>T.cerveau?(.7+.3*Math.sin(t*5)):.35);
+ // étape en cours
+ let ie=0;ETAPES.forEach((e,i)=>{if(t>=e.t0)ie=i});
+ $$('#chaine .et').forEach((d,i)=>{d.classList.toggle('on',i===ie);d.classList.toggle('fait',i<ie)});
+ const e=ETAPES[ie];const zt=$('#chaine .zt');if(zt)zt.textContent=zoomT;if(trajet.ie!==ie){trajet.ie=ie;$('#milieuB').textContent=MIL[e.m][0];$('#milieuB').style.background=MIL[e.m][1];
+  // allumer la partie en cours sur le dessin
+  const map={pavillon:['pavillon'],conduit:['conduit'],tympan:['tympan'],osselets:['marteau','enclume','etrier'],cochlee:['cochlee'],cils:['cochlee'],nerf:['nerfCoch','nerfAud'],cerveau:[]};
+  for(const id in P){part[id].g.classList.toggle('sel',map[e.k].includes(id))}
+  if(e.k=='cils'&&predT&&!predTFaite){predTFaite=true;const ok=predT=='cochlee';bulle(`Ta prédiction : <b class="${ok?'ok':'bad'}">${ok?'exact':'pas tout à fait'}</b>. Ce sont les cellules ciliées de la <b>cochlée</b> qui transforment l'onde sonore en influx nerveux.`,7)}}
+ zoomCochlee(t);
+}
+// zoom : cochlée déroulée
+const zc=$('#zoomC');
+function prep(cv){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return[x,r.width,r.height]}
+const sombre=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+function zoomCochlee(t){const [x,w,h]=prep(zc);if(!w)return;x.clearRect(0,0,w,h);
+ const ink=sombre()?'#e9eef6':'#1b2230',sub=sombre()?'#aab4c6':'#566176';
+ const x0=16,x1=w-16,y0=10,y1=h-34;
+ // tube (paroi dorée), liquide
+ x.fillStyle='#e9a83c';x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y0+18);x.lineTo(x1,y1-18);x.lineTo(x0,y1);x.closePath();x.fill();
+ x.fillStyle='#bfe6f7';x.beginPath();x.moveTo(x0+4,y0+5);x.lineTo(x1-4,y0+21);x.lineTo(x1-4,y1-21);x.lineTo(x0+4,y1-5);x.closePath();x.fill();
+ const up=upeak(),f=fvis(),A=ampl(),uf=t>T.cochlee?Math.min(1,(t-T.cochlee)/3):0,ym=(y0+y1)/2;
+ // membrane qui ondule + cellules ciliées
+ x.strokeStyle='#c96a62';x.lineWidth=3;x.beginPath();
+ const dep=u=>{if(u>uf||t<T.cochlee)return 0;const env=Math.min(1,.15+.85*Math.pow(u/Math.max(.02,up),1.8))*(u>up?Math.max(0,1-(u-up)/.12):1);return env*A*Math.sin(2*Math.PI*(f*(t-T.cochlee)-u*(4+6*up)))};
+ for(let i=0;i<=120;i++){const u=i/120,xx=x0+6+(x1-x0-12)*u,yy=ym+10+14*dep(u);i?x.lineTo(xx,yy):x.moveTo(xx,yy)}x.stroke();
+ const n=26;for(let i=0;i<n;i++){const u=(i+.5)/n,xx=x0+6+(x1-x0-12)*u,d=dep(u),yy=ym+10+14*d;
+  const fort=t>T.cils&&Math.abs(u-up)<.08;x.fillStyle=fort?'#e0796f':'#f0b3aa';x.beginPath();x.ellipse(xx,yy+6,4.5,6,0,0,7);x.fill();
+  x.strokeStyle=fort?'#7a2e28':'#a9645c';x.lineWidth=1.4;for(let j=-1;j<=1;j++){x.beginPath();x.moveTo(xx+j*2.2,yy);x.lineTo(xx+j*2.2+7*d,yy-9);x.stroke()}
+  if(fort){const k=((t*3+i*.37)%1);x.fillStyle='#ffd23f';x.beginPath();x.arc(xx,yy+14+k*14,2.6,0,7);x.fill()}}
+ x.font='600 11.5px -apple-system,Inter,sans-serif';x.fillStyle=sub;x.textAlign='left';x.fillText("Base (près de l'étrier) : sons aigus",x0,h-8);x.textAlign='right';x.fillText('Bout : sons graves',x1,h-8);
+ 
+ if(t>T.cils){const xx=x0+6+(x1-x0-12)*up;x.textAlign='center';x.fillStyle='#b8860b';x.fillText('influx nerveux',Math.min(x1-40,Math.max(x0+40,xx)),h-20)}}
+
+/* ---------- Écran 3 : Équilibre ---------- */
+const MOUV=[
+ {k:'immobile',n:'Immobile',ic:'stop'},
+ {k:'non',n:'Signe de non',ic:'non',can:'lat',d:"La tête tourne de gauche à droite. Le liquide du canal semi-circulaire horizontal prend du retard : il pousse sur les cils, qui plient."},
+ {k:'oui',n:'Signe de oui',ic:'oui',can:'ant',d:"La tête bouge de haut en bas. Le liquide d'un canal semi-circulaire vertical prend du retard et fait plier les cils."},
+ {k:'pencher',n:"Pencher vers l'épaule",ic:'pencher',can:'post',d:"La tête penche sur le côté. Le liquide du troisième canal, dans un autre plan, bouge et fait plier les cils."},
+ {k:'avancer',n:'Avancer, reculer',ic:'avancer',ves:true,d:"La tête avance et recule en ligne droite. Dans le vestibule, le liquide et les cils détectent la vitesse et la position de la tête."},
+ {k:'tourner',n:'Tourner sur soi',ic:'tourner',can:'lat',tour:true,d:"Tu tournes sur toi-même : le liquide du canal horizontal bouge et les cils plient. Quand tu t'arrêtes d'un coup, le liquide continue un peu : c'est pour ça qu'on a le vertige!"}];
+let mouv='immobile',tE=0,liqOff={ant:0,post:0,lat:0},vesOff=0,flux=0,predE=null,predEFaite=false;
+function tuiles(){const m=$('#mouvs');m.innerHTML='';MOUV.forEach(o=>{const b=document.createElement('button');b.type='button';b.dataset.m=o.k;b.innerHTML=I[o.ic]+o.n;b.setAttribute('aria-pressed',o.k===mouv);b.onclick=()=>choisirMouv(o.k);m.appendChild(b)})}
+function choisirMouv(k){mouv=k;tE=0;$$('#mouvs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===k));const o=MOUV.find(o=>o.k==k);
+ $('#descE').textContent=o.d||"La tête ne bouge pas : le liquide est immobile et les cils restent droits. Aucun influx nerveux supplémentaire.";
+ $('#zoomEh').textContent=o.ves?'Zoom : les cellules ciliées du vestibule':o.can?"Zoom : les cellules ciliées d'un canal semi-circulaire":'Zoom : les cellules ciliées';
+ $('#teteT').textContent=o.n;
+ for(const id of ['canaux','vestibule'])part[id].g.classList.toggle('sel',(id=='canaux'&&!!o.can)||(id=='vestibule'&&!!o.ves))}
+tuiles();
+const FLUX=[['Récepteurs sensoriels (cils vibratiles)','rec'],['influx nerveux','inf'],['Nerf vestibulaire','nerf'],['SNC','snc'],['yeux','yeux'],['système musculosquelettique','mus'],["Maintien de l'équilibre",'eq']];
+$('#fluxE').innerHTML=`<span data-f="rec">Cils vibratiles</span>${I.fleche}<span data-f="inf">Influx nerveux</span>${I.fleche}<span data-f="nerf">Nerf vestibulaire</span>${I.fleche}<span data-f="snc" class="snc">SNC</span><span style="background:none;padding:0 2px">+</span><span data-f="yeux" class="yeux">Yeux</span><span data-f="mus" class="mus">Système musculosquelettique</span>${I.fleche}<span data-f="eq">Maintien de l'équilibre</span>`;
+const tete=$('#teteSvg');
+function teteDessin(o){const m=mouv,w=2*Math.PI*.45;let nx=0,ny=0,rot=0,sc=1,ex=1,tx=0;
+ if(m=='non')nx=Math.sin(w*tE)*16,ex=1-.25*Math.abs(Math.sin(w*tE));if(m=='oui')ny=Math.sin(w*tE)*10;if(m=='pencher')rot=Math.sin(w*tE)*22;if(m=='avancer')sc=1+.14*Math.sin(w*tE);
+ if(m=='tourner'){const ph=(tE%6);const ang=ph<4?ph*2.2:4*2.2;nx=Math.sin(ang*1.6)*16;ex=1-.25*Math.abs(Math.sin(ang*1.6))}
+ tete.innerHTML=`<g transform="rotate(${rot} 0 40) scale(${sc})"><rect x="-13" y="26" width="26" height="30" rx="8" fill="#b4c7d6"/><ellipse cx="${-30*ex}" cy="${2+ny*.3}" rx="7" ry="11" fill="#9fb6c8"/><ellipse cx="${30*ex}" cy="${2+ny*.3}" rx="7" ry="11" fill="#9fb6c8"/><ellipse cx="0" cy="0" rx="29" ry="36" fill="#cfdce7" stroke="#7f9bb2" stroke-width="2.5"/><path d="M${nx-5} ${4+ny}L${nx} ${-6+ny}L${nx+5} ${4+ny}" fill="none" stroke="#7f9bb2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>${m=='avancer'?`<path d="M-50 52h100M40 46l10 6-10 6M-40 46l-10 6 10 6" stroke="#6aa6b9" stroke-width="3" fill="none" stroke-linecap="round"/>`:''}`}
+const vesDots=[];for(let i=0;i<7;i++)vesDots.push(el('circle',{r:3.2,fill:'#bfeaff',stroke:C.onde,'stroke-width':1.3},part.vestibule.liq));
+const poolInfE=[];for(let i=0;i<24;i++)poolInfE.push(el('circle',{r:5,fill:'#fff',stroke:'#e8641f','stroke-width':3,opacity:0},infG));
+let infEacc=0,infE=[];
+function equilibre(dt){const o=MOUV.find(o=>o.k==mouv),w=2*Math.PI*.45;
+ // vitesse angulaire de la tête → le liquide prend du retard (flux relatif opposé)
+ let vel=0,acc=0;
+ if(o.can&&!o.tour)vel=Math.cos(w*tE);
+ if(o.tour){const ph=tE%6;vel=ph<.6?ph/.6:ph<4?Math.max(.15,1-(ph-.6)/3.4*.85):ph<4.2?-1:Math.min(0,-1+(ph-4.2)/1.8)}
+ if(o.ves)acc=-Math.sin(w*tE);
+ flux=o.can?-vel:o.ves?-acc:0;
+ for(const k in CAN){const act=o.can===k;liqOff[k]+=act?flux*dt*60*vit:0;part.canaux.liq[k].setAttribute('stroke-dashoffset',liqOff[k].toFixed(1));part.canaux.liq[k].setAttribute('opacity',ecran==3?(act?1:.35):0)}
+ vesOff=o.ves?flux*10:vesOff*.9;
+ vesDots.forEach((d,i)=>{const a=i/7*2*Math.PI;d.setAttribute('cx',700+16*Math.cos(a)+vesOff);d.setAttribute('cy',322+20*Math.sin(a));d.setAttribute('opacity',ecran==3?1:0)});
+ // influx dans le nerf vestibulaire puis le nerf auditif (plus il y a de flexion, plus il y en a)
+ const Lv=part.nerfVest.path.getTotalLength(),La=part.nerfAud.path.getTotalLength();
+ infEacc+=dt*vit*(1+9*Math.abs(flux));while(infEacc>1){infEacc-=1;infE.push(0)}
+ infE=infE.map(s=>s+dt*vit*170).filter(s=>s<Lv+La);
+ poolInfE.forEach((p,i)=>{const s=infE[i];if(s===undefined||ecran!=3){p.setAttribute('opacity',0);return}const pt=s<Lv?part.nerfVest.path.getPointAtLength(s):part.nerfAud.path.getPointAtLength(s-Lv);p.setAttribute('cx',pt.x);p.setAttribute('cy',pt.y);p.setAttribute('opacity',.95)});
+ teteDessin(o);
+ const actif=Math.abs(flux)>.15;
+ $$('#fluxE span[data-f]').forEach(s=>s.classList.toggle('on',actif||['snc','yeux','mus','eq'].includes(s.dataset.f)&&mouv!='immobile'));
+ zoomEq(o);
+ if(predE&&!predEFaite&&mouv=='non'&&tE>2.2){predEFaite=true;const ok=predE=='canaux';bulle(`Ta prédiction : <b class="${ok?'ok':'bad'}">${ok?'exact':'pas tout à fait'}</b>. Ce sont les <b>canaux semi-circulaires</b> : leur liquide bouge et fait plier les cils des cellules ciliées.`,8)}}
+const ze=$('#zoomE');let cupT=0;
+function zoomEq(o){const [x,w,h]=prep(ze);if(!w)return;x.clearRect(0,0,w,h);
+ const ink=sombre()?'#e9eef6':'#1b2230';
+ // tube de liquide
+ x.fillStyle='#e9a83c';x.fillRect(8,10,w-16,h-20);x.fillStyle='#bfe6f7';x.fillRect(14,16,w-28,h-32);
+ // particules de liquide qui défilent selon le flux
+ cupT+=flux*1.2;x.fillStyle='#1f9bd8';
+ for(let i=0;i<22;i++){const xx=14+(((i*47+cupT*8)%(w-28))+(w-28))%(w-28),yy=22+((i*29)%(h-44));x.globalAlpha=.5;x.beginPath();x.arc(xx+14,yy,2.2,0,7);x.fill()}x.globalAlpha=1;
+ if(Math.abs(flux)>.15){x.strokeStyle='#1f9bd8';x.lineWidth=2.5;const dir=Math.sign(flux),cx=w/2,yy=26;x.beginPath();x.moveTo(cx-30*dir,yy);x.lineTo(cx+30*dir,yy);x.lineTo(cx+22*dir,yy-6);x.moveTo(cx+30*dir,yy);x.lineTo(cx+22*dir,yy+6);x.stroke()}
+ const b=Math.max(-1,Math.min(1,flux))*(mouv=='immobile'?0:1);
+ const base=h-16,cx=w/2;
+ if(o.ves){ // membrane avec otolithes
+  x.fillStyle='rgba(255,255,255,.55)';x.fillRect(cx-90+b*12,base-46,180,16);x.fillStyle='#cfd6dc';for(let i=0;i<16;i++){x.fillRect(cx-86+b*12+i*11,base-50,7,5)}}
+ else{ // cupule gélatineuse qui plie
+  x.fillStyle='rgba(255,255,255,.55)';x.strokeStyle='rgba(120,140,160,.6)';x.lineWidth=1.5;x.beginPath();x.moveTo(cx-60,base);x.quadraticCurveTo(cx-50+b*30,base-70,cx+b*40,base-h*.62);x.quadraticCurveTo(cx+50+b*30,base-70,cx+60,base);x.closePath();x.fill();x.stroke()}
+ // cellules ciliées
+ for(let i=0;i<7;i++){const xx=cx-54+i*18;x.fillStyle=Math.abs(b)>.15?'#e0796f':'#f0b3aa';x.beginPath();x.ellipse(xx,base-4,7,9,0,0,7);x.fill();
+  x.strokeStyle='#7a2e28';x.lineWidth=1.6;for(let j=-1;j<=1;j++){x.beginPath();x.moveTo(xx+j*2.5,base-12);x.quadraticCurveTo(xx+j*2.5,base-26,xx+j*2.5+b*16,base-38);x.stroke()}}
+ x.fillStyle=ink;x.font='600 11.5px -apple-system,Inter,sans-serif';x.textAlign='left';x.fillText(o.ves?'Liquide du vestibule':'Liquide du canal',20,32)}
+
+/* ---------- Bulle ---------- */
+function bulle(html,s){const b=$('#bulle');b.innerHTML=html;b.classList.remove('off');bulleT=s}
+
+/* ---------- Prédictions (aucun indice avant la réponse) ---------- */
+function prediction(q,s,choix,fn){const p=$('#pred');$('#predQ').textContent=q;$('#predS').textContent=s;const c=$('#predC');c.innerHTML='';
+ choix.forEach(([k,n])=>{const b=document.createElement('button');b.className='btn';b.textContent=n;b.onclick=()=>{p.hidden=true;fn(k)};c.appendChild(b)});p.hidden=false}
+
+/* ---------- Écran 4 : Exercices ---------- */
+let exMode='anatomie',exI=0,exScore=0,exRep=false,exListe=[],ordreChoisi=[];
+const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const EX={
+ anatomie:[
+  {clic:'nerfAud',q:'Clique sur le nerf auditif.'},
+  {clic:'enclume',q:"Clique sur l'enclume."},
+  {clic:'etrier',q:"Clique sur l'étrier."},
+  {clic:'vestibule',q:'Clique sur le vestibule.'},
+  {clic:'nerfCoch',q:'Clique sur le nerf cochléaire.'},
+  {clic:'marteau',q:'Clique sur le marteau.'},
+  {clic:'nerfVest',q:'Clique sur le nerf vestibulaire.'},
+  {clic:'trompe',q:"Clique sur la partie qui équilibre les pressions entre l'oreille moyenne et l'extérieur du corps."},
+  {clic:'tympan',q:'Clique sur la membrane qui vibre au même rythme que les ondes sonores qui la percutent.'},
+  {clic:'conduit',q:'Clique sur la partie tapissée de poils et de glandes qui sécrètent le cérumen.'},
+  {clic:'cochlee',q:"Clique sur la partie qui contient les récepteurs sensoriels de l'audition."},
+  {clic:'canaux',q:'Clique sur les structures qui détectent la rotation de la tête (signe de non).'},
+  {clic:'pavillon',q:"Clique sur la partie dont la forme concentre les sons et évite leur dispersion."}],
+ trajet:[
+  {ordre:['Pavillon','Conduit auditif','Tympan','Osselets','Cochlée'],q:"Remets le trajet du son dans l'ordre : clique sur les parties de la première à la dernière.",e:"Pavillon → conduit auditif → tympan → osselets → cochlée."},
+  {q:"Dans le conduit auditif, dans quel milieu l'onde sonore voyage-t-elle?",c:["Dans l'air","Dans un liquide","Dans un solide"],b:0,e:"Le conduit auditif contient de l'air : l'onde sonore y est une suite de compressions et de raréfactions de l'air."},
+  {q:"Dans la cochlée, dans quel milieu l'onde voyage-t-elle?",c:["Dans l'air","Dans un liquide","Dans le vide"],b:1,e:"La cochlée est remplie de liquide qui ondule au rythme des vibrations transmises par l'étrier."},
+  {q:'Quel est le rôle des osselets?',c:["Transmettre et amplifier la vibration du tympan vers la cochlée","Équilibrer les pressions de l'oreille moyenne","Sécréter le cérumen","Transformer l'onde sonore en influx nerveux"],b:0,e:"Le marteau, l'enclume et l'étrier transmettent et amplifient la vibration du tympan."},
+  {q:"Quelles cellules transforment l'onde sonore en influx nerveux?",c:['Les cellules ciliées de la cochlée','Les cellules du tympan','Les cellules du pavillon','Les cellules de la trompe auditive'],b:0,e:"Les cils vibratiles des cellules ciliées de la cochlée (les récepteurs auditifs) transforment les ondes sonores en influx nerveux."},
+  {q:'Les récepteurs auditifs sont des…',c:['Mécanorécepteurs','Photorécepteurs','Thermorécepteurs','Chimiorécepteurs'],b:0,e:"Ils transforment des ondes mécaniques (des vibrations) en influx nerveux : ce sont des mécanorécepteurs."},
+  {q:"Quelle structure transporte l'influx nerveux de la cochlée vers le cerveau?",c:['Le nerf cochléaire, puis le nerf auditif','Le nerf vestibulaire seulement','La trompe auditive','Les canaux semi-circulaires'],b:0,e:"Le nerf cochléaire part de la cochlée et fait partie du nerf auditif."},
+  {q:"Où l'influx nerveux est-il analysé pour qu'on perçoive le son?",c:["Dans l'aire auditive du cerveau",'Dans la cochlée','Dans le tympan','Dans le nerf auditif'],b:0,e:"Le cerveau (l'aire auditive) analyse l'influx nerveux : c'est là qu'on « entend »."},
+  {q:'Les cils vibratiles de la cochlée…',c:['vibrent différemment selon la fréquence des sons','vibrent tous de la même façon, peu importe le son','ne vibrent que pour les sons forts'],b:0,e:"Selon la fréquence (grave ou aiguë), ce ne sont pas les mêmes cils qui vibrent le plus."},
+  {q:'Le cérumen (« cire d\'oreille ») est un exemple…',c:['de la première ligne de défense du système immunitaire','de récepteur sensoriel','de liquide de la cochlée'],b:0,e:"Il retient les éléments indésirables dans le conduit auditif."},
+  {q:"En avion, tes oreilles « débouchent » quand tu avales. Quelle partie est responsable?",c:['La trompe auditive','Le tympan','La cochlée','Le pavillon'],b:0,e:"La trompe auditive (trompe d'Eustache) équilibre les pressions avec le milieu extérieur."}],
+ equilibre:[
+  {q:'Tu fais signe que non. Quelles structures détectent ce mouvement?',c:['Les canaux semi-circulaires','La cochlée','Le tympan','La trompe auditive'],b:0,e:"Les canaux semi-circulaires détectent la rotation de la tête."},
+  {q:"Tu es assis dans un autobus qui avance en ligne droite et accélère. Quelle partie le détecte?",c:['Le vestibule','Les canaux semi-circulaires','La cochlée'],b:0,e:"Les cellules ciliées du vestibule détectent la vitesse et la position de la tête en ligne droite."},
+  {q:'Combien y a-t-il de canaux semi-circulaires dans chaque oreille?',c:['3, chacun dans un plan différent (x, y, z)','2, un à gauche et un à droite','1 seul, en forme d\'anneau'],b:0,e:"Trois anneaux, chacun disposé dans un plan différent de l'espace."},
+  {q:'Quand la tête bouge, qu\'est-ce qui fait plier les cils des cellules ciliées?',c:['Le liquide qui bouge dans les canaux et le vestibule','L\'air qui entre par le conduit auditif','Les osselets qui vibrent'],b:0,e:"Le liquide bouge selon les mouvements de la tête et fait vibrer les cils."},
+  {q:"Quel nerf transporte l'influx nerveux de l'équilibre?",c:['Le nerf vestibulaire','Le nerf cochléaire','Le nerf optique'],b:0,e:"Le nerf vestibulaire part du vestibule et des canaux semi-circulaires; il fait partie du nerf auditif."},
+  {q:"Pour maintenir l'équilibre, le SNC combine l'information de l'oreille interne avec celle…",c:['des yeux et du système musculosquelettique','de la cochlée seulement','du tympan et des osselets'],b:0,e:"Le SNC ajoute l'information des yeux et du système musculosquelettique."},
+  {q:"Quelle partie de l'oreille interne ne sert PAS à l'équilibre?",c:['La cochlée','Le vestibule','Les canaux semi-circulaires'],b:0,e:"La cochlée sert à l'ouïe."},
+  {q:"Les cellules ciliées de l'équilibre transforment…",c:['les mouvements en influx nerveux','les sons en lumière','l\'influx nerveux en mouvements'],b:0,e:"Comme celles de la cochlée, ce sont des mécanorécepteurs."}]};
+function exDemarrer(){exI=0;exScore=0;exRep=false;exListe=exMode=='anatomie'?melange(EX.anatomie):EX[exMode].map(q=>q.c?{...q,ordreC:melange(q.c.map((t,i)=>i))}:{...q,ordreC:melange(q.ordre.map((t,i)=>i))});ordreChoisi=[];exAfficher()}
+function exTotal(){return exListe.length}
+function exAfficher(){const c=$('#exCarte');ear.classList.toggle('fige',exMode!='anatomie'||exRep);
+ for(const id in P)part[id].g.classList.remove('bon','faux','sel','dim');
+ if(exI>=exListe.length){const pct=exScore/exTotal();c.innerHTML=`<h2>Résultat</h2><p class="q" style="font-size:34px">${exScore} / ${exTotal()}</p><p class="expl">${pct==1?'Parfait!':pct>=.7?'Très bien!':'Revois l\'écran Explorer, puis réessaie.'}</p><div class="nav"><button class="btn prim" id="exRe">${AE.icones.recommencer.replace('<svg','<svg style="width:19px;height:19px"')}Recommencer</button></div>`;$('#exRe').onclick=exDemarrer;return}
+ const q=exListe[exI];
+ let h=`<div class="qn">Question ${exI+1} sur ${exTotal()}<b>${exScore} pt${exScore>1?'s':''}</b></div><div class="q">${q.q}</div>`;
+ if(q.clic)h+=`<span class="consigne">${I.clic}Clique sur le dessin</span>`;
+ else if(q.ordre)h+=`<div class="choix">${q.ordreC.map(i=>{const n=ordreChoisi.indexOf(i);return`<button data-o="${i}" ${n>=0||exRep?'disabled':''} class="${n>=0?'pris':''}">${n>=0?`<span class="ord">${n+1}</span>`:''}${q.ordre[i]}</button>`}).join('')}</div>`;
+ else h+=`<div class="choix">${q.ordreC.map(i=>`<button data-c="${i}">${q.c[i]}</button>`).join('')}</div>`;
+ h+=`<div id="exV"></div>`;c.innerHTML=h;
+ c.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>repondre(+b.dataset.c));
+ c.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ordreChoisi.push(+b.dataset.o);if(ordreChoisi.length==q.ordre.length){const ok=ordreChoisi.every((v,i)=>v===i);finir(ok,q.e)}else exAfficher()})}
+function finir(ok,expl,bonTxt){if(ok)exScore++;exRep=true;
+ if(exListe[exI].ordre){const q=exListe[exI];$('#exCarte').querySelectorAll('[data-o]').forEach(b=>{const i=+b.dataset.o,n=ordreChoisi.indexOf(i);b.disabled=true;b.classList.add(n===i?'ok':'bad')})}
+ $('#exV').innerHTML=`<p class="verdict ${ok?'ok':'bad'}">${ok?'Bonne réponse!':'Pas tout à fait.'}</p>${bonTxt?`<p class="expl">${bonTxt}</p>`:''}${expl?`<p class="expl">${expl}</p>`:''}<div class="nav"><button class="btn prim" id="exS">${exI+1<exTotal()?'Question suivante':'Voir le résultat'}${I.suiv}</button></div>`;
+ $('#exCarte .qn b').textContent=exScore+' pt'+(exScore>1?'s':'');
+ $('#exS').onclick=()=>{exI++;exRep=false;ordreChoisi=[];exAfficher()};ear.classList.add('fige')}
+function repondre(i){if(exRep)return;const q=exListe[exI],ok=i===q.b;$$('#exCarte [data-c]').forEach(b=>{const k=+b.dataset.c;b.disabled=true;if(k===q.b)b.classList.add('ok');else if(k===i)b.classList.add('bad')});finir(ok,q.e)}
+function repondreClic(id){if(exMode!='anatomie'||exRep||exI>=exListe.length)return;const q=exListe[exI],ok=id===q.clic;
+ part[q.clic].g.classList.add('bon');if(!ok)part[id].g.classList.add('faux');
+ finir(ok,'',ok?`C'est bien : <b>${P[q.clic].n}</b>.`:`Tu as cliqué sur : ${P[id].n}. La bonne réponse (en vert) : <b>${P[q.clic].n}</b>.`)}
+$$('#choixEx button').forEach(b=>b.onclick=()=>{AE.choisir($('#choixEx'),b);exMode=b.dataset.ex;exDemarrer();majLabels()});
+
+/* ---------- Changement d'écran ---------- */
+const VB={1:[0,0,1000,620],2:[-20,0,1030,620],3:[560,40,480,550],4:[0,0,1000,620]};
+let vb=[0,0,1000,620],vbCible=VB[1];
+function allerA(n){ecran=n;
+ $$('.ae-onglets [data-e]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.e===n));
+ for(let i=1;i<=4;i++)$('#pan'+i).hidden=i!==n;
+ $('#choixEx').hidden=n!==4;$('#temps').hidden=!(n==2||n==3);
+ $('#tgNoms').hidden=n==4;$('#milieu').hidden=n!=2;$('#tete').hidden=n!=3;
+ $('#bulle').classList.add('off');$('#pred').hidden=true;
+ hautP.style.display=n==2?'':'none';cerBox.style.display=n==2?'':'none';part.versCerveau.style.display=n==2||n==3?'none':'';
+ ondesD.style.display=ondesC.style.display=n==2?'':'none';infG.style.display=n==2||n==3?'':'none';halo.style.display=n==2?'':'none';part.cochlee.liq.style.display=n==2?'':'none';
+ for(const id in P)part[id].g.classList.remove('sel','dim','bon','faux');
+ ear.classList.toggle('fige',n==2||n==3);
+ vbCible=VB[n];
+ if(n==1){majSel()}
+ if(n==2){tT=0;if(!predT)prediction("Avant de faire jouer le son : selon toi, où l'onde sonore est-elle transformée en influx nerveux?","Fais ton choix, puis observe le trajet du son.",[['tympan','Dans le tympan'],['osselets','Dans les osselets'],['cochlee','Dans la cochlée'],['cerveau','Dans le cerveau']],k=>{predT=k;tT=0;enMarche=true;AE.pause(play,true)})}
+ if(n==3){if(!predE){choisirMouv('immobile');prediction("Tu fais signe que non avec la tête. Selon toi, quelle partie de l'oreille détecte ce mouvement?","Fais ton choix, puis observe.",[['cochlee','La cochlée'],['canaux','Les canaux semi-circulaires'],['tympan','Le tympan'],['trompe','La trompe auditive']],k=>{predE=k;choisirMouv('non');enMarche=true;AE.pause(play,true)})}else choisirMouv(mouv)}
+ if(n==4){exDemarrer()}
+ for(const k in CAN)part.canaux.liq[k].setAttribute('opacity',0);vesDots.forEach(d=>d.setAttribute('opacity',0));
+ if(n!=2){part.tympan.p.setAttribute('d','M503 288Q528 352 537 402');part.tympan.p2.setAttribute('d','M503 288Q528 352 537 402');part.os.removeAttribute('transform');part.etrier.mob.removeAttribute('transform')}
+ majLabels();majHauteur()}
+$$('.ae-onglets [data-e]').forEach(b=>b.onclick=()=>allerA(+b.dataset.e));
+
+/* ---------- Boucle ---------- */
+let tp=performance.now();
+function boucle(now){const dt=Math.min(.05,(now-tp)/1000);tp=now;
+ // viewBox (zoom doux vers l'oreille interne à l'écran Équilibre)
+ let bouge=false;vb=vb.map((v,i)=>{const d=vbCible[i]-v;if(Math.abs(d)>.3)bouge=true;return reduit?vbCible[i]:v+d*Math.min(1,dt*5)});ear.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));
+ if(ecran==2&&$('#pred').hidden){if(enMarche)tT+=dt*vit;trajet(dt)}
+ if(ecran==3&&$('#pred').hidden){if(enMarche)tE+=dt*vit;equilibre(enMarche?dt:0)}
+ if(bulleT>0&&enMarche){bulleT-=dt;if(bulleT<=0)$('#bulle').classList.add('off')}
+ requestAnimationFrame(boucle)}
+const majHauteur=AE.hauteur($('#stage'),{reserve:16,min:360,actif:()=>innerWidth>1000})&&(()=>{});
+fiche();allerA(1);requestAnimationFrame(boucle);
+})();
+</script>
+<script src="../partage.js" defer></script>
+</body>
+</html>
