@@ -413,7 +413,9 @@ play.addEventListener("click",()=>{if(!question.hidden)return;setMarche(!enMarch
 AE.espace(()=>play.click());
 document.querySelectorAll(".ae-temps [data-v]").forEach(b=>b.addEventListener("click",()=>{vitesse=+b.dataset.v;document.querySelectorAll(".ae-temps [data-v]").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
 $("reset").addEventListener("click",()=>recommencer());
-$("onglets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.e===ecran)return;AE.choisir($("onglets"),b);ecran=b.dataset.e;montrerEcran();recommencer()});
+$("onglets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.e===ecran)return;AE.choisir($("onglets"),b);const avant=ecran;ecran=b.dataset.e;
+  if(ecran==="reel")pred.value=2;else if(avant==="reel")pred.value=3;  // cas réels : 2 prédateurs par défaut (Julien : à 3, ils s'éteignent)
+  montrerEcran();recommencer()});
 let flashT=0;function flash(t,s=4){const f=$("flash");f.innerHTML=t;f.classList.remove("off");flashT=s}
 function icoFour(i,px=26){const r=7,n=14,L=1+i*2.1;let p="";for(let k=0;k<n;k++){const a=k/n*6.283;p+=`M${(13+Math.cos(a)*r*.85).toFixed(1)} ${(13+Math.sin(a)*r*.85).toFixed(1)}L${(13+Math.cos(a)*(r+L)).toFixed(1)} ${(13+Math.sin(a)*(r+L)).toFixed(1)}`}
   return `<svg viewBox="0 0 26 26" width="${px}" height="${px}" aria-hidden="true"><path d="${p}" stroke="rgb(112,76,48)" stroke-width="1.6" stroke-linecap="round"/><circle cx="13" cy="13" r="${r}" fill="${rgb(COUL_CLIMAT)}"/></svg>`}
