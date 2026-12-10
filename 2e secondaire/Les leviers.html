@@ -28,11 +28,19 @@ background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#c8efe4,#0d3d35) 0,tran
 font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
 button,input{font-family:inherit}
 .ae-entete{padding:8px 22px 4px}
-.wrap{height:calc(100vh - 160px);min-height:420px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:6px 22px 16px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:6px 22px 28px;align-items:start}
+/* Contenu sous l'animation (règle de Julien) : si la colonne de droite est plus longue que la case, il reste sous l'animation; sinon il passe sous les deux colonnes */
+.wrap>.stage{grid-column:1;grid-row:1;height:calc(100vh - 260px);min-height:420px}
+.wrap>aside{grid-column:2;grid-row:1}
+.wrap.long{grid-template-rows:auto 1fr}
+.wrap.long>aside{grid-row:1/span 2}
+.wrap>.legende-bas{grid-column:1/-1;grid-row:2;margin:0}
+.wrap.long>.legende-bas{grid-column:1}
 .card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
 .stage{position:relative;min-height:0;overflow:hidden}
 .stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+aside .card{flex:none}
 aside .card{padding:13px 16px}
 aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
 aside [hidden]{display:none!important}
@@ -132,13 +140,13 @@ ul.ret li{margin:3px 0}
 .ae-onglets .sous button:hover{background:rgba(255,255,255,.26)}
 .ae-onglets .sous button[aria-pressed=true]{background:#0b5547;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
 .ae-temps[hidden]{display:none}
-.legende-bas{margin:0 22px 22px;padding:14px 18px}
+.legende-bas{padding:14px 18px}
 .legende-bas h2{margin:0 0 6px;font-size:16px}.legende-bas p{margin:6px 0;font-size:14.5px;color:var(--sub);max-width:980px}.legende-bas b{color:var(--ink)}
-@media (max-width:640px){.legende-bas{margin:0 10px 14px}}
+
 @media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}ul.ret{font-size:13.2px}.q{font-size:16.5px}.choix button{min-height:40px;font-size:14px;padding:6px 12px}.tuiles button svg{width:24px;height:24px}}
 @media (max-width:1200px) and (min-width:1001px){.wrap{grid-template-columns:minmax(0,1fr) 330px}}
-@media (max-width:1000px){.wrap{grid-template-columns:1fr;height:auto!important}.stage{height:62vh;min-height:380px}aside{overflow:visible}}
-@media (max-width:640px){.wrap{padding:4px 10px 12px}.stage{height:56vh}.pred .grille{grid-template-columns:1fr}.bulle{max-width:none;left:10px;right:10px;top:104px;font-size:14px}.flash{width:88%;top:104px;font-size:14px}.ae-onglets .grp-ex{flex:1 1 0;flex-direction:column}.ae-onglets .grp-ex:has(.sous:not([hidden])){flex:1 1 100%}.ae-onglets button{font-size:12px!important}.ae-onglets:has(.sous:not([hidden])) .grp-ex>[data-e="4"]{border-radius:18px 18px 0 0;padding-right:15px}.ae-onglets .sous{margin:0;padding:4px;border-radius:0 0 18px 18px}.ae-onglets .sous button{flex:1}}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}.wrap>.stage{height:62vh!important;min-height:380px}.wrap>aside,.wrap.long>aside{grid-column:1;grid-row:2}.wrap>.legende-bas,.wrap.long>.legende-bas{grid-column:1;grid-row:3}}
+@media (max-width:640px){.wrap{padding:4px 10px 12px}.wrap>.stage{height:56vh!important}.pred .grille{grid-template-columns:1fr}.bulle{max-width:none;left:10px;right:10px;top:104px;font-size:14px}.flash{width:88%;top:104px;font-size:14px}.ae-onglets .grp-ex{flex:1 1 0;flex-direction:column}.ae-onglets .grp-ex:has(.sous:not([hidden])){flex:1 1 100%}.ae-onglets button{font-size:12px!important}.ae-onglets:has(.sous:not([hidden])) .grp-ex>[data-e="4"]{border-radius:18px 18px 0 0;padding-right:15px}.ae-onglets .sous{margin:0;padding:4px;border-radius:0 0 18px 18px}.ae-onglets .sous button{flex:1}}
 </style>
 </head>
 <body>
@@ -211,12 +219,12 @@ ul.ret li{margin:3px 0}
     </div>
     <div class="card" id="cEx" hidden></div>
   </aside>
-</main>
 <section class="card legende-bas">
   <h2>Pourquoi des kilogrammes plutôt que des newtons?</h2>
   <p>Par défaut, l'animation affiche des <b>masses</b> (kg) : « tu pousses comme pour soulever 13 kg ». En 2e secondaire, les élèves se représentent beaucoup mieux une masse qu'une force en newtons : tout le monde sait ce que veut dire soulever un sac de 10 kg. Ce qu'on veut leur faire comprendre ici, c'est l'effet de la <b>position du point d'appui, de la charge et de la main</b> sur la force à fournir, et la <b>distance</b> parcourue en échange, pas la conversion des unités.</p>
   <p>C'est un raccourci : une force se mesure en réalité en <b>newtons (N)</b>. Sur Terre, une masse de 1 kg a un poids d'environ 9,8 N. La bascule <b>En kilogrammes</b>, sur l'animation, permet de passer aux newtons pour les élèves prêts à faire le lien.</p>
 </section>
+</main>
 
 <script>
 (()=>{
@@ -453,7 +461,9 @@ $$('#mat button').forEach(b=>b.onclick=()=>{cfg().mat=b.dataset.m;surReglage()})
 $('#play').onclick=()=>{enMarche=!enMarche;AE.pause($('#play'),enMarche)};AE.espace(()=>$('#play').click());AE.pause($('#play'),true);
 $('#reco').onclick=recommencer;
 $('#tgMasse').onchange=e=>{modeMasse=e.target.checked;majCtl()};
-AE.hauteur($('.wrap'),{reserve:90,min:420,actif:()=>innerWidth>1000});
+AE.hauteur($('#stage'),{reserve:90,min:420,actif:()=>innerWidth>1000});
+const majLong=()=>$('.wrap').classList.toggle('long',innerWidth>1000&&$('aside').offsetHeight>$('#stage').offsetHeight+1);
+new ResizeObserver(majLong).observe($('aside'));new ResizeObserver(majLong).observe($('#stage'));
 /* Glisser l'élément du centre directement sur le levier */
 let glisse=false;
 cv.addEventListener('pointerdown',e=>{if(ecran>3||!$('#pred').hidden)return;glisse=true;cv.setPointerCapture(e.pointerId);deplace(e)});
