@@ -6,13 +6,15 @@
 <title>Les cycles ovarien et menstruel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* Les cycles ovarien et menstruel : 3e secondaire, chapitre 9.2 (le système reproducteur féminin).
    Trois écrans : cycle ovarien, cycle menstruel, puis les deux cycles ensemble.
    Couleurs reprises du diaporama : FSH pêche, LH lilas, ŒST moutarde, PROG sauge;
    phases FOL/PRO sauge, OVU magenta, LUT/SÉCR prune, M rouge. Style Liquid Glass. */
-:root{color-scheme:light dark;
+:root{color-scheme:light dark;--ae-accent1:#d4568f;--ae-accent2:#a83272;
 --ink:light-dark(#1f1b29,#eeebf4);--sub:light-dark(#5e5870,#b6b0c6);
 --glass:light-dark(rgba(255,255,255,.48),rgba(36,32,48,.55));--glass2:light-dark(rgba(255,255,255,.7),rgba(64,58,84,.55));
 --gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(90,40,80,.14),rgba(0,0,0,.45));
@@ -41,9 +43,7 @@ h1{font-size:clamp(22px,2.5vw,34px);line-height:1.05;letter-spacing:-.03em;margi
 .fecl{font-weight:700;font-size:14px;color:var(--sub);margin-right:-4px}
 .btn{min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-1px)}
-#play{min-width:132px;background:linear-gradient(180deg,#ffc24d,#eb9a10);color:#2a1800;border-color:rgba(255,255,255,.6)}
 #genz[aria-pressed=true]{background:linear-gradient(180deg,#9b6cf0,#6a3fd0);color:#fff;border-color:rgba(255,255,255,.6)}
-#play.paused{background:linear-gradient(180deg,#5fbf7e,#2f8f52);color:#fff}
 .spd{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
 input[type=range]{accent-color:#c2479b;width:100px}
 button:focus-visible,input:focus-visible,.tl:focus-visible{outline:3px solid #c2479b;outline-offset:2px}
@@ -103,31 +103,43 @@ svg .cav{fill:var(--cav)}
 .banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:560px;padding:22px 26px;text-align:center;font-size:18px;font-weight:600;display:none;z-index:2}
 .banner b{display:block;font-size:26px;margin-bottom:6px;font-weight:800}
 .banner.show{display:block}
-@media (max-height:800px){.top{padding-top:8px}.top p{display:none}.retour-selecteur{margin-bottom:6px!important}.g .bar{height:56px}.dot i{width:42px;height:42px;font-size:11px}.step ul{font-size:13.5px}aside{gap:8px}aside .card{padding:10px 14px}.gt{display:none}}
+@media (max-height:800px){.ae-libelle{display:none}.g .bar{height:56px}.dot i{width:42px;height:42px;font-size:11px}.step ul{font-size:13.5px}aside{gap:8px}aside .card{padding:10px 14px}.gt{display:none}}
 @media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:62vh}}
 @media (prefers-reduced-motion:reduce){.g .fill{transition:none}}
+.ae-entete{padding:8px 22px 4px}
+.ae-outils{align-items:center}.ae-outils .fecl{padding:0 6px 0 10px;margin:0}
+.ae-outils .seg.fec{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.25))}
+.ae-outils .seg.fec button{min-height:34px;padding:0 13px}
+.ae-outils .sep-o{width:1px;align-self:stretch;margin:6px 4px;background:light-dark(rgba(0,0,0,.14),rgba(255,255,255,.16))}
+@media(max-width:600px){.ae-outils .sep-o{display:none}}
+.ae-outils #genz[aria-pressed=true]{background:linear-gradient(180deg,#9b6cf0,#6a3fd0);color:#fff}
 </style>
 </head>
 <body>
-<header class="top">
-  <div>
+<header class="ae-entete">
+  <div class="ae-titre">
     <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
     <h1>Les cycles ovarien et menstruel</h1>
-    <p>Deux cycles coordonnés et simultanés d'environ 28 jours, régulés par des hormones.</p>
+    <p class="ae-libelle">Deux cycles coordonnés et simultanés d'environ 28 jours, régulés par des hormones.</p>
   </div>
-  <div class="ctrl">
-    <div class="seg" role="group" aria-label="Écran">
-      <button data-v="1" aria-pressed="true"><span class="n">1</span>Cycle ovarien</button>
-      <button data-v="2" aria-pressed="false"><span class="n">2</span>Cycle menstruel</button>
-      <button data-v="3" aria-pressed="false"><span class="n">3</span>Les deux cycles</button>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écran">
+      <button type="button" data-v="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="14" cy="10" r="3"/></svg>Cycle ovarien</button>
+      <button type="button" data-v="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6c3 2 13 2 16 0v5c-3 2-13 2-16 0z"/><path d="M12 14c0 0 3 3.2 3 5a3 3 0 0 1-6 0c0-1.8 3-5 3-5z"/></svg>Cycle menstruel</button>
+      <button type="button" data-v="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3M20 15a8 8 0 0 1-14 3"/><path d="M18 2v4h-4M6 22v-4h4"/></svg>Les deux cycles</button>
     </div>
-    <button class="btn" id="play">❚❚ Pause</button>
-    <label class="spd" for="spd">Vitesse <input type="range" id="spd" min="0.1" max="1" step="0.05" value="0.25"></label>
-    <button class="btn" id="genz" aria-pressed="false">Mode Gen Z</button>
-    <span class="fecl">Fécondation&nbsp;:</span>
-    <div class="seg fec" role="group" aria-label="L'ovocyte est-il fécondé?">
-      <button data-f="0" aria-pressed="true">Non</button>
-      <button data-f="1" aria-pressed="false">Oui</button>
+    <div class="ae-seg ae-outils" role="group" aria-label="L'ovocyte est-il fécondé?">
+      <span class="fecl">Fécondation</span>
+      <span class="seg fec"><button type="button" data-f="0" aria-pressed="true">Non</button><button type="button" data-f="1" aria-pressed="false">Oui</button></span>
+      <span class="sep-o" aria-hidden="true"></span>
+      <button type="button" id="genz" aria-pressed="false">Mode Gen Z</button>
+    </div>
+    <div class="ae-temps" role="group" aria-label="Contrôles">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" data-sp="0.25" aria-pressed="true" title="Vitesse normale">×1</button><button type="button" class="ae-rond" data-sp="0.5" aria-pressed="false" title="Vitesse ×2">×2</button><button type="button" class="ae-rond" data-sp="1" aria-pressed="false" title="Vitesse ×4">×4</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" id="recommencer" data-ae-icone="recommencer" title="Recommencer au jour 1" aria-label="Recommencer au jour 1"></button>
     </div>
   </div>
 </header>
@@ -484,7 +496,7 @@ function partsV2(dt){
 }
 
 /* ---------- Écran 3 : les deux cycles ensemble ---------- */
-const X0=86,X1=880,xd=d=>X0+(d-1)/28*(X1-X0);
+const X0=106,X1=884,xd=d=>X0+(d-1)/28*(X1-X0);
 const G={top:26,bot:236},O={y:300},EN={top:372,bot:520};
 const yH=v=>G.bot-v*(G.bot-G.top-14);
 function curve(fn,a=1,b=29,st=.1){let p="";for(let d=a;d<=b+1e-9;d+=st)p+=(p?"L":"M")+xd(d).toFixed(1)+","+yH(fn(d)).toFixed(1);return p}
@@ -604,7 +616,7 @@ function draw(dt){
   if(state.view===1){renderV1();partsV1(dt)}else if(state.view===2){renderV2();partsV2(dt)}else renderV3();
   renderPanel();renderTL();
 }
-function setPlay(p){state.playing=p;const b=$("#play");b.textContent=p?"❚❚ Pause":"▶ Lecture";b.classList.toggle("paused",!p)}
+function setPlay(p){state.playing=p;AE.pause($("#play"),p)}
 function frame(t){
   const dt=Math.min(.05,(t-(state.last||t))/1000);state.last=t;
   if(state.playing){
@@ -620,7 +632,7 @@ document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>setView(+b.datase
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{state.fec=b.dataset.f==="1";document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#banner").classList.remove("show");if(state.view===3)buildCurves();lastStep="";draw(0)});
 $("#play").onclick=()=>{if(!state.playing&&state.d>=28.98)setDay(1);setPlay(!state.playing)};
 $("#again").onclick=()=>{setDay(1);setPlay(true)};
-$("#spd").oninput=e=>state.speed=+e.target.value;
+document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{state.speed=+b.dataset.sp;document.querySelectorAll("[data-sp]").forEach(x=>x.setAttribute("aria-pressed",x===b))});$("#recommencer").onclick=()=>{setDay(1);setPlay(true)};AE.pause($("#play"),true);
 $("#genz").onclick=e=>{state.genz=!state.genz;e.currentTarget.setAttribute("aria-pressed",state.genz);draw(0)};
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target.tagName!=="BUTTON"&&e.target.tagName!=="INPUT"){e.preventDefault();$("#play").click()}});
 addEventListener("resize",()=>renderTL());
