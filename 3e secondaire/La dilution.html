@@ -488,6 +488,7 @@ function prep2(){
  if(E2.pred===null)banniere2();else $('#banner').hidden=true;
  majVerser2();pred2();
 }
+AE.fermer($('#banner'),()=>{E2.pred='passe';$('#banner').hidden=true;verser2()});
 function banniere2(){
  $('#bq').innerHTML=`Les deux béchers contiennent ${fmt(E2.V,0)} mL de la même solution.<br>A <b>ajoute ${fmt(E2.X,0)} mL d'eau</b>. B <b>complète jusqu'à ${fmt(E2.X,0)} mL</b>.<br>Quelle solution finale sera la plus diluée?`;
  $('#bchoix').innerHTML='';
@@ -500,7 +501,7 @@ function pred2(){
  const A=E2.A,B=E2.B,fin=E2.fini===2,m=E2.C*E2.V/1000;
  const cel=(v,ok=true)=>ok?v:'<span class="inc">?</span>';
  let h='';
- if(fin&&E2.pred!==null){const ok=E2.pred==='A';h+=`<p class="verdict ${ok?'ok':'bad'}">${ok?'Bonne prédiction!':'Pas tout à fait.'}</p>`}
+ if(fin&&E2.pred!==null&&E2.pred!=='passe'){const ok=E2.pred==='A';h+=`<p class="verdict ${ok?'ok':'bad'}">${ok?'Bonne prédiction!':'Pas tout à fait.'}</p>`}
  h+=`<h2>${fin?'Résultat':'Les deux consignes'}</h2>
  <table class="cmp"><thead><tr><th></th><th><span class="mot a">A</span> ajouter</th><th><span class="mot b">B</span> compléter</th></tr></thead><tbody>
  <tr><td>Volume de départ</td><td>${fmt(E2.V,0)} mL</td><td>${fmt(E2.V,0)} mL</td></tr>

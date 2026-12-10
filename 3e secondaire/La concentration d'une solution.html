@@ -414,6 +414,7 @@ function dessComparer(){
  });
  if(rev>0)pastille('Même petit volume vu à la loupe',W/2,24,S?'rgba(40,46,62,.92)':'rgba(255,255,255,.92)',S?'#e9eef6':'#1b2230',13);
 }
+AE.fermer($('#banner'),()=>{cmpRep='passe';cmpRevele=.001;faits.add(sc);majComparer()});
 function majComparer(){
  const s=SC[sc];
  $('#tSc').innerHTML=SC.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===sc}">${IC[x.ic]}${x.titre}</button>`).join('');
@@ -426,7 +427,7 @@ function majComparer(){
  else{ban.hidden=true;const ok=cmpRep===bonne(s);const r=bonne(s);
   const rtxt=r==='='?'Les deux ont la même concentration.':`${r} (${s[r].nom}) est la plus concentrée.`;
   const ligne=o=>`${o.nom} : C = ${fmt(o.m,2)} g ÷ ${fmt(o.V/1000,3)} L = <b>${fmt(concA(o),1)} g/L</b>`;
-  $('#cmpInfo').innerHTML=`<h2>${s.titre}</h2><p class="verdict ${ok?'ok':'bad'}">${ok?'Bonne prédiction!':'Pas tout à fait.'}</p><p class="expl"><b>${rtxt}</b> ${s.expl}</p><div class="calc">${ligne(s.A)}<br>${ligne(s.B)}</div><div class="nav"><button class="btn prim" id="scSuiv">Situation suivante</button></div>`;
+  $('#cmpInfo').innerHTML=`<h2>${s.titre}</h2>${cmpRep==='passe'?'':`<p class="verdict ${ok?'ok':'bad'}">${ok?'Bonne prédiction!':'Pas tout à fait.'}</p>`}<p class="expl"><b>${rtxt}</b> ${s.expl}</p><div class="calc">${ligne(s.A)}<br>${ligne(s.B)}</div><div class="nav"><button class="btn prim" id="scSuiv">Situation suivante</button></div>`;
   $('#scSuiv').onclick=()=>{sc=(sc+1)%SC.length;cmpRep=null;cmpRevele=0;majComparer()}}
 }
 

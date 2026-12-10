@@ -699,7 +699,8 @@ function zoomEq(o){const [x,w,h]=prep(ze);if(!w)return;x.clearRect(0,0,w,h);
 function bulle(html,s){const b=$('#bulle');b.innerHTML=html;b.classList.remove('off');bulleT=s}
 
 /* ---------- Prédictions (aucun indice avant la réponse) ---------- */
-function prediction(q,s,choix,fn){const p=$('#pred');$('#predQ').textContent=q;$('#predS').textContent=s;const c=$('#predC');c.innerHTML='';
+let predFn=null;AE.fermer($('#pred .box'),()=>{$('#pred').hidden=true;if(predFn)predFn('passe');if(predT=='passe')predTFaite=true;if(predE=='passe')predEFaite=true});
+function prediction(q,s,choix,fn){predFn=fn;const p=$('#pred');$('#predQ').textContent=q;$('#predS').textContent=s;const c=$('#predC');c.innerHTML='';
  choix.forEach(([k,n])=>{const b=document.createElement('button');b.className='btn';b.textContent=n;b.onclick=()=>{p.hidden=true;fn(k)};c.appendChild(b)});p.hidden=false}
 
 /* ---------- Écran 4 : Exercices ---------- */

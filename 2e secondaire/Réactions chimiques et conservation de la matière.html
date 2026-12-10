@@ -860,6 +860,7 @@ $$('#tuiles4o button').forEach(b=>b.onclick=()=>{oxI=+b.dataset.i;AE.choisir($('
 $$('#cont4 button').forEach(b=>b.onclick=()=>{AE.choisir($('#cont4'),b);ferme=b.dataset.c!=='ouv';vide=b.dataset.c==='vide';prepO()});
 function prepO(){st4='pred';t4=0;run4=false;pred4=null;$('#verd4').hidden=true;$('#lance4').hidden=true;$('#pred4').hidden=false;majDesc4();majPause()}
 $$('#pred4 .gros').forEach(b=>b.onclick=()=>{pred4=+b.dataset.v;$('#pred4').hidden=true;st4='run';t4=0;clk4=0;run4=true;majPause()});
+AE.fermer($('#pred4'),()=>{pred4=null;$('#pred4').hidden=true;st4='run';t4=0;clk4=0;run4=true;majPause()});
 function lancer4(){if(mode4!=='prop')return;if(st4==='apres')prep4();st4='reac';t4=0;run4=true;$('#lance4').hidden=true;majPause()}
 $('#go4').onclick=lancer4;
 function choisirMode4(m){mode4=m;$$('#sous4 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
@@ -876,7 +877,7 @@ function fin4(){run4=false;const v=$('#verd4');
   v.className='verdict egal';v.innerHTML=`<div class="ligne"><div class="vt">${svg(IC.balance)}La masse totale est conservée</div><p class="chiffres">Avant : ${gEnt(tot)} g · Après : ${gEnt(tot)} g</p></div><p>${msg}</p>`}
  else{st4='fin';const O=OX[oxI],s=ferme?0:Math.sign(O.d),ok=pred4===s;
   v.className='verdict '+(s>0?'plus':s<0?'moins':'egal');
-  v.innerHTML=`<div class="ligne"><div class="vt">${svg(IC.balance)}${s>0?`La masse a augmenté de ${gStr(O.d)} g`:s<0?`La masse a diminué de ${gStr(-O.d)} g`:'La masse n\'a pas changé'+(vide&&O.id!=='compr'?' : aucune réaction':'')}</div><p class="ta ${ok?'ok':'non'}">${svg(ok?IC.ok:IC.non,3)}Ta prédiction était ${ok?'juste':'à revoir'}.</p></div><p>${vide?O.vid:ferme?O.fer:O.ouv}</p><p><b>${vide?'Essaie maintenant avec le contenant ouvert.':ferme?'Essaie maintenant sous vide.':'Essaie maintenant avec le contenant fermé.'}</b></p>`}
+  v.innerHTML=`<div class="ligne"><div class="vt">${svg(IC.balance)}${s>0?`La masse a augmenté de ${gStr(O.d)} g`:s<0?`La masse a diminué de ${gStr(-O.d)} g`:'La masse n\'a pas changé'+(vide&&O.id!=='compr'?' : aucune réaction':'')}</div>${pred4===null?'':`<p class="ta ${ok?'ok':'non'}">${svg(ok?IC.ok:IC.non,3)}Ta prédiction était ${ok?'juste':'à revoir'}.</p>`}</div><p>${vide?O.vid:ferme?O.fer:O.ouv}</p><p><b>${vide?'Essaie maintenant avec le contenant ouvert.':ferme?'Essaie maintenant sous vide.':'Essaie maintenant avec le contenant fermé.'}</b></p>`}
  v.hidden=false;majDesc4();majPause()}
 /* --- dessin commun --- */
 function balance4(x,val,lab){const t=TH();g.fillStyle=D?'#4a5263':'#cfd6e0';rr(x-170,380,340,12,6);g.fill();

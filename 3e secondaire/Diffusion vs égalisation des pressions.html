@@ -486,6 +486,7 @@ function repondre(v){
   if(ecran===1)simP.target=simP.FMAX;
   ui();
 }
+AE.fermer($('#banner'),()=>repondre('passe'));
 function verdictTitre(ok){return ok?(genz?"W prédiction, t'as cook":"Prédiction confirmée"):(genz?"Petit L, mais on apprend":"Prédiction à revoir")}
 function ui(){
   const pred=$("#pred"),cpt=$("#cpt"),ban=$("#banner");
@@ -497,10 +498,10 @@ function ui(){
     $("#bchoix").querySelectorAll("button").forEach(b=>b.onclick=()=>repondre(b.dataset.v));
     pred.innerHTML=`<h2>Prédiction</h2><p class="muted">Réponds à la question pour démarrer l'animation.</p>`;
   }else{ban.hidden=true;
-    const choisi=q.choix.find(c=>c[0]===S.rep)[1];
-    if(!S.verdict)pred.innerHTML=`<h2>Observe</h2><p>${q.tache}</p><p class="muted">Ta prédiction : ${choisi}</p>`;
+    const passe=S.rep==='passe',choisi=passe?'':q.choix.find(c=>c[0]===S.rep)[1];
+    if(!S.verdict)pred.innerHTML=`<h2>Observe</h2><p>${q.tache}</p>${passe?"":`<p class="muted">Ta prédiction : ${choisi}</p>`}`;
     else{const ok=S.rep===q.bonne;
-      pred.innerHTML=`<span class="verdict ${ok?"ok":"no"}">${verdictTitre(ok)}</span><p class="muted">Ta prédiction : ${choisi}</p><p><b>${q.reponse}</b></p><div class="expl"><ul>${q.expl.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="vie">${q.vie}</div>`}
+      pred.innerHTML=`${passe?"":`<span class="verdict ${ok?"ok":"no"}">${verdictTitre(ok)}</span><p class="muted">Ta prédiction : ${choisi}</p>`}<p><b>${q.reponse}</b></p><div class="expl"><ul>${q.expl.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="vie">${q.vie}</div>`}
   }
   uiMesures();
 }

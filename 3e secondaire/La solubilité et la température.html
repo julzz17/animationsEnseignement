@@ -489,11 +489,11 @@ function ui(){
   // carte prédiction
   const pc=$("#pred");
   if(!E.pred)pc.innerHTML=`<h2>Prédiction</h2><p class="muted">Réponds à la question dans l'animation pour la démarrer.</p>`;
-  else{const choixTxt=M.choix.find(c=>c[0]===E.pred)[1];
-    if(!E.verdict)pc.innerHTML=`<h2>Ta prédiction : ${choixTxt.charAt(0).toLowerCase()+choixTxt.slice(1)}</h2><p>${M.tache}</p>`;
+  else{const choixTxt=(M.choix.find(c=>c[0]===E.pred)||[0,''])[1];
+    if(!E.verdict)pc.innerHTML=E.pred==='passe'?`<p>${M.tache}</p>`:`<h2>Ta prédiction : ${choixTxt.charAt(0).toLowerCase()+choixTxt.slice(1)}</h2><p>${M.tache}</p>`;
     else{const ok=E.pred===M.bonne;
       const titre=ok?(genz?"W prédiction, t'as cook":"Prédiction confirmée"):(genz?"Petit L, mais on apprend":"Prédiction à revoir");
-      pc.innerHTML=`<span class="verdict ${ok?"ok":"no"}">${titre}</span><p><b>${M.reponse}</b></p><div class="expl"><ul>${M.expl.map(e=>`<li>${e}</li>`).join("")}</ul></div><div class="vie">${M.vie}</div>`}}
+      pc.innerHTML=`${E.pred==='passe'?'':`<span class="verdict ${ok?"ok":"no"}">${titre}</span>`}<p><b>${M.reponse}</b></p><div class="expl"><ul>${M.expl.map(e=>`<li>${e}</li>`).join("")}</ul></div><div class="vie">${M.vie}</div>`}}
   // compteurs
   let sat="";
   if(E.verdict){const C=M.cap(T);sat=`<div class="sat">Maximum à ${T} °C : ${C} particules${D>=C&&(mode==="gaz"||F>0)?" · solution saturée":""}</div>`}
@@ -505,6 +505,7 @@ function ui(){
   if(E.verdict){bu.hidden=false;bu.textContent=BULLES[mode][T<40?"froid":"chaud"][genz?1:0]}else bu.hidden=true;
 }
 function choisir(v){etat[mode].pred=v;paused=false;setPlay();ui()}
+AE.fermer($('#banner'),()=>choisir('passe'));
 function setPlay(){AE.pause($("#play"),!paused)}
 function setMode(m){mode=m;document.querySelectorAll(".ae-onglets button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
   $("#gtitre").textContent=m==="solide"?"Sucre dissous selon la température":"O₂ dissous selon la température";

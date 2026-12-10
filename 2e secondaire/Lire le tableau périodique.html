@@ -397,6 +397,7 @@ function nouvellePesee(){
 function miniCase(e){return `<div class="minicase" style="background:var(--${e.st})"><span class="z">${e.z}</span><span class="s">${e.s}</span><span class="n">${e.n}</span><span class="m">${fmtM(e)}</span></div>`}
 $('#predC').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;prediction=+b.dataset.v;$('#pred').hidden=true;bal='ajout';if(!enMarche)basculer(true);
  $('#res').innerHTML=`Prédiction : <b>${prediction<0?'ça ne tombera pas juste':prediction+' atomes'}</b>. On regarde…`});
+AE.fermer($('#pred .box'),()=>{prediction=null;$('#pred').hidden=true;bal='ajout';if(!enMarche)basculer(true);$('#res').innerHTML='On regarde…'});
 function finPesee(){
  bal='fini';const X=E[cible],Y=E[poids],R=rapport();
  const bon=R.juste?prediction===R.n:prediction===-1;
@@ -404,10 +405,10 @@ function finPesee(){
  if(R.juste)t=`Il a fallu <b>${R.n}</b> atome${R.n>1?'s':''} ${de(Y)} pour équilibrer 1 atome ${de(X)}.`;
  else t=`Avec ${R.n-1} atomes ${de(Y)}, c'est trop léger; avec ${R.n}, c'est trop lourd : <b>ça ne tombe pas juste</b>.`;
  let m=poids===1?` La masse atomique ${de(X)} est d'environ <b>${Math.round(X.m)} u</b>.`:` ${fmtM(X)} u ÷ ${fmtM(Y)} u ≈ ${fr(X.m/Y.m,2)}.`;
- let v=bon?'<b class="ok">Bonne prédiction!</b> ':`<b class="bad">Ta prédiction : ${prediction<0?'« ne tombera pas juste »':prediction}.</b> `;
+ let v=prediction===null?'':bon?'<b class="ok">Bonne prédiction!</b> ':`<b class="bad">Ta prédiction : ${prediction<0?'« ne tombera pas juste »':prediction}.</b> `;
  if(!bon&&poids===1&&prediction===X.z)v+=`Attention : ${X.z}, c'est le numéro atomique, pas la masse! `;
  $('#res').innerHTML=v+t+m;
- bulle((bon?'<b class="ok">Bonne prédiction!</b> ':'')+t.replace(/<b>/g,'<b>'));
+ bulle((bon&&prediction!==null?'<b class="ok">Bonne prédiction!</b> ':'')+t.replace(/<b>/g,'<b>'));
 }
 function bulle(h){const b=$('#bulle');if(!h){b.classList.add('off');return}b.innerHTML=h;b.classList.remove('off')}
 /* Dessin de la balance */
