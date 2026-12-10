@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réactions chimiques et conservation de la matière</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<script src="../commun/particules.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Les réactions chimiques : 2e secondaire.
+   3 écrans : 1) Les indices : 10 situations réelles (5 réactions chimiques, 4 pièges physiques + dissolution),
+                 prédiction AVANT l'animation, indices qui s'allument, loupe sur le modèle particulaire;
+              2) Réactifs et produits : équation cliquable (réactif, produit, coefficient, indice, flèche) + atomes qui se réarrangent;
+              3) Exercices : « Est-ce une réaction chimique? » + vocabulaire.
+   Contenu : Allô Prof (Les changements chimiques; Les réactions chimiques). Style Liquid Glass, mode clair et sombre. */
+:root{color-scheme:light dark;--ae-accent1:#2fc48d;--ae-accent2:#0e8a62;
+--ink:light-dark(#18222e,#e9eef6);--sub:light-dark(#566176,#aab4c6);
+--glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.74),rgba(58,66,88,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
+--vert:light-dark(#0f8a5f,#4fdc9f);--vertbg:light-dark(rgba(47,196,141,.16),rgba(47,196,141,.2));
+--orange:light-dark(#b45f06,#ffb25a);--orangebg:light-dark(rgba(245,150,40,.17),rgba(245,150,40,.2));
+--rouge:light-dark(#c4313b,#ff8a8f);--rougebg:light-dark(rgba(229,72,77,.13),rgba(229,72,77,.2))}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#c8f1df,#0f3b2c) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#fbe6b8,#43300f) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 88%,light-dark(#d6f0c8,#1c3a14) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#f6d9c6,#3e1f12) 0,transparent 70%) fixed,light-dark(#f0f4f2,#0e1312);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:none}
+.ae-entete{padding:8px 22px 4px}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:4px 22px 16px}
+.wrap[hidden]{display:none}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-bottom:2px}
+aside .card{padding:13px 16px}
+aside h2{margin:0 0 8px;font-size:16px;letter-spacing:-.01em;display:flex;align-items:center;justify-content:space-between;gap:8px}
+aside h2 small{font-size:13px;font-weight:700;color:var(--sub)}
+.muted{color:var(--sub);font-size:14px;margin:0}
+/* Carte de contrôles */
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28))}
+.tuiles button{position:relative;display:flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:7px 8px;background:transparent;color:var(--ink);font-weight:700;font-size:13.5px;line-height:1.15;text-align:left;cursor:pointer;transition:background .2s}
+.tuiles button:hover{background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.06))}
+.tuiles button svg{width:26px;height:26px;flex:none;color:light-dark(#0e8a62,#5fe0ab)}
+.tuiles button[aria-pressed=true]{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.tuiles button[aria-pressed=true] svg{color:#fff}
+.tuiles button{padding-right:20px}.tuiles button .fait{position:absolute;top:4px;right:4px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;padding:2px}.tuiles button .fait svg{width:11px;height:11px;color:#fff}.tuiles button .fait.ok{background:#16a271}.tuiles button .fait.non{background:#e5484d}
+.tuiles.une button{font-size:14px;padding:8px 10px}
+.tuiles.une{grid-template-columns:1fr}
+.tg{display:flex;align-items:center;gap:8px;padding:7px 9px 7px 11px;border-radius:14px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+.tg svg{width:19px;height:19px;flex:none;color:light-dark(#0e8a62,#5fe0ab)}
+.tg input{appearance:none;-webkit-appearance:none;margin:0 0 0 4px;width:38px;height:22px;border-radius:11px;background:rgba(128,128,128,.45);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:#16a271}.tg input:checked::after{transform:translateX(16px)}
+.sur{position:absolute;left:12px;top:12px;z-index:3;background:var(--glass2);border:1px solid var(--gedge);box-shadow:0 4px 14px var(--gshadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+/* Écran 1 */
+.desc{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:2;width:min(520px,calc(100% - 300px));padding:8px 14px;border-radius:16px;background:var(--glass2);border:1px solid var(--gedge);box-shadow:0 4px 14px var(--gshadow);font-weight:650;font-size:15px;text-align:center;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pred{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;width:min(600px,94%);padding:14px 16px 16px;border-radius:22px;text-align:center;background:light-dark(rgba(255,255,255,.9),rgba(32,40,56,.92));border:1px solid var(--gedge);box-shadow:0 16px 40px var(--gshadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.pred[hidden]{display:none}#pred{display:flex;flex-direction:column;align-items:center}#pred[hidden]{display:none}#pred #lancer{padding:6px 26px}
+.pred .pq{text-align:left;font-size:16px;margin:2px 0 8px}.pred .aide{font-size:12.5px;color:var(--sub);font-weight:600;margin:8px 0 0}
+.rep1{padding:12px 14px 14px}.rep1 .l1{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.rep1 .l1 .pq{margin:0}.rep1 .gros{min-height:48px}
+
+
+
+.gros:disabled{opacity:.45;cursor:default;transform:none}
+.pred p{margin:0 0 10px;font-weight:800;font-size:18px;letter-spacing:-.01em}
+.pred .pb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gros{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;border-radius:16px;border:1px solid var(--gedge);padding:6px 14px;font-weight:800;font-size:16.5px;color:var(--ink);cursor:pointer;background:var(--glass2);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,background .2s}
+.gros:hover{transform:translateY(-1px)}
+.gros svg{width:24px;height:24px;flex:none}
+.gros.chim svg{color:light-dark(#0e8a62,#5fe0ab)}.gros.phys svg{color:light-dark(#2f6bd8,#7fb0ff)}
+.flash{position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:5;padding:9px 18px;border-radius:999px;font-weight:800;font-size:17px;color:#fff;box-shadow:0 8px 22px var(--gshadow);transition:opacity .5s;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.flash svg{width:22px;height:22px}
+.flash.off{opacity:0;pointer-events:none}
+.flash.chim{background:linear-gradient(180deg,#2fc48d,#0e8a62)}.flash.phys{background:linear-gradient(180deg,#5b93f0,#2a5fc4)}
+.inds{display:flex;flex-direction:column;gap:5px}
+.indi{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;background:rgba(128,128,128,.10);transition:background .3s,opacity .3s;opacity:.6}
+.indi .ico{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(128,128,128,.16);color:var(--sub)}
+.indi .ico svg{width:20px;height:20px}
+.indi b{display:block;font-size:14.5px;line-height:1.2}
+.indi small{display:block;font-size:12.8px;color:var(--sub);line-height:1.25}
+.indi .etat{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:999px;visibility:hidden}
+.indi.oui{opacity:1;background:var(--vertbg)}.indi.oui .ico{background:#16a271;color:#fff}.indi.oui .etat{visibility:visible;color:var(--vert)}
+.indi.piege{opacity:1;background:var(--orangebg)}.indi.manque,.indi.faux{opacity:1;background:var(--rougebg)}.indi.manque .ico,.indi.faux .ico{background:#e5484d;color:#fff}.indi.manque .etat,.indi.faux .etat{visibility:visible;color:var(--rouge)}.indi.piege .ico{background:#e98a1a;color:#fff}.indi.piege .etat{visibility:visible;color:var(--orange)}
+.verdict{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;width:min(640px,94%);padding:12px 16px;border-radius:22px;background:light-dark(rgba(255,255,255,.9),rgba(32,40,56,.92));border:1px solid var(--gedge);box-shadow:0 16px 40px var(--gshadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.verdict[hidden]{display:none}
+.verdict.chim .vt{color:var(--vert)}.verdict.phys .vt{color:light-dark(#2f6bd8,#7fb0ff)}.verdict .ligne{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.verdict .vt{display:flex;align-items:center;gap:8px;font-weight:850;font-size:17px;margin-bottom:4px}
+.verdict .vt svg{width:22px;height:22px}
+.verdict p{margin:4px 0 0;font-size:14px;line-height:1.38}
+.verdict .ta{font-weight:750}
+.ta.ok{color:var(--vert)}.ta.non{color:var(--rouge)}
+ul.ret{margin:2px 0 0;padding-left:18px;font-size:13.8px;line-height:1.4}
+ul.ret li{margin:3px 0}
+/* Panneau de réponse : à la place de la loupe */
+.quest{position:absolute;z-index:4;right:16px;top:16px;bottom:16px;width:min(calc(38% - 8px),440px);display:flex;flex-direction:column;padding:18px;border-radius:24px;background:light-dark(rgba(255,255,255,.92),rgba(32,40,56,.94));border:1px solid var(--gedge);box-shadow:0 16px 40px var(--gshadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);overflow:auto}
+.quest[hidden],.etape[hidden]{display:none}
+.etape{display:flex;flex-direction:column;gap:10px;margin:auto 0}
+.quest .num{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.05em}
+.quest .num b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;font-size:14px}
+.quest .pq{margin:0;font-size:21px;font-weight:850;letter-spacing:-.015em;line-height:1.2}
+.quest .sous{margin:-4px 0 2px;font-size:14px;color:var(--sub);font-weight:600}
+.grille{display:grid;grid-template-columns:1fr;gap:6px}
+.chip{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;border:2px solid transparent;border-radius:14px;padding:7px 10px;background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.06));color:var(--ink);font-weight:750;font-size:15px;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.chip:hover{background:light-dark(rgba(47,196,141,.1),rgba(47,196,141,.12))}
+.chip .ci{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:light-dark(rgba(47,196,141,.14),rgba(47,196,141,.2));color:light-dark(#0e8a62,#5fe0ab)}
+.chip .ci svg{width:20px;height:20px}
+.chip .coche{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid light-dark(rgba(0,0,0,.18),rgba(255,255,255,.25))}
+.chip .coche svg{width:14px;height:14px;opacity:0}
+.chip[aria-pressed=true]{background:var(--vertbg);border-color:#16a271}
+.chip[aria-pressed=true] .coche{background:#16a271;border-color:#16a271;color:#fff}.chip[aria-pressed=true] .coche svg{opacity:1}
+.chip.aucun{margin-top:4px}.chip.aucun .ci{background:rgba(128,128,128,.15);color:var(--sub)}
+.quest .suiv{margin-top:4px}.quest .suiv svg{width:20px;height:20px;color:#fff}
+.pb2{display:flex;flex-direction:column;gap:10px}
+.pb2 .gros{min-height:62px;font-size:17px;justify-content:flex-start;padding:8px 18px}
+.retour{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--sub);font-weight:700;font-size:14px;cursor:pointer;padding:6px 4px}
+.retour svg{width:16px;height:16px}
+@media (max-width:1100px),(max-height:800px){.quest{padding:12px 14px;gap:6px}.quest .pq{font-size:18px}.quest .sous{display:none}.grille{gap:4px}.chip{padding:4px 8px;font-size:14px;gap:8px}.chip .ci{width:28px;height:28px}.quest .gros{min-height:46px}.pb2 .gros{min-height:52px;font-size:15.5px}}
+@media (max-width:1100px) and (min-width:901px){.quest{width:calc(50% - 20px);top:106px}}
+@media (min-width:1101px){.desc{left:196px;right:calc(38% + 8px);width:auto;transform:none}}
+@media (max-width:900px){.quest{left:12px;right:12px;top:auto;width:auto;max-height:62%}}
+/* Écran 2 */
+.st2{display:flex;flex-direction:column}
+.eqz{position:relative;padding:58px 18px 34px;display:flex;justify-content:center;flex:none}
+.eq{display:inline-flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 2px;font-size:clamp(30px,3.6vw,48px);font-weight:750;letter-spacing:-.01em;user-select:none;-webkit-user-select:none}
+.eq .cote{position:relative;display:inline-flex;align-items:baseline;gap:2px}
+.eq .terme{display:inline-flex;align-items:baseline;border-radius:14px;padding:0 6px;cursor:pointer;transition:background .2s,opacity .2s}
+.eq .terme:hover{background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.07))}
+.eq .tk{position:relative;border-radius:10px;cursor:pointer;transition:background .2s,color .2s,opacity .2s}
+.eq .coef{margin-right:.12em;color:light-dark(#b4500a,#ffb067);padding:0 .08em}
+.eq sub{font-size:.55em;color:light-dark(#6c3fc0,#c7a6ff);padding:0 .06em;vertical-align:-.28em;line-height:1}
+.eq .plus{padding:0 .25em;color:var(--sub);font-weight:600}
+.eq .fleche{display:inline-flex;align-self:center;padding:0 .2em;color:var(--sub)}
+.eq .fleche svg{width:1.6em;height:.8em}
+.eq .tk:hover{background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1))}
+.eq .on{background:light-dark(rgba(47,196,141,.28),rgba(47,196,141,.32))!important}
+.eq.choisi .terme:not(.contient){opacity:.45}
+.eq.choisi .cote>.plus,.eq.choisi>.fleche:not(.on){opacity:.45}
+.eq.etiq .cote::after{content:attr(data-lab);position:absolute;left:6px;right:6px;top:100%;margin-top:4px;padding-top:2px;border-top:3px solid currentColor;font-size:14px;font-weight:800;text-align:center;letter-spacing:.02em;opacity:.75}
+.eq.etiq .cote[data-lab=Réactifs]::after{color:light-dark(#2f6bd8,#7fb0ff)}
+.eq.etiq .cote[data-lab=Produits]::after{color:light-dark(#0e8a62,#5fe0ab)}
+.cv2w{position:relative;flex:1;min-height:0}
+.cv2w canvas{position:absolute;inset:0;width:100%;height:100%}
+.info{font-size:14.5px;line-height:1.42;margin:0}
+.info b{font-weight:800}
+.cpt{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:14.5px}
+.cpt th{font-size:12.5px;color:var(--sub);text-align:center;font-weight:700}
+.cpt th:first-child{text-align:left}
+.cpt td{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;padding:4px 6px;background:rgba(128,128,128,.10)}
+.cpt td:first-child{text-align:left;border-radius:10px 0 0 10px;font-weight:700}
+.cpt td:last-child{border-radius:0 10px 10px 0}
+.cpt .eg{color:var(--vert)}
+.pastille{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:7px}
+.leg{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px;font-weight:600}
+.sur.bas{top:auto;bottom:12px}
+.etq{position:absolute;z-index:2;pointer-events:none}
+.etq span{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.01em;white-space:nowrap;box-shadow:0 3px 10px var(--gshadow)}
+.etq i{position:absolute;top:24px;width:2px;margin-left:-1px;border-radius:1px}
+.etq.c span{background:light-dark(#fde3cc,#5a3517);color:light-dark(#a8480a,#ffc08a)}.etq.c i{background:light-dark(#e3893f,#ffb067)}
+.etq.i span{background:light-dark(#ebe0fb,#3d2a66);color:light-dark(#6c3fc0,#d3b8ff)}.etq.i i{background:light-dark(#9d72e0,#c7a6ff)}
+.legmol{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:0;font-size:15px;color:var(--sub)}
+.legmol b{color:var(--ink)}
+/* Écran 3 */
+.ex{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.q{width:min(760px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.q .qi{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--gedge);box-shadow:0 6px 18px var(--gshadow);color:light-dark(#0e8a62,#5fe0ab)}
+.q .qi svg{width:50px;height:50px}
+.q .qn{font-size:13px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.06em}
+.q .qt{font-size:clamp(20px,2.1vw,26px);font-weight:800;letter-spacing:-.015em;line-height:1.25;margin:0}
+.q .qs{font-size:16px;font-weight:650;color:var(--sub);margin:0}
+.q .rep{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(560px,100%)}
+.q .rep.cinq{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));width:100%}.q .rep.cinq .gros{font-size:15px;padding:6px 10px}
+.q .rep.quatre{grid-template-columns:repeat(4,1fr)}
+.gros.bon{background:linear-gradient(180deg,#2fc48d,#0e8a62);color:#fff}.gros.bon svg{color:#fff}
+.gros.mauvais{background:linear-gradient(180deg,#f0726f,#c93a3f);color:#fff}.gros.mauvais svg{color:#fff}
+.gros:disabled{cursor:default;transform:none}
+.gros:disabled:not(.bon):not(.mauvais){opacity:.5}
+.fb{width:min(640px,100%);padding:12px 16px;border-radius:18px;text-align:left;font-size:15px;line-height:1.42}
+.fb.ok{background:var(--vertbg)}.fb.non{background:var(--rougebg)}
+.fb b.t{display:flex;align-items:center;gap:7px;font-size:16.5px;margin-bottom:3px}
+.fb b.t svg{width:20px;height:20px}
+.suiv{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;border-color:rgba(255,255,255,.5)}
+.suiv svg{color:#fff}
+.q .eq .terme.bon{background:rgba(47,196,141,.45)}.q .eq .terme.mauvais{background:rgba(229,72,77,.4)}.ta svg{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+.q .eq .tk.bon{background:rgba(47,196,141,.45)!important}.q .eq .tk.mauvais{background:rgba(229,72,77,.4)!important}
+.score{font-size:40px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.score small{font-size:18px;color:var(--sub);font-weight:700}
+.pts{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.pts i{width:16px;height:16px;border-radius:50%;background:rgba(128,128,128,.22)}
+.pts i.ok{background:#16a271}.pts i.demi{background:#e9a21a}.pts i.non{background:#e5484d}.pts i.cur{background:var(--ae-accent1);opacity:.55}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;border-radius:999px;padding:0 18px;font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge)}
+.btn svg{width:18px;height:18px}
+.ae-temps[hidden]{display:none}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.indi{padding:4px 9px}.indi .ico{width:28px;height:28px}.eqz{padding-top:46px}}
+@media (max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr) 320px}.desc{width:min(520px,calc(100% - 24px));top:58px}}
+@media (max-width:900px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:68vh;min-height:420px}aside{overflow:visible}.ex{height:auto;min-height:60vh}}
+/* ===== Onglets avec sections (Conservation, Exercices) ===== */
+.grp-ex{display:inline-flex;align-items:stretch}
+.ae-onglets .sous{display:inline-flex;align-items:center;gap:3px;margin-left:-14px;padding:4px 5px 4px 12px;border-radius:0 999px 999px 0;background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.ae-onglets .sous[hidden]{display:none}
+.grp-ex:has(.sous:not([hidden]))>button{border-radius:999px 0 0 999px;padding-right:20px}
+.ae-onglets .sous button{min-height:34px;padding:0 12px;font-size:13.5px;color:#fff;background:rgba(255,255,255,.16);border-radius:999px;box-shadow:none}
+.ae-onglets .sous button:hover{background:rgba(255,255,255,.26)}
+.ae-onglets .sous button[aria-pressed=true]{background:#0a6a4a;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+@media (max-width:1250px){.ae-onglets .sous button{padding:0 9px;font-size:12.5px}}
+
+/* ===== Écran 4 : conservation de la matière ===== */
+.ctl{display:flex;flex-direction:column;gap:12px}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.rg .ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--vertbg);color:light-dark(#0e8a62,#5fe0ab);flex:none}
+.rg .ico i{width:16px;height:16px;border-radius:50%;display:block}
+.rg label{font-weight:700;font-size:14.5px;line-height:1.2}
+.rg output{font-weight:800;font-size:15px;padding:3px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rg input[type=range]{-webkit-appearance:none;appearance:none;grid-column:1/-1;width:100%;height:14px;border-radius:7px;outline:none;cursor:pointer;margin:2px 0}
+.rg input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.rg input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.ctl .tg{padding:4px 0;justify-content:space-between}
+.ctl .tg span{flex:1}
+.ctl .note{margin:-6px 0 0;font-size:12.5px;color:var(--sub);font-weight:600;line-height:1.3}
+.pb3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.pb3 .gros{flex-direction:column;gap:4px;min-height:74px;font-size:15px}
+.pb3 .gros svg{width:26px;height:26px}
+#go4{padding:6px 26px}
+#lance4 p,#pred4 p{margin:0 0 10px}
+.verdict .chiffres{font-weight:800;font-variant-numeric:tabular-nums}
+.verdict.egal .vt{color:var(--vert)}.verdict.plus .vt{color:var(--orange)}.verdict.moins .vt{color:light-dark(#2f6bd8,#7fb0ff)}
+.ret4 li{margin-bottom:4px}
+/* Exercices : réponse en nombre */
+.repnum{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+.repnum input{width:140px;min-height:54px;border-radius:16px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font:inherit;font-size:24px;font-weight:800;text-align:center;box-shadow:inset 0 1px 4px var(--gshadow)}
+.repnum input:focus{outline:none;border-color:var(--ae-accent1)}
+.repnum input.bon{background:var(--vertbg)}.num input.mauvais{background:var(--rougebg)}
+.repnum .u{font-size:22px;font-weight:800}
+.repnum .gros{min-height:54px;padding:0 24px}
+.q .donnees{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0}
+.q .donnees span{padding:6px 12px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-weight:750;font-size:15px}
+#desc4{left:50%!important;right:auto!important;top:12px!important;transform:translateX(-50%)!important;width:min(620px,calc(100% - 24px))!important}
+.ctl[hidden],.card[hidden]{display:none}
+.eqm{display:flex;align-items:flex-end;justify-content:center;gap:6px 12px;flex-wrap:wrap}
+.eqm span{display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.eqm b{font-size:15px;font-weight:750}
+.eqm i{font-style:normal;font-weight:850;font-size:16px;font-variant-numeric:tabular-nums;color:var(--vert)}
+.eqm .op{font-size:20px;font-weight:800;align-self:center}
+.q .rep.trois{grid-template-columns:repeat(3,1fr)}
+@media (max-width:1200px){.ae-onglets>button,.grp-ex>button{padding:0 11px;font-size:14.5px;gap:5px}.grp-ex:has(.sous:not([hidden]))>button{padding-right:18px}.ae-onglets .sous button{padding:0 8px}}
+@media (max-width:1100px) and (min-width:641px){.ae-onglets>button>svg,.grp-ex>button>svg{display:none}}
+
+.tuiles.trois{grid-template-columns:repeat(3,1fr)}
+.tuiles.trois button{flex-direction:column;gap:3px;min-height:58px;padding:6px 4px}
+.eqm em{font-style:normal;font-weight:850;font-size:19px;letter-spacing:.01em}
+.eqm em sub{font-size:.68em}
+.surplus{margin:6px 0 0;font-size:14px;font-weight:750;color:var(--orange)}
+.surplus sub{font-size:.75em}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>Réactions chimiques et conservation de la matière</h1>
+    <p class="ae-libelle">Une réaction chimique forme de nouvelles substances. Des indices permettent de la reconnaître, et la masse totale se conserve.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écran">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Les indices</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4.5" cy="8" r="2.2"/><circle cx="4.5" cy="16" r="2.2"/><path d="M9 12h9M15 8.5l3.5 3.5-3.5 3.5"/><circle cx="21" cy="12" r="1.6"/></svg>Réactifs et produits</button>
+      <span class="grp-ex"><button type="button" data-e="4" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M4 7h16"/><path d="M6.5 7 4 13a2.6 2.6 0 0 0 5 0z"/><path d="M17.5 7 15 13a2.6 2.6 0 0 0 5 0z"/></svg>Conservation</button><span class="sous" id="sous4" role="group" aria-label="Section" hidden><button type="button" data-m="prop" aria-pressed="true">Proportions</button><button type="button" data-m="ouv" aria-pressed="false">Ouvert ou fermé</button></span></span><span class="grp-ex"><button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></svg>Exercices</button><span class="sous" id="sous3" role="group" aria-label="Série d'exercices" hidden><button type="button" data-s="ind" aria-pressed="true">Indices</button><button type="button" data-s="mas" aria-pressed="false">Masses</button></span></span>
+    </div>
+    <div class="ae-temps" id="temps" role="group" aria-label="Contrôles">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" data-sp="1" aria-pressed="false" title="Vitesse normale">×1</button><button type="button" class="ae-rond" data-sp="2" aria-pressed="true" title="Vitesse ×2">×2</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" id="recommencer" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+
+<!-- Écran 1 : les indices -->
+<main class="wrap" id="e1">
+  <section class="card stage" id="stage1">
+    <canvas id="cv1" role="img" aria-label="Situation de la vie courante et vue des particules à la loupe"></canvas>
+    <label class="tg sur" title="Voir les particules à la loupe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="9" r="3"/><circle cx="16.5" cy="9" r="3"/><circle cx="12" cy="16.5" r="3"/></svg>Particules<input type="checkbox" id="loupe" checked></label>
+    <div class="desc" id="desc"></div>
+    <div class="flash off" id="flash1"></div>
+    <div class="verdict" id="verdict" hidden></div>
+    <div class="pred" id="pred">
+      <p>Observe bien ce qui se passe.</p>
+      <button type="button" class="gros suiv" id="lancer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" fill="currentColor"/></svg>Lancer l'expérience</button>
+    </div>
+    <div class="quest" id="rep1" hidden>
+      <div class="etape" id="et1">
+        <div class="num"><b>1</b>sur 2</div>
+        <p class="pq">Quels indices as-tu observés?</p>
+        <p class="sous">Touche tous ceux que tu as vus, puis Suivant.</p>
+        <div class="grille" id="chips"></div>
+        <button type="button" class="gros suiv" id="valInd" disabled>Suivant<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="etape" id="et2" hidden>
+        <div class="num"><b>2</b>sur 2</div>
+        <p class="pq">Alors, est-ce une réaction chimique?</p>
+        <p class="sous" id="rappel"></p>
+        <div class="pb2">
+          <button type="button" class="gros chim" data-p="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>Oui, une réaction chimique</button>
+          <button type="button" class="gros phys" data-p="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-3 4-6 7-6 11a6 6 0 0 0 12 0c0-4-3-7-6-11z"/></svg>Non, un changement physique</button>
+        </div>
+        <button type="button" class="retour" id="retInd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Modifier mes indices</button>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <div class="card ctl">
+      <h2>Situation <small id="justes"></small></h2>
+      <div class="tuiles" id="tuiles1" role="group" aria-label="Situation"></div>
+    </div>
+    <div class="card">
+      <h2>Les indices</h2>
+      <div class="inds" id="inds"></div>
+    </div>
+    <div class="card">
+      <h2>À retenir</h2>
+      <ul class="ret">
+        <li>Une <b>réaction chimique</b> (changement chimique) forme au moins une <b>nouvelle substance</b>.</li>
+        <li>La présence d'au moins un indice permet généralement de la reconnaître.</li>
+        <li>Attention aux pièges : un changement d'état, une dilution ou une dissolution ne forment aucune nouvelle substance. Ce sont des changements physiques.</li>
+      </ul>
+    </div>
+  </aside>
+</main>
+
+<!-- Écran 2 : réactifs et produits -->
+<main class="wrap" id="e2" hidden>
+  <section class="card stage st2" id="stage2">
+    <label class="tg sur bas" title="Afficher les noms des parties de l'équation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Étiquettes<input type="checkbox" id="etiq" checked></label>
+    <div class="eqz"><div class="eq etiq" id="eq2"></div></div>
+    <div class="cv2w"><canvas id="cv2" role="img" aria-label="Les atomes des réactifs se séparent et se regroupent pour former les produits"></canvas></div>
+  </section>
+  <aside>
+    <div class="card ctl">
+      <h2>Réaction</h2>
+      <div class="tuiles une" id="tuiles2" role="group" aria-label="Réaction"></div>
+    </div>
+    <div class="card">
+      <h2 id="infoT">Clique sur l'équation</h2>
+      <p class="info" id="info"></p>
+    </div>
+    <div class="card">
+      <h2>Compte les atomes</h2>
+      <table class="cpt" id="cpt"></table>
+      <p class="muted" style="margin-top:6px">Les atomes ne disparaissent pas : ils se réarrangent pour former de nouvelles molécules.</p>
+    </div>
+    <div class="card">
+      <h2>Les atomes</h2>
+      <div class="leg" id="leg"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- Écran 4 : conservation de la matière -->
+<main class="wrap" id="e4" hidden>
+  <section class="card stage" id="stage4">
+    <canvas id="cv4" role="img" aria-label="Contenant posé sur une balance pendant une réaction chimique"></canvas>
+    <div class="desc" id="desc4"></div>
+    <div class="pred" id="lance4">
+      <p>Observe la balance pendant la réaction.</p>
+      <button type="button" class="gros suiv" id="go4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" fill="currentColor"/></svg>Lancer la réaction</button>
+    </div>
+    <div class="pred" id="pred4" hidden>
+      <p>Pendant la réaction, la masse affichée par la balance va…</p>
+      <div class="pb3">
+        <button type="button" class="gros" data-v="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>augmenter</button>
+        <button type="button" class="gros" data-v="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>rester pareille</button>
+        <button type="button" class="gros" data-v="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>diminuer</button>
+      </div>
+    </div>
+    <div class="verdict" id="verd4" hidden></div>
+  </section>
+  <aside>
+    <div class="card ctl" id="ctlP">
+      <h2>Réaction</h2>
+      <div class="tuiles une" id="tuiles4p" role="group" aria-label="Réaction"></div>
+      <div class="rg"><span class="ico"><i id="m1c"></i></span><label for="m1" id="m1l"></label><output id="m1o"></output><input type="range" id="m1" min="0" step="1"></div>
+      <div class="rg"><span class="ico"><i id="m2c"></i></span><label for="m2" id="m2l"></label><output id="m2o"></output><input type="range" id="m2" min="0" step="1"></div>
+      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M4 7h16"/><path d="M6.5 7 4 13a2.6 2.6 0 0 0 5 0z"/><path d="M17.5 7 15 13a2.6 2.6 0 0 0 5 0z"/></svg><span>Bonnes proportions automatiques</span><input type="checkbox" id="auto" checked></label>
+      <p class="note" id="autoNote"></p>
+    </div>
+    <div class="card ctl" id="ctlO" hidden>
+      <h2>Expérience</h2>
+      <div class="tuiles une" id="tuiles4o" role="group" aria-label="Expérience"></div>
+      <h2 style="margin:4px 0 -4px">Contenant</h2>
+      <div class="tuiles trois" id="cont4" role="group" aria-label="Contenant">
+        <button type="button" data-c="ouv" aria-pressed="true"><svg stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l1.5 14h9L18 6"/><path d="M9 4c.5-1 1.5-1.5 3-1.5S14.5 3 15 4"/></svg><span>Ouvert</span></button>
+        <button type="button" data-c="fer" aria-pressed="false"><svg stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span>Fermé</span></button>
+        <button type="button" data-c="vide" aria-pressed="false"><svg stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="12" height="11" rx="2.5"/><path d="M16 13h3a2 2 0 0 0 2-2V5"/><path d="M19 5h4M7.5 14.5h5" /></svg><span>Sous vide</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>À retenir</h2>
+      <ul class="ret ret4" id="ret4"></ul>
+    </div>
+  </aside>
+</main>
+
+<!-- Écran 3 : exercices -->
+<main class="wrap" id="e3" hidden>
+  <section class="card stage ex" id="ex"></section>
+  <aside>
+    <div class="card">
+      <h2>Pointage</h2>
+      <div class="score" id="score">0 <small>/ 0</small></div>
+      <div class="pts" id="pts"></div>
+    </div>
+    <div class="card" id="aideInd">
+      <h2>Les 5 indices</h2>
+      <p class="muted">Dégagement de gaz, changement de couleur, formation d'un précipité, dégagement ou absorption de chaleur, émission de lumière.</p>
+    </div>
+    <div class="card" id="aideMas" hidden>
+      <h2>Conservation de la masse</h2>
+      <p class="muted">Dans un contenant fermé, la masse totale des réactifs est égale à la masse totale des produits.</p>
+      <p class="muted" style="margin-top:6px">Masse des réactifs = masse des produits (+ masse des réactifs en trop, s'il en reste).</p>
+    </div>
+    <button type="button" class="btn" id="exRe" style="align-self:flex-start"><span data-ae-icone="recommencer" style="display:inline-grid;width:18px;height:18px"></span>Recommencer les exercices</button>
+  </aside>
+</main>
+<script>
+/* ========= Outils ========= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,ramp=(t,a,b)=>clamp((t-a)/(b-a));
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+const mq=matchMedia('(prefers-color-scheme: dark)');let D=mq.matches;mq.addEventListener('change',e=>{D=e.matches});
+function mix(c1,c2,k){const a=parseInt(c1.slice(1),16),b=parseInt(c2.slice(1),16);
+ return `rgb(${Math.round(lerp(a>>16,b>>16,k))},${Math.round(lerp(a>>8&255,b>>8&255,k))},${Math.round(lerp(a&255,b&255,k))})`}
+function prep(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,r.width,r.height);return{c,W:r.width,H:r.height}}
+const SUBS='₀₁₂₃₄₅₆₇₈₉',fmt=f=>f.replace(/\d/g,d=>SUBS[d]);
+const svg=(p,sw=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC={
+ gaz:'<circle cx="8" cy="16.5" r="3.2"/><circle cx="15.5" cy="12" r="2.4"/><circle cx="10.5" cy="6" r="1.8"/>',
+ couleur:'<path d="M12 3c-3 4-6 7-6 11a6 6 0 0 0 12 0c0-4-3-7-6-11z"/><path d="M12 20a6 6 0 0 0 6-6"/>',
+ precipite:'<path d="M8.5 3v6.5L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L15.5 9.5V3M7 3h10"/><circle cx="9" cy="18" r=".7"/><circle cx="12" cy="18.6" r=".7"/><circle cx="15" cy="18" r=".7"/><circle cx="10.5" cy="16.2" r=".7"/><circle cx="13.5" cy="16.2" r=".7"/>',
+ chaleur:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
+ lumiere:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+ ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',non:'<path d="M6 6l12 12M18 6L6 18"/>',
+ fiole:'<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/>',
+ goutte:'<path d="M12 3c-3 4-6 7-6 11a6 6 0 0 0 12 0c0-4-3-7-6-11z"/>',
+ suiv:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ comprime:'<path d="M5 4h14l-1.6 16.2a1 1 0 0 1-1 .8H7.6a1 1 0 0 1-1-.8z"/><path d="M5.6 9.5h12.8"/><circle cx="10" cy="15" r="1.3"/><circle cx="14" cy="12.6" r="1"/><circle cx="12.5" cy="17.6" r="1.2"/>',
+ eau:'<path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h2M20 11h2"/><path d="M9 3c-1 1.5 1 2.5 0 4.5M15 3c-1 1.5 1 2.5 0 4.5"/>',
+ pomme:'<path d="M12 7.5c-2-2-7-1.6-7 4 0 5 3.5 9.2 7 8.6 3.5.6 7-3.6 7-8.6 0-5.6-5-6-7-4z"/><path d="M12 7.5V4.5M12 5.5c1.3-1.6 3-1.8 4.2-1.4"/>',
+ colorant:'<path d="M5 9h14l-1.5 12h-11z"/><path d="M5.8 14h12.4"/><path d="M12 1.5c-1.4 1.9-2.4 3-2.4 4a2.4 2.4 0 0 0 4.8 0c0-1-1-2.1-2.4-4z"/>',
+ liquides:'<path d="M5 3v14a3 3 0 0 0 6 0V3M4 3h8"/><path d="M5 11h6"/><path d="M15 9h5l-.7 11.2a1 1 0 0 1-1 .8h-1.6a1 1 0 0 1-1-.8z"/><path d="M15.4 16h4.2"/>',
+ glace:'<path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
+ baton:'<rect x="10" y="2.5" width="4.4" height="19" rx="2.2" transform="rotate(35 12 12)"/><path d="M3.5 5.5l1.8 1M2.5 12h2M19.5 12h2M18.5 18.5l1.8 1"/>',
+ sucre:'<path d="M5 8h14l-1.5 13h-11z"/><path d="M15 1.5l-3 12"/><path d="M9 18.5h.5M12.5 19h.5M10.8 17h.5"/>',
+ chauffe:'<rect x="4" y="9" width="16" height="11" rx="3"/><path d="M8.5 3c-1 1.2 1 2 0 3.5M12 3c-1 1.2 1 2 0 3.5M15.5 3c-1 1.2 1 2 0 3.5"/>',
+ feu:'<path d="M12 2.5c1 3 5 5 5 9.5a5 5 0 0 1-10 0c0-2.8 1.8-4 2-6 1 1 1.9 2 2 3.2 1-2 1.2-4 1-6.7z"/><path d="M4 21.5l16-3M4 18.5l16 3"/>',
+ clou:'<path d="M6 4h9"/><path d="M10.5 4v13.5l-.8 3.5"/><circle cx="14" cy="11" r="1"/><circle cx="7.5" cy="14" r=".8"/>',
+ beurre:'<path d="M3 11l4-3.5h14L17 11z"/><path d="M3 11h14v6H3zM17 17l4-3.5V7.5"/>',
+ mousse:'<path d="M7 9h10l-1.3 12H8.3z"/><circle cx="9" cy="6" r="2"/><circle cx="13" cy="4.5" r="2.4"/><circle cx="16" cy="7" r="1.6"/>',
+ canette:'<rect x="7" y="5" width="10" height="16" rx="2.2"/><path d="M7 8.5h10M10.5 3h3"/><circle cx="12" cy="13" r="1"/><circle cx="10.5" cy="16.5" r=".8"/>',
+ artifice:'<path d="M12 12V3M12 12l6.4-5.6M12 12l8.6 1.6M12 12l4 7.5M12 12l-4.4 7.2M12 12l-8.4 1.2M12 12L5.8 6"/>',
+ lait:'<path d="M7 3h10l-1 4 1.5 3v10a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V10L8 7z"/><circle cx="10" cy="15" r="1"/><circle cx="13.5" cy="13" r=".9"/><circle cx="13" cy="17" r="1.1"/>',
+ ciseaux:'<circle cx="6" cy="18" r="2.6"/><circle cx="6" cy="7" r="2.6"/><path d="M8.2 8.6L20 17M8.2 16.4L20 7"/>',
+ compost:'<path d="M5 19c0-9 6-14 14-14 0 8-5 14-14 14z"/><path d="M5 19l8-8"/>',
+ jus:'<path d="M6 6h12l-1.5 15h-9z"/><path d="M6.6 11h10.8"/><path d="M15 6l2-4"/>',
+ pain:'<path d="M4 13a8 5.5 0 0 1 16 0v6H4z"/><path d="M8 10l1.2 2M12 9l1.2 2M16 10l1.2 2"/>',
+ flaque:'<circle cx="17" cy="7" r="3"/><path d="M17 1.5V2.6M17 11.4v1.1M11.5 7h1.1M21.4 7h1.1"/><ellipse cx="9" cy="18.5" rx="7" ry="2.5"/>',
+ banane:'<path d="M4 7c1 8 7 12 16 10-1 3-6 5-11 3S3 12 4 7z"/><path d="M4 7l-1-2"/>',
+ equation:'<circle cx="4.5" cy="8" r="2.2"/><circle cx="4.5" cy="16" r="2.2"/><path d="M9 12h9M15 8.5l3.5 3.5-3.5 3.5"/><circle cx="21" cy="12" r="1.6"/>'
+};
+const INDICES=[
+ {k:'gaz',n:'Dégagement de gaz',d:'bulles, effervescence, fumée, odeur'},
+ {k:'couleur',n:'Changement de couleur',d:'une substance d\'une autre couleur apparaît'},
+ {k:'precipite',n:'Formation d\'un précipité',d:'un solide apparaît dans un liquide'},
+ {k:'chaleur',n:'Chaleur',d:'dégagement ou absorption de chaleur'},
+ {k:'lumiere',n:'Émission de lumière',d:'la substance produit de la lumière'}];
+
+/* ========= Atomes et molécules : boules et bâtonnets (même style que le simulateur de molécules) ========= */
+const EL={H:{r:.5,c:['#ffffff','#e6eaf0','#a6aebb'],n:'Hydrogène'},C:{r:.8,c:['#8d949f','#3b4048','#14171c'],n:'Carbone'},
+ O:{r:.76,c:['#ffaaa2','#e2392f','#8c150f'],n:'Oxygène'},N:{r:.76,c:['#a9c2ff','#3366e0','#1a378a'],n:'Azote'},
+ Fe:{r:.9,c:['#f6c39a','#c46a2c','#6e3510'],n:'Fer'},Pb:{r:.95,c:['#d9dee6','#7d8696','#3d4452'],n:'Plomb'},
+ I:{r:.9,c:['#e3c6fa','#8e55cf','#4a227a'],n:'Iode'},K:{r:.85,c:['#fbe6a6','#d9a72a','#7d5a08'],n:'Potassium'},
+ D:{r:1,c:['#b4ceff','#2f66de','#132f7a'],n:'Colorant'},S:{r:.62,c:['#fffaf0','#efdcb4','#b8955a'],n:'Sucre'}};
+/* positions en unités (u) et liaisons [i, j, ordre] */
+const MOL={
+ H2:{a:[['H',-.85,0],['H',.85,0]],l:[[0,1,1]]},
+ O2:{a:[['O',-.95,0],['O',.95,0]],l:[[0,1,2]]},
+ N2:{a:[['N',-.95,0],['N',.95,0]],l:[[0,1,3]]},
+ H2O:{a:[['O',0,-.38],['H',-1.25,.55],['H',1.25,.55]],l:[[0,1,1],[0,2,1]]},
+ CO2:{a:[['C',0,0],['O',-1.95,0],['O',1.95,0]],l:[[0,1,2],[0,2,2]]},
+ CH4:{a:[['C',0,0],['H',-1.3,-1],['H',1.3,-1],['H',-1,1.3],['H',1,1.3]],l:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},
+ NH3:{a:[['N',0,0],['H',-1.4,.8],['H',1.4,.8],['H',0,-1.6]],l:[[0,1,1],[0,2,1],[0,3,1]]},
+ Fe:{a:[['Fe',0,0]],l:[]},C:{a:[['C',0,0]],l:[]},H:{a:[['H',0,0]],l:[]},Pb:{a:[['Pb',0,0]],l:[]},I:{a:[['I',0,0]],l:[]},K:{a:[['K',0,0]],l:[]},D:{a:[['D',0,0]],l:[]},
+ Fe2O3:{a:[['Fe',-1.15,.15],['Fe',1.15,.15],['O',0,-1.2],['O',-2.75,.75],['O',2.75,.75]],l:[[0,2,1],[1,2,1],[0,3,2],[1,4,2]]},
+ HCO3:{a:[['C',0,.2],['O',0,-1.7],['O',-1.65,1.15],['O',1.65,1.15],['H',3.05,.55]],l:[[0,1,2],[0,2,1],[0,3,1],[3,4,1]]},
+ H2O2:{a:[['O',-.92,0],['O',.92,0],['H',-1.9,-1.1],['H',1.9,1.1]],l:[[0,1,1],[0,2,1],[1,3,1]]},
+ C2O4:{a:[['C',-.85,-.85],['C',.85,-.85],['O',.85,.85],['O',-.85,.85],['O',-2.15,-2.0],['O',2.15,-2.0]],l:[[0,1,1],[1,2,1],[2,3,1],[3,0,1],[0,4,2],[1,5,2]]},
+ C2O2:{a:[['C',-.95,0],['C',.95,0],['O',-2.85,0],['O',2.85,0]],l:[[0,1,1],[0,2,2],[1,3,2]]},
+ CH2O:{a:[['C',0,0],['O',1.85,0],['H',-1.1,-1.25],['H',-1.1,1.25]],l:[[0,1,2],[0,2,1],[0,3,1]]},
+ CAT:{a:[['C',-0.85,-1.47],['C',0.85,-1.47],['C',1.7,0.0],['C',0.85,1.47],['C',-0.85,1.47],['C',-1.7,0.0],['O',-1.67,-2.9],['H',-2.81,-2.39],['O',1.68,-2.9],['H',2.82,-2.39],['H',2.85,0.0],['H',1.43,2.47],['H',-1.42,2.47],['H',-2.85,0.0]],l:[[0,1,2],[1,2,1],[2,3,2],[3,4,1],[4,5,2],[5,0,1],[0,6,1],[6,7,1],[1,8,1],[8,9,1],[2,10,1],[3,11,1],[4,12,1],[5,13,1]]},
+ QUI:{a:[['C',-0.85,-1.47],['C',0.85,-1.47],['C',1.7,0.0],['C',0.85,1.47],['C',-0.85,1.47],['C',-1.7,0.0],['O',-1.67,-2.9],['O',1.68,-2.9],['H',2.85,0.0],['H',1.43,2.47],['H',-1.42,2.47],['H',-2.85,0.0]],l:[[0,1,1],[1,2,1],[2,3,2],[3,4,1],[4,5,2],[5,0,1],[0,6,2],[1,7,2],[2,8,1],[3,9,1],[4,10,1],[5,11,1]]},
+ PbI2:{a:[['Pb',0,0],['I',-2.2,0],['I',2.2,0]],l:[[0,1,1],[0,2,1]]},
+ S:{a:[['S',-.8,-.5],['S',.8,-.5],['S',0,.85]],l:[[0,1,1],[1,2,1],[0,2,1]]}};
+function ext(f){let m=0;for(const[e,x,y]of MOL[f].a)m=Math.max(m,Math.hypot(x,y)+EL[e].r);return m}
+function boite(f){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const[e,x,y]of MOL[f].a){const r=EL[e].r;a=Math.min(a,x-r);b=Math.max(b,x+r);c=Math.min(c,y-r);d=Math.max(d,y+r)}return{x0:a,x1:b,y0:c,y1:d,w:b-a,h:d-c}}
+const bouleCSS=e=>`radial-gradient(circle at 35% 30%,${EL[e].c[0]},${EL[e].c[1]} 55%,${EL[e].c[2]})`;
+function atome(c,x,y,el,u,al=1){const e=EL[el],r=e.r*u;if(r<.3||al<=0)return;c.globalAlpha=al;
+ c.fillStyle=D?'rgba(0,0,0,.4)':'rgba(30,50,90,.18)';c.beginPath();c.arc(x+r*.12,y+r*.2,r*.98,0,7);c.fill();
+ const gr=c.createRadialGradient(x-r*.35,y-r*.4,r*.08,x,y,r);gr.addColorStop(0,e.c[0]);gr.addColorStop(.55,e.c[1]);gr.addColorStop(1,e.c[2]);
+ c.fillStyle=gr;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.globalAlpha=1}
+/* liaison entre deux points (ordre 1, 2 ou 3), u = unité en pixels */
+function liaison(c,x1,y1,x2,y2,o,u,al=1){if(al<=.01)return;const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,ec=o===1?0:o===2?.2*u:.27*u;
+ c.globalAlpha=al;c.strokeStyle=D?'#c3cad6':'#8b94a3';c.lineCap='round';c.lineWidth=Math.max(1.2,(o===1?.26:o===2?.18:.14)*u);
+ for(const of of(o===1?[0]:o===2?[-ec,ec]:[-ec,0,ec])){c.beginPath();c.moveTo(x1+nx*of,y1+ny*of);c.lineTo(x2+nx*of,y2+ny*of);c.stroke()}c.globalAlpha=1}
+/* dessine une molécule entière (positions déjà en pixels) */
+function dessMol(c,f,x,y,ang,u,al=1){const co=Math.cos(ang),si=Math.sin(ang),P=MOL[f].a.map(([e,ax,ay])=>[e,x+(ax*co-ay*si)*u,y+(ax*si+ay*co)*u]);
+ for(const[i,j,o]of MOL[f].l)liaison(c,P[i][1],P[i][2],P[j][1],P[j][2],o,u,al);for(const[e,px,py]of P)atome(c,px,py,e,u,al)}
+</script>
+<script>
+/* ========= Écran 1 : les scènes (espace virtuel 600 x 450) ========= */
+let g;
+const TH=()=>D?{tdessus:'#3b4253',table:'#2a303d',verre:'rgba(180,210,240,.10)',bord:'rgba(190,215,245,.6)',eau:'rgba(80,150,230,.42)',txt:'#e3e9f3',sub:'#9ba7bb',fondLoupe:'#0f1824'}
+ :{tdessus:'#e6d4b6',table:'#d2bd9b',verre:'rgba(255,255,255,.5)',bord:'rgba(80,110,150,.6)',eau:'rgba(105,175,240,.45)',txt:'#1b2230',sub:'#5b667a',fondLoupe:'#f5f9fc'};
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function txt(s,x,y,sz=15,w=700,col=TH().sub,al='center'){g.font=`${w} ${sz}px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif`;g.fillStyle=col;g.textAlign=al;g.textBaseline='middle';g.fillText(s,x,y)}
+function table(){const t=TH();g.fillStyle=t.tdessus;rr(18,380,564,14,7);g.fill();g.fillStyle=t.table;rr(32,392,536,40,8);g.fill()}
+function verre(x,yb,w,h,niv,coul){const t=TH(),l=x-w/2,r=x+w/2,top=yb-h,tp=w*.07,fond=yb-9;
+ const xl=y=>l+tp*(y-top)/h,xr=y=>r-tp*(y-top)/h,surf=niv>0?fond-(fond-top-8)*niv:fond;
+ g.beginPath();g.moveTo(l,top);g.lineTo(l+tp,yb);g.lineTo(r-tp,yb);g.lineTo(r,top);g.closePath();g.fillStyle=t.verre;g.fill();
+ if(niv>0){g.beginPath();g.moveTo(xl(surf)+2,surf);g.lineTo(xl(fond)+2,fond);g.lineTo(xr(fond)-2,fond);g.lineTo(xr(surf)-2,surf);g.closePath();g.fillStyle=coul;g.fill();
+  g.fillStyle='rgba(255,255,255,.4)';g.fillRect(xl(surf)+2,surf,xr(surf)-xl(surf)-4,2.5)}
+ g.globalAlpha=.45;g.fillStyle=t.bord;g.beginPath();g.moveTo(xl(fond),fond);g.lineTo(xl(yb),yb);g.lineTo(xr(yb),yb);g.lineTo(xr(fond),fond);g.closePath();g.fill();g.globalAlpha=1;
+ g.strokeStyle=t.bord;g.lineWidth=3;g.lineJoin='round';g.lineCap='round';g.beginPath();g.moveTo(l,top);g.lineTo(l+tp,yb);g.lineTo(r-tp,yb);g.lineTo(r,top);g.stroke();
+ g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=4;g.beginPath();g.moveTo(l+13,top+20);g.lineTo(l+13+tp*.7,yb-30);g.stroke();
+ return{xl,xr,fond,top,surf}}
+function bulle(x,y,r,al=1){g.globalAlpha=al;g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle=D?'rgba(220,240,255,.85)':'rgba(70,130,190,.7)';g.lineWidth=1.3;g.stroke();g.globalAlpha=1}
+function thermo(x,y,h,T,mn,mx){const t=TH();g.fillStyle=D?'#2c3444':'#ffffff';rr(x-9,y,18,h+6,9);g.fill();g.strokeStyle=t.bord;g.lineWidth=2;g.stroke();
+ g.fillStyle='#e5484d';g.beginPath();g.arc(x,y+h+10,14,0,7);g.fill();
+ const k=clamp((T-mn)/(mx-mn)),fy=y+h-(h-14)*k;rr(x-4,fy,8,y+h+10-fy,4);g.fill();
+ g.strokeStyle=t.sub;g.lineWidth=1.5;for(let i=0;i<=5;i++){const yy=y+h-(h-14)*i/5;g.beginPath();g.moveTo(x-9,yy);g.lineTo(x-3,yy);g.stroke()}
+ g.fillStyle=D?'rgba(40,48,64,.92)':'rgba(255,255,255,.92)';rr(x+15,fy-14,70,28,14);g.fill();txt(Math.round(T)+' °C',x+50,fy,16,800,t.txt)}
+function vagues(x,y,h,al,n=3,ec=26){if(al<=0)return;g.strokeStyle=`rgba(255,128,48,${al})`;g.lineWidth=4;g.lineCap='round';
+ for(let j=0;j<n;j++){const x0=x+(j-(n-1)/2)*ec;g.beginPath();for(let s=0;s<=20;s++){const yy=y-s/20*h;const xx=x0+Math.sin(s/20*Math.PI*2.2+clk*5+j)*6;s?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke()}}
+function fleche(x1,y1,x2,y2,col,lw=4){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+ const a=Math.atan2(y2-y1,x2-x1),s=lw*3;g.beginPath();g.moveTo(x2+Math.cos(a)*s*.6,y2+Math.sin(a)*s*.6);g.lineTo(x2+Math.cos(a+2.5)*s,y2+Math.sin(a+2.5)*s);g.lineTo(x2+Math.cos(a-2.5)*s,y2+Math.sin(a-2.5)*s);g.closePath();g.fill()}
+
+const SC={
+comprime(t,k){table();const v=verre(300,380,180,250,.72,TH().eau);
+ const fall=ease(ramp(t,.03,.13)),rest=1-.97*ramp(t,.13,.85),r=30*Math.sqrt(rest),ty=lerp(70,v.fond-7,fall*fall);
+ const inten=t<.13?0:(t<.85?.35+.65*rest:.35*(1-ramp(t,.85,.97)));
+ if(inten>0){const H=v.fond-10-v.surf;for(let i=0;i<110;i++){if(rnd(i*3)>inten)continue;const sp=55+70*rnd(i*7),a=(k*sp+rnd(i*11)*H)%H,yy=v.fond-10-a;
+  const xx=300+(rnd(i*5)-.5)*(r*2+18)+Math.sin(k*3+i)*5*a/H;bulle(xx,yy,1.8+3.4*rnd(i*13))}
+  for(let i=0;i<26;i++){if(rnd(i*17)>inten)continue;const xx=v.xl(v.surf)+12+rnd(i*19)*(v.xr(v.surf)-v.xl(v.surf)-24);bulle(xx,v.surf-1-2*Math.abs(Math.sin(k*6+i)),2+2*rnd(i*23),.8)}}
+ if(r>.8){g.fillStyle=D?'#e9edf3':'#ffffff';g.beginPath();g.ellipse(300,ty-4,r,r*.42,0,0,7);g.fill();g.fillStyle=D?'#b9c1cd':'#d5dbe3';g.fillRect(300-r,ty-4,2*r,6*Math.sqrt(rest));
+  g.beginPath();g.ellipse(300,ty+6*Math.sqrt(rest)-4,r,r*.42,0,0,Math.PI);g.fill();g.fillStyle=D?'#f4f6f9':'#f3f5f8';g.beginPath();g.ellipse(300,ty-4,r,r*.42,0,0,7);g.fill()}
+ txt('Eau',300,412,15,700);if(t<.05)txt('Comprimé',300,38,15,700)},
+pomme(t,k){const t0=TH();g.fillStyle=D?'#7a5636':'#c99a66';rr(110,330,380,48,18);g.fill();table();
+ const b=ease(ramp(t,.04,.95)),cx=290,cy=215,s=150;
+ const forme=sc=>{g.beginPath();g.moveTo(cx,cy-s*.72*sc);g.bezierCurveTo(cx+s*.4*sc,cy-s*1.02*sc,cx+s*1.05*sc,cy-s*.85*sc,cx+s*.98*sc,cy-s*.05*sc);
+  g.bezierCurveTo(cx+s*.92*sc,cy+s*.7*sc,cx+s*.42*sc,cy+s*.98*sc,cx,cy+s*.86*sc);g.bezierCurveTo(cx-s*.42*sc,cy+s*.98*sc,cx-s*.92*sc,cy+s*.7*sc,cx-s*.98*sc,cy-s*.05*sc);
+  g.bezierCurveTo(cx-s*1.05*sc,cy-s*.85*sc,cx-s*.4*sc,cy-s*1.02*sc,cx,cy-s*.72*sc);g.closePath()};
+ forme(1);g.fillStyle='#c22d38';g.fill();forme(.93);
+ const gr=g.createRadialGradient(cx,cy+10,s*.1,cx,cy,s);gr.addColorStop(0,mix('#f8efcf','#b07a42',b*.55));gr.addColorStop(.7,mix('#f6eac4','#9c6532',Math.min(1,b*1.05)));gr.addColorStop(1,mix('#efe0b2','#7d4a22',Math.min(1,b*1.25)));g.fillStyle=gr;g.fill();
+ g.strokeStyle=mix('#e2d39c','#86552a',b);g.lineWidth=2;g.beginPath();g.ellipse(cx,cy+8,s*.36,s*.48,0,0,7);g.stroke();
+ for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5,x=cx+Math.cos(a)*s*.2,y=cy+8+Math.sin(a)*s*.27;g.fillStyle=mix('#efe2b6','#8a5a2c',b);g.beginPath();g.ellipse(x,y,9,16,a+Math.PI/2,0,7);g.fill();
+  g.fillStyle='#4a2a14';g.beginPath();g.ellipse(x,y,4.5,9,a+Math.PI/2,0,7);g.fill()}
+ g.strokeStyle='#6b4423';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(cx,cy-s*.7);g.quadraticCurveTo(cx+4,cy-s*.95,cx+14,cy-s*1.05);g.stroke();
+ g.fillStyle='#3f9a4a';g.beginPath();g.ellipse(cx+42,cy-s*1.0,24,10,-.4,0,7);g.fill();
+ // horloge
+ const hx=505,hy=95;g.fillStyle=D?'rgba(40,48,64,.9)':'rgba(255,255,255,.9)';g.beginPath();g.arc(hx,hy,36,0,7);g.fill();g.strokeStyle=t0.sub;g.lineWidth=3;g.stroke();
+ for(let i=0;i<12;i++){const a=i*Math.PI/6;g.lineWidth=2;g.beginPath();g.moveTo(hx+Math.cos(a)*29,hy+Math.sin(a)*29);g.lineTo(hx+Math.cos(a)*33,hy+Math.sin(a)*33);g.stroke()}
+ const a=-Math.PI/2+t*Math.PI;g.strokeStyle=t0.txt;g.lineWidth=3.5;g.beginPath();g.moveTo(hx,hy);g.lineTo(hx+Math.cos(a)*25,hy+Math.sin(a)*25);g.stroke();
+ txt(Math.round(t*30)+' min',hx,hy+54,17,800,t0.txt)},
+precipite(t,k){table();const t0=TH(),v=verre(340,380,200,215,.46,D?'rgba(170,200,230,.22)':'rgba(205,225,245,.55)');
+ // éprouvette
+ const go=ease(ramp(t,0,.1)),back=ease(ramp(t,.38,.48)),m=go*(1-back),ang=m*2.05,px=lerp(150,262,m),py=lerp(285,120,m),f=1-ramp(t,.1,.35);
+ g.save();g.translate(px,py);g.rotate(ang);g.fillStyle=t0.verre;rr(-15,-80,30,160,[3,3,15,15]);g.fill();
+ if(f>0){g.fillStyle=D?'rgba(170,200,230,.4)':'rgba(195,220,245,.85)';const lh=110*f;rr(-12,77-lh,24,lh,[2,2,12,12]);g.fill()}
+ g.strokeStyle=t0.bord;g.lineWidth=3;rr(-15,-80,30,160,[3,3,15,15]);g.stroke();g.restore();
+ const mx=px+Math.sin(ang)*80,my=py-Math.cos(ang)*80;
+ if(t>.1&&t<.36){g.strokeStyle=D?'rgba(170,200,230,.75)':'rgba(150,190,230,.9)';g.lineWidth=5;g.beginPath();g.moveTo(mx,my);g.quadraticCurveTo(mx+12,my+20,mx+14,v.surf);g.stroke()}
+ const ix=lerp(150,262,1)+Math.sin(2.05)*80+14,iy=v.surf+6;
+ const nuage=ramp(t,.12,.42)*(1-.85*ease(ramp(t,.5,.95)));
+ if(nuage>0){g.fillStyle=`rgba(243,198,35,${.3*nuage})`;g.beginPath();g.moveTo(v.xl(v.surf)+3,v.surf+3);g.lineTo(v.xl(v.fond)+3,v.fond);g.lineTo(v.xr(v.fond)-3,v.fond);g.lineTo(v.xr(v.surf)-3,v.surf+3);g.fill()}
+ const tas=ease(ramp(t,.5,.92));
+ if(tas>0){g.fillStyle='#e9b81b';g.beginPath();g.moveTo(v.xl(v.fond)+4,v.fond);g.lineTo(v.xr(v.fond)-4,v.fond);g.lineTo(v.xr(v.fond-10*tas)-4,v.fond-10*tas);g.quadraticCurveTo(340,v.fond-16*tas,v.xl(v.fond-10*tas)+4,v.fond-10*tas);g.fill()}
+ for(let i=0;i<240;i++){const ts=.12+.24*rnd(i*3);if(t<ts)continue;const a=clamp((t-ts)/.22),an=Math.PI*(.05+.9*rnd(i*5)),rad=(30+95*rnd(i*7))*Math.sqrt(a);
+  let x=ix+Math.cos(an)*rad*1.1-20*rnd(i*29),y=iy+Math.sin(an)*rad*.9+Math.sin(clk*2+i)*2;
+  const s=ease(ramp(t,.5+.12*rnd(i*31),.88));x=lerp(x,v.xl(v.fond)+10+rnd(i*11)*(v.xr(v.fond)-v.xl(v.fond)-20),s);y=lerp(y,v.fond-3-rnd(i*13)*11,s);
+  y=Math.min(y,v.fond-2);x=clamp(x,v.xl(y)+5,v.xr(y)-5);g.fillStyle=`rgba(240,190,20,${.95*(1-s*.4)})`;g.beginPath();g.arc(x,y,2.4,0,7);g.fill()}
+ if(t<.12){txt('nitrate de plomb',150,402+4,14,700);}
+ txt('iodure de potassium',340,412,14,700)},
+baton(t,k){const sombre=D?'#070a14':'#161b2c';g.fillStyle=sombre;rr(30,22,540,410,26);g.fill();
+ const gl=ease(ramp(t,.12,.34))*(1-.2*ramp(t,.92,1)),ang=Math.sin(Math.PI*ramp(t,0,.12))*.42,cx=300,cy=230,L=165,R=15;
+ if(gl>0){const gr=g.createRadialGradient(cx,cy,10,cx,cy,280);gr.addColorStop(0,`rgba(140,255,120,${.55*gl})`);gr.addColorStop(1,'rgba(140,255,120,0)');g.fillStyle=gr;g.save();rr(30,22,540,410,26);g.clip();g.fillRect(30,22,540,410);g.restore()}
+ const coul=mix('#b9c9bb','#9bff86',gl);
+ for(const s of[-1,1]){g.save();g.translate(cx,cy);g.rotate(s*-ang);g.fillStyle=coul;rr(s<0?-L:0,-R,L,2*R,s<0?[R,2,2,R]:[2,R,R,2]);g.fill();
+  g.fillStyle=`rgba(255,255,255,${.35+.4*gl})`;rr(s<0?-L+12:2,-R+5,L-14,5,3);g.fill();
+  g.fillStyle=`rgba(255,255,255,${.5-.3*gl})`;const brise=t>.07;rr(s<0?-70:(brise?8:0),-5,brise?62:70,10,5);g.fill();g.restore()}
+ if(t>.05&&t<.17){g.globalAlpha=1-Math.abs((t-.11)/.06);txt('Crac!',cx,cy-62,26,900,'#ffffff');g.globalAlpha=1}
+ txt('Dans une pièce sombre',300,404,15,700,'rgba(255,255,255,.65)')},
+chauffe(t,k){table();const t0=TH(),h=ease(ramp(t,.1,.7)),sh=t<.14?Math.sin(k*26)*9*(1-t/.14):0;
+ vagues(260,165,100,.75*h,4,32);
+ g.save();g.translate(260+sh,260);g.rotate(sh*.006);g.fillStyle=mix('#efe6d6','#f6c49a',h*.7);rr(-120,-85,240,170,24);g.fill();
+ g.setLineDash([7,6]);g.strokeStyle='rgba(150,110,70,.6)';g.lineWidth=2.5;rr(-108,-73,216,146,16);g.stroke();g.setLineDash([]);
+ txt('CHAUFFE-MAINS',0,-14,22,900,'#c0562a');txt('fer en poudre + sel + charbon',0,18,13.5,700,'#8a6a4a');g.restore();
+ thermo(480,110,210,20+35*h,0,60)},
+buche(t,k){const t0=TH(),f=ease(ramp(t,.03,.18))*(1-.8*ease(ramp(t,.78,1))),b=ease(ramp(t,.12,.95));
+ g.fillStyle=D?'#2b2620':'#cdbb9c';rr(30,360,540,70,20);g.fill();
+ if(f>0){const gr=g.createRadialGradient(300,300,20,300,300,290);gr.addColorStop(0,`rgba(255,170,60,${.45*f})`);gr.addColorStop(1,'rgba(255,170,60,0)');g.fillStyle=gr;g.fillRect(0,0,600,450)}
+ for(let i=0;i<8;i++){const a=Math.PI*(.05+.9*i/7);g.fillStyle=i%2?'#8b8f97':'#a3a7ae';g.beginPath();g.ellipse(300+Math.cos(a)*165,372-Math.sin(a)*6+ (i%2)*4,30,18,0,0,7);g.fill()}
+ for(const s of[-1,1]){g.save();g.translate(300,340);g.rotate(s*.32);g.fillStyle=mix('#8a5a32','#2a2220',b);rr(-140,-20,280,40,18);g.fill();
+  g.fillStyle=mix('#d9a66b','#3b322e',b);g.beginPath();g.ellipse(s>0?136:-136,0,12,20,0,0,7);g.fill();
+  if(b>.25)for(let i=0;i<9;i++){g.fillStyle=`rgba(255,${90+60*rnd(i)},30,${(b-.2)*(.5+.5*Math.sin(clk*4+i*2))})`;g.beginPath();g.arc(-110+i*27,-4+8*rnd(i*3+s),3.5,0,7);g.fill()}
+  if(b>.7){g.fillStyle=`rgba(200,200,200,${(b-.7)*1.6})`;rr(-90,-20,180,12,6);g.fill()}g.restore()}
+ if(f>0)for(let j=0;j<7;j++){const x=222+j*26,hh=f*(95+55*rnd(j))*(.82+.18*Math.sin(clk*9+j*2.1)),sw=Math.sin(clk*6+j)*9;
+  for(const[sc,col,al]of[[1,'#ff5a1f',.85],[.7,'#ff9f1c',.9],[.4,'#ffe066',.95]]){g.fillStyle=col;g.globalAlpha=al;g.beginPath();g.moveTo(x-20*sc,328);g.quadraticCurveTo(x-22*sc,328-hh*sc*.5,x+sw*sc,328-hh*sc);g.quadraticCurveTo(x+22*sc,328-hh*sc*.5,x+20*sc,328);g.fill()}g.globalAlpha=1}
+ const fum=ramp(t,.1,.25)*(1-.5*ramp(t,.85,1));
+ if(fum>0)for(let i=0;i<26;i++){const a=(clk*.22+rnd(i))%1,x=300+(rnd(i*3)-.5)*60+a*50*Math.sin(i),y=210-a*190,r=10+28*a;g.fillStyle=D?`rgba(170,175,185,${fum*.3*(1-a)})`:`rgba(110,115,125,${fum*.28*(1-a)})`;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ vagues(120,250,80,.6*f,2,30);vagues(480,250,80,.6*f,2,30)},
+eau(t,k){const t0=TH(),T=t<.45?20+80*ease(t/.45):100;
+ g.fillStyle=D?'#262a33':'#4b505b';rr(140,330,320,58,12);g.fill();table();
+ const ch=ramp(t,0,.08);g.strokeStyle=`rgba(255,${80+40*Math.sin(clk*3)},40,${.35+.6*ch})`;g.lineWidth=6;for(const rx of[100,70,40]){g.beginPath();g.ellipse(300,334,rx,8,0,0,7);g.stroke()}
+ const v=verre(300,328,270,150,.74-.06*ramp(t,.55,1),t0.eau);
+ g.strokeStyle=t0.bord;g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(165,195);g.lineTo(140,195);g.moveTo(435,195);g.lineTo(460,195);g.stroke();
+ const bo=ramp(t,.38,.5);if(bo>0){const H=v.fond-v.surf-6;for(let i=0;i<60;i++){if(rnd(i*3)>bo)continue;const sp=70+60*rnd(i*7),a=(clk*sp+rnd(i*11)*H)%H;bulle(190+rnd(i*5)*220+Math.sin(clk*4+i)*3,v.fond-4-a,2.5+5*a/H+2*rnd(i))}}
+ const pt=ramp(t,.06,.42);if(pt>0&&bo<1)for(let i=0;i<14;i++){if(rnd(i*41)>pt*(1-bo))continue;bulle(190+rnd(i*43)*220,v.fond-3-rnd(i*47)*6,1.6,.7)}
+ const va=ramp(t,.3,.55);if(va>0)for(let i=0;i<10;i++){const a=(clk*.35+rnd(i))%1;g.strokeStyle=D?`rgba(230,240,255,${va*.5*(1-a)})`:`rgba(120,135,155,${va*.45*(1-a)})`;g.lineWidth=5;g.lineCap='round';
+  const x=190+rnd(i*3)*220,y=v.surf-10-a*150;g.beginPath();g.moveTo(x,y+30);g.bezierCurveTo(x+14,y+18,x-14,y+8,x+6*Math.sin(clk+i),y-10);g.stroke()}
+ thermo(410,70,170,T,0,110);txt('Casserole en verre',300,412,14,700)},
+colorant(t,k){table();const niv=.33+.5*ease(ramp(t,.1,.6)),conc=.33/niv;
+ const v=verre(360,380,170,255,niv,`rgba(28,88,215,${.12+.78*conc})`);
+ const go=ease(ramp(t,.02,.1)),back=ease(ramp(t,.6,.7)),m=go*(1-back),a=m*.95;
+ g.save();g.translate(170,170);g.rotate(a);g.fillStyle=D?'rgba(200,225,250,.14)':'rgba(255,255,255,.6)';rr(-48,-70,96,140,[10,4,16,16]);g.fill();
+ g.fillStyle=TH().eau;const lv=110*(1-ramp(t,.1,.6))+14;g.save();rr(-46,-68,92,136,14);g.clip();g.translate(0,0);g.rotate(-a);g.fillRect(-120,70-lv+ (a*40),240,200);g.restore();
+ g.strokeStyle=TH().bord;g.lineWidth=3;rr(-48,-70,96,140,[10,4,16,16]);g.stroke();
+ g.beginPath();g.moveTo(48,-70);g.lineTo(66,-80);g.lineTo(48,-56);g.stroke();
+ g.beginPath();g.moveTo(-48,-40);g.bezierCurveTo(-82,-40,-82,30,-48,30);g.lineWidth=6;g.stroke();g.restore();
+ if(t>.1&&t<.6){const sx=170+Math.cos(a)*66-Math.sin(a)*-80,sy=170+Math.sin(a)*66+Math.cos(a)*-80;g.strokeStyle=TH().eau;g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(sx,sy);g.quadraticCurveTo(sx+40,sy,330,v.surf+4);g.stroke()}
+ txt('Eau colorée',360,412,14,700);if(t<.1)txt('Eau',170,262,14,700)},
+glace(t,k){table();const t0=TH(),v=verre(300,380,190,250,.6,t0.eau),fo=ease(ramp(t,.05,.92));
+ const T=t<.92?0:4*ramp(t,.92,1);
+ const al=ramp(t,.03,.1)*(1-ramp(t,.9,1));
+ if(al>0){for(const[s,y]of[[-1,195],[-1,255],[1,195],[1,250]]){const x0=300+s*190,x1=300+s*122;g.strokeStyle=`rgba(255,128,48,${al*.85})`;g.lineWidth=4;g.lineCap='round';
+  g.beginPath();for(let i=0;i<=16;i++){const xx=lerp(x0,x1,i/16),yy=y+Math.sin(i/16*Math.PI*3-clk*5)*5;i?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke();fleche(x1-s*2,y,x1,y,`rgba(255,128,48,${al*.85})`,4)}
+  txt('chaleur de l\'air',110,168,13.5,700,t0.sub);}
+ const cubes=[[-52,-.2],[-12,.25],[30,-.1],[62,.3]];for(let i=0;i<4;i++){const[dx,r]=cubes[i],s=34*(1-.97*fo)*(1-.1*i*fo);if(s<1)continue;
+  g.save();g.translate(300+dx,v.surf+s*.32+Math.sin(clk*1.4+i)*1.5);g.rotate(r+Math.sin(clk+i)*.04);g.fillStyle='rgba(232,244,255,.88)';rr(-s/2,-s/2,s,s,s*.22);g.fill();
+  g.fillStyle='rgba(255,255,255,.95)';rr(-s/2+s*.15,-s/2+s*.12,s*.35,s*.15,s*.07);g.fill();g.strokeStyle='rgba(140,180,220,.6)';g.lineWidth=1.5;rr(-s/2,-s/2,s,s,s*.22);g.stroke();g.restore()}
+ thermo(372,150,190,T,-10,30);txt('Glaçons dans l\'eau',300,412,14,700)},
+sucre(t,k){table();const t0=TH(),v=verre(300,380,180,250,.7,t0.eau);
+ const pile=ramp(t,.05,.16)*(1-ease(ramp(t,.2,.86)));
+ if(pile>0){g.fillStyle=D?'#eef0f4':'#ffffff';g.beginPath();g.ellipse(300,v.fond,62*Math.sqrt(pile),20*pile,0,Math.PI,0);g.fill();
+  for(let i=0;i<30;i++){const a=Math.PI+rnd(i)*Math.PI,r=rnd(i*3);g.fillStyle='rgba(180,190,205,.8)';g.fillRect(300+Math.cos(a)*r*58*Math.sqrt(pile)-1,v.fond+Math.sin(a)*r*18*pile-1,2.2,2.2)}
+  if(t>.2){g.strokeStyle=`rgba(255,255,255,${.35*pile})`;g.lineWidth=3;for(let j=0;j<4;j++){g.beginPath();for(let s=0;s<=12;s++){const yy=v.fond-10-s*9,xx=270+j*20+Math.sin(s*.7+clk*2+j)*8;s?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke()}}}
+ if(t>.03&&t<.17)for(let i=0;i<50;i++){const ts=.04+.08*rnd(i);if(t<ts)continue;const a=clamp((t-ts)/.06);if(a>=1)continue;g.fillStyle=D?'#eef0f4':'#ffffff';g.fillRect(250+rnd(i*3)*30+a*40,90+a*a*(v.fond-100),3,3)}
+ const brasse=t>.18&&t<.88;let sx,sy,ang;
+ if(t<.18){sx=235;sy=80;ang=-.9*ease(ramp(t,.01,.06))+.9*ease(ramp(t,.14,.18))}else if(brasse){sx=300+Math.sin(clk*5)*40;sy=v.fond-28;ang=Math.sin(clk*5)*.18}else{sx=470;sy=372;ang=Math.PI/2-.06}
+ g.save();g.translate(sx,sy);g.rotate(ang+(t<.18?Math.PI*.6:0));g.fillStyle=D?'#b5bcc8':'#9aa3b1';g.beginPath();g.ellipse(0,0,20,12,0,0,7);g.fill();rr(-4,-210,8,200,4);g.fill();g.restore();
+ txt('Eau',300,412,14,700)}
+};
+
+/* ========= Situations ========= */
+const SIT=[
+{id:'comprime',nom:'Comprimé effervescent',ic:'comprime',chim:true,dur:9,desc:"On laisse tomber un comprimé effervescent dans un verre d'eau.",
+ ind:[{k:'gaz',t:.17,txt:'Des bulles se forment autour du comprimé.'}],nouv:'du dioxyde de carbone (un gaz)',
+ expl:"Le bicarbonate et l'acide du comprimé réagissent ensemble dans l'eau. Ils forment du dioxyde de carbone, un gaz qui n'existait pas avant.",
+ av:'bicarbonate + acide',ap:'dioxyde de carbone + eau',lp:[.14,.85],eauL:true,
+ L:{av:[{f:'HCO3',n:2,arr:'libre'},{f:'H',n:2,arr:'libre'}],ap:[{f:'CO2',n:2,arr:'haut'},{f:'H2O',n:2,arr:'bas'}]}},
+{id:'eau',nom:'Eau qui bout',ic:'eau',chim:false,dur:9,desc:"On chauffe de l'eau jusqu'à ce qu'elle bouille.",
+ ind:[{k:'gaz',t:.42,piege:true,txt:"Des bulles… mais ce sont des bulles de vapeur d'eau : c'est encore de l'eau."}],
+ expl:"L'eau passe de l'état liquide à l'état gazeux. C'est un changement d'état : la substance reste de l'eau.",
+ av:'eau liquide',ap:'eau gazeuse (vapeur)',lp:[.4,.95],
+ L:{u:.085,grp:[{f:'H2O',n:12,av:'liquide',ap:'gaz'}]}},
+{id:'pomme',nom:'Pomme coupée',ic:'pomme',chim:true,dur:8,desc:"On coupe une pomme et on la laisse à l'air libre pendant 30 minutes.",
+ ind:[{k:'couleur',t:.35,txt:'La chair de la pomme brunit.'}],nouv:'des quinones, qui forment ensuite un pigment brun',
+ expl:"Le catéchol de la pomme réagit avec le dioxygène de l'air (une substance de la pomme, une enzyme, accélère la réaction). Il se forme des quinones, qui s'assemblent ensuite en un pigment brun.",
+ av:'catéchol (de la pomme) + dioxygène',ap:'quinone + eau (la quinone forme ensuite le pigment brun)',lp:[.1,.9],
+ L:{u:.072,av:[{f:'CAT',n:2,arr:'libre'},{f:'O2',n:1,arr:'libre'}],ap:[{f:'QUI',n:2,de:0},{f:'H2O',n:2,arr:'libre'}]}},
+{id:'colorant',nom:'Colorant + eau',ic:'colorant',chim:false,dur:8,desc:"On ajoute de l'eau dans un verre d'eau colorée en bleu.",
+ ind:[{k:'couleur',t:.3,piege:true,txt:'La teinte pâlit… mais c\'est une dilution : le colorant est seulement plus dispersé.'}],
+ expl:"Les particules de colorant sont toujours les mêmes. Elles sont seulement plus éloignées les unes des autres, car il y a plus d'eau.",
+ av:'colorant + eau',ap:'colorant + plus d\'eau',lp:[.1,.65],
+ L:{u:.075,grp:[{f:'D',n:4,av:'liquide',ap:'libre'},{f:'H2O',n:7,av:'liquide',ap:'libre'},{f:'H2O',n:9,av:'dehors',ap:'libre'}]}},
+{id:'precipite',nom:'Deux liquides',ic:'liquides',chim:true,dur:10,desc:"On verse une solution de nitrate de plomb dans une solution d'iodure de potassium. Les deux sont incolores.",
+ ind:[{k:'precipite',t:.2,txt:'Un solide jaune apparaît dans le liquide, puis se dépose au fond.'}],nouv:"de l'iodure de plomb, un solide jaune",
+ expl:"Deux liquides transparents forment un solide jaune : c'est un précipité, une nouvelle substance qui ne se dissout pas dans l'eau.",
+ av:'plomb + iode (dissous)',ap:'iodure de plomb (solide)',lp:[.14,.9],eauL:true,
+ L:{u:.1,av:[{f:'Pb',n:2,arr:'libre'},{f:'I',n:4,arr:'libre'},{f:'K',n:3,arr:'libre'}],ap:[{f:'PbI2',n:2,arr:'fond'},{f:'K',n:3,arr:'haut'}]}},
+{id:'glace',nom:'Glaçons',ic:'glace',chim:false,dur:9,desc:"On laisse des glaçons dans un verre d'eau, à la température de la pièce.",
+ ind:[{k:'chaleur',t:.12,piege:true,txt:'La glace absorbe de la chaleur… mais pour fondre : c\'est un changement d\'état.'}],
+ expl:"La glace devient de l'eau liquide. C'est la même substance, seulement dans un autre état.",
+ av:'eau solide (glace)',ap:'eau liquide',lp:[.08,.9],
+ L:{u:.09,grp:[{f:'H2O',n:12,av:'reseau',ap:'liquide'}]}},
+{id:'baton',nom:'Bâton lumineux',ic:'baton',chim:true,dur:8,desc:"On plie un bâton lumineux dans une pièce sombre.",
+ ind:[{k:'lumiere',t:.18,txt:'Le bâton émet de la lumière.'}],nouv:'du phénol, du dioxyde de carbone (et de la lumière)',
+ expl:"En pliant le bâton, on brise une petite fiole : le peroxyde d'hydrogène se mélange à l'oxalate de diphényle. Ils forment une substance instable, la dioxétanedione, qui se brise aussitôt en dioxyde de carbone. L'énergie libérée fait briller le colorant du bâton.",
+ av:'dioxétanedione (formée quand les deux liquides se mélangent)',ap:'dioxyde de carbone + lumière (grâce au colorant)',lp:[.1,.85],lueur:true,
+ L:{u:.11,av:[{f:'C2O4',n:2,arr:'libre'}],ap:[{f:'CO2',n:4,arr:'libre'}]}},
+{id:'sucre',nom:'Sucre dans l\'eau',ic:'sucre',chim:false,dur:9,desc:"On verse une cuillère de sucre dans l'eau et on brasse.",
+ ind:[],expl:"Le sucre semble disparaître, mais il est encore là : il est dissous dans l'eau (elle goûte sucré). Aucune nouvelle substance : c'est une dissolution, un changement physique.",
+ av:'sucre + eau',ap:'eau sucrée (sucre dissous)',lp:[.2,.86],
+ L:{u:.085,grp:[{f:'S',n:4,av:'fond',ap:'libre'},{f:'H2O',n:9,av:'haut',ap:'libre'}]}},
+{id:'chauffe',nom:'Chauffe-mains',ic:'chauffe',chim:true,dur:9,desc:"On secoue un sachet chauffe-mains pour l'activer.",
+ ind:[{k:'chaleur',t:.28,txt:'Le sachet devient chaud : il dégage de la chaleur.'}],nouv:'de l\'oxyde de fer (de la rouille)',
+ expl:"Le fer en poudre du sachet réagit avec le dioxygène de l'air : il rouille très vite et dégage de la chaleur.",
+ av:'fer + dioxygène',ap:'oxyde de fer (rouille)',lp:[.12,.8],
+ L:{av:[{f:'Fe',n:4,arr:'reseau'},{f:'O2',n:3,arr:'haut'}],ap:[{f:'Fe2O3',n:2,arr:'reseau'}]}},
+{id:'buche',nom:'Feu de bois',ic:'feu',chim:true,dur:18,desc:"On allume une bûche dans un feu de camp.",
+ ind:[{k:'lumiere',t:.07,txt:'Les flammes émettent de la lumière.'},{k:'chaleur',t:.15,txt:'Le feu dégage beaucoup de chaleur.'},{k:'gaz',t:.25,txt:'De la fumée et des gaz s\'échappent.'},{k:'couleur',t:.55,txt:'Le bois noircit et devient de la cendre.'}],
+ nouv:'du dioxyde de carbone, de l\'eau, de la cendre',
+ expl:"La combustion transforme le bois et le dioxygène en nouvelles substances. Plusieurs indices à la fois : c'est clairement une réaction chimique.",
+ av:'bois (simplifié) + dioxygène',ap:'dioxyde de carbone + eau',lp:[.1,.8],
+ L:{av:[{f:'CH2O',n:2,arr:'libre'},{f:'O2',n:2,arr:'libre'}],ap:[{f:'CO2',n:2,arr:'haut'},{f:'H2O',n:2,arr:'haut'}]}}
+];
+
+/* ========= Loupe : positions des particules ========= */
+const JIT={reseau:.012,fond:.014,liquide:.03,bas:.04,libre:.05,haut:.05,gaz:.07,dehors:.05};
+function placer(groupes,u,seed,cle){ // cle = 'arr' (réaction) ou 'av'/'ap' (physique)
+ const out=[];let s=seed;const R=()=>rnd(s++*1.37+.11);
+ for(const gp of groupes){const arr=gp[cle],e=ext(gp.f)*u;
+  if(gp.pos){gp.pos.forEach(p=>out.push({f:gp.f,x:p.x,y:p.y,a:p.a,arr:p.arr,e}));continue}
+  if(arr==='reseau'||arr==='fond'){const bx=boite(gp.f),dx=(bx.w+.25)*u,dy=(bx.h+.25)*u,cols=Math.max(1,Math.round(Math.sqrt(gp.n*1.6))),rows=Math.ceil(gp.n/cols);
+   const y0=arr==='fond'?.56-(rows-1)*dy:-(rows-1)*dy/2;
+   for(let i=0;i<gp.n;i++){const cI=i%cols,rI=Math.floor(i/cols),nc=Math.min(cols,gp.n-rI*cols);out.push({f:gp.f,x:(cI-(nc-1)/2)*dx,y:y0+rI*dy,a:0,arr,e})}continue}
+  if(arr==='dehors'){for(let i=0;i<gp.n;i++){const a=R()*Math.PI*2;out.push({f:gp.f,x:Math.cos(a)*1.4,y:Math.sin(a)*1.4,a:R()*6,arr,e})}continue}
+  const zone={libre:[-.7,.7],haut:[-.72,.05],bas:[-.05,.72],liquide:[-.5,.72],gaz:[-.75,.75]}[arr]||[-.7,.7];
+  for(let i=0;i<gp.n;i++){let best=null,bd=-1;
+   for(let k=0;k<160;k++){const x=(R()*2-1)*.78,y=lerp(zone[0],zone[1],R());if(Math.hypot(x,y)>.86-e)continue;
+    let dm=9;for(const o of out){if(o.arr==='dehors')continue;dm=Math.min(dm,Math.hypot(o.x-x,o.y-y)-o.e-e)}
+    if(dm>.04){best={x,y};break}if(dm>bd){bd=dm;best={x,y}}}
+   out.push({f:gp.f,x:best.x,y:best.y,a:R()*6.283,arr,e})}}
+ return out}
+function atomesDe(m,u){const c=Math.cos(m.a),s=Math.sin(m.a);return MOL[m.f].a.map(([el,x,y])=>({el,x:m.x+(x*c-y*s)*u,y:m.y+(x*s+y*c)*u}))}
+let LP=null,essaiLoupe=0;
+function preparerLoupe(S){const L=S.L,u=L.u||.12;
+ if(L.grp){const av=placer(L.grp,u,11,'av'),ap=placer(L.grp,u,57,'ap');
+  LP={chim:false,u,mols:av.map((m,i)=>({f:m.f,a0:m.a,a1:ap[i].a,x0:m.x,y0:m.y,x1:ap[i].x,y1:ap[i].y,j0:JIT[m.arr],j1:JIT[ap[i].arr],d:rnd(i*7.3)*.45}))};return}
+ const av=placer(L.av,u,23,'arr'),offs=[];let o0=0;L.av.forEach(g=>{offs.push(o0);o0+=g.n});
+ const ap=placer(L.ap.map(g=>g.de==null?g:{...g,pos:av.slice(offs[g.de],offs[g.de]+g.n)}),u,71,'arr');const A=[],B=[],LA=[],LB=[];
+ av.forEach((m,mi)=>{const o=A.length;atomesDe(m,u).forEach(a=>A.push({...a,j:JIT[m.arr],m:mi}));MOL[m.f].l.forEach(([i,j,k])=>LA.push([o+i,o+j,k]))});
+ ap.forEach((m,mi)=>{const o=B.length;atomesDe(m,u).forEach(a=>B.push({...a,j:JIT[m.arr],m:mi}));MOL[m.f].l.forEach(([i,j,k])=>LB.push([o+i,o+j,k]))});
+ const pris=new Set(),atomes=[],deA={};
+ B.forEach((b,bi)=>{let ai=-1,bd=1e9;A.forEach((a,i)=>{if(pris.has(i)||a.el!==b.el)return;const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<bd){bd=d;ai=i}});pris.add(ai);deA[ai]=bi;const a=A[ai];
+  atomes.push({el:b.el,x0:a.x,y0:a.y,x1:b.x,y1:b.y,j0:a.j,j1:b.j,d:rnd(b.m*3.1+.5)*.45,s:rnd(a.m*1.9+.3),s2:rnd(b.m*2.7+.9)})});
+ LP={chim:true,u,atomes,lav:LA.map(([i,j,k])=>[deA[i],deA[j],k]),lap:LB}}
+/* etat : 'cache' (avant la réponse), 'mod' (le modèle s'anime, lp de 0 à 1), 'fin' */
+function dessLoupe(c,cx,cy,R,S,lp,etat){const t0=TH(),u=LP.u*R;
+ c.save();c.beginPath();c.arc(cx,cy,R,0,7);c.fillStyle=t0.fondLoupe;c.fill();if(S.eauL||!S.chim&&S.id!=='eau'){c.fillStyle=D?'rgba(70,140,220,.12)':'rgba(110,175,240,.14)';c.fill()}c.clip();
+ if(etat==='cache'){c.fillStyle=D?'rgba(255,255,255,.08)':'rgba(30,60,110,.06)';c.fillRect(cx-R,cy-R,2*R,2*R);
+  c.font=`900 ${R*.75}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=D?'rgba(255,255,255,.28)':'rgba(40,60,90,.25)';c.fillText('?',cx,cy+R*.04)}
+ else{const ph=k=>clk*1.3+k*6.1;
+ if(S.lueur&&etat!=='cache'){const g2=c.createRadialGradient(cx,cy,R*.1,cx,cy,R);const al=etat==='fin'?.35:.55*clamp(lp*3)*(.75+.25*Math.sin(clk*6));g2.addColorStop(0,`rgba(140,255,120,${al})`);g2.addColorStop(1,'rgba(140,255,120,0)');c.fillStyle=g2;c.fillRect(cx-R,cy-R,2*R,2*R)}
+ if(LP.chim){const P=LP.atomes.map(a=>{const k=ease(clamp((lp-a.d)/.55)),arc=Math.sin(Math.PI*k)*.12,j=lerp(a.j0,a.j1,k),ss=k<.5?a.s:a.s2;
+   return{x:cx+(lerp(a.x0,a.x1,k)+(a.y1-a.y0)*arc+Math.sin(ph(ss)+1)*j)*R,y:cy+(lerp(a.y0,a.y1,k)-(a.x1-a.x0)*arc+Math.cos(ph(ss)*1.1)*j)*R,k,el:a.el}});
+  for(const[i,j,o]of LP.lav)liaison(c,P[i].x,P[i].y,P[j].x,P[j].y,o,u,1-clamp(Math.max(P[i].k,P[j].k)*4));
+  for(const[i,j,o]of LP.lap)liaison(c,P[i].x,P[i].y,P[j].x,P[j].y,o,u,clamp((Math.min(P[i].k,P[j].k)-.8)*5));
+  for(const p of P)atome(c,p.x,p.y,p.el,u)}
+ else if(S.id==='eau'&&window.Particules){const k=etat==='fin'?1:lp,T=k<.55?20+80*k/.55:100,v=k<.55?0:Math.min(.5,(k-.55)/.45*.5);
+  Particules.loupe(c,cx,cy,R,T,{id:'eau'+essaiLoupe,vapeur:v,sombre:D,fond:t0.fondLoupe})}
+ else for(const m of LP.mols){const k=ease(clamp((lp-m.d)/.55)),j=lerp(m.j0,m.j1,k),x=lerp(m.x0,m.x1,k)+Math.sin(ph(m.d)+m.x0*9)*j,y=lerp(m.y0,m.y1,k)+Math.cos(ph(m.d)*1.2+m.y0*7)*j,a=lerp(m.a0,m.a1,k)+Math.sin(clk*.8+m.d*9)*j*4;
+  dessMol(c,m.f,cx+x*R,cy+y*R,a,u)}}
+ c.restore();
+ c.strokeStyle=D?'#8696ad':'#5d6f86';c.lineWidth=R*.07;c.beginPath();c.arc(cx,cy,R*1.035,0,7);c.stroke();
+ c.lineCap='round';c.lineWidth=R*.13;const a=Math.PI*.78;c.beginPath();c.moveTo(cx+Math.cos(a)*R*1.08,cy+Math.sin(a)*R*1.08);c.lineTo(cx+Math.cos(a)*R*1.5,cy+Math.sin(a)*R*1.5);c.stroke();
+ const l1=etat==='cache'?'Le modèle particulaire sera révélé après ta réponse.':etat==='fin'?'Après : '+S.ap:lp<.04?'Avant : '+S.av:(S.chim?'Les liaisons se brisent, les atomes se réarrangent…':'Les mêmes particules se déplacent…');
+ c.font=`750 ${Math.max(12.5,Math.min(15,R*.12))}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;c.textAlign='center';c.textBaseline='top';c.fillStyle=etat==='cache'?t0.sub:t0.txt;
+ lignes(c,l1,cx,cy+R*1.1+6,R*2.3,18);
+ c.font=`650 12.5px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;c.fillStyle=t0.sub;c.textBaseline='bottom';c.fillText('Modèle particulaire (simplifié)',cx,cy-R*1.07-6)}
+function lignes(c,s,x,y,w,lh){const mots=s.split(' ');let l='';for(const m of mots){const e=l?l+' '+m:m;if(c.measureText(e).width>w&&l){c.fillText(l,x,y);y+=lh;l=m}else l=e}if(l)c.fillText(l,x,y)}
+</script>
+<script>
+/* ========= Écran 4 : conservation de la matière (espace virtuel 760 x 470) ========= */
+EL.Sf={r:.85,c:['#fff7b0','#e6c31a','#8a6c05'],n:'Soufre'};
+Object.assign(MOL,{Sf:{a:[['Sf',0,0]],l:[]},FeS:{a:[['Fe',-.95,0],['Sf',.95,0]],l:[[0,1,1]]}});
+Object.assign(IC,{
+ acier:'<path d="M4 17c2-4 4 2 6-2s4 2 6-2 3 1 4 0"/><path d="M5 13c2-3 4 1 6-2s4 2 6-1"/><path d="M3 20h18"/>',
+ bougie:'<rect x="9" y="11" width="6" height="10" rx="1.5"/><path d="M12 11V9"/><path d="M12 3c1.6 1.8 2 3 0 5-2-2-1.6-3.2 0-5z"/>',
+ balance:'<path d="M12 4v16M7 20h10M4 7h16"/><path d="M6.5 7 4 13a2.6 2.6 0 0 0 5 0z"/><path d="M17.5 7 15 13a2.6 2.6 0 0 0 5 0z"/>'});
+const gStr=v=>(Math.round(v*10)/10).toString().replace('.',','),gEnt=v=>(Math.round(v*10)%10?gStr(v):String(Math.round(v)));
+/* Chaque particule dessinée représente un très grand nombre de particules : masses d'un « paquet », dans le bon rapport */
+const RX=[
+ {id:'fes',nom:'Fer + soufre',ic:'fiole',desc:"On chauffe un mélange de fer et de soufre dans une éprouvette fermée.",glow:'255,150,40',
+  r:[{f:'Fe',n:'fer',m:7,c:1,sol:1,max:10,col:'#c46a2c',def:4},{f:'Sf',n:'soufre',m:4,c:1,sol:1,max:10,col:'#e6c31a',def:4}],
+  p:[{f:'FeS',n:'sulfure de fer',m:11,c:1,sol:1,col:'#5b6170'}]},
+ {id:'eau',nom:'Dihydrogène + dioxygène',ic:'goutte',desc:"Une étincelle fait réagir les gaz dans une bouteille fermée.",glow:'200,225,255',
+  r:[{f:'H2',n:'dihydrogène',m:1,c:2,max:12,col:'#9aa6b8',def:6},{f:'O2',n:'dioxygène',m:16,c:1,max:6,col:'#e2392f',def:3}],
+  p:[{f:'H2O',n:'eau',m:9,c:2,col:'#3a8ee6'}]},
+ {id:'co2',nom:'Carbone + dioxygène',ic:'feu',desc:"Du charbon (carbone) brûle dans un ballon fermé rempli de dioxygène.",glow:'255,120,40',
+  r:[{f:'C',n:'carbone',m:3,c:1,sol:1,max:10,col:'#3b4048',def:4},{f:'O2',n:'dioxygène',m:8,c:1,max:10,col:'#e2392f',def:4}],
+  p:[{f:'CO2',n:'dioxyde de carbone',m:11,c:1,col:'#8d949f'}]}];
+const OX=[
+ {id:'compr',nom:'Comprimé dans l\'eau',ic:'comprime',m0:204,d:-1.2,
+  desc:"On dépose un comprimé effervescent dans l'eau.",descF:"On dépose un comprimé effervescent dans l'eau, puis on ferme la bouteille.",descV:"On dépose un comprimé dans l'eau, dans une bouteille fermée dont on a retiré l'air (sous vide).",
+  vid:"Le comprimé n'a pas besoin de l'air pour réagir : il forme quand même du dioxyde de carbone. Le gaz reste emprisonné dans la bouteille fermée : la masse totale est conservée.",
+  ouv:"Le comprimé réagit avec l'eau et forme du dioxyde de carbone, un gaz. Les bulles montent et le gaz s'échappe dans l'air : la balance ne le pèse plus. La matière n'a pas disparu, elle est partie dans l'air.",
+  fer:"Le dioxyde de carbone formé reste emprisonné dans la bouteille fermée. Rien n'entre et rien ne sort : la masse totale est conservée."},
+ {id:'acier',nom:'Laine d\'acier qui brûle',ic:'acier',m0:10,d:1.8,
+  desc:"On allume de la laine d'acier en la touchant avec une pile.",descF:"On allume de la laine d'acier dans un bocal fermé (avec une pile).",descV:"On essaie d'allumer de la laine d'acier (avec une pile) dans un bocal dont on a retiré l'air.",
+  vid:"Sans dioxygène, le fer ne peut pas brûler : il n'y a aucune réaction, seulement quelques étincelles de la pile. Rien n'entre et rien ne sort : la masse ne change pas. Le dioxygène de l'air est donc un réactif de la combustion.",
+  ouv:"Le fer de la laine d'acier réagit avec le dioxygène de l'air et forme de l'oxyde de fer, un solide. Le dioxygène ne reposait pas sur la balance au départ : en se combinant au fer, il fait augmenter la masse. Aucune matière n'est apparue, elle vient de l'air.",
+  fer:"Le dioxygène était déjà dans le bocal fermé : il était pesé dès le départ. Il passe du gaz au solide, mais rien n'entre et rien ne sort : la masse totale est conservée."},
+ {id:'bougie',nom:'Bougie qui brûle',ic:'bougie',m0:40,d:-0.8,
+  desc:"On allume une bougie posée sur la balance.",descF:"On allume une bougie sous une cloche fermée hermétiquement.",descV:"On essaie d'allumer une bougie (avec une étincelle) sous une cloche dont on a retiré l'air.",
+  vid:"Sans dioxygène, la bougie ne peut pas s'allumer : il n'y a pas de combustion. La masse ne change pas. Le dioxygène est un réactif essentiel de la combustion.",
+  ouv:"La cire réagit avec le dioxygène de l'air et forme du dioxyde de carbone et de la vapeur d'eau. Ces gaz s'échappent dans l'air : la masse diminue, même si du dioxygène est entré.",
+  fer:"Sous la cloche fermée, les gaz formés restent emprisonnés. La flamme s'éteint quand il ne reste plus assez de dioxygène. Rien n'entre et rien ne sort : la masse totale est conservée."}];
+let mode4='prop',rxI=0,oxI=0,N1=4,N2=4,st4='avant',t4=0,run4=false,P4=null,pred4=null,ferme=false,vide=false,clk4=0;
+const cv4=$('#cv4');
+/* --- positions au hasard (déterministes) dans le contenant --- */
+const FL={cx:300,cou:120,epaule:180,fond:372,demi:150};
+const demiL=y=>y<FL.epaule?26:26+(y-FL.epaule)/(FL.fond-FL.epaule)*(FL.demi-32);
+function places(n,sol,graine,deja){const out=[],tous=[...deja];let k=0;
+ for(let i=0;i<n;i++){let best=null,bd=-1;
+  for(let e=0;e<60;e++){k++;const y=sol?332+rnd(graine+k*3.1)*30:178+rnd(graine+k*3.1)*150,w=demiL(y)-14,x=FL.cx+(rnd(graine+k*7.7)*2-1)*w;
+   const d=Math.min(999,...tous.map(p=>Math.hypot(p.x-x,p.y-y)));if(d>bd){bd=d;best={x,y}}if(d>(sol?22:40))break}
+  out.push(best);tous.push(best)}return out}
+function prep4(){const R=RX[rxI],[A,B]=R.r,P=[];const r=Math.min(Math.floor(N1/A.c),Math.floor(N2/B.c));
+ const hs=places(N1,A.sol,11+rxI*50,[]),hb=places(N2,B.sol,31+rxI*50,hs);
+ const la=hs.map((h,i)=>({sp:A,x:h.x,y:h.y,ph:rnd(i*5.3)*6,e:-1})),lb=hb.map((h,i)=>({sp:B,x:h.x,y:h.y,ph:rnd(i*9.1+2)*6,e:-1}));
+ const sa=[...la].sort((u,v)=>u.x-v.x),sb=[...lb].sort((u,v)=>u.x-v.x),EV=[];
+ for(let e=0;e<r;e++){const mem=[...sa.slice(e*A.c,e*A.c+A.c),...sb.slice(e*B.c,e*B.c+B.c)];
+  const mx=mem.reduce((s,p)=>s+p.x,0)/mem.length,my=mem.reduce((s,p)=>s+p.y,0)/mem.length;mem.forEach((p,j)=>{p.e=e;p.j=j});
+  const s=.06+.62*e/Math.max(1,r);const pr=R.p[0],prods=[];for(let q=0;q<pr.c;q++)prods.push({x:mx+(q-(pr.c-1)/2)*26,y:my+(pr.sol?0:(q%2?8:-8)),ph:rnd(e*3+q)*6});
+  EV.push({s,mx,my,mem,prods})}
+ P4={R,r,parts:[...la,...lb],EV,reste1:N1-r*A.c,reste2:N2-r*B.c};
+ st4='avant';t4=0;run4=false;$('#verd4').hidden=true;$('#lance4').hidden=false;majDesc4();majPause()}
+function majDesc4(){const d=$('#desc4');
+ if(mode4==='prop'){const R=RX[rxI],[A,B]=R.r,pr=R.p[0],fin=st4==='apres',mp=P4?P4.r*pr.c*pr.m:0;
+  const fo=S=>(S.c>1?S.c+'\u2009':'')+(S.f==='Sf'?'S':S.f).replace(/(\d+)/g,'<sub>$1</sub>');
+  const ma=fin?P4.r*A.c*A.m:N1*A.m,mb=fin?P4.r*B.c*B.m:N2*B.m,sur=fin?[[A,P4.reste1*A.m],[B,P4.reste2*B.m]].filter(x=>x[1]>0):[];
+  const T=(S,m)=>`<span><em>${fo(S)}</em><b>${S.n}</b><i>${m}</i></span>`;
+  d.innerHTML=`<div class="eqm">${T(A,gEnt(ma)+' g')}<span class="op">+</span>${T(B,gEnt(mb)+' g')}<span class="op">→</span>${T(pr,fin?gEnt(mp)+' g':'? g')}</div>`+
+   sur.map(([S,m])=>`<p class="surplus">Surplus de ${gEnt(m)} g de ${S.n} (${(S.f==='Sf'?'S':S.f).replace(/(\d+)/g,'<sub>$1</sub>')})</p>`).join('')+(sur.length?'':'<p class="surplus" style="visibility:hidden">–</p>')}
+ else{const O=OX[oxI];d.textContent=vide?O.descV:ferme?O.descF:O.desc}}
+/* --- sliders --- */
+const m1=$('#m1'),m2=$('#m2'),auto=$('#auto');
+function majSliders(){const R=RX[rxI],[A,B]=R.r;
+ m1.max=A.max;m2.max=B.max;m1.min=auto.checked?A.c:1;m2.min=auto.checked?B.c:1;m1.step=auto.checked?A.c:1;m2.step=auto.checked?B.c:1;m1.value=N1;m2.value=N2;
+ $('#m1l').textContent=A.n[0].toUpperCase()+A.n.slice(1);$('#m2l').textContent=B.n[0].toUpperCase()+B.n.slice(1);
+ $('#m1o').textContent=gEnt(N1*A.m)+' g';$('#m2o').textContent=gEnt(N2*B.m)+' g';
+ $('#m1c').style.background=`radial-gradient(circle at 35% 30%,${EL[MOL[A.f].a[0][0]].c[0]},${A.col})`;$('#m2c').style.background=`radial-gradient(circle at 35% 30%,${EL[MOL[B.f].a[0][0]].c[0]},${B.col})`;
+ m1.style.background=`linear-gradient(90deg,light-dark(#eee,#333),${A.col})`;m2.style.background=`linear-gradient(90deg,light-dark(#eee,#333),${B.col})`;
+ $('#autoNote').textContent=auto.checked?`Les masses s'ajustent ensemble pour que tout réagisse (${gEnt(A.c*A.m)} g de ${A.n} pour ${gEnt(B.c*B.m)} g de ${B.n}).`:`Choisis chaque masse librement. S'il y a trop d'un réactif, il en restera à la fin.`}
+function ajuster(src){const R=RX[rxI],[A,B]=R.r,kmax=Math.min(Math.floor(A.max/A.c),Math.floor(B.max/B.c));
+ let k=src===1?Math.round(N1/A.c):Math.round(N2/B.c);k=Math.max(1,Math.min(kmax,k));N1=k*A.c;N2=k*B.c}
+m1.oninput=()=>{N1=+m1.value;if(auto.checked)ajuster(1);majSliders();prep4()};
+m2.oninput=()=>{N2=+m2.value;if(auto.checked)ajuster(2);majSliders();prep4()};
+auto.onchange=()=>{if(auto.checked)ajuster(1);majSliders();prep4()};
+$('#tuiles4p').innerHTML=RX.map((R,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${svg(IC[R.ic],1.8)}<span>${R.nom}</span></button>`).join('');
+$$('#tuiles4p button').forEach(b=>b.onclick=()=>{rxI=+b.dataset.i;AE.choisir($('#tuiles4p'),b);N1=RX[rxI].r[0].def;N2=RX[rxI].r[1].def;if(auto.checked)ajuster(1);majSliders();prep4()});
+$('#tuiles4o').innerHTML=OX.map((O,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${svg(IC[O.ic],1.8)}<span>${O.nom}</span></button>`).join('');
+$$('#tuiles4o button').forEach(b=>b.onclick=()=>{oxI=+b.dataset.i;AE.choisir($('#tuiles4o'),b);prepO()});
+$$('#cont4 button').forEach(b=>b.onclick=()=>{AE.choisir($('#cont4'),b);ferme=b.dataset.c!=='ouv';vide=b.dataset.c==='vide';prepO()});
+function prepO(){st4='pred';t4=0;run4=false;pred4=null;$('#verd4').hidden=true;$('#lance4').hidden=true;$('#pred4').hidden=false;majDesc4();majPause()}
+$$('#pred4 .gros').forEach(b=>b.onclick=()=>{pred4=+b.dataset.v;$('#pred4').hidden=true;st4='run';t4=0;clk4=0;run4=true;majPause()});
+function lancer4(){if(mode4!=='prop')return;if(st4==='apres')prep4();st4='reac';t4=0;run4=true;$('#lance4').hidden=true;majPause()}
+$('#go4').onclick=lancer4;
+function choisirMode4(m){mode4=m;$$('#sous4 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+ $('#ctlP').hidden=m!=='prop';$('#ctlO').hidden=m!=='ouv';$('#pred4').hidden=true;$('#lance4').hidden=true;
+ $('#ret4').innerHTML=(m==='prop'?["<b>Loi de conservation de la masse</b> : dans une réaction chimique, la masse totale des réactifs est égale à la masse totale des produits.","Les atomes ne disparaissent pas et n'apparaissent pas : ils se réarrangent.","Les réactifs réagissent dans des proportions précises. S'il y a trop d'un réactif, le surplus reste à la fin, sans réagir."]
+  :["Dans un contenant <b>ouvert</b>, un gaz peut s'échapper ou entrer : la masse semble changer.","Dans un contenant <b>fermé</b>, rien n'entre et rien ne sort : la masse totale reste la même.","<b>Sous vide</b>, il n'y a pas de dioxygène : une combustion est impossible.","« Rien ne se perd, rien ne se crée, tout se transforme. » (Lavoisier)"]).map(x=>`<li>${x}</li>`).join('');
+ if(m==='prop'){majSliders();prep4()}else prepO()}
+$$('#sous4 button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(ecran!==4)montrerEcran(4);choisirMode4(b.dataset.m)});
+function fin4(){run4=false;const v=$('#verd4');
+ if(mode4==='prop'){st4='apres';const R=RX[rxI],[A,B]=R.r,pr=R.p[0],tot=N1*A.m+N2*B.m,mp=P4.r*pr.c*pr.m,r1=P4.reste1*A.m,r2=P4.reste2*B.m;
+  let msg;if(!r1&&!r2)msg=`Tous les réactifs ont réagi : ${gEnt(N1*A.m)} g + ${gEnt(N2*B.m)} g = ${gEnt(mp)} g de ${pr.n}.`;
+  else{const [X,lx,Y]=r1?[A,P4.reste1,B]:[B,P4.reste2,A],manq=lx*Y.c/X.c*Y.m;
+   msg=`Il y avait trop de ${X.n} : <b>${gEnt(lx*X.m)} g de ${X.n}</b> restent à la fin, sans réagir. Il seulement formé ${gEnt(mp)} g de ${pr.n}. Pour que tout réagisse, il aurait fallu ${gEnt(manq)} g de ${Y.n} de plus.`.replace('Il seulement','Il s\'est seulement')}
+  v.className='verdict egal';v.innerHTML=`<div class="ligne"><div class="vt">${svg(IC.balance)}La masse totale est conservée</div><p class="chiffres">Avant : ${gEnt(tot)} g · Après : ${gEnt(tot)} g</p></div><p>${msg}</p>`}
+ else{st4='fin';const O=OX[oxI],s=ferme?0:Math.sign(O.d),ok=pred4===s;
+  v.className='verdict '+(s>0?'plus':s<0?'moins':'egal');
+  v.innerHTML=`<div class="ligne"><div class="vt">${svg(IC.balance)}${s>0?`La masse a augmenté de ${gStr(O.d)} g`:s<0?`La masse a diminué de ${gStr(-O.d)} g`:'La masse n\'a pas changé'+(vide&&O.id!=='compr'?' : aucune réaction':'')}</div><p class="ta ${ok?'ok':'non'}">${svg(ok?IC.ok:IC.non,3)}Ta prédiction était ${ok?'juste':'à revoir'}.</p></div><p>${vide?O.vid:ferme?O.fer:O.ouv}</p><p><b>${vide?'Essaie maintenant avec le contenant ouvert.':ferme?'Essaie maintenant sous vide.':'Essaie maintenant avec le contenant fermé.'}</b></p>`}
+ v.hidden=false;majDesc4();majPause()}
+/* --- dessin commun --- */
+function balance4(x,val,lab){const t=TH();g.fillStyle=D?'#4a5263':'#cfd6e0';rr(x-170,380,340,12,6);g.fill();
+ g.fillStyle=D?'#2c3240':'#eef1f5';rr(x-150,390,300,62,14);g.fill();g.strokeStyle=D?'rgba(255,255,255,.12)':'rgba(40,60,90,.18)';g.lineWidth=1.5;g.stroke();
+ g.fillStyle=D?'#0d1a14':'#1f2a24';rr(x-78,400,156,40,9);g.fill();txt(val,x,421,26,800,'#5df2a8');
+ }
+function flacon(){const t=TH(),c=FL.cx;g.beginPath();g.moveTo(c-28,FL.cou);g.lineTo(c-28,FL.epaule);g.lineTo(c-FL.demi,FL.fond-14);g.quadraticCurveTo(c-FL.demi-2,FL.fond,c-FL.demi+14,FL.fond);
+ g.lineTo(c+FL.demi-14,FL.fond);g.quadraticCurveTo(c+FL.demi+2,FL.fond,c+FL.demi,FL.fond-14);g.lineTo(c+28,FL.epaule);g.lineTo(c+28,FL.cou);g.closePath();
+ g.fillStyle=t.verre;g.fill();g.strokeStyle=t.bord;g.lineWidth=3;g.stroke();
+ g.fillStyle=D?'#7a5a48':'#9b6b52';rr(c-33,FL.cou-26,66,30,6);g.fill();txt('fermé',c,FL.cou-11,11,800,'#fff')}
+function frame4(){const{c,W,H}=prep(cv4);g=c;const dd=$('#desc4'),top=mode4==='prop'?dd.offsetTop+dd.offsetHeight+6:56,bas=mode4==='prop'?140:165,s=Math.min(W/760,(H-top-bas)/470),ox=(W-760*s)/2,oy=top+(H-top-bas-470*s)/2;
+ c.save();c.translate(ox,oy);c.scale(s,s);if(mode4==='prop')dessProp();else dessOuv();c.restore()}
+function dessProp(){const t=TH(),R=P4.R,u=8,[A,B]=R.r,pr=R.p[0];flacon();
+ const tt=st4==='avant'?0:st4==='apres'?1:t4;
+ for(const p of P4.parts){let x=p.x+Math.sin(clk4*(p.sp.sol?2:1.1)+p.ph)*(p.sp.sol?1.2:7),y=p.y+Math.cos(clk4*(p.sp.sol?2.3:.9)+p.ph*1.7)*(p.sp.sol?1:6),al=1;
+  if(p.e>=0){const E=P4.EV[p.e],a=ease(ramp(tt,E.s,E.s+.16)),b=ramp(tt,E.s+.16,E.s+.22),ang=p.j/(p.sp===A?1:1)*2.1,tx=E.mx+Math.cos(ang+p.j)*9,ty=E.my+Math.sin(ang+p.j)*9;x=lerp(x,tx,a);y=lerp(y,ty,a);al=1-b}
+  if(al>0)dessMol(g,p.sp.f,x,y,p.ph,u,al)}
+ for(const E of P4.EV){const a=ramp(tt,E.s+.1,E.s+.2),b=ramp(tt,E.s+.16,E.s+.24),fl=Math.sin(Math.PI*clamp((tt-E.s-.08)/.2));
+  if(fl>0){const gr=g.createRadialGradient(E.mx,E.my,2,E.mx,E.my,46);gr.addColorStop(0,`rgba(${R.glow},${.75*fl})`);gr.addColorStop(1,`rgba(${R.glow},0)`);g.fillStyle=gr;g.beginPath();g.arc(E.mx,E.my,46,0,7);g.fill()}
+  if(b>0)for(const q of E.prods){const x=q.x+Math.sin(clk4*(pr.sol?2:1.1)+q.ph)*(pr.sol?1.2:6)*b,y=q.y+Math.cos(clk4*(pr.sol?2.3:.9)+q.ph)*(pr.sol?1:5)*b;dessMol(g,pr.f,x,y,q.ph,u,b)}}
+ const tot=N1*A.m+N2*B.m;balance4(300,gEnt(tot)+' g');
+ txt('Balance tarée (le contenant n\'est pas compté). Chaque particule dessinée représente un très grand nombre de particules.',380,466,12,600,t.sub);
+ /* barres Avant / Maintenant */
+ const maxT=Math.max(...RX.map(Q=>Q.r[0].max*Q.r[0].m+Q.r[1].max*Q.r[1].m)),hp=250/maxT,base=372;
+ let fr=0;for(const E of P4.EV)fr+=ramp(tt,E.s+.16,E.s+.24);
+ const av=[[A,N1*A.m],[B,N2*B.m]],mm=[[pr,fr*pr.c*pr.m],[A,(N1-fr*A.c)*A.m],[B,(N2-fr*B.c)*B.m]];
+ const col=(x,lst,titre)=>{let y=base;g.save();for(const[S,m]of lst){if(m<=.001)continue;const h=m*hp;g.fillStyle=S.col;g.globalAlpha=.9;rr(x-42,y-h,84,h,Math.min(8,h/2));g.fill();g.globalAlpha=1;
+   if(h>=17){const clair=S.col==='#e6c31a'||S.col==='#9aa6b8'||S.col==='#8d949f';txt(`${gEnt(m)} g`,x,y-h/2,h>=34?14:12,800,clair?'#1b2230':'#fff')}y-=h+2}
+  g.restore();const T=lst.reduce((a,[,m])=>a+m,0);txt(`${gEnt(T)} g`,x,y-14,17,850,t.txt);txt(titre,x,base+16,13.5,800,t.sub)};
+ g.strokeStyle=D?'rgba(255,255,255,.18)':'rgba(30,50,80,.18)';g.lineWidth=2;g.beginPath();g.moveTo(498,base+1);g.lineTo(742,base+1);g.stroke();
+ col(560,av,'Avant');col(682,mm,st4==='apres'?'Après':'Maintenant');
+ /* légende */
+ let ly=40;for(const S of[A,B,pr]){g.fillStyle=S.col;rr(500,ly-7,14,14,4);g.fill();txt(S.n,520,ly,13,700,t.txt,'left');ly+=21}}
+/* --- mode ouvert ou fermé --- */
+function gazMol(f,x,y,al){dessMol(g,f,x,y,(x+y)*.05,5.4,al)}
+function dessOuv(){const t=TH(),O=OX[oxI],tt=st4==='pred'?0:st4==='fin'?1:t4,cx=300;let delta=0;g.translate(70,0);
+ if(O.id==='compr'){
+  if(!ferme){const l=225,r=375,top=210,fond=376;g.fillStyle=t.verre;g.beginPath();g.moveTo(l,top);g.lineTo(l+8,fond);g.lineTo(r-8,fond);g.lineTo(r,top);g.closePath();g.fill();
+    g.fillStyle=t.eau;g.beginPath();g.moveTo(l+3,250);g.lineTo(l+9,fond-3);g.lineTo(r-9,fond-3);g.lineTo(r-3,250);g.closePath();g.fill();g.strokeStyle=t.bord;g.lineWidth=3;g.beginPath();g.moveTo(l,top);g.lineTo(l+8,fond);g.lineTo(r-8,fond);g.lineTo(r,top);g.stroke()}
+  else{g.fillStyle=t.verre;rr(232,190,136,186,22);g.fill();g.fillStyle=t.eau;rr(235,250,130,123,18);g.fill();g.strokeStyle=t.bord;g.lineWidth=3;rr(232,190,136,186,22);g.stroke();
+    g.fillStyle=t.verre;rr(276,150,48,44,8);g.fill();g.stroke();g.fillStyle=D?'#2f7bd0':'#3a8ee6';rr(270,128,60,26,6);g.fill();txt(vide?'sous vide':'fermé',cx,141,10.5,800,'#fff')}
+  const rc=22*(1-ease(ramp(tt,.04,.75)));if(rc>1){g.fillStyle=D?'#e8edf3':'#ffffff';g.beginPath();g.ellipse(cx,368,rc,rc*.35,0,0,7);g.fill();g.strokeStyle='rgba(120,130,150,.6)';g.lineWidth=1.5;g.stroke()}
+  if(tt>0&&tt<.85)for(let i=0;i<26;i++){const a=(clk4*70+rnd(i)*120)%120;bulle(cx-30+rnd(i*3)*60+Math.sin(clk4*3+i)*4,366-a,1.5+3*a/120,.9)}
+  const N=14;for(let k=0;k<N;k++){const tk=.06+.62*k/N,a=tt-tk;if(a<=0)continue;let x=cx-30+rnd(k*5)*60,y=252-a*700;
+   if(ferme){const hx=250+rnd(k*7)*100,hy=200+rnd(k*11)*40,b=ease(clamp(a/.12));x=lerp(x,hx,b)+Math.sin(clk4*1.3+k)*5;y=lerp(252,hy,b)+Math.cos(clk4+k)*4}
+   else{x+=Math.sin(a*8+k)*14+(rnd(k*3)-.5)*a*500;if(y<-60)continue}gazMol('CO2',x,y,1)}
+  if(!ferme)delta=O.d*ramp(tt,.1,.85)}
+ else if(O.id==='acier'){g.fillStyle=D?'#5a6070':'#e9e4dc';g.beginPath();g.ellipse(cx,370,110,14,0,0,7);g.fill();
+  const brule=vide?0:ramp(tt,.05,ferme?.62:.85);
+  if(vide&&tt>.04&&tt<.3)for(let i=0;i<6;i++){g.fillStyle=`rgba(255,230,120,${.5+.5*Math.sin(clk4*14+i)})`;g.beginPath();g.arc(cx-60+rnd(i*3+Math.floor(clk4*6))*20,345+rnd(i*5)*14,2.2,0,7);g.fill()}
+  for(let i=0;i<70;i++){const a=rnd(i)*6.28,rr2=rnd(i*3)*70,x=cx+Math.cos(a)*rr2,y=345+Math.sin(a)*rr2*.32,ox=(x-cx+70)/140;
+   g.strokeStyle=ox<brule?mix('#3a2e2a','#5c3a22',rnd(i*7)):(D?'#b8bec8':'#8f97a3');g.lineWidth=1.6;g.beginPath();g.arc(x,y,6+rnd(i*5)*9,a,a+2.4);g.stroke()}
+  if(tt>0&&brule<1){const fx=cx-70+brule*140;for(let i=0;i<10;i++){g.fillStyle=`rgba(255,${120+rnd(i)*100},40,${.5+.5*Math.sin(clk4*9+i)})`;g.beginPath();g.arc(fx+(rnd(i*3)-.5)*16,330+rnd(i*5)*30,3,0,7);g.fill()}}
+  if(ferme){g.fillStyle=t.verre;g.strokeStyle=t.bord;g.lineWidth=3;g.beginPath();g.moveTo(175,372);g.lineTo(175,200);g.quadraticCurveTo(175,150,225,150);g.lineTo(375,150);g.quadraticCurveTo(425,150,425,200);g.lineTo(425,372);g.fill();g.stroke();
+   g.fillStyle=D?'#7a5a48':'#9b6b52';rr(170,368,260,8,4);g.fill();if(vide)txt('sous vide (sans air)',cx,172,13,800,t.sub)}
+  const N=vide?0:ferme?8:12;
+  for(let k=0;k<N;k++){const tk=.1+(ferme?.5:.72)*k/N,wx=cx-60+rnd(k*13)*120,wy=345;
+   if(ferme){const hx=200+rnd(k*7)*200,hy=175+rnd(k*11)*130,b=ease(ramp(tt,tk-.1,tk));if(tt>=tk)continue;gazMol('O2',lerp(hx,wx,b)+Math.sin(clk4*1.2+k)*5*(1-b),lerp(hy,wy,b)+Math.cos(clk4+k)*4*(1-b),1)}
+   else{const sx=k%2?-20:620,sy=60+rnd(k*7)*200,b=ramp(tt,tk-.22,tk);if(tt>=tk||b<=0)continue;gazMol('O2',lerp(sx,wx,ease(b)),lerp(sy,wy,ease(b))+Math.sin(b*9+k)*8,clamp(b*4))}}
+  for(let k=0;k<(vide?0:ferme?6:7);k++){const x=(ferme?205+rnd(k*17)*190:60+rnd(k*17)*480)+Math.sin(clk4*.8+k*2)*10,y=(ferme?175+rnd(k*19)*120:70+rnd(k*19)*190)+Math.cos(clk4*.7+k)*8;gazMol('N2',x,y,.55)}
+  if(!ferme)delta=O.d*brule}
+ else{/* bougie */const h=95-(vide?0:ferme?6:22)*ramp(tt,.05,.95),ytop=372-h,feu=vide?0:ferme?1-ramp(tt,.6,.72):1;
+  if(vide&&tt>.04&&tt<.25)for(let i=0;i<5;i++){g.fillStyle=`rgba(255,230,120,${.5+.5*Math.sin(clk4*14+i)})`;g.beginPath();g.arc(cx+(rnd(i*3+Math.floor(clk4*6))-.5)*16,ytop-12+rnd(i*5)*8,2,0,7);g.fill()}
+  g.fillStyle=D?'#5a6070':'#e9e4dc';g.beginPath();g.ellipse(cx,372,80,11,0,0,7);g.fill();
+  g.fillStyle=D?'#efe4d0':'#fff8ea';rr(cx-20,ytop,40,h,6);g.fill();g.strokeStyle='rgba(150,130,100,.5)';g.lineWidth=1.5;g.stroke();
+  g.strokeStyle='#333';g.lineWidth=2;g.beginPath();g.moveTo(cx,ytop);g.lineTo(cx,ytop-8);g.stroke();
+  if(tt>0&&feu>0){const fh=(34+Math.sin(clk4*11)*3)*feu;for(const[sc,cl]of[[1,'#ff9f1c'],[.6,'#ffe066']]){g.fillStyle=cl;g.beginPath();g.moveTo(cx-9*sc*feu,ytop-6);g.quadraticCurveTo(cx-11*sc*feu,ytop-6-fh*sc*.5,cx,ytop-6-fh*sc);g.quadraticCurveTo(cx+11*sc*feu,ytop-6-fh*sc*.5,cx+9*sc*feu,ytop-6);g.fill()}}
+  if(ferme){g.fillStyle=t.verre;g.strokeStyle=t.bord;g.lineWidth=3;g.beginPath();g.moveTo(195,372);g.lineTo(195,190);g.quadraticCurveTo(195,140,245,140);g.lineTo(355,140);g.quadraticCurveTo(405,140,405,190);g.lineTo(405,372);g.fill();g.stroke();g.fillStyle=D?'#7a5a48':'#9b6b52';rr(190,368,220,8,4);g.fill();if(vide)txt('sous vide (sans air)',cx,162,13,800,t.sub)}
+  const N=vide?0:12,fin=ferme?.62:.9;
+  for(let k=0;k<N;k++){const tk=.06+(fin-.06)*k/N,a=tt-tk,f=k%3===2?'H2O':'CO2';if(a<=0)continue;let x=cx+Math.sin(a*10+k)*12+(rnd(k*3)-.5)*a*420,y=ytop-40-a*520;
+   if(ferme){const hx=220+rnd(k*7)*160,hy=160+rnd(k*11)*80,b=ease(clamp(a/.15));x=lerp(cx,hx,b)+Math.sin(clk4*1.2+k)*5;y=lerp(ytop-40,hy,b)+Math.cos(clk4+k)*4}else if(y<-20)continue;gazMol(f,x,y,1)}
+  for(let k=0;k<(vide?0:ferme?6:9);k++){const tk=.06+(fin-.06)*k/(ferme?6:9);
+   if(ferme){if(tt>=tk)continue;const hx=215+rnd(k*29)*170,hy=200+rnd(k*31)*90,b=ease(ramp(tt,tk-.1,tk));gazMol('O2',lerp(hx,cx,b),lerp(hy,ytop-12,b),1)}
+   else{const sx=k%2?40:560,sy=200+rnd(k*7)*120,b=ramp(tt,tk-.2,tk);if(tt>=tk||b<=0)continue;gazMol('O2',lerp(sx,cx,ease(b)),lerp(sy,ytop-12,ease(b)),clamp(b*4))}}
+  if(!ferme)delta=O.d*ramp(tt,.08,.95)}
+ balance4(cx,(O.m0+delta).toFixed(1).replace('.',',')+' g');
+ txt(`Départ : ${O.m0.toFixed(1).replace('.',',')} g${ferme?' (balance tarée avec le contenant)':''}`,cx,466,12.5,700,t.sub);
+ /* légende des gaz */
+ const leg=O.id==='compr'?[['CO2','dioxyde de carbone']]:O.id==='acier'?[['O2','dioxygène'],['N2','diazote (air)']]:[['O2','dioxygène'],['CO2','dioxyde de carbone'],['H2O','vapeur d\'eau']];
+ let ly=30;for(const[f,n]of leg){dessMol(g,f,530,ly,0,5,1);txt(n,560,ly,13,700,t.txt,'left');ly+=26}}
+</script>
+<script>
+/* ========= État ========= */
+let ecran=1,sp=2,clk=0,sitI=0,ph1='debut',pred=null,t1=0,tm=0,run1=false,choix=new Set(),eqI=0,p2=0,run2=true,SEL2=null,L2=null;
+const justes={};
+const cv1=$('#cv1'),cv2=$('#cv2'),play=$('#play'),loupeOn=$('#loupe');
+
+/* ========= Écran 1 : observer, repérer les indices, décider, puis voir le modèle ========= */
+$('#inds').innerHTML=INDICES.map(i=>`<div class="indi" data-k="${i.k}"><span class="ico">${svg(IC[i.k])}</span><div><b>${i.n}</b><small>${i.d}</small></div><span class="etat"></span></div>`).join('');
+$('#chips').innerHTML=INDICES.map(i=>`<button type="button" class="chip" data-k="${i.k}" aria-pressed="false"><span class="ci">${svg(IC[i.k])}</span><span class="cn">${i.n}</span><span class="coche">${svg(IC.ok,3)}</span></button>`).join('')+`<button type="button" class="chip aucun" data-k="aucun" aria-pressed="false"><span class="ci">${svg(IC.non)}</span><span class="cn">Aucun indice</span><span class="coche">${svg(IC.ok,3)}</span></button>`;
+$('#tuiles1').innerHTML=SIT.map((S,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${svg(IC[S.ic],1.8)}<span>${S.nom}</span><span class="fait"></span></button>`).join('');
+$$('#tuiles1 button').forEach(b=>b.onclick=()=>choisirSit(+b.dataset.i));
+function resetInd(){$$('#inds .indi').forEach((r,j)=>{r.className='indi';r.querySelector('small').textContent=INDICES[j].d;r.querySelector('.etat').textContent=''})}
+function majChips(){$$('#chips .chip').forEach(b=>b.setAttribute('aria-pressed',choix.has(b.dataset.k)));$('#valInd').disabled=!choix.size}
+function etape(n){$('#et1').hidden=n!==1;$('#et2').hidden=n!==2;if(n===2){const l=[...choix].map(k=>k==='aucun'?'aucun indice':INDICES.find(i=>i.k===k).n.toLowerCase());$('#rappel').textContent='Tes indices : '+l.join(', ')+'.'}}
+$('#valInd').onclick=()=>{if(choix.size)etape(2)};$('#retInd').onclick=()=>etape(1);
+$$('#chips .chip').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(ph1!=='rep')return;if(choix.has(k))choix.delete(k);else{if(k==='aucun')choix.clear();else choix.delete('aucun');choix.add(k)}majChips()});
+function montrer(id){['pred','rep1','verdict'].forEach(x=>$('#'+x).hidden=x!==id)}
+function choisirSit(i){essaiLoupe++;sitI=i;ph1='debut';pred=null;t1=0;tm=0;run1=false;clk=0;choix=new Set();const S=SIT[i];preparerLoupe(S);
+ $$('#tuiles1 button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));$('#desc').textContent=S.desc;montrer('pred');resetInd();majChips();majPause()}
+function observer(){ph1='obs';t1=0;clk=0;run1=true;montrer(null);majPause()}
+$('#lancer').onclick=()=>{if(ph1!=='debut')choisirSit(sitI);observer()};
+$$('#et2 .gros').forEach(b=>b.onclick=()=>{if(!choix.size)return;pred=+b.dataset.p;ph1='mod';tm=0;run1=true;montrer(null);corrigerInd();majPause()});
+function corrigerInd(){const S=SIT[sitI];
+ INDICES.forEach(I=>{const d=S.ind.find(x=>x.k===I.k),vu=choix.has(I.k),r=$(`#inds .indi[data-k="${I.k}"]`);
+  if(d){r.classList.add(vu?(d.piege?'piege':'oui'):'manque');r.querySelector('small').textContent=d.txt;r.querySelector('.etat').textContent=vu?(d.piege?'Piège':'Bien vu'):'Pas vu'}
+  else if(vu){r.classList.add('faux');r.querySelector('.etat').textContent='Absent';r.querySelector('small').textContent="Cet indice n'apparaît pas ici."}})}
+function fin1(){const S=SIT[sitI],ok=(pred===1)===S.chim;justes[S.id]=ok;ph1='fin';
+ const b=$(`#tuiles1 button[data-i="${sitI}"] .fait`);b.innerHTML=svg(ok?IC.ok:IC.non,3);b.className='fait '+(ok?'ok':'non');
+ const n=Object.keys(justes).length,j=Object.values(justes).filter(x=>x).length;$('#justes').textContent=`${j} sur ${n} réponse${n>1?'s':''} juste${j>1?'s':''}`;
+ const vrais=S.ind.map(d=>d.k),bien=vrais.filter(k=>choix.has(k)).length,faux=[...choix].filter(k=>k!=='aucun'&&!vrais.includes(k)).length;
+ const indOk=bien===vrais.length&&!faux;
+ const v=$('#verdict');v.className='verdict '+(S.chim?'chim':'phys');montrer('verdict');
+ v.innerHTML=`<div class="ligne"><div class="vt">${svg(S.chim?IC.fiole:IC.goutte)}${S.chim?'Réaction chimique':'Changement physique'}</div>
+ <p class="ta ${ok?'ok':'non'}">${svg(ok?IC.ok:IC.non,3)}Ta réponse était ${ok?'juste':'à revoir'}.</p>
+ <p class="ta ${indOk?'ok':'non'}">${svg(indOk?IC.ok:IC.non,3)}${vrais.length?`Indices : ${bien} sur ${vrais.length} repéré${vrais.length>1?'s':''}${faux?`, ${faux} en trop`:''}`:(choix.has('aucun')?'Aucun indice : bien vu':'Il n\'y avait aucun indice')}.</p></div>
+ <p>${S.expl}</p><p><b>Nouvelle substance :</b> ${S.chim?S.nouv:'aucune'}</p>`}
+function draw1(){const{c,W,H}=prep(cv1);g=c;const S=SIT[sitI];let sw=W,sh=H,lc=null;
+ if(loupeOn.checked){if(W>H*.9){sw=W*.62;const R=Math.min(W*.14,H*.24);lc={x:W*.62+W*.38/2-8,y:Math.max(H*.4,R*1.3+70),R}}
+  else{sh=H*.6;const R=Math.min(H*.13,W*.25);lc={x:W/2,y:H*.6+R*1.15,R}}}
+ const top=66,s=Math.min(sw/600,(sh-top-8)/450),ox=(sw-600*s)/2,oy=top+(sh-top-8-450*s)/2;
+ c.save();c.translate(ox,oy);c.scale(s,s);SC[S.id](ph1==='debut'?0:t1,clk);c.restore();
+ if(lc&&ph1!=='rep')dessLoupe(c,lc.x,lc.y,lc.R,S,ph1==='fin'?1:ph1==='mod'?tm:0,ph1==='mod'?'mod':ph1==='fin'?'fin':'cache')}
+
+/* ========= Écran 2 : équations ========= */
+const EQS=[
+ {id:'eau',nom:"Formation de l'eau",ic:'goutte',r:[[2,'H2'],[1,'O2']],p:[[2,'H2O']]},
+ {id:'methane',nom:'Combustion du méthane',ic:'feu',r:[[1,'CH4'],[2,'O2']],p:[[1,'CO2'],[2,'H2O']]},
+ {id:'ammoniac',nom:"Formation de l'ammoniac",ic:'fiole',r:[[1,'N2'],[3,'H2']],p:[[2,'NH3']]},
+ {id:'charbon',nom:'Combustion du charbon',ic:'feu',r:[[1,'C'],[1,'O2']],p:[[1,'CO2']]},
+ {id:'rouille',nom:'Formation de la rouille',ic:'clou',r:[[4,'Fe'],[3,'O2']],p:[[2,'Fe2O3']]}];
+const NOMS={H2:'dihydrogène',O2:'dioxygène',H2O:'eau',CH4:'méthane',CO2:'dioxyde de carbone',N2:'diazote',NH3:'ammoniac',C:'carbone',Fe:'fer',Fe2O3:'oxyde de fer (rouille)'};
+const parse=f=>[...f.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(m=>[m[1],+(m[2]||1)]);
+const fH=f=>parse(f).map(([e,n])=>e+(n>1?`<sub>${n}</sub>`:'')).join('');
+const unite=(f,c)=>(f==='Fe'||f==='C'?'atome':f==='Fe2O3'?'particule':'molécule')+(c>1?'s':'');
+const flecheSVG='<svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h40M34 4l9 8-9 8"/></svg>';
+function eqHTML(eq,etiq){let lc=false,li=false;
+ const terme=(s,i,[c,f])=>`<span class="terme" data-s="${s}" data-i="${i}">${c>1?`<span class="tk coef${etiq&&!lc?' lab':''}" data-t="coef"${etiq&&!lc?' data-lab="coefficient"':''}>${c}</span>`:''}${(c>1&&(lc=true),'')}${parse(f).map(([e,n])=>{const L=etiq&&n>1&&!li;if(L)li=true;
+  return `<span class="tk el" data-t="el" data-el="${e}">${e}</span>${n>1?`<sub class="tk ind${L?' lab':''}" data-t="ind" data-el="${e}"${L?' data-lab="indice"':''}>${n}</sub>`:''}`}).join('')}</span>`;
+ const plus='<span class="tk plus" data-t="plus">+</span>';
+ return `<span class="cote" data-lab="Réactifs">${eq.r.map((x,i)=>terme('r',i,x)).join(plus)}</span><span class="tk fleche" data-t="fleche">${flecheSVG}</span><span class="cote" data-lab="Produits">${eq.p.map((x,i)=>terme('p',i,x)).join(plus)}</span>`}
+function lireClic(e){const tk=e.target.closest('.tk'),te=e.target.closest('.terme');if(!tk&&!te)return null;
+ if(tk&&(tk.dataset.t==='fleche'||tk.dataset.t==='plus'))return{t:tk.dataset.t,node:tk};
+ return{t:tk?tk.dataset.t:'terme',s:te.dataset.s,i:+te.dataset.i,el:tk?tk.dataset.el:null,node:tk||te}}
+const eq2=$('#eq2');
+$('#tuiles2').innerHTML=EQS.map((q,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${svg(IC[q.ic],1.8)}<span>${q.nom}</span></button>`).join('');
+$$('#tuiles2 button').forEach(b=>b.onclick=()=>choisirEq(+b.dataset.i));
+$('#etiq').onchange=e=>{eq2.classList.toggle('etiq',e.target.checked);etiquettes()};
+eq2.addEventListener('click',e=>{SEL2=lireClic(e);majSel2()});
+function choisirEq(i){eqI=i;SEL2=null;L2=null;p2=0;$$('#tuiles2 button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));eq2.innerHTML=eqHTML(EQS[i],true);majSel2();majCpt();requestAnimationFrame(etiquettes)}
+function majSel2(){const eq=EQS[eqI];eq2.querySelectorAll('.on,.contient').forEach(x=>x.classList.remove('on','contient'));eq2.classList.toggle('choisi',!!SEL2);
+ let T="Clique sur l'équation",X="Clique sur une partie de l'équation : un réactif, un produit, un coefficient, un indice, un symbole ou la flèche.";
+ if(SEL2){SEL2.node.classList.add('on');SEL2.node.closest('.terme')?.classList.add('contient');
+  const{t,s,i,el}=SEL2,term=s?(s==='r'?eq.r[i]:eq.p[i]):null,[c,f]=term||[],F=f?`<b>${fH(f)}</b>`:'',nom=f?NOMS[f]:'',n=f&&el?parse(f).find(x=>x[0]===el)[1]:0,eln=el?EL[el].n.toLowerCase():'';
+  const de=w=>/^[aeiouyéèh]/i.test(w)?"d'"+w:'de '+w;
+  if(t==='terme'){T=s==='r'?'Un réactif':'Un produit';X=(s==='r'?`${F} (${nom}) est un <b>réactif</b> : une substance présente au départ, qui est transformée pendant la réaction. Les réactifs s'écrivent à gauche de la flèche.`
+   :`${F} (${nom}) est un <b>produit</b> : une nouvelle substance formée par la réaction. Les produits s'écrivent à droite de la flèche.`)+` Ici : ${c} ${unite(f,c)}.`}
+  else if(t==='coef'){T='Un coefficient';X=`Le <b>coefficient ${c}</b> devant ${F} indique le nombre ${de(unite(f,2))} : il y a <b>${c} ${unite(f,c)}</b> ${de(nom)}. Il s'écrit en gros, devant la formule. Un coefficient de 1 ne s'écrit pas.`}
+  else if(t==='ind'){T='Un indice';X=`L'<b>indice ${n}</b> dans ${F} indique le nombre d'atomes ${de(eln)} dans <b>une seule</b> ${f==='Fe2O3'?'particule':'molécule'}. Il s'écrit en petit, en bas, à droite du symbole.`+(c>1?` Avec le coefficient ${c} : ${c} × ${n} = <b>${c*n} atomes ${de(eln)}</b>.`:'')}
+  else if(t==='el'){T='Un symbole chimique';X=`<b>${el}</b> est le symbole de l'atome ${de(eln)}. `+(n===1?(f===el?`Seul, il représente un atome ${de(eln)}.`:`Il n'a pas d'indice : il y a 1 atome ${de(eln)} dans chaque ${f==='Fe2O3'?'particule':'molécule'} (l'indice 1 ne s'écrit pas).`):`Son indice ${n} indique ${n} atomes ${de(eln)} dans chaque ${f==='Fe2O3'?'particule':'molécule'}.`)}
+  else if(t==='fleche'){T='La flèche';X="La flèche se lit « donne » ou « produit ». Elle sépare les <b>réactifs</b> (à gauche) des <b>produits</b> (à droite)."}
+  else{T='Le signe +';X="Le signe + se lit « et ». Il sépare les substances d'un même côté de la flèche."}}
+ $('#infoT').textContent=T;$('#info').innerHTML=X}
+function majCpt(){const eq=EQS[eqI],els=[],cnt=(side,e)=>side.reduce((a,[c,f])=>a+c*(parse(f).find(x=>x[0]===e)?.[1]||0),0);
+ [...eq.r,...eq.p].forEach(([c,f])=>parse(f).forEach(([e])=>{if(!els.includes(e))els.push(e)}));
+ const pas=e=>`<span class="pastille" style="background:radial-gradient(circle at 35% 30%,${EL[e].a},${EL[e].b})"></span>`;
+ $('#cpt').innerHTML=`<tr><th>Atome</th><th>Réactifs</th><th>Produits</th></tr>`+els.map(e=>`<tr><td>${pas(e)}${EL[e].n}</td><td>${cnt(eq.r,e)}</td><td class="eg">${cnt(eq.p,e)}</td></tr>`).join('');
+ $('#leg').innerHTML=els.map(e=>`<span>${pas(e)}${e} : ${EL[e].n.toLowerCase()}</span>`).join('')}
+function prep2(W,H){const eq=EQS[eqI],cols=[],gap=1;
+ eq.r.forEach(([c,f],i)=>{if(i)cols.push({k:'+'});cols.push({k:'t',s:'r',i,c,f,b:boite(f)})});cols.push({k:'>'});
+ eq.p.forEach(([c,f],i)=>{if(i)cols.push({k:'+'});cols.push({k:'t',s:'p',i,c,f,b:boite(f)})});
+ const wU=c=>c.k==='t'?Math.max(c.b.w+1.6,3.6):c.k==='+'?2.2:4.4,Wu=cols.reduce((a,c)=>a+wU(c),0),Hu=Math.max(...cols.filter(c=>c.k==='t').map(c=>c.c*(c.b.h+gap)));
+ const u=Math.min(W*.92/Wu,(H-140)/Hu,30),cy=34+(H-34-110)/2;let x=(W-Wu*u)/2;cols.forEach(c=>{c.x=x+wU(c)*u/2;x+=wU(c)*u});
+ const A=[],B=[],LA=[],LB=[];let mi=0;
+ cols.filter(c=>c.k==='t').forEach(c=>{for(let j=0;j<c.c;j++){const my=cy+(j-(c.c-1)/2)*(c.b.h+gap)*u-(c.b.y0+c.b.h/2)*u,mx=c.x-(c.b.x0+c.b.w/2)*u;
+  const L=c.s==='r'?A:B,o=L.length;MOL[c.f].a.forEach(([el,ax,ay])=>L.push({el,x:mx+ax*u,y:my+ay*u,i:c.i,m:mi}));
+  MOL[c.f].l.forEach(([p,q,k])=>(c.s==='r'?LA:LB).push([o+p,o+q,k,c.i]));if(c.s==='p')mi++}});
+ const used=new Set(),atomes=[],deA={};
+ B.forEach((b,bi)=>{const ai=A.findIndex((a,k)=>!used.has(k)&&a.el===b.el);used.add(ai);deA[ai]=bi;const a=A[ai];atomes.push({el:b.el,x0:a.x,y0:a.y,x1:b.x,y1:b.y,si:a.i,di:b.i,ai,d:b.m/Math.max(1,mi)})});
+ L2={cols,u,atomes,W,H,cy,eq:eqI,hb:Hu*u/2,lav:LA.map(([p,q,k,i])=>[deA[p],deA[q],k,i]),lap:LB}}
+function draw2(){const{c,W,H}=prep(cv2);if(!L2||L2.W!==W||L2.H!==H||L2.eq!==eqI)prep2(W,H);const{cols,u,atomes,cy,hb,lav,lap}=L2,t0=TH(),m=ramp(p2,.22,.72);
+ c.font='750 15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=t0.sub;
+ c.fillText(p2<.22?'Avant : les réactifs':p2<.72?'Les liaisons se brisent, les atomes se réarrangent…':'Après : les produits',W/2,18);
+ for(const col of cols){if(col.k==='+'){c.fillStyle=t0.sub;c.font=`600 ${u*1.5}px -apple-system,Inter,system-ui,sans-serif`;c.fillText('+',col.x,cy)}
+  else if(col.k==='>'){c.strokeStyle=t0.sub;c.lineWidth=Math.max(3,u*.14);c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(col.x-u*1.5,cy);c.lineTo(col.x+u*1.5,cy);c.moveTo(col.x+u*.9,cy-u*.6);c.lineTo(col.x+u*1.5,cy);c.lineTo(col.x+u*.9,cy+u*.6);c.stroke()}
+  else{const ac=(col.s==='r'?m<.5:m>.5),y=cy+hb+26;c.globalAlpha=ac?1:.4;c.fillStyle=col.s==='r'?(D?'#7fb0ff':'#2f6bd8'):(D?'#5fe0ab':'#0e8a62');
+   c.font='800 16px -apple-system,Inter,system-ui,sans-serif';c.fillText((col.c>1?col.c+' ':'')+fmt(col.f),col.x,y);c.font='650 13px -apple-system,Inter,system-ui,sans-serif';c.fillStyle=t0.sub;c.fillText(NOMS[col.f],col.x,y+18);c.globalAlpha=1}}
+ const S=SEL2,vis=a=>{if(!S||!S.s)return true;const ok=S.s==='r'?a.si===S.i:a.di===S.i;return ok&&(!S.el||a.el===S.el)};
+ const P=atomes.map(a=>{const k=ease(clamp((m-a.d*.45)/.55));return{x:lerp(a.x0,a.x1,k),y:lerp(a.y0,a.y1,k)-Math.sin(Math.PI*k)*u*1.6+Math.sin(clk*3+a.ai)*u*.04,k,a}});
+ const alB=(i,j)=>vis(P[i].a)&&vis(P[j].a)?1:.16;
+ for(const[i,j,o]of lav)liaison(c,P[i].x,P[i].y,P[j].x,P[j].y,o,u,(1-clamp(Math.max(P[i].k,P[j].k)*4))*alB(i,j));
+ for(const[i,j,o]of lap)liaison(c,P[i].x,P[i].y,P[j].x,P[j].y,o,u,clamp((Math.min(P[i].k,P[j].k)-.8)*5)*alB(i,j));
+ const L=P.slice();if(m<.5)L.sort((p,q)=>p.a.ai-q.a.ai);
+ for(const{x,y,a}of L)atome(c,x,y,a.el,u,vis(a)?1:.16)}
+/* Étiquettes « coefficient » et « indice » : bulles au-dessus de l'équation, reliées par un trait */
+function etiquettes(){const z=$('.eqz');z.querySelectorAll('.etq').forEach(x=>x.remove());if(!$('#etiq').checked||ecran!==2)return;
+ const zr=z.getBoundingClientRect(),er=eq2.getBoundingClientRect(),top=er.top-zr.top-40;
+ const mk=(tk,txt,cls,cote)=>{if(!tk)return;const r=tk.getBoundingClientRect(),cx=r.left+r.width/2-zr.left;
+  const d=document.createElement('div');d.className='etq '+cls;d.innerHTML=`<span>${txt}</span><i style="height:${Math.max(6,r.top-zr.top-top-26)}px"></i>`;
+  d.style.top=top+'px';z.appendChild(d);const w=d.querySelector('span').offsetWidth;
+  d.style.left=(cote<0?cx-w+16:cote>0?cx-16:cx-w/2)+'px';d.querySelector('i').style.left=(cote<0?w-16:cote>0?16:w/2)+'px'};
+ const co=eq2.querySelector('.coef'),ind=eq2.querySelector('sub.ind');
+ const proche=co&&ind&&Math.abs(co.getBoundingClientRect().left-ind.getBoundingClientRect().left)<170&&co.getBoundingClientRect().left<ind.getBoundingClientRect().left;
+ mk(co,'coefficient','c',proche?-1:0);mk(ind,'indice','i',proche?1:0)}
+addEventListener('resize',()=>requestAnimationFrame(etiquettes));
+
+/* ========= Écran 3 : exercices ========= */
+const QX=[
+ {ty:'sit',ic:'clou',txt:"Un clou laissé dehors se couvre de rouille orangée.",chim:true,ind:'couleur',expl:"Le fer réagit avec le dioxygène et l'eau. La rouille est une nouvelle substance, d'une autre couleur."},
+ {ty:'sit',ic:'beurre',txt:"On fait fondre du beurre dans une poêle.",chim:false,expl:"Le beurre passe de l'état solide à l'état liquide : c'est un changement d'état. Il redevient solide en refroidissant."},
+ {ty:'clic',eq:1,txt:"Clique sur un produit de cette réaction.",terme:true,ok:s=>s.s==='p',expl:"Les produits sont à droite de la flèche : CO₂ et H₂O sont formés par la réaction."},
+ {ty:'sit',ic:'mousse',txt:"On ajoute du vinaigre à du bicarbonate de soude : le mélange mousse beaucoup.",chim:true,ind:'gaz',expl:"Le vinaigre et le bicarbonate réagissent et forment du dioxyde de carbone, un gaz."},
+ {ty:'sit',ic:'canette',txt:"On ouvre une boisson gazeuse : des bulles apparaissent.",chim:false,expl:"Piège! Le dioxyde de carbone était déjà dissous dans la boisson. Il s'échappe quand on ouvre la canette : aucune nouvelle substance n'est formée."},
+ {ty:'choix',eq:0,txt:"Dans cette équation, que signifie le 2 devant H₂O?",opts:["2 molécules d'eau","2 atomes d'oxygène","2 atomes d'hydrogène dans chaque molécule"],bonne:0,expl:"Le nombre écrit en gros devant la formule est un coefficient : il indique le nombre de molécules."},
+ {ty:'sit',ic:'artifice',txt:"Un feu d'artifice explose dans le ciel.",chim:true,ind:'lumiere',expl:"Les substances du feu d'artifice brûlent : elles produisent de la lumière, mais aussi de la chaleur, des gaz et de la fumée."},
+ {ty:'sit',ic:'lait',txt:"On ajoute du vinaigre à du lait chaud : des grumeaux blancs et solides se forment.",chim:true,ind:'precipite',expl:"Un solide se forme dans un liquide : c'est un précipité. C'est ainsi qu'on fabrique du fromage cottage."},
+ {ty:'clic',eq:2,txt:"Clique sur l'indice qui donne le nombre d'atomes d'hydrogène dans une molécule d'ammoniac.",ok:s=>s.t==='ind'&&s.s==='p'&&s.el==='H',expl:"Dans NH₃, le petit 3 en bas à droite du H est l'indice : chaque molécule d'ammoniac contient 3 atomes d'hydrogène."},
+ {ty:'sit',ic:'ciseaux',txt:"On découpe une feuille de papier en petits morceaux.",chim:false,expl:"Les morceaux sont encore du papier : seule la forme change."},
+ {ty:'sit',ic:'compost',txt:"Le compost devient chaud pendant que les déchets se décomposent.",chim:true,ind:'chaleur',expl:"La décomposition des déchets forme de nouvelles substances et dégage de la chaleur."},
+ {ty:'sit',ic:'jus',txt:"On ajoute de l'eau à du jus de raisin : il devient plus pâle.",chim:false,expl:"Piège! C'est une dilution : les particules du jus sont seulement plus éloignées. Aucune nouvelle substance."},
+ {ty:'choix',eq:4,txt:"Combien d'atomes d'oxygène y a-t-il dans les réactifs?",opts:['3','5','6','7'],bonne:2,quatre:true,expl:"3 O₂ : 3 molécules × 2 atomes = 6 atomes d'oxygène (coefficient × indice)."},
+ {ty:'sit',ic:'pain',txt:"La pâte à pain gonfle grâce à la levure.",chim:true,ind:'gaz',expl:"La levure transforme le sucre et produit du dioxyde de carbone : les bulles de gaz font gonfler la pâte."},
+ {ty:'clic',eq:0,txt:"Clique sur un réactif de cette réaction.",terme:true,ok:s=>s.s==='r',expl:"Les réactifs sont à gauche de la flèche : H₂ et O₂ sont transformés par la réaction."},
+ {ty:'sit',ic:'flaque',txt:"Une flaque d'eau s'évapore au soleil.",chim:false,expl:"L'eau passe de l'état liquide à l'état gazeux : c'est un changement d'état. C'est toujours de l'eau."}];
+const QM=[
+ {ty:'num',ic:'fiole',txt:"Dans une éprouvette fermée, 14 g de fer réagissent complètement avec 8 g de soufre.",qs:"Quelle masse de sulfure de fer est formée?",rep:22,expl:"La masse des produits est égale à la masse des réactifs : 14 g + 8 g = 22 g."},
+ {ty:'ch',ic:'comprime',txt:"On dépose un comprimé effervescent dans un verre d'eau ouvert, posé sur une balance.",qs:"Pendant la réaction, la masse affichée…",opts:['augmente','reste pareille','diminue'],bonne:2,expl:"Le dioxyde de carbone formé s'échappe dans l'air : la balance ne le pèse plus."},
+ {ty:'num',ic:'feu',txt:"Dans un contenant fermé, 12 g de carbone brûlent complètement et forment 44 g de dioxyde de carbone.",qs:"Quelle masse de dioxygène a réagi?",rep:32,expl:"Masse des réactifs = masse des produits : 44 g − 12 g = 32 g de dioxygène."},
+ {ty:'num',ic:'goutte',txt:"4 g de dihydrogène réagissent complètement avec du dioxygène et forment 36 g d'eau.",qs:"Quelle masse de dioxygène a réagi?",rep:32,expl:"36 g − 4 g = 32 g de dioxygène."},
+ {ty:'ch',ic:'acier',txt:"On fait brûler de la laine d'acier à l'air libre, sur une balance.",qs:"Pendant la réaction, la masse affichée…",opts:['augmente','reste pareille','diminue'],bonne:0,expl:"Le fer se combine au dioxygène de l'air. Ce gaz n'était pas pesé au départ : il s'ajoute à la masse du solide."},
+ {ty:'num',ic:'feu',txt:"Dans un contenant fermé, 16 g de méthane réagissent avec 64 g de dioxygène. Il se forme 44 g de dioxyde de carbone et de l'eau.",qs:"Quelle masse d'eau est formée?",rep:36,expl:"Réactifs : 16 g + 64 g = 80 g. Produits : 80 g − 44 g = 36 g d'eau."},
+ {ty:'num',ic:'mousse',txt:"68 g de peroxyde d'hydrogène se décomposent complètement en eau et en dioxygène. Il se forme 36 g d'eau.",qs:"Quelle masse de dioxygène est formée?",rep:32,expl:"68 g − 36 g = 32 g de dioxygène."},
+ {ty:'num',ic:'liquides',txt:"On mélange 33,2 g d'iodure de potassium et 33,1 g de nitrate de plomb. Il se forme 46,1 g d'iodure de plomb (le précipité jaune) et du nitrate de potassium.",qs:"Quelle masse de nitrate de potassium est formée?",rep:20.2,expl:"Réactifs : 33,2 g + 33,1 g = 66,3 g. Produits : 66,3 g − 46,1 g = 20,2 g."},
+ {ty:'ch',ic:'acier',txt:"On essaie d'allumer de la laine d'acier dans un bocal dont on a retiré tout l'air (sous vide).",qs:"Que se passe-t-il?",opts:['Elle brûle et la masse augmente','Elle ne brûle pas : la masse ne change pas','Elle brûle et la masse diminue'],bonne:1,expl:"Sans dioxygène, aucune combustion n'est possible. Le dioxygène de l'air est un réactif de la combustion."},
+ {ty:'ch',ic:'bougie',txt:"On fait brûler une bougie sous une cloche fermée hermétiquement, posée sur une balance.",qs:"Pendant la réaction, la masse affichée…",opts:['augmente','reste pareille','diminue'],bonne:1,expl:"Rien n'entre et rien ne sort de la cloche : la masse totale est conservée."},
+ {ty:'num',ic:'fiole',txt:"Le fer et le soufre réagissent toujours dans les proportions de 7 g de fer pour 4 g de soufre. On chauffe 21 g de fer avec 16 g de soufre.",qs:"Quelle masse de soufre reste à la fin, sans réagir?",rep:4,expl:"21 g de fer, c'est 3 × 7 g : il faut 3 × 4 g = 12 g de soufre. 16 g − 12 g = 4 g de soufre en trop."},
+ {ty:'num',ic:'fiole',txt:"Même expérience : 21 g de fer et 16 g de soufre. À la fin, il reste 4 g de soufre qui n'a pas réagi.",qs:"Quelle masse de sulfure de fer est formée?",rep:33,expl:"Seuls 21 g de fer et 12 g de soufre ont réagi : 21 g + 12 g = 33 g. Le total est conservé : 33 g + 4 g = 37 g."},
+ {ty:'num',ic:'mousse',txt:"Dans une bouteille fermée sur une balance, on mélange 100 g de vinaigre et 5 g de bicarbonate de soude. Ensuite, on ouvre la bouteille et la balance indique 102,4 g.",qs:"Quelle masse de dioxyde de carbone s'est échappée?",rep:2.6,expl:"Bouteille fermée : 100 g + 5 g = 105 g. Après l'ouverture : 105 g − 102,4 g = 2,6 g de gaz se sont échappés."},
+ {ty:'num',ic:'goutte',txt:"Dans un contenant fermé : 2 H₂ + O₂ → 2 H₂O. Les proportions sont de 4 g de dihydrogène pour 32 g de dioxygène. On met 10 g de dihydrogène et 32 g de dioxygène.",qs:"Quel est le surplus de dihydrogène à la fin?",rep:6,expl:"32 g de dioxygène réagissent avec seulement 4 g de dihydrogène. 10 g − 4 g = 6 g de dihydrogène en surplus."},
+ {ty:'num',ic:'goutte',txt:"Même expérience : 10 g de dihydrogène et 32 g de dioxygène, avec un surplus de 6 g de dihydrogène.",qs:"Quelle masse d'eau est formée?",rep:36,expl:"Seuls 4 g de dihydrogène et 32 g de dioxygène ont réagi : 4 g + 32 g = 36 g d'eau. Le total est conservé : 36 g + 6 g = 42 g."},
+ {ty:'ch',ic:'bougie',txt:"On essaie d'allumer une bougie avec une étincelle, sous une cloche dont on a retiré l'air (sous vide).",qs:"Pourquoi la bougie ne s'allume-t-elle pas?",opts:["Il n'y a pas de dioxygène, un réactif de la combustion","La cloche empêche la chaleur de sortir","La cire est un produit de la combustion"],bonne:0,expl:"La combustion a besoin de deux réactifs : un combustible (la cire) et le dioxygène. Sous vide, il manque le dioxygène."},
+ {ty:'num',ic:'feu',txt:"Le carbone brûle selon C + O₂ → CO₂, dans les proportions de 3 g de carbone pour 8 g de dioxygène. On fait brûler complètement 9 g de carbone dans un contenant fermé.",qs:"Quelle masse de dioxygène faut-il?",rep:24,expl:"9 g de carbone, c'est 3 × 3 g : il faut 3 × 8 g = 24 g de dioxygène."},
+ {ty:'ch',ic:'comprime',txt:"On dépose un comprimé effervescent dans l'eau, dans une bouteille fermée dont on a retiré l'air (sous vide).",qs:"Pendant la réaction, la masse affichée…",opts:['augmente','reste pareille','diminue'],bonne:1,expl:"La réaction n'a pas besoin d'air : elle forme du dioxyde de carbone. Comme la bouteille est fermée, le gaz reste à l'intérieur et la masse est conservée."},
+ {ty:'ch',ic:'acier',txt:"De la laine d'acier qui brûle à l'air libre semble gagner de la masse.",qs:"Pourquoi?",opts:["La flamme crée de la matière","Le dioxygène de l'air se combine au fer","La pile ajoute sa masse à la laine d'acier"],bonne:1,expl:"Aucune matière n'est créée : le dioxygène venu de l'air devient une partie de l'oxyde de fer, qui reste sur la balance."},
+ {ty:'num',ic:'fiole',txt:"Le fer et le soufre réagissent dans les proportions de 7 g de fer pour 4 g de soufre. On chauffe 56 g de fer et 40 g de soufre dans une éprouvette fermée.",qs:"Quelle masse de sulfure de fer est formée?",rep:88,expl:"56 g de fer, c'est 8 × 7 g : il réagit avec 8 × 4 g = 32 g de soufre. 56 g + 32 g = 88 g de sulfure de fer, avec un surplus de 8 g de soufre."}];
+const pmax=L=>L.reduce((a,q)=>a+(q.ty==='sit'&&q.chim?2:1),0);let QL=QX,PM=pmax(QX),serie='ind';const STX={};
+let qi=0,pts=0,res=[];
+const ex=$('#ex'),nomInd=k=>INDICES.find(i=>i.k===k).n;
+function majScore(){$('#score').innerHTML=`${pts} <small>/ ${PM}</small>`;$('#pts').innerHTML=QL.map((q,i)=>`<i class="${res[i]||(i===qi?'cur':'')}" title="Question ${i+1}"></i>`).join('')}
+function fb(ok,titre,texte,demi){return `<div class="fb ${ok?'ok':'non'}"><b class="t">${svg(ok?IC.ok:IC.non,3)}${titre}</b>${texte}</div><button type="button" class="gros suiv" id="suiv">${svg(IC.suiv)}${qi<QL.length-1?'Question suivante':'Voir le résultat'}</button>`}
+function rendQ(){majScore();if(qi>=QL.length){ex.innerHTML=`<div class="q"><div class="qi">${svg(IC.ok,2.4)}</div><p class="qt">Exercices terminés : ${pts} points sur ${PM}.</p><p class="qs">${pts>=PM*.8?'Excellent travail!':serie==='mas'?(pts>=PM*.6?'Bon travail! Rappelle-toi : masse des réactifs = masse des produits.':'Retourne à l\'écran « Conservation » pour revoir les expériences, puis réessaie.'):pts>=PM*.6?'Bon travail! Revois les pièges : changements d\'état, dilution et dissolution.':'Retourne à l\'écran « Les indices » pour revoir les situations, puis réessaie.'}</p><button type="button" class="gros suiv" id="refaire">${AE.icones.recommencer}Recommencer les exercices</button></div>`;$('#refaire').onclick=recEx;return}
+ const q=QL[qi];let h=`<div class="q"><div class="qn">Question ${qi+1} sur ${QL.length}</div>`;
+ if(q.ty==='sit')h+=`<div class="qi">${svg(IC[q.ic],1.8)}</div><p class="qt">${q.txt}</p><p class="qs">Est-ce une réaction chimique?</p><div class="rep" id="r1"><button type="button" class="gros chim" data-v="1">${svg(IC.fiole)}Réaction chimique</button><button type="button" class="gros phys" data-v="0">${svg(IC.goutte)}Changement physique</button></div><div class="rep cinq" id="r2" hidden></div>`;
+ else if(q.ty==='num'||q.ty==='ch')h+=`<div class="qi">${svg(IC[q.ic],1.8)}</div><p class="qt">${q.txt}</p><p class="qs">${q.qs}</p>`+(q.ty==='num'?`<div class="repnum"><input id="rn" type="text" inputmode="decimal" autocomplete="off" aria-label="Ta réponse en grammes"><span class="u">g</span><button type="button" class="gros suiv" id="valN">Valider</button></div>`:`<div class="rep trois" id="r1">${q.opts.map((o,i)=>`<button type="button" class="gros" data-v="${i}">${o}</button>`).join('')}</div>`);
+ else h+=`<div class="qi">${svg(IC.equation)}</div><p class="qt">${q.txt}</p><div class="eq" id="eqx">${eqHTML(EQS[q.eq],false)}</div><p class="legmol">${legMol(EQS[q.eq])}</p>`+(q.ty==='choix'?`<div class="rep ${q.quatre?'quatre':'cinq'}" id="r1">${q.opts.map((o,i)=>`<button type="button" class="gros" data-v="${i}">${o}</button>`).join('')}</div>`:'');
+ ex.innerHTML=h+'<div id="fbz" style="display:contents"></div></div>';const fz=$('#fbz');
+ const fin=(etat,p,html)=>{res[qi]=etat;pts+=p;fz.innerHTML=html;majScore();$('#suiv').onclick=()=>{qi++;rendQ()}};
+ if(q.ty==='sit')$$('#r1 button').forEach(b=>b.onclick=()=>{const v=+b.dataset.v,ok=(v===1)===q.chim;$$('#r1 button').forEach(x=>{x.disabled=true;if(x===b)x.classList.add(ok?'bon':'mauvais');else if(!ok)x.classList.add('bon')});
+  if(!ok){fin('non',0,fb(false,q.chim?'C\'est une réaction chimique.':'C\'est un changement physique.',q.expl+(q.chim?` Indice : ${nomInd(q.ind).toLowerCase()}.`:'')));return}
+  if(!q.chim){fin('ok',1,fb(true,'Bonne réponse!',q.expl));return}
+  const r2=$('#r2');r2.hidden=false;r2.insertAdjacentHTML('beforebegin','<p class="qs" id="qs2">Bonne réponse! Quel indice te le montre?</p>');
+  r2.innerHTML=INDICES.map(i=>`<button type="button" class="gros" data-k="${i.k}">${svg(IC[i.k])}${i.n}</button>`).join('');
+  $$('#r2 button').forEach(c=>c.onclick=()=>{const bon=c.dataset.k===q.ind;$$('#r2 button').forEach(x=>{x.disabled=true;if(x===c)x.classList.add(bon?'bon':'mauvais');else if(x.dataset.k===q.ind)x.classList.add('bon')});
+   fin(bon?'ok':'demi',bon?2:1,fb(bon,bon?'Bonne réponse!':'Réaction chimique : oui. Mais l\'indice principal ici est : '+nomInd(q.ind).toLowerCase()+'.',q.expl))})});
+ else if(q.ty==='num'){const rn=$('#rn'),val=()=>{const v=parseFloat(rn.value.replace(',','.').replace(/\s/g,''));if(isNaN(v)){rn.focus();return}const ok=Math.abs(v-q.rep)<.051;rn.disabled=true;$('#valN').disabled=true;rn.classList.add(ok?'bon':'mauvais');
+  fin(ok?'ok':'non',ok?1:0,fb(ok,ok?'Bonne réponse!':`La bonne réponse : ${gStr(q.rep)} g.`,q.expl))};$('#valN').onclick=val;rn.onkeydown=e=>{if(e.key==='Enter')val()};setTimeout(()=>rn.focus({preventScroll:true}),50)}
+ else if(q.ty==='choix'||q.ty==='ch')$$('#r1 button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.v===q.bonne;$$('#r1 button').forEach(x=>{x.disabled=true;if(x===b)x.classList.add(ok?'bon':'mauvais');else if(+x.dataset.v===q.bonne)x.classList.add('bon')});fin(ok?'ok':'non',ok?1:0,fb(ok,ok?'Bonne réponse!':'Pas tout à fait.',q.expl))});
+ else{const eqx=$('#eqx');let fait=false;eqx.onclick=e=>{if(fait)return;const s=lireClic(e);if(!s)return;fait=true;const ok=q.ok(s),cib=n=>q.terme?(n.closest('.terme')||n):n;cib(s.node).classList.add(ok?'bon':'mauvais');
+  if(!ok)eqx.querySelectorAll('.tk:not(.plus):not(.fleche)').forEach(n=>{const z=lireClic({target:n});if(z&&q.ok(z))cib(n).classList.add('bon')});
+  fin(ok?'ok':'non',ok?1:0,fb(ok,ok?'Bonne réponse!':'Pas tout à fait.',q.expl))}}}
+function legMol(eq){return [...eq.r,...eq.p].map(([c,f])=>`<span><b>${fH(f)}</b> : ${NOMS[f]}</span>`).join('')}
+function recEx(){qi=0;pts=0;res=[];rendQ()}
+function choisirSerie(x){STX[serie]={qi,pts,res};serie=x;QL=x==='ind'?QX:QM;PM=pmax(QL);const o=STX[x]||{qi:0,pts:0,res:[]};qi=o.qi;pts=o.pts;res=o.res;
+ $$('#sous3 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===x));$('#aideInd').hidden=x!=='ind';$('#aideMas').hidden=x!=='mas';rendQ()}
+$$('#sous3 button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(ecran!==3)montrerEcran(3);choisirSerie(b.dataset.s)});
+$('#exRe').onclick=recEx;
+
+/* ========= Commandes communes ========= */
+function majPause(){AE.pause(play,ecran===1?run1:ecran===4?run4:run2)}
+play.onclick=()=>{if(ecran===1){if(ph1==='debut'){observer();return}if(ph1==='rep'){montrer(null);observer();return}if(ph1==='fin'){choisirSit(sitI);observer();return}run1=!run1}else if(ecran===4){if(mode4==='prop'){if(st4==='avant'||st4==='apres'){lancer4();return}run4=!run4}else{if(st4==='run')run4=!run4;else if(st4==='fin')prepO()}}else run2=!run2;majPause()};
+AE.espace(()=>{if(ecran!==3)play.click()});
+$$('[data-sp]').forEach(b=>b.onclick=()=>{sp=+b.dataset.sp;$$('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#recommencer').onclick=()=>{if(ecran===1){if(ph1==='mod'||ph1==='fin'){choisirSit(sitI)}observer()}else if(ecran===4){if(mode4==='prop')prep4();else prepO()}else{p2=0;run2=true}majPause()};
+function montrerEcran(e){const av=ecran;ecran=e;if(av!==ecran&&ecran!==3){sp=1;$$('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.sp==='1'))}
+ $$('.ae-onglets>button,.grp-ex>button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.e===e));$('#sous4').hidden=e!==4;$('#sous3').hidden=e!==3;
+ ['e1','e2','e3','e4'].forEach((id,i)=>$('#'+id).hidden=i+1!==ecran);$('#temps').hidden=ecran===3;majPause();requestAnimationFrame(etiquettes)}
+$$('.ae-onglets>button,.grp-ex>button').forEach(b=>b.onclick=()=>montrerEcran(+b.dataset.e));
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(ecran===1){if(run1&&ph1==='obs'){t1=Math.min(1,t1+dt*sp/SIT[sitI].dur);clk+=dt*sp;if(t1>=1){run1=false;ph1='rep';montrer('rep1');etape(1);majChips();majPause()}}
+  else if(run1&&ph1==='mod'){tm=Math.min(1,tm+dt*sp/6);clk+=dt*sp;if(tm>=1){run1=false;fin1();majPause()}}draw1()}
+ else if(ecran===2){if(run2){p2=(p2+dt*sp/7)%1;clk+=dt*sp}draw2()}
+ else if(ecran===4){clk4+=dt*(run4?sp:.6);if(run4){t4=Math.min(1,t4+dt*sp/(mode4==='prop'?7:10));if(t4>=1)fin4()}frame4()}
+ requestAnimationFrame(frame)}
+choisirSit(0);choisirEq(0);rendQ();choisirMode4('prop');majPause();requestAnimationFrame(frame);
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
