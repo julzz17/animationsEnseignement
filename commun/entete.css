@@ -43,8 +43,8 @@
 .ae-temps .sep{width:1px;height:26px;background:var(--ae-gedge);margin:0 2px}
 .ae-rond:focus-visible,.ae-seg button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 /* Partager en icône seulement (dans l'en-tête commun) */
-.ae-entete .partage-btn.icone-seule{width:34px;padding-left:0!important;padding-right:0!important;justify-content:center}
-.ae-entete .partage-btn.icone-seule .partage-icone{margin:0;width:1.05em;height:1.25em}
+.ae-entete .partage-btn.icone-seule,.ae-icones .partage-btn.icone-seule{width:34px;padding-left:0!important;padding-right:0!important;justify-content:center}
+.ae-entete .partage-btn.icone-seule .partage-icone,.ae-icones .partage-btn.icone-seule .partage-icone{margin:0;width:1.05em;height:1.25em}
 .ae-cache{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* 2. Barre d'options : chaque .ae-groupe est une bulle; une légende peut y entrer, après un petit diviseur */
 .ae-barre{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:6px max(2.4vw,14px) 4px;font-family:var(--ae-font);color:var(--ae-ink);container-type:inline-size}

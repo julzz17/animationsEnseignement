@@ -207,7 +207,7 @@
     btn.className = "retour-selecteur partage-btn";
     btn.title = "Obtenir un lien vers cette animation seulement";
     // Dans l'en-tête commun (commun/entete.css), « Partager » n'est qu'une icône.
-    if (retour.closest(".ae-entete")) {
+    if (retour.closest(".ae-entete, .ae-icones")) {
       btn.innerHTML = ICONE_PARTAGE + '<span class="ae-cache">Partager</span>';
       btn.classList.add("icone-seule");
       btn.setAttribute("aria-label", "Partager");

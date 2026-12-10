@@ -70,7 +70,6 @@ input[type=range]::-moz-range-thumb{width:30px;height:22px;border-radius:99px;ba
 .timebar{display:flex;gap:6px;flex-wrap:wrap}
 .timebar button{min-height:40px;padding:0 14px;border-radius:99px;font-weight:700;font-size:13.5px}
 .timebar button[aria-pressed=true]{color:var(--bgc);background:var(--ink);border-color:transparent}
-#pause{min-width:7.5em}
 .body{display:flex;flex-direction:column}
 .svgbox{flex:1;min-height:260px;position:relative}
 .svgbox>svg{position:absolute;inset:0 0 54px 0;width:100%;height:calc(100% - 54px)}
@@ -189,19 +188,27 @@ svg .org.hl{opacity:1;filter:drop-shadow(0 0 7px #f2a12a) drop-shadow(0 0 3px #f
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @media(prefers-reduced-motion:reduce){#lungs,#fig.shiver,.give button.primary.pulse{animation:none}}
 </style>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<style>:root{--ae-accent1:#2fb39a;--ae-accent2:#17806c}
+.modes button{display:inline-flex;align-items:center;gap:6px}.modes button svg{width:17px;height:17px;flex:none}
+.modes button[aria-pressed=true]{color:#fff;background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));box-shadow:0 4px 12px rgba(23,128,108,.3),inset 0 1px 0 rgba(255,255,255,.4)}
+.top>.barre-retour-partage{flex-basis:100%}body.guided #speed .sep{display:none}.top>.ae-temps{padding:4px}.top>.ae-temps .ae-rond{width:40px;height:40px}</style>
 </head>
 <body>
 <div class="app">
-<header class="top">
+<header class="top ae-icones">
   <a id="retour" class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
   <h1>Simulateur d'homéostasie</h1>
-  <div class="modes inset" id="modes" role="tablist"><button data-m="learn" aria-pressed="false">Apprentissage</button><button data-m="quiz" aria-pressed="false">Exercice</button><button data-m="libre" aria-pressed="true">Libre</button></div>
+  <div class="modes inset" id="modes" role="tablist"><button data-m="learn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c3 2.5 8 2.5 11 0V11M21.5 9v5"/></svg>Apprentissage</button><button data-m="quiz" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button><button data-m="libre" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Libre</button></div>
   <div class="pill raised ok" id="status">Homéostasie maintenue</div>
   <div class="pill inset" id="clock">Temps simulé : 0 min</div>
-  <div class="timebar" id="speed">
-    <button id="pause" aria-pressed="false" title="Barre d’espace">❚❚ Pause</button>
-    <button data-s="1" aria-pressed="true">×1</button><button data-s="4" aria-pressed="false">×4</button><button data-s="10" aria-pressed="false">×10</button>
-    <button id="reset">Réinitialiser</button>
+  <div class="ae-temps" id="speed" role="group" aria-label="Contrôles">
+    <button type="button" class="ae-rond pause" id="pause"></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" class="ae-rond" data-s="1" aria-pressed="true" title="Vitesse normale">×1</button><button type="button" class="ae-rond" data-s="4" aria-pressed="false" title="Vitesse ×4">×4</button><button type="button" class="ae-rond" data-s="10" aria-pressed="false" title="Vitesse ×10">×10</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" class="ae-rond" id="reset" data-ae-icone="recommencer" title="Réinitialiser" aria-label="Réinitialiser"></button>
   </div>
 </header>
 
@@ -297,7 +304,7 @@ svg .org.hl{opacity:1;filter:drop-shadow(0 0 7px #f2a12a) drop-shadow(0 0 3px #f
       </g>
       <g class="leaders" stroke="var(--mut)" stroke-width="1" opacity=".6">
         <path d="M66 36H146M66 148H128M66 244H136M66 330H118"/>
-        <path d="M186 64H270M178 80H270M202 226H270M183 278H270"/>
+        <path d="M186 64H266M178 80H244M202 226H266M183 278H270"/>
       </g>
       <text x="8" y="40">Cerveau</text><text x="8" y="152">Poumons</text><text x="8" y="248">Reins</text><text x="8" y="334">Peau</text>
       <text x="332" y="68" text-anchor="end">Hypophyse</text><text x="332" y="84" text-anchor="end">Tronc cérébral</text>
@@ -625,10 +632,11 @@ $('calm').addEventListener('click',()=>{s.hyper=0;addLog("Tu l'aides à respirer
 $('wc').addEventListener('click',()=>{s.blad=0;addLog(s.ADH<.2?"Il va aux toilettes et vide sa vessie : son urine est pâle et diluée, le corps élimine le surplus d'eau.":s.ADH>.5?"Il va aux toilettes et vide sa vessie : son urine est foncée et concentrée, le corps garde son eau.":"Il va aux toilettes et vide sa vessie.",1);render()});
 function setAct(e){s.e=Math.max(0,e);for(const x of $('act').children)x.setAttribute('aria-pressed',+x.dataset.e===s.e)}
 
-function togglePause(){paused=!paused;const b=$('pause');b.setAttribute('aria-pressed',paused);b.textContent=paused?'▶ Reprendre':'❚❚ Pause';document.body.classList.toggle('paused',paused)}
+function togglePause(){paused=!paused;const b=$('pause');AE.pause(b,!paused);document.body.classList.toggle('paused',paused)}
 document.addEventListener('keydown',ev=>{if(ev.code==='Space'&&ev.target.tagName!=='INPUT'){ev.preventDefault();if(!ev.repeat)togglePause()}});
 document.addEventListener('keyup',ev=>{if(ev.code==='Space'&&ev.target.tagName!=='INPUT')ev.preventDefault()});
 
+AE.pause($('pause'),!paused);
 try{if(window.self!==window.top)$('retour').hidden=true}catch(e){$('retour').hidden=true}
 
 /* ---------- Contrôles ---------- */
