@@ -82,7 +82,7 @@ table.essais{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-n
 .flash.off{opacity:0;pointer-events:none}
 .pred{position:absolute;inset:0;display:grid;place-items:center;padding:18px;z-index:3;background:light-dark(rgba(246,241,234,.55),rgba(20,17,14,.55));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .pred[hidden]{display:none}
-.pred .boite{width:min(640px,100%);max-height:100%;overflow:auto;padding:20px 22px;border-radius:24px;background:light-dark(rgba(255,255,255,.9),rgba(44,37,30,.92));box-shadow:0 18px 40px var(--gshadow)}
+.pred .boite{position:relative;width:min(640px,100%);max-height:100%;overflow:auto;padding:38px 22px 20px;border-radius:24px;background:light-dark(rgba(255,255,255,.9),rgba(44,37,30,.92));box-shadow:0 18px 40px var(--gshadow)}
 .pred .tag{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--tintInk);margin-bottom:4px}
 .q{font-size:18px;font-weight:750;margin:0 0 4px;line-height:1.3}
 .choix{display:flex;flex-direction:column;gap:8px;margin-top:10px}
@@ -112,10 +112,11 @@ table.essais{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-n
 .surdessin{position:absolute;left:12px;bottom:12px;z-index:2}
 .surdessin .tg{background:var(--glass2);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--gedge);box-shadow:0 4px 14px var(--gshadow)}
 .surdessin .tg input{margin-left:6px}
-.legende-bas{margin:0 22px 22px;padding:14px 18px}
+.legende-bas{margin:0 22px 22px;padding:14px 18px}.legende-bas[hidden]{display:none}
 .legende-bas h2{margin:0 0 6px;font-size:16px}.legende-bas p{margin:6px 0;font-size:14.5px;color:var(--sub);max-width:980px}.legende-bas b{color:var(--ink)}
 body{overflow:auto}
-.wrap{flex:none}
+.wrap{flex:none;align-items:start}
+aside{overflow:visible!important;min-height:auto}
 .grand{font-size:44px;font-weight:900;letter-spacing:-.03em;margin:6px 0}
 @media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}ul.ret{font-size:13.2px}.tuiles button{min-height:54px}.tuiles button svg{width:24px;height:24px}}
 @media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:64vh;min-height:380px}aside{overflow:visible}.exo{grid-template-columns:1fr}}
@@ -265,7 +266,7 @@ body{overflow:auto}
   </aside>
 </main>
 
-<section class="card legende-bas">
+<section class="card legende-bas" id="legendeKg">
   <h2>Pourquoi des kilogrammes plutôt que des newtons?</h2>
   <p>Par défaut, l'animation affiche des <b>masses</b> (kg) : « on pousse comme pour soulever 30 kg ». En 2e secondaire, les élèves se représentent beaucoup mieux une masse qu'une force en newtons : tout le monde sait ce que veut dire soulever un sac de 30 kg. Ce qu'on veut leur faire comprendre ici, c'est qu'une <b>rampe plus longue demande moins d'effort, mais plus de distance</b>, pas la conversion des unités.</p>
   <p>C'est un raccourci : une force se mesure en réalité en <b>newtons (N)</b>. Sur Terre, une masse de 1 kg a un poids d'environ 9,8 N. La bascule <b>En kilogrammes</b>, sur l'animation, permet de passer aux newtons pour les élèves prêts à faire le lien.</p>
@@ -314,9 +315,9 @@ playBtn.onclick=()=>{enMarche=!enMarche;AE.pause(playBtn,enMarche)};AE.pause(pla
 $$("[data-sp]").forEach(b=>b.onclick=()=>{vit=+b.dataset.sp;$$("[data-sp]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
 $("#recommencer").onclick=()=>{if(ecran===1)reset1();else if(ecran===2)reset2();else if(ecran===3)reset3();if(!enMarche)playBtn.click()};
 $$("[data-e]").forEach(b=>b.onclick=()=>choisirEcran(+b.dataset.e));
-const hauteurs=[1,2,3,4].map(i=>AE.hauteur($("#e"+i),{reserve:90,min:420,actif:()=>innerWidth>1000&&!$("#e"+i).hidden}));
+const hauteurs=[1,2,3,4].map(i=>{const el=$("#e"+i+">section");return AE.hauteur(el,{reserve:i===1?90:16,min:420,actif:()=>innerWidth>1000&&!$("#e"+i).hidden})});
 function choisirEcran(n){ecran=n;$$("[data-e]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n));
-  for(const i of [1,2,3,4])$("#e"+i).hidden=i!==n;$("#temps").style.visibility=n===4?"hidden":"visible";if(n===4&&!exListe)exDemarrer();hauteurs.forEach(f=>f())}
+  for(const i of [1,2,3,4])$("#e"+i).hidden=i!==n;$("#legendeKg").hidden=n!==1;$("#temps").style.visibility=n===4?"hidden":"visible";if(n===4&&!exListe)exDemarrer();hauteurs.forEach(f=>f())}
 
 /* Petites icônes SVG (traits arrondis) */
 const S=(d,vb="0 0 32 32")=>`<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -378,6 +379,7 @@ $$("#pred1c button").forEach(b=>b.onclick=()=>{const i=+b.dataset.p,ok=i===1;
   $$("#pred1c button").forEach(x=>{x.disabled=true;if(+x.dataset.p===1)x.classList.add("ok");else if(x===b)x.classList.add("bad")});
   $("#pred1v").innerHTML=`<p class="verdict ${ok?"ok":"bad"}">${ok?"Bonne prédiction!":"Pas tout à fait."}</p><p class="expl">Avec une rampe longue et peu inclinée, la rampe porte une plus grande partie de la charge : on pousse moins fort. Mais il faut pousser plus longtemps, sur une plus grande distance. Vérifie-le en essayant les rampes!</p><div class="nav"><button class="btn prim" id="go1">Essayer${I.suiv}</button></div>`;
   $("#go1").onclick=()=>{$("#pred1").hidden=true;s1.pred=true;reset1()}});
+AE.fermer($("#pred1 .boite"),()=>{$("#pred1").hidden=true;s1.pred=true;reset1()});
 
 function draw1(){const cv=$("#cv1");const {c,W,H}=setupCanvas(cv);c.clearRect(0,0,W,H);
   const C=ch(),th=s1.ang*RAD,vert=s1.ang>=90;
@@ -618,6 +620,7 @@ $$("#pred3c button").forEach(b=>b.onclick=()=>{const i=+b.dataset.p,ok=i===1;
   $$("#pred3c button").forEach(x=>{x.disabled=true;if(+x.dataset.p===1)x.classList.add("ok");else if(x===b)x.classList.add("bad")});
   $("#pred3v").innerHTML=`<p class="verdict ${ok?"ok":"bad"}">${ok?"Bonne prédiction!":"Pas tout à fait."}</p><p class="expl">La vis tourne lentement et n'aspire rien. Chaque filet est un plan incliné enroulé : une portion d'eau reste coincée au fond de chaque godet, entre deux filets. Quand la vis tourne, les godets avancent, et l'eau monte avec eux.</p><div class="nav"><button class="btn prim" id="go3">Voir la vis tourner${I.suiv}</button></div>`;
   $("#go3").onclick=()=>{$("#pred3").hidden=true;s3.pred=true;reset3()}});
+AE.fermer($("#pred3 .boite"),()=>{$("#pred3").hidden=true;s3.pred=true;reset3()});
 
 function clipDemiPlan(poly,yw){const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ia=a.y>=yw,ib=b.y>=yw;
   if(ia)out.push(a);if(ia!==ib){const t=(yw-a.y)/(b.y-a.y);out.push({x:a.x+(b.x-a.x)*t,y:yw})}}return out}
