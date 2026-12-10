@@ -6,12 +6,14 @@
 <title>La solubilité et la température</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* La solubilité et la température : 3e secondaire, thème « Les solutions ».
    Modèle particulaire : soluté solide (sucre) vs soluté gazeux (O2) dans l'eau.
    L'élève prédit d'abord, puis fait varier la température et observe. Style Liquid Glass. */
-:root{color-scheme:light dark;
+:root{color-scheme:light dark;--ae-accent1:#4f97f0;--ae-accent2:#2565c9;
 --ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
 --glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
 --gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
@@ -36,9 +38,6 @@ h1{font-size:clamp(22px,2.5vw,34px);line-height:1.05;letter-spacing:-.03em;margi
 .btn{min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-1px)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-#play{min-width:132px;background:linear-gradient(180deg,#ffc24d,#eb9a10);color:#2a1800;border-color:rgba(255,255,255,.6)}
-#play.paused{background:linear-gradient(180deg,#5fbf7e,#2f8f52);color:#fff}
-#genz[aria-pressed=true]{background:linear-gradient(180deg,#9b6cf0,#6a3fd0);color:#fff;border-color:rgba(255,255,255,.6)}
 .temp{display:flex;align-items:center;gap:12px;padding:6px 18px 6px 16px;border-radius:999px;border:1px solid var(--gedge);background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 8px 24px var(--gshadow),inset 0 1px 0 var(--gedge);font-weight:700;min-height:54px}
 .temp label{font-size:14px;color:var(--sub)}
 .temp output{font-size:24px;font-weight:800;letter-spacing:-.02em;min-width:76px;text-align:right;font-variant-numeric:tabular-nums}
@@ -82,30 +81,40 @@ aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
 .modele b{display:block;font-size:13.5px;margin-bottom:2px}
 .bulle{position:absolute;left:260px;right:14px;top:14px;margin:0 auto;max-width:620px;padding:10px 16px;border-radius:18px;background:light-dark(rgba(255,255,255,.94),rgba(40,46,62,.95));border:1px solid light-dark(rgba(60,90,140,.2),rgba(255,255,255,.18));box-shadow:0 8px 22px var(--gshadow);font-weight:600;font-size:15.5px;text-align:center;z-index:2;transition:opacity .3s}
 .bulle[hidden]{display:none}
-@media (max-height:780px){.top{padding-top:8px}.top p{display:none}.retour-selecteur{margin-bottom:6px!important}#graph{height:130px}aside{gap:8px}aside .card{padding:10px 14px}.expl ul{font-size:13.5px}}
+@media (max-height:780px){.ae-libelle{display:none}#graph{height:130px}aside{gap:8px}aside .card{padding:10px 14px}.expl ul{font-size:13.5px}}
 @media (max-width:1000px){.modele{max-width:none;right:14px;top:auto;bottom:14px}.bulle{left:14px}body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:62vh}aside,#pred{overflow:visible}}
+.ae-entete{padding:8px 22px 4px}
+.ctl{display:flex;flex-direction:column;gap:12px}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(37,101,201,.13),rgba(79,151,240,.2));color:light-dark(#2565c9,#8dbcf7);flex:none}
+.ico svg{width:20px;height:20px}
+.rg label{font-weight:700;font-size:15px}
+.rg output{font-weight:800;font-size:18px;padding:3px 12px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl #temp{grid-column:1/-1;width:100%}
+.tg{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;border-radius:14px;background:rgba(128,128,128,.12);font-weight:700;font-size:14.5px;cursor:pointer}
+.tg svg{width:19px;height:19px;flex:none;color:#7a55e0}
+.tg input{appearance:none;-webkit-appearance:none;margin:0 0 0 auto;width:40px;height:24px;border-radius:12px;background:rgba(128,128,128,.45);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:#7a55e0}.tg input:checked::after{transform:translateX(16px)}
 </style>
 </head>
 <body>
-<header class="top">
-  <div>
+<header class="ae-entete">
+  <div class="ae-titre">
     <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
     <h1>La solubilité et la température</h1>
-    <p>Un solide et un gaz se dissolvent dans l'eau. Que se passe-t-il quand on chauffe?</p>
+    <p class="ae-libelle">Un solide et un gaz se dissolvent dans l'eau. Que se passe-t-il quand on chauffe?</p>
   </div>
-  <div class="ctrl">
-    <div class="seg" role="group" aria-label="Soluté">
-      <button data-m="solide" aria-pressed="true"><span class="n">1</span>Solide : sucre</button>
-      <button data-m="gaz" aria-pressed="false"><span class="n">2</span>Gaz : O₂</button>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Soluté">
+      <button type="button" data-m="solide" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Solide : sucre</button>
+      <button type="button" data-m="gaz" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><circle cx="16" cy="9" r="3"/><circle cx="17.5" cy="17.5" r="2"/></svg>Gaz : O₂</button>
     </div>
-    <div class="temp">
-      <label for="temp">Température</label>
-      <input type="range" id="temp" min="0" max="100" step="1" value="20" disabled>
-      <output id="tval" for="temp">20 °C</output>
+    <div class="ae-temps" role="group" aria-label="Contrôles">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" id="reset" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
     </div>
-    <button class="btn" id="play">❚❚ Pause</button>
-    <button class="btn" id="reset">↺ Recommencer</button>
-    <button class="btn" id="genz" aria-pressed="false">Mode Gen Z</button>
   </div>
 </header>
 <main class="wrap">
@@ -120,6 +129,10 @@ aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
     </div>
   </section>
   <aside>
+    <div class="card ctl">
+      <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></svg></span><label for="temp">Température</label><output id="tval" for="temp">20 °C</output><input type="range" id="temp" min="0" max="100" step="1" value="20" disabled></div>
+      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Mode Gen Z<input type="checkbox" id="genz"></label>
+    </div>
     <div class="card pred" id="pred"></div>
     <div class="card" id="cpt"></div>
     <div class="card gcard">
@@ -493,15 +506,15 @@ function ui(){
   if(E.verdict){bu.hidden=false;bu.textContent=BULLES[mode][T<40?"froid":"chaud"][genz?1:0]}else bu.hidden=true;
 }
 function choisir(v){etat[mode].pred=v;paused=false;setPlay();ui()}
-function setPlay(){const b=$("#play");b.classList.toggle("paused",paused);b.textContent=paused?"▶ Reprendre":"❚❚ Pause"}
-function setMode(m){mode=m;document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+function setPlay(){AE.pause($("#play"),!paused)}
+function setMode(m){mode=m;document.querySelectorAll(".ae-onglets button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
   $("#gtitre").textContent=m==="solide"?"Sucre dissous selon la température":"O₂ dissous selon la température";
   paused=false;setPlay();reset()}
-document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+document.querySelectorAll(".ae-onglets button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $("#temp").oninput=e=>{T=+e.target.value;showT();holdOk=0;ui()};
-$("#play").onclick=()=>{paused=!paused;setPlay()};
+$("#play").onclick=()=>{paused=!paused;setPlay()};setPlay();
 $("#reset").onclick=()=>{reset()};
-$("#genz").onclick=e=>{genz=!genz;e.currentTarget.setAttribute("aria-pressed",genz);ui()};
+$("#genz").onchange=e=>{genz=e.target.checked;ui()};
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&!["BUTTON","INPUT"].includes(e.target.tagName)&&etat[mode].pred){e.preventDefault();$("#play").click()}});
 
 /* ---------- Boucle ---------- */
