@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La concentration d'une solution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* La concentration d'une solution : 3e secondaire, thème « Les solutions ».
+   Contenu selon Allô Prof (3e sec.) : C = quantité de soluté / quantité de SOLUTION, en g/L et en %.
+   1) Explorer : bécher, modèle particulaire, masse / volume / concentration / soluté, échantillon de 100 mL.
+   2) Comparer : vraies situations (café, eau de mer, boissons, thé, sérum, limonade), prédiction d'abord, loupe ensuite.
+   3) Exercices : Modèle (6) / Logique (8) / Calculs (10), sans indice avant la réponse. */
+:root{color-scheme:light dark;--ae-accent1:#33b6a6;--ae-accent2:#168375;
+--ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
+--glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
+--ok:#2f9e5b;--bad:#d9434a;--teal:#168375;--tealc:light-dark(#127466,#62d6c6)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#c9f0e9,#123c38) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#ffd9e6,#45203a) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 85%,light-dark(#e0dcff,#272150) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#d7f0ff,#12324a) 0,transparent 70%) fixed,light-dark(#eef2f6,#10131b);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:none}
+.ae-entete{padding:8px 22px 4px}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:6px 22px 16px}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+aside .card{padding:14px 16px}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.pan{display:flex;flex-direction:column;gap:12px}
+.pan[hidden]{display:none}
+.muted{color:var(--sub);font-size:14px;margin:0}
+.btn{min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{transform:translateY(-1px)}
+.btn.prim{background:linear-gradient(180deg,#3fc2b2,#168375);color:#fff;border-color:transparent}
+.btn svg{width:20px;height:20px}
+/* Carte de contrôles */
+.ctl{display:flex;flex-direction:column;gap:12px}
+.ctl h2{margin:0}
+.tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tuiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:14px;padding:8px 4px;min-height:64px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28));color:var(--ink);font-weight:700;font-size:13px;line-height:1.1;cursor:pointer;text-align:center;transition:background .2s}
+.tuiles button small{font-weight:600;font-size:11.5px;opacity:.75}
+.tuiles button svg{width:26px;height:26px}
+.tuiles button[aria-pressed=true]{background:linear-gradient(180deg,#3fc2b2,#168375);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.tuiles button .fait{width:14px;height:14px;margin:0;position:absolute}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(22,131,117,.13),rgba(51,182,166,.2));color:var(--tealc);flex:none}
+.ico svg{width:20px;height:20px}
+.rg label{font-weight:700;font-size:15px}
+.rg output{font-weight:800;font-size:17px;padding:3px 12px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;grid-column:1/-1;width:100%;height:14px;border-radius:7px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#rm{background:linear-gradient(90deg,light-dark(#f5e3c9,#4a3a22),#e8962a)}
+#rv{background:linear-gradient(90deg,light-dark(#cfe6f7,#20384a),#3d8fd6)}
+#rc{background:linear-gradient(90deg,light-dark(#d4efe9,#173b36),#168375)}
+.eq{font-size:13px;color:var(--sub);margin-top:-6px;line-height:1.35}
+/* Bascules posées sur l'animation */
+.surs{position:absolute;top:12px;left:12px;z-index:3;display:flex;flex-wrap:wrap;gap:8px}
+.surs[hidden]{display:none}
+.tg{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;background:var(--glass2);border:1px solid var(--gedge);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 4px 14px var(--gshadow);border-radius:999px;padding:6px 8px 6px 12px;font-size:14px}
+.tg svg{width:19px;height:19px;flex:none;color:var(--tealc)}
+.tg input{appearance:none;-webkit-appearance:none;margin:0;width:40px;height:24px;border-radius:12px;background:rgba(128,128,128,.45);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:#168375}.tg input:checked::after{transform:translateX(16px)}
+.modele{position:absolute;left:12px;bottom:12px;max-width:250px;padding:8px 12px;border-radius:14px;background:light-dark(rgba(255,255,255,.82),rgba(40,46,62,.85));box-shadow:0 4px 14px var(--gshadow);font-size:12.5px;line-height:1.35;z-index:2}
+.modele b{display:block;font-size:13px;margin-bottom:1px}
+.modele[hidden]{display:none}
+/* Résultat (formule) */
+.res .grand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.res .grand b{font-size:34px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--tealc)}
+.res .grand span{font-weight:700;color:var(--sub);font-size:14px}
+.form{margin-top:6px;padding:8px 10px;border-radius:12px;background:rgba(128,128,128,.12);font-size:14.5px;font-variant-numeric:tabular-nums;line-height:1.6}
+.form .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.15}
+.form .fr span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.form .fr span:last-child{padding:0 4px}
+.form em{font-style:normal;font-weight:800}
+.ech{margin-top:8px;font-size:13.5px;line-height:1.4}
+.ech b{color:var(--tealc)}
+.reel{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.reel div{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:3px 8px;border-radius:8px;transition:background .25s}
+.reel div.pres{background:light-dark(rgba(22,131,117,.14),rgba(51,182,166,.2));font-weight:700}
+.reel div span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+ul.ret{margin:2px 0 0;padding-left:18px;font-size:14px;line-height:1.4}
+ul.ret li{margin:3px 0}
+/* Prédiction (Comparer) */
+.banner{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(640px,94%);padding:16px 20px;text-align:center;z-index:4}
+.banner .q{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sub)}
+.banner h3{margin:4px 0 12px;font-size:20px;line-height:1.3;letter-spacing:-.02em}
+.banner .choix2{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.banner .choix2 .btn{font-size:16.5px;min-height:50px}
+.banner[hidden]{display:none}
+.verdict{font-size:17px;font-weight:800;margin:4px 0 2px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.expl{font-size:14px;margin:4px 0 0;line-height:1.42}
+.calc{font-size:14px;margin:6px 0 0;padding:7px 10px;border-radius:12px;background:rgba(128,128,128,.12);font-variant-numeric:tabular-nums;line-height:1.55}
+.nav{display:flex;justify-content:flex-end;margin-top:10px}
+/* Exercices */
+.ae-onglets .sous{display:inline-flex;align-items:center;gap:3px;margin-left:-14px;padding:4px 5px 4px 12px;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#3fc2b2,#168375);box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.ae-onglets .sous[hidden]{display:none}
+.grp-ex{display:inline-flex;align-items:stretch}
+.ae-onglets:has(.sous:not([hidden])) [data-e="3"]{border-radius:999px 0 0 999px;padding-right:20px}
+.ae-onglets .sous button{min-height:34px;padding:0 12px;font-size:13.5px;color:#fff;background:rgba(255,255,255,.16);border-radius:999px}
+.ae-onglets .sous button:hover{background:rgba(255,255,255,.26)}
+.ae-onglets .sous button[aria-pressed=true]{background:#0d554c;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+@media(max-width:560px){.grp-ex:has(.sous:not([hidden])){flex:1 1 100%}.grp-ex{flex:1 1 40%;min-width:0;flex-direction:column}.grp-ex>button{width:100%}.ae-onglets:has(.sous:not([hidden])) .grp-ex>[data-e="3"]{border-radius:18px 18px 0 0;padding-right:15px}.ae-onglets .sous{margin:0;padding:4px;min-width:0;max-width:100%;border-radius:0 0 18px 18px;justify-content:stretch}.ae-onglets .sous button{flex:1;white-space:normal;font-size:12.5px;line-height:1.1}.ae-entete .ae-onglets{flex-wrap:wrap;border-radius:24px}.ae-entete .ae-onglets>button{flex:1 1 40%;font-size:13px;border-radius:18px}}
+.q{font-size:18px;font-weight:800;line-height:1.28;letter-spacing:-.01em}
+.qn{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--sub);font-weight:700;margin-bottom:6px}
+.qn b{font-size:16px;color:var(--ink);padding:2px 10px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge)}
+.choix{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.choix button{min-height:44px;border-radius:14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;text-align:left;padding:8px 14px;line-height:1.25}
+.choix button.ok{background:rgba(47,158,91,.25);border-color:var(--ok)}
+.choix button.bad{background:rgba(217,67,74,.22);border-color:var(--bad)}
+.choix button:disabled{cursor:default}
+.choix button .ord{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;margin-right:8px;background:var(--ink);color:var(--glass2);font-size:13px}
+.rep{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.rep input{flex:1 1 120px;min-height:48px;border-radius:14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-size:20px;font-weight:800;padding:0 14px;font-variant-numeric:tabular-nums}
+.rep .u{font-weight:800;font-size:17px;color:var(--sub)}
+.rep input.ok{background:rgba(47,158,91,.22)}.rep input.bad{background:rgba(217,67,74,.2)}
+.fin{text-align:center}
+.fin .sc{font-size:44px;font-weight:800;letter-spacing:-.03em;color:var(--tealc)}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.res .grand b{font-size:28px}ul.ret{font-size:13.2px}.tuiles button{min-height:56px}}
+@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:64vh;min-height:380px}aside{overflow:visible}}
+@media (max-width:560px){.modele{display:none}.surs .tg{font-size:13px}.banner h3{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>La concentration d'une solution</h1>
+    <p class="ae-libelle">Combien de soluté y a-t-il dans une même quantité de solution? Le modèle particulaire le montre.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" id="onglets" role="group" aria-label="Écrans">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M7.5 3v15a3 3 0 0 0 3 3h3a3 3 0 0 0 3-3V3"/><path d="M7.5 12h9"/><circle cx="11" cy="15.5" r=".8" fill="currentColor"/><circle cx="13.5" cy="17.5" r=".8" fill="currentColor"/></svg>Explorer</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6M4 6v11a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2V6M13 9h8M14 9v8a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V9"/><path d="M4 13h5M14 14h6"/></svg>Comparer</button>
+      <span class="grp-ex"><button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button><span class="sous" id="choixEx" role="group" aria-label="Choix des exercices" hidden><button type="button" data-ex="modele" aria-pressed="true">Modèle</button><button type="button" data-ex="logique" aria-pressed="false">Logique</button><button type="button" data-ex="calculs" aria-pressed="false">Calculs</button></span></span>
+    </div>
+    <div class="ae-temps" role="group" aria-label="Contrôles">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" id="reset" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card stage" id="stage">
+    <canvas id="cv" role="img" aria-label="Modèle particulaire d'une solution"></canvas>
+    <div class="surs" id="surs">
+      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><circle cx="10" cy="10" r="1.2" fill="currentColor"/><circle cx="14.5" cy="14" r="1.2" fill="currentColor"/></svg>Échantillon de 100 mL<input type="checkbox" id="tgEch" checked></label>
+      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3 3.6 5.5 6.8 5.5 10a5.5 5.5 0 0 1-11 0c0-3.2 2.5-6.4 5.5-10z"/></svg>Particules d'eau<input type="checkbox" id="tgEau" checked></label>
+    </div>
+    <div class="modele" id="modele"><b>Ceci est un modèle</b><span id="modeleTxt">1 particule de soluté = 0,5 g. Les particules d'eau sont bien plus nombreuses en réalité.</span></div>
+    <div class="card banner" id="banner" hidden>
+      <div class="q">Prédiction</div>
+      <h3 id="bq">Laquelle des deux est la plus concentrée?</h3>
+      <div class="choix2" id="bchoix"></div>
+    </div>
+  </section>
+  <aside>
+    <!-- Écran 1 : Explorer -->
+    <div class="pan" id="p1">
+      <div class="card ctl">
+        <h2>Contrôle</h2>
+        <div class="tuiles" id="tSol" role="group" aria-label="Soluté">
+          <button type="button" data-s="sucre" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Sucre<small>C₁₂H₂₂O₁₁</small></button>
+          <button type="button" data-s="sel" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="6" height="6" rx="1"/><rect x="13" y="5" width="6" height="6" rx="1"/><rect x="5" y="13" width="6" height="6" rx="1"/><rect x="13" y="13" width="6" height="6" rx="1"/></svg>Sel<small>NaCl</small></button>
+          <button type="button" data-s="cuivre" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l5 6-5 12-5-12z"/><path d="M7 9h10"/></svg>Sulfate de cuivre<small>CuSO₄</small></button>
+        </div>
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10l2 12H5z"/><circle cx="12" cy="5.5" r="2.5"/></svg></span><label for="rm">Masse de soluté</label><output id="om" for="rm">20 g</output><input type="range" id="rm" min="0" max="60" step="1" value="20"></div>
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M7.5 3v15a3 3 0 0 0 3 3h3a3 3 0 0 0 3-3V3"/><path d="M7.5 11h9M13 7h3.5M13 15h3.5"/></svg></span><label for="rv">Volume de solution</label><output id="ov" for="rv">500 mL</output><input type="range" id="rv" min="200" max="1000" step="50" value="500"></div>
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="15" cy="7" r="1.4" fill="currentColor"/><circle cx="11" cy="12" r="1.4" fill="currentColor"/><circle cx="16.5" cy="13" r="1.4" fill="currentColor"/><circle cx="7.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="13" cy="17" r="1.4" fill="currentColor"/><rect x="3.5" y="3.5" width="17" height="17" rx="3"/></svg></span><label for="rc">Concentration</label><output id="oc" for="rc">40 g/L</output><input type="range" id="rc" min="0" max="300" step="5" value="40"></div>
+        <p class="eq" id="eqTxt">Changer le volume garde la même masse de soluté : on ajoute de l'eau, ou on en fait évaporer.</p>
+      </div>
+      <div class="card res">
+        <h2>Calcul de la concentration</h2>
+        <div class="form" id="form"></div>
+        <div class="ech" id="ech"></div>
+      </div>
+      <div class="card">
+        <h2 id="reelT">Pour comparer</h2>
+        <div class="reel" id="reel"></div>
+      </div>
+      <div class="card">
+        <h2>À retenir</h2>
+        <ul class="ret">
+          <li>La <b>concentration</b>, c'est la quantité de soluté dans une quantité donnée de <b>solution</b> : C = m / V.</li>
+          <li>Plus il y a de particules de soluté dans un <b>même volume</b>, plus la solution est concentrée.</li>
+          <li>Une solution est homogène : un échantillon a la <b>même concentration</b> que toute la solution, peu importe sa grosseur.</li>
+          <li>En % m/V : nombre de grammes de soluté dans 100 mL de solution (4 % m/V = 40 g/L).</li>
+        </ul>
+      </div>
+    </div>
+    <!-- Écran 2 : Comparer -->
+    <div class="pan" id="p2" hidden>
+      <div class="card ctl">
+        <h2>Situations</h2>
+        <div class="tuiles" id="tSc" role="group" aria-label="Situations"></div>
+      </div>
+      <div class="card" id="cmpInfo"></div>
+    </div>
+    <!-- Écran 3 : Exercices -->
+    <div class="pan" id="p3" hidden>
+      <div class="card" id="exCarte"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const mqSombre=matchMedia('(prefers-color-scheme: dark)');
+function sombre(){const t=document.documentElement.dataset.theme;return t?t==='dark':mqSombre.matches}
+function fmt(x,d=0){let s=(Math.round(x*10**d)/10**d).toFixed(d);if(d>0)s=s.replace(/\.?0+$/,'');return s.replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const G=1.32471795724474602596,A1=1/G,A2=1/(G*G);
+function r2(i,o=.5){return[(o+A1*(i+1))%1,(o*1.37+A2*(i+1))%1]}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+
+/* ---------- Solutés ---------- */
+const SOL={
+ sucre:{nom:'sucre',coul:()=> '#e8962a',teinte:null,
+  reel:[[9,"Thé glacé léger (≈ 9 g/L)"],[40,"Café avec 2 c. à thé de sucre (≈ 40 g/L)"],[60,"Boisson pour sportifs (≈ 60 g/L)"],[110,"Boisson gazeuse (≈ 110 g/L)"],[300,"Sirop pour colibris (≈ 250 à 300 g/L)"]]},
+ sel:{nom:'sel',coul:()=>sombre()?'#e3e8f0':'#7b8598',teinte:null,
+  reel:[[9,"Sérum physiologique (9 g/L)"],[35,"Eau de mer (≈ 35 g/L)"],[100,"Saumure à cornichons (≈ 50 à 100 g/L)"],[270,"Mer Morte (≈ 270 g/L de sels)"]]},
+ cuivre:{nom:'sulfate de cuivre',coul:()=>sombre()?'#7fb6ff':'#1d4fae',teinte:[47,125,225],
+  reel:null}
+};
+let sol='sucre',m=20,V=500;const GPP=.5;
+let enMarche=true,t=0,ecran=1;
+
+/* ---------- Écran 1 : bécher ---------- */
+let bec={};
+const parts=[],eaux=[],sortants=[];
+function geomBec(){const h=Math.min(H-(W<560?170:120),600),w=Math.min(W*.44,h*.74);let cx=W*.5;const gauche=W>560?262+w/2+16:0;if(cx-w/2<262&&W>560)cx=Math.min(W-w/2-70,gauche);const x=cx-w/2,y=H-h-22;
+ const plein=h*.86; /* 1000 mL */ bec={x,y,w,h,bas:y+h,plein,pad:Math.max(8,w*.035)}}
+function liquide(Vx=V){const top=bec.bas-plein1(Vx);return{x:bec.x+bec.pad*.5,y:top,w:bec.w-bec.pad,h:plein1(Vx)}}
+function plein1(Vx){return Vx/1000*bec.plein}
+function maison(i,o,L){const[u,v]=r2(i,o);const p=3;return[L.x+p+u*(L.w-2*p),L.y+p+v*(L.h-2*p)]}
+function majParticules(nouveau){
+ const L=liquide();const n=Math.round(m/GPP);
+ while(parts.length<n){const i=parts.length;const p={i,ph:Math.random()*7,ph2:Math.random()*7,a:0};
+  if(nouveau&&ecran===1){p.x=bec.x+bec.w*(.4+Math.random()*.2);p.y=bec.y-30-Math.random()*80;p.tombe=true}else{const[hx,hy]=maison(i,.5,L);p.x=hx;p.y=hy;p.a=1}
+  parts.push(p)}
+ while(parts.length>n)sortants.push(parts.pop());
+ const ne=Math.round(V/4);while(eaux.length<ne){const i=eaux.length;const[hx,hy]=maison(i,.13,L);eaux.push({i,x:hx,y:hy,ph:Math.random()*7,ph2:Math.random()*7})}
+ eaux.length=ne;
+ parts.forEach(p=>{const[hx,hy]=maison(p.i,.5,L);p.hx=hx;p.hy=hy});
+ eaux.forEach(p=>{const[hx,hy]=maison(p.i,.13,L);p.hx=hx;p.hy=hy});
+}
+/* Échantillon de 100 mL (carré déplaçable, en coordonnées relatives du liquide) */
+let ech={v:1},glisse=null;
+/* Tranche de 100 mL sur toute la largeur du bécher, déplaçable de haut en bas */
+function geomEch(){const L=liquide();const h=bec.plein/10;const y=L.y+(L.h-h)*ech.v;return{x:L.x,y,w:L.w,h}}
+function compteEch(){const e=geomEch();return parts.filter(p=>p.hy>=e.y&&p.hy<e.y+e.h).length}
+
+function dessBecher(){
+ const S=sombre();const b=bec,L=liquide();const s=SOL[sol];
+ /* liquide */
+ const C=m/V*1000;
+ let fond;if(s.teinte){const a=.1+.55*clamp(C/300,0,1);fond=`rgba(${s.teinte.join(',')},${a})`}else fond=S?'rgba(90,160,220,.16)':'rgba(90,160,230,.16)';
+ ctx.save();rr(ctx,L.x,L.y,L.w,L.h-2,[2,2,10,10]);ctx.fillStyle=fond;ctx.fill();
+ ctx.fillStyle=S?'rgba(140,200,255,.35)':'rgba(60,130,210,.35)';ctx.fillRect(L.x,L.y-1.5,L.w,3);ctx.restore();
+ /* eau */
+ if($('#tgEau').checked){const re=Math.max(2,b.w/110);ctx.fillStyle=S?'rgba(150,200,255,.55)':'rgba(70,140,215,.45)';
+  eaux.forEach(p=>{const j=enMarche?1:0;const tx=p.hx+Math.sin(t*1.7+p.ph)*re*1.6,ty=p.hy+Math.cos(t*1.3+p.ph2)*re*1.6;p.x+=(tx-p.x)*.12;p.y+=(ty-p.y)*.12;
+   ctx.beginPath();ctx.arc(p.x,p.y,re,0,7);ctx.fill()})}
+ /* soluté */
+ const rs=Math.max(4,b.w/48);const col=s.coul();
+ for(let k=sortants.length-1;k>=0;k--){const p=sortants[k];p.a-=.05;if(p.a<=0){sortants.splice(k,1);continue}ctx.globalAlpha=p.a;dessPart(p.x,p.y,rs,col);ctx.globalAlpha=1}
+ for(const p of parts){p.a=Math.min(1,p.a+.06);
+  const tx=p.hx+Math.sin(t*.9+p.ph)*rs*.9,ty=clamp(p.hy+Math.cos(t*.7+p.ph2)*rs*.9,L.y+rs*.7,L.y+L.h-rs*.7);
+  if(p.tombe){p.vy=(p.vy||3)+.6;p.y+=p.vy;p.x+=(tx-p.x)*.05;if(p.y>=L.y)p.tombe=false}else{p.x+=(tx-p.x)*.08;p.y+=(ty-p.y)*.08}
+  ctx.globalAlpha=p.a;dessPart(p.x,p.y,rs,col);ctx.globalAlpha=1}
+ /* bécher (verre) */
+ ctx.save();ctx.lineWidth=3;ctx.strokeStyle=S?'rgba(220,232,250,.75)':'rgba(70,90,120,.7)';ctx.lineJoin='round';
+ ctx.beginPath();ctx.moveTo(b.x-10,b.y);ctx.lineTo(b.x,b.y+6);ctx.lineTo(b.x,b.bas-12);ctx.quadraticCurveTo(b.x,b.bas,b.x+12,b.bas);ctx.lineTo(b.x+b.w-12,b.bas);ctx.quadraticCurveTo(b.x+b.w,b.bas,b.x+b.w,b.bas-12);ctx.lineTo(b.x+b.w,b.y);ctx.stroke();
+ /* graduations */
+ ctx.fillStyle=S?'rgba(220,232,250,.85)':'rgba(50,64,90,.85)';ctx.font=`600 ${Math.max(11,b.w/34)}px Inter,system-ui,sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=2;
+ for(let ml=100;ml<=1000;ml+=50){const y=b.bas-plein1(ml);const long=ml%100===0;ctx.beginPath();ctx.moveTo(b.x+b.w,y);ctx.lineTo(b.x+b.w-(long?b.w*.1:b.w*.05),y);ctx.stroke();if(long)ctx.fillText(ml+(ml===1000?' mL':''),b.x+b.w+8,y)}
+ ctx.restore();
+ /* échantillon */
+ if($('#tgEch').checked&&ecran===1){const e=geomEch();const n=compteEch();
+  ctx.save();ctx.setLineDash([7,6]);ctx.lineWidth=2.5;ctx.strokeStyle=S?'#7fe3d4':'#127466';ctx.fillStyle=S?'rgba(127,227,212,.08)':'rgba(18,116,102,.07)';ctx.fillRect(e.x,e.y,e.w,e.h);ctx.strokeRect(e.x+1,e.y,e.w-2,e.h);ctx.restore();
+  const txt=`100 mL : ${n} particule${n>1?'s':''} = ${fmt(n*GPP,1)} g`;pastille(txt,e.x+e.w/2,e.y-16,S?'#0f5f55':'#127466','#fff')}
+ /* masse en haut */
+ pastille(`${fmt(m)} g de ${s.nom} dans ${fmt(V)} mL de solution`,b.x+b.w/2,b.y-22,S?'rgba(40,46,62,.92)':'rgba(255,255,255,.92)',S?'#e9eef6':'#1b2230');
+}
+function dessPart(x,y,r,col){const g=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.15,x,y,r);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(.35,col);g.addColorStop(1,col);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function pastille(txt,x,y,bg,fg,taille=14){ctx.save();ctx.font=`700 ${taille}px Inter,system-ui,sans-serif`;const w=ctx.measureText(txt).width+22,h=taille+12;let xx=clamp(x-w/2,6,W-w-6);
+ rr(ctx,xx,y-h/2,w,h,h/2);ctx.fillStyle=bg;ctx.shadowColor='rgba(0,0,0,.18)';ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=fg;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,xx+11,y+.5);ctx.restore()}
+
+function majExplorer(nouveau){
+ const C=m/V*1000;$('#om').textContent=fmt(m)+' g';$('#ov').textContent=fmt(V)+' mL';$('#oc').textContent=fmt(C,C<10&&C>0?1:0)+' g/L';
+ $('#rm').value=m;$('#rv').value=V;$('#rc').value=Math.round(C/5)*5;
+ const Vl=V/1000;
+ $('#form').innerHTML=`<div>C = <span class="fr"><span>m</span><span>V</span></span> = <span class="fr"><span>${fmt(m)} g</span><span>${fmt(Vl,3)} L</span></span> = <em>${fmt(C,1)} g/L</em></div>
+ <div>C = <span class="fr"><span>${fmt(m)} g</span><span>${fmt(V)} mL</span></span> × 100 = <em>${fmt(C/10,2)} % m/V</em></div>`;
+ const n=compteEch();
+ $('#ech').innerHTML=$('#tgEch').checked?`<b>Échantillon de 100 mL</b> : ${n} particule${n>1?'s':''}, donc ${fmt(n*GPP,1)} g dans 0,1 L = <b>${fmt(n*GPP/.1)} g/L</b>. Glisse la tranche vers le haut ou le bas : la concentration est la même partout dans la solution.`:'Active « Échantillon de 100 mL » sur l\'animation pour compter les particules dans un petit volume.';
+ const s=SOL[sol];
+ if(s.reel){$('#reelT').textContent='Pour comparer';let proche=null,dm=1e9;s.reel.forEach(([c])=>{const d=Math.abs(Math.log((c+1)/(C+1)));if(d<dm){dm=d;proche=c}});
+  $('#reel').innerHTML=s.reel.map(([c,txt])=>{const [nom,val]=txt.split(' (');return`<div class="${c===proche&&C>0?'pres':''}"><span>${nom}</span><span>${val.replace(')','')}</span></div>`}).join('')}
+ else{$('#reelT').textContent='Couleur et concentration';$('#reel').innerHTML='<p class="muted">Le sulfate de cuivre donne une solution bleue. Plus elle est concentrée, plus le bleu est foncé : en laboratoire, on peut comparer des concentrations à l\'œil… ou avec un appareil qui mesure la couleur.</p>'}
+}
+
+/* ---------- Écran 2 : Comparer (vraies situations) ---------- */
+const SC=[
+ {id:'cafe',titre:'Café sucré',ic:'tasse',part:'sucre',liq:[111,74,46],
+  A:{c:'tasse',nom:'Petite tasse',V:250,m:10,txt:'250 mL de café, 2 c. à thé de sucre (10 g)'},
+  B:{c:'grandetasse',nom:'Grande tasse',V:500,m:15,txt:'500 mL de café, 3 c. à thé de sucre (15 g)'},
+  expl:"La grande tasse contient plus de sucre, mais il est réparti dans deux fois plus de café. Dans un même petit volume, la petite tasse a plus de particules de sucre."},
+ {id:'mer',titre:'Eau de mer',ic:'vague',part:'sel',liq:[70,150,190],
+  A:{c:'pichet',nom:'Pichet',V:1000,m:35,txt:"1 L d'eau de mer, 35 g de sel"},
+  B:{c:'verre',nom:'Verre',V:250,m:8.75,txt:"250 mL de la même eau de mer, 8,75 g de sel"},
+  expl:"Le verre a été rempli avec la même eau de mer. Il contient moins de sel, mais aussi moins de solution : la concentration est la même. Une partie d'une solution a toujours la même concentration que le reste."},
+ {id:'boisson',titre:'Boissons sucrées',ic:'canette',part:'sucre',liq:[150,205,120],
+  A:{c:'canette',nom:'Canette de boisson gazeuse',V:355,m:39,txt:'355 mL, 39 g de sucre'},
+  B:{c:'bouteille',nom:'Boisson pour sportifs',V:500,m:30,txt:'500 mL, 30 g de sucre'},
+  expl:"La canette est plus petite et contient pourtant plus de sucre que la grande bouteille : sa concentration est presque deux fois plus grande."},
+ {id:'the',titre:'Thé',ic:'theiere',part:'the',liq:[170,96,40],
+  A:{c:'tasse',nom:'Tasse',V:250,m:2,txt:'250 mL, 1 sachet (2 g de substances dissoutes)'},
+  B:{c:'theiere',nom:'Théière',V:1000,m:2,txt:'1 L, 1 sachet (2 g de substances dissoutes)'},
+  expl:"Même sachet, mais quatre fois plus d'eau dans la théière : le thé de la tasse est quatre fois plus concentré. C'est pour ça qu'il est plus foncé et goûte plus fort."},
+ {id:'serum',titre:'Sérum physiologique',ic:'sac',part:'sel',liq:[200,225,240],
+  A:{c:'sac',nom:'Grand sac',V:1000,m:9,txt:'1 L, 9 g de sel'},
+  B:{c:'sac',nom:'Petit sac',V:500,m:4.5,txt:'500 mL, 4,5 g de sel'},
+  expl:"Deux fois moins de sel dans deux fois moins de solution : la concentration est la même (9 g/L, ou 0,9 % m/V). À l'hôpital, la concentration doit être exacte, peu importe la grosseur du sac."},
+ {id:'limo',titre:'Limonade',ic:'citron',part:'sucre',liq:[245,225,120],
+  A:{c:'pichet',nom:'Pichet de 1 L',V:1000,m:100,txt:'1 L de limonade, 100 g de sucre'},
+  B:{c:'grandpichet',nom:'Pichet de 2 L',V:2000,m:150,txt:'2 L de limonade, 150 g de sucre'},
+  expl:"Le grand pichet a 50 g de sucre de plus, mais deux fois plus de limonade. Pour avoir la même concentration, il aurait fallu 200 g de sucre."}
+];
+const IC={
+ tasse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h12v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2M12 3.5v2"/></svg>',
+ vague:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 16c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>',
+ canette:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h10l1 2v12l-1 2H7l-1-2V7z"/><path d="M6 9h12M6 17h12"/></svg>',
+ theiere:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11a7 6 0 0 0 14 0z"/><path d="M19 12.5l2.5-2.5M5 12H3.5a2 2 0 0 0 0 4H6M9 8h6M12 6v2"/><path d="M7 18h10"/></svg>',
+ sac:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="13" rx="3"/><path d="M12 17v4M10 2.5h4M9 11h6"/></svg>',
+ citron:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7"/></svg>'
+};
+let sc=0,cmpRep=null,cmpRevele=0;const faits=new Set();
+const PART_COUL={sucre:'#e8962a',sel:null,the:'#8a4b1c'};
+function concA(o){return o.m/o.V*1000}
+function bonne(s){const a=concA(s.A),b=concA(s.B);return Math.abs(a-b)<1e-6?'=':(a>b?'A':'B')}
+function dessContenant(type,cx,bas,h,remp,liq,a){/* retourne {x,y,w,h} de la zone de liquide, pour la loupe */
+ const S=sombre();const verre=S?'rgba(220,232,250,.8)':'rgba(70,90,120,.75)';ctx.save();ctx.lineWidth=3;ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=verre;
+ const liqC=`rgba(${liq.join(',')},${a})`;let zone;
+ const remplir=(path,top,bot)=>{ctx.save();path();ctx.clip();ctx.fillStyle=liqC;ctx.fillRect(cx-h*2,top,h*4,bot-top+4);ctx.restore()};
+ if(type==='tasse'||type==='grandetasse'){const w=h*1.05,x=cx-w/2,y=bas-h;const p=()=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w*.92,bas-h*.18);ctx.quadraticCurveTo(x+w*.88,bas,x+w*.7,bas);ctx.lineTo(x+w*.3,bas);ctx.quadraticCurveTo(x+w*.12,bas,x+w*.08,bas-h*.18);ctx.closePath()};
+  ctx.fillStyle=S?'rgba(235,240,248,.92)':'#fbfbf8';p();ctx.fill();const top=y+h*(1-remp);ctx.save();p();ctx.clip();ctx.fillStyle=liqC;ctx.beginPath();ctx.ellipse(cx,y+h*.06,w*.46,h*.06,0,0,7);ctx.fill();ctx.restore();
+  ctx.beginPath();ctx.ellipse(cx,y,w/2,h*.07,0,0,7);ctx.stroke();ctx.fillStyle=liqC;ctx.beginPath();ctx.ellipse(cx,y+2,w/2-3,h*.06,0,0,7);ctx.fill();
+  p();ctx.stroke();ctx.beginPath();ctx.arc(x+w*.98,y+h*.42,h*.22,-Math.PI/2,Math.PI/2);ctx.stroke();ctx.beginPath();ctx.ellipse(cx,bas+3,w*.45,h*.05,0,0,Math.PI);ctx.stroke();
+  zone={x:cx,y:y+h*.05,r:w*.3}}
+ else if(type==='verre'){const w=h*.62,x=cx-w/2,y=bas-h;const p=()=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w*.88,bas);ctx.lineTo(x+w*.12,bas);ctx.closePath()};
+  const top=bas-h*remp;remplir(p,top,bas);p();ctx.stroke();zone={x:cx,y:top+(bas-top)*.45,r:w*.3}}
+ else if(type==='pichet'||type==='grandpichet'){const w=h*.7,x=cx-w/2,y=bas-h;const p=()=>{ctx.beginPath();ctx.moveTo(x+w*.08,y);ctx.lineTo(x+w*.92,y);ctx.lineTo(x+w,bas-6);ctx.quadraticCurveTo(x+w,bas,x+w-6,bas);ctx.lineTo(x+6,bas);ctx.quadraticCurveTo(x,bas,x,bas-6);ctx.closePath()};
+  const top=bas-h*remp;remplir(p,top,bas);p();ctx.stroke();ctx.beginPath();ctx.moveTo(x+w*.08,y);ctx.lineTo(x-w*.06,y-h*.06);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+w*.94,y+h*.15);ctx.bezierCurveTo(x+w*1.3,y+h*.15,x+w*1.3,y+h*.6,x+w*.97,y+h*.62);ctx.stroke();zone={x:cx,y:top+(bas-top)*.5,r:w*.3}}
+ else if(type==='canette'){const w=h*.56,x=cx-w/2,y=bas-h;ctx.fillStyle=S?'#c8393f':'#d8434a';rr(ctx,x,y+h*.05,w,h*.9,w*.12);ctx.fill();ctx.fillStyle=S?'#d9dde4':'#c9ced6';rr(ctx,x+w*.06,y,w*.88,h*.08,6);ctx.fill();rr(ctx,x+w*.06,bas-h*.07,w*.88,h*.07,6);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.ellipse(cx,y+h*.5,w*.3,h*.13,-.3,0,7);ctx.fill();ctx.fillStyle='#d8434a';ctx.font=`800 ${h*.1}px Inter,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('FIZZ',cx,y+h*.5);
+  zone={x:cx,y:y+h*.5,r:w*.3}}
+ else if(type==='bouteille'){const w=h*.4,x=cx-w/2,y=bas-h;const p=()=>{ctx.beginPath();ctx.moveTo(x+w*.3,y+h*.1);ctx.lineTo(x+w*.7,y+h*.1);ctx.lineTo(x+w*.7,y+h*.18);ctx.quadraticCurveTo(x+w,y+h*.22,x+w,y+h*.32);ctx.lineTo(x+w,bas-8);ctx.quadraticCurveTo(x+w,bas,x+w-8,bas);ctx.lineTo(x+8,bas);ctx.quadraticCurveTo(x,bas,x,bas-8);ctx.lineTo(x,y+h*.32);ctx.quadraticCurveTo(x,y+h*.22,x+w*.3,y+h*.18);ctx.closePath()};
+  const top=bas-h*remp*.86;remplir(p,top,bas);p();ctx.stroke();ctx.fillStyle=S?'#5aa0e6':'#2f7de1';rr(ctx,x+w*.26,y,w*.48,h*.1,4);ctx.fill();ctx.fillStyle=S?'rgba(255,255,255,.18)':'rgba(255,255,255,.7)';rr(ctx,x+3,y+h*.5,w-6,h*.18,3);ctx.fill();zone={x:cx,y:top+(bas-top)*.35,r:w*.36}}
+ else if(type==='theiere'){const w=h*1.25,y=bas-h;const p=()=>{ctx.beginPath();ctx.ellipse(cx,bas-h*.42,w*.42,h*.42,0,0,7)};
+  ctx.fillStyle=S?'rgba(235,240,248,.92)':'#fbfbf8';p();ctx.fill();p();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx+w*.38,bas-h*.5);ctx.quadraticCurveTo(cx+w*.55,bas-h*.55,cx+w*.62,bas-h*.85);ctx.stroke();
+  ctx.beginPath();ctx.arc(cx-w*.45,bas-h*.45,h*.2,Math.PI/2,Math.PI*1.5);ctx.stroke();ctx.beginPath();ctx.ellipse(cx,bas-h*.84,w*.16,h*.05,0,0,7);ctx.stroke();ctx.beginPath();ctx.arc(cx,bas-h*.92,h*.04,0,7);ctx.stroke();
+  ctx.fillStyle=liqC;ctx.beginPath();ctx.ellipse(cx,bas-h*.84,w*.14,h*.04,0,0,7);ctx.fill();zone={x:cx,y:bas-h*.42,r:w*.24}}
+ else if(type==='sac'){const w=h*.62,x=cx-w/2,y=bas-h;const p=()=>{rr(ctx,x,y+h*.08,w,h*.78,w*.18)};const top=y+h*.08+h*.78*(1-remp*.92);remplir(p,top,y+h*.86);
+  ctx.fillStyle=S?'rgba(255,255,255,.08)':'rgba(255,255,255,.35)';p();ctx.fill();p();ctx.stroke();ctx.beginPath();ctx.arc(cx,y+h*.04,h*.035,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(cx,y+h*.86);ctx.lineTo(cx,bas);ctx.stroke();
+  ctx.fillStyle=S?'rgba(255,255,255,.85)':'rgba(255,255,255,.95)';rr(ctx,x+w*.18,y+h*.3,w*.64,h*.2,5);ctx.fill();ctx.fillStyle='#2b5aa8';ctx.font=`800 ${h*.065}px Inter,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('SÉRUM',cx,y+h*.4);zone={x:cx,y:y+h*.68,r:w*.28}}
+ ctx.restore();return zone}
+function lignes(txt,max){const mots=txt.split(' ');const out=[];let l='';mots.forEach(w=>{const e=l?l+' '+w:w;if(ctx.measureText(e).width>max&&l){out.push(l);l=w}else l=e});out.push(l);return out}
+function dessComparer(){
+ const s=SC[sc],S=sombre();const rev=cmpRevele;
+ const R=Math.min(H*.15,W*.12),ly=60+R;const bas=H-(W<560?110:92);const cxA=W*.27,cxB=W*.73;
+ const Vmax=Math.max(s.A.V,s.B.V);
+ const hx=o=>Math.min(bas-(ly+R)-40,W*.22)*Math.cbrt(o.V/Vmax);
+ const Cmax=Math.max(concA(s.A),concA(s.B));
+ [['A',cxA],['B',cxB]].forEach(([k,cx])=>{const o=s[k];const h=hx(o);
+  let a=.55;if(rev>0&&(s.id==='the'||s.id==='cafe')){a=.25+.7*concA(o)/Cmax}
+  const z=dessContenant(o.c,cx,bas,h,.85,s.liq,a);
+  /* étiquettes */
+  ctx.save();ctx.textAlign='center';ctx.fillStyle=S?'#e9eef6':'#1b2230';const f1=clamp(W/60,14,19);ctx.font=`800 ${f1}px Inter,system-ui`;ctx.fillText(`${k} : ${o.nom}`,cx,bas+30,W*.46);
+  ctx.fillStyle=S?'#aab4c6':'#566176';const f2=clamp(W/80,12,15);ctx.font=`600 ${f2}px Inter,system-ui`;lignes(o.txt,W*.44).forEach((l,i)=>ctx.fillText(l,cx,bas+30+f1+4+i*(f2+3)));ctx.restore();
+  /* loupe (après la prédiction seulement) */
+  if(rev<=0)return;
+  const lx=cx;
+  ctx.save();ctx.strokeStyle=S?'rgba(220,232,250,.55)':'rgba(70,90,120,.5)';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(lx,ly+R);ctx.lineTo(z.x,z.y-z.r*.2);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(z.x,z.y,Math.max(6,z.r*.35),0,7);ctx.stroke();
+  ctx.fillStyle=S?'rgba(22,28,40,.9)':'rgba(255,255,255,.92)';ctx.beginPath();ctx.arc(lx,ly,R,0,7);ctx.fill();
+  ctx.lineWidth=5;ctx.strokeStyle=S?'#8a96aa':'#5b6678';ctx.stroke();ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(lx+R*.72,ly+R*.72);ctx.lineTo(lx+R*1.05,ly+R*1.05);ctx.stroke();
+  ctx.save();ctx.beginPath();ctx.arc(lx,ly,R-3,0,7);ctx.clip();ctx.fillStyle=`rgba(${s.liq.join(',')},${S?.18:.14})`;ctx.fillRect(lx-R,ly-R,2*R,2*R);
+  const re=Math.max(2,R/34);ctx.fillStyle=S?'rgba(150,200,255,.55)':'rgba(70,140,215,.45)';
+  for(let i=0,c=0;c<70&&i<400;i++){const[u,v]=r2(i,.13);const x=lx-R+u*2*R,y=ly-R+v*2*R;if(Math.hypot(x-lx,y-ly)>R-6)continue;c++;ctx.beginPath();ctx.arc(x+Math.sin(t*1.6+i)*re*1.5,y+Math.cos(t*1.2+i*1.3)*re*1.5,re,0,7);ctx.fill()}
+  if(rev>0){const n=Math.round(concA(o)/Cmax*26*Math.min(1,rev));const col=s.part==='sel'?SOL.sel.coul():PART_COUL[s.part];const rs=Math.max(4,R/13);
+   for(let i=0,c=0;c<n&&i<300;i++){const[u,v]=r2(i,.5);const x=lx-R+u*2*R,y=ly-R+v*2*R;if(Math.hypot(x-lx,y-ly)>R-rs-3)continue;c++;dessPart(x+Math.sin(t*.9+i)*rs*.6,y+Math.cos(t*.7+i*1.7)*rs*.6,rs,col)}}
+  else{ctx.fillStyle=S?'#aab4c6':'#566176';ctx.font=`800 ${R*.7}px Inter,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',lx,ly+2)}
+  ctx.restore();ctx.restore();
+  if(rev>=1){pastille(`C = ${fmt(concA(o),1)} g/L`,lx,ly-R-18,S?'#0f5f55':'#127466','#fff',15)}
+ });
+ if(rev>0)pastille('Même petit volume vu à la loupe',W/2,24,S?'rgba(40,46,62,.92)':'rgba(255,255,255,.92)',S?'#e9eef6':'#1b2230',13);
+}
+function majComparer(){
+ const s=SC[sc];
+ $('#tSc').innerHTML=SC.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===sc}">${IC[x.ic]}${x.titre}</button>`).join('');
+ $$('#tSc button').forEach(b=>b.onclick=()=>{sc=+b.dataset.i;cmpRep=null;cmpRevele=0;majComparer()});
+ const ban=$('#banner');
+ if(cmpRep===null){ban.hidden=false;$('#bq').textContent=`${s.titre} : laquelle est la plus concentrée?`;
+  $('#bchoix').innerHTML=`<button class="btn" data-r="A">A : ${s.A.nom}</button><button class="btn" data-r="B">B : ${s.B.nom}</button><button class="btn" data-r="=">Même concentration</button>`;
+  $$('#bchoix button').forEach(b=>b.onclick=()=>{cmpRep=b.dataset.r;cmpRevele=.001;faits.add(sc);majComparer()});
+  $('#cmpInfo').innerHTML=`<h2>${s.titre}</h2><p class="muted">Lis les étiquettes sous chaque contenant et fais ta prédiction. La loupe montrera ensuite un même petit volume de chaque solution (modèle : les particules sont grossies).</p>`}
+ else{ban.hidden=true;const ok=cmpRep===bonne(s);const r=bonne(s);
+  const rtxt=r==='='?'Les deux ont la même concentration.':`${r} (${s[r].nom}) est la plus concentrée.`;
+  const ligne=o=>`${o.nom} : C = ${fmt(o.m,2)} g ÷ ${fmt(o.V/1000,3)} L = <b>${fmt(concA(o),1)} g/L</b>`;
+  $('#cmpInfo').innerHTML=`<h2>${s.titre}</h2><p class="verdict ${ok?'ok':'bad'}">${ok?'Bonne prédiction!':'Pas tout à fait.'}</p><p class="expl"><b>${rtxt}</b> ${s.expl}</p><div class="calc">${ligne(s.A)}<br>${ligne(s.B)}</div><div class="nav"><button class="btn prim" id="scSuiv">Situation suivante</button></div>`;
+  $('#scSuiv').onclick=()=>{sc=(sc+1)%SC.length;cmpRep=null;cmpRevele=0;majComparer()}}
+}
+
+/* ---------- Écran 3 : Exercices ---------- */
+/* dessin : liste d'éléments {lab, V, n, info, cache, cap} ou {fleche:'texte'} ; 1 particule = 1 g sauf mention */
+const EX={
+ modele:[
+  {q:"Chaque particule représente 1 g de sucre. Quelle solution est la plus concentrée?",d:[{lab:'A',V:200,n:10},{lab:'B',V:400,n:10},{lab:'C',V:400,n:30}],cap:500,ch:['A','B','C'],bon:2,
+   ex:"A : 10 g ÷ 0,2 L = 50 g/L. B : 10 g ÷ 0,4 L = 25 g/L. C : 30 g ÷ 0,4 L = 75 g/L. Dans un même volume, C a le plus de particules."},
+  {q:"Lesquelles ont la même concentration?",d:[{lab:'A',V:500,n:20},{lab:'B',V:250,n:10},{lab:'C',V:250,n:20}],cap:500,ch:['A et B','A et C','B et C'],bon:0,
+   ex:"A : 20 g ÷ 0,5 L = 40 g/L. B : 10 g ÷ 0,25 L = 40 g/L. C : 20 g ÷ 0,25 L = 80 g/L. A a deux fois plus de particules que B, mais aussi deux fois plus de solution."},
+  {q:"Quelle solution est la moins concentrée?",d:[{lab:'A',V:300,n:18},{lab:'B',V:600,n:24},{lab:'C',V:150,n:9}],cap:600,ch:['A','B','C'],bon:1,
+   ex:"A : 18 g ÷ 0,3 L = 60 g/L. B : 24 g ÷ 0,6 L = 40 g/L. C : 9 g ÷ 0,15 L = 60 g/L. B a le plus de particules au total, mais elles sont plus espacées."},
+  {q:"Chaque particule représente 1 g. Quelle est la concentration de cette solution, en g/L?",d:[{lab:'',V:250,n:15,info:'250 mL de solution'}],cap:500,num:60,tol:.5,u:'g/L',
+   ex:"15 particules = 15 g. C = 15 g ÷ 0,250 L = 60 g/L."},
+  {q:"On ajoute de l'eau à la solution de gauche jusqu'à doubler son volume. Quel dessin montre le résultat?",d:[{lab:'Avant',V:250,n:12},{fleche:"+ eau"},{lab:'X',V:500,n:12},{lab:'Y',V:500,n:24},{lab:'Z',V:250,n:6}],cap:500,ch:['X','Y','Z'],bon:0,
+   ex:"Ajouter de l'eau n'ajoute pas de soluté : il y a toujours 12 particules, mais dans deux fois plus de solution. Elles sont plus espacées : la concentration est divisée par 2."},
+  {q:"On prélève 100 mL de cette solution (25 particules de 1 g dans 500 mL). Que contient l'échantillon?",d:[{lab:'Solution',V:500,n:25},{fleche:"on prélève"},{lab:'Échantillon',V:100,n:5,cache:true}],cap:500,ch:['5 particules : 50 g/L','5 particules : 10 g/L','25 particules : 250 g/L'],bon:0,
+   ex:"100 mL, c'est le cinquième de 500 mL : on prend le cinquième des particules (5 g). C = 5 g ÷ 0,1 L = 50 g/L, la même concentration que la solution de départ (25 g ÷ 0,5 L = 50 g/L)."}],
+ logique:[
+  {q:"On ajoute du sucre dans la solution sans changer son volume. Sa concentration…",d:[{lab:'Avant',V:300,n:12},{fleche:"+ sucre"},{lab:'Après',V:300,n:20,cache:true}],cap:500,ch:['augmente','diminue','ne change pas'],bon:0,
+   ex:"Plus de soluté dans le même volume de solution : plus de particules dans chaque millilitre, donc la concentration augmente."},
+  {q:"On laisse de l'eau s'évaporer de la solution. Sa concentration…",d:[{lab:'Avant',V:400,n:16},{fleche:"évaporation"},{lab:'Après',V:250,n:16,cache:true}],cap:500,ch:['augmente','diminue','ne change pas'],bon:0,
+   ex:"Seule l'eau s'évapore : le soluté reste. Le même nombre de particules se retrouve dans moins de solution, donc la concentration augmente."},
+  {q:"On ajoute de l'eau à la solution. Sa concentration…",d:[{lab:'Avant',V:200,n:14},{fleche:"+ eau"},{lab:'Après',V:450,n:14,cache:true}],cap:500,ch:['augmente','diminue','ne change pas'],bon:1,
+   ex:"Le même soluté se répartit dans plus de solution : les particules sont plus espacées, la concentration diminue. C'est une dilution."},
+  {q:"On verse la moitié de la solution dans un autre verre. La concentration dans chaque verre…",d:[{lab:'Avant',V:400,n:20},{fleche:"on sépare"},{lab:'Verre 1',V:200,n:10,cache:true},{lab:'Verre 2',V:200,n:10,cache:true}],cap:500,ch:['est la même qu\'avant','est deux fois plus petite','est deux fois plus grande'],bon:0,
+   ex:"Chaque verre reçoit la moitié du soluté ET la moitié de la solution. Le rapport m / V ne change pas : 10 g ÷ 0,2 L = 20 g ÷ 0,4 L."},
+  {q:"On mélange 200 mL d'une solution de sucre à 40 g/L avec 300 mL de la même solution à 40 g/L. La concentration du mélange est…",d:[{lab:'200 mL',V:200,n:8},{fleche:"+"},{lab:'300 mL',V:300,n:12},{fleche:"="},{lab:'Mélange',V:500,n:20,cache:true}],cap:500,ch:['40 g/L','80 g/L','16 g/L'],bon:0,
+   ex:"8 g + 12 g = 20 g de sucre dans 500 mL : 20 g ÷ 0,5 L = 40 g/L. Mélanger deux solutions de même concentration ne change pas la concentration."},
+  {q:"Solution A : 9 g/L. Solution B : 0,9 % m/V. Laquelle est la plus concentrée?",d:[{lab:'A',V:500,n:9,info:'9 g/L',cache:true},{lab:'B',V:500,n:9,info:'0,9 % m/V',cache:true}],cap:500,ch:['A','B','Elles ont la même concentration'],bon:2,
+   ex:"0,9 % m/V veut dire 0,9 g dans 100 mL de solution, donc 9 g dans 1000 mL : 9 g/L. C'est la même concentration (celle du sérum physiologique)."},
+  {q:"On met un sachet de thé identique dans une tasse de 250 mL et dans une théière de 1 L. Le thé de la tasse est…",d:[{lab:'Tasse',V:250,n:8,cache:true},{lab:'Théière',V:1000,n:8,cache:true}],cap:1000,ch:['4 fois plus concentré','4 fois moins concentré','aussi concentré'],bon:0,
+   ex:"Même quantité de soluté, mais 4 fois moins de solution dans la tasse : la concentration y est 4 fois plus grande."},
+  {q:"Pour préparer 500 mL d'une solution à 20 g/L, on dissout 10 g de sel dans…",d:[{lab:'',V:500,n:10,info:'500 mL de solution à 20 g/L',cache:true}],cap:500,ch:["assez d'eau pour obtenir 500 mL de solution","500 mL d'eau","490 mL d'eau"],bon:0,
+   ex:"La concentration se calcule avec le volume de la SOLUTION, pas du solvant. On dissout le sel dans un peu d'eau, puis on complète avec de l'eau jusqu'au trait de 500 mL."}],
+ calculs:[
+  {q:"On dissout 30 g de sucre et on obtient 0,500 L de solution. Quelle est la concentration?",d:[{lab:'',V:500,n:15,info:'30 g dans 0,500 L'}],cap:500,num:60,tol:.5,u:'g/L',ex:"C = m ÷ V = 30 g ÷ 0,500 L = 60 g/L."},
+  {q:"On dissout 5 g de sel et on obtient 250 mL de solution. Quelle est la concentration?",d:[{lab:'',V:250,n:5,info:'5 g dans 250 mL'}],cap:500,num:20,tol:.3,u:'g/L',ex:"Il faut d'abord convertir : 250 mL = 0,250 L. C = 5 g ÷ 0,250 L = 20 g/L."},
+  {q:"12 g de soluté dans 400 mL de solution : quelle est la concentration en % m/V?",d:[{lab:'',V:400,n:12,info:'12 g dans 400 mL'}],cap:500,num:3,tol:.05,u:'% m/V',ex:"C = 12 g ÷ 400 mL × 100 = 3 % m/V (3 g par 100 mL)."},
+  {q:"Une canette de 355 mL contient 39 g de sucre. Quelle est la concentration en sucre?",d:[{lab:'',V:355,n:20,info:'39 g dans 355 mL'}],cap:500,num:109.9,tol:1.2,u:'g/L',ex:"C = 39 g ÷ 0,355 L ≈ 110 g/L."},
+  {q:"On veut préparer 500 mL de solution à 40 g/L. Quelle masse de soluté faut-il?",d:[{lab:'',V:500,n:20,info:'500 mL à 40 g/L'}],cap:500,num:20,tol:.2,u:'g',ex:"m = C × V = 40 g/L × 0,500 L = 20 g."},
+  {q:"Un sac de sérum physiologique contient 1 L de solution à 0,9 % m/V. Quelle masse de sel contient-il?",d:[{lab:'',V:1000,n:9,info:'1 L à 0,9 % m/V'}],cap:1000,num:9,tol:.1,u:'g',ex:"0,9 % m/V = 0,9 g par 100 mL. Dans 1000 mL : 0,9 g × 10 = 9 g."},
+  {q:"On a 15 g de soluté et on veut une solution à 60 g/L. Quel volume de solution faut-il préparer?",d:[{lab:'',V:250,n:15,info:'15 g à 60 g/L',cache:true}],cap:500,num:250,tol:2,u:'mL',ex:"V = m ÷ C = 15 g ÷ 60 g/L = 0,25 L = 250 mL."},
+  {q:"Un vinaigre est à 5 % V/V d'acide acétique. Combien de mL d'acide acétique pur y a-t-il dans 200 mL de vinaigre?",d:[{lab:'',V:200,n:10,info:'200 mL à 5 % V/V'}],cap:500,num:10,tol:.1,u:'mL',ex:"5 % V/V = 5 mL d'acide par 100 mL de solution. 200 mL × 5 ÷ 100 = 10 mL."},
+  {q:"Une solution est à 2,5 % m/V. Quelle est sa concentration en g/L?",d:[{lab:'',V:100,n:5,info:'2,5 g dans 100 mL'}],cap:500,num:25,tol:.3,u:'g/L',ex:"2,5 % m/V = 2,5 g dans 100 mL = 25 g dans 1000 mL, donc 25 g/L."},
+  {q:"L'eau de mer contient environ 35 g de sel par litre. Quelle masse de sel y a-t-il dans 2 L d'eau de mer?",d:[{lab:'',V:1000,n:18,info:'2 L à 35 g/L'}],cap:1000,num:70,tol:.5,u:'g',ex:"m = C × V = 35 g/L × 2 L = 70 g."}]
+};
+let exMode='modele',exI=0,exPts=0,exRep=null;
+function exListe(){return EX[exMode]}
+function exDemarrer(){exI=0;exPts=0;exRep=null;exAfficher()}
+function exAfficher(){
+ const L=exListe();const c=$('#exCarte');
+ if(exI>=L.length){c.innerHTML=`<div class="fin"><h2>Série « ${({modele:'Modèle',logique:'Logique',calculs:'Calculs'})[exMode]} » terminée</h2><div class="sc">${exPts} / ${L.length}</div><p class="muted">${exPts===L.length?'Parfait!':exPts>=L.length*.7?'Très bien!':'Reprends la série pour t\'exercer encore.'}</p><div class="nav" style="justify-content:center"><button class="btn prim" id="exR">${AE.icones.recommencer}Recommencer la série</button></div></div>`;$('#exR').onclick=exDemarrer;return}
+ const e=L[exI];
+ c.innerHTML=`<div class="qn"><span>Question ${exI+1} sur ${L.length}</span><b>${exPts} pt${exPts>1?'s':''}</b></div><div class="q">${e.q}</div>`+
+  (e.num!==undefined?`<form class="rep" id="exF"><input id="exIn" inputmode="decimal" autocomplete="off" placeholder="Réponse" aria-label="Réponse"><span class="u">${e.u}</span><button class="btn prim" type="submit">Valider</button></form>`
+  :`<div class="choix" id="exC">${e.ch.map((t,i)=>`<button type="button" data-i="${i}"><span class="ord">${String.fromCharCode(65+i)}</span>${t}</button>`).join('')}</div>`)+`<div id="exV"></div>`;
+ if(e.num!==undefined){$('#exF').onsubmit=ev=>{ev.preventDefault();if(exRep!==null)return;const v=parseFloat($('#exIn').value.replace(/\s/g,'').replace(',','.'));if(isNaN(v))return;
+   const ok=Math.abs(v-e.num)<=e.tol;exRep=v;$('#exIn').classList.add(ok?'ok':'bad');$('#exIn').disabled=true;$('#exF button').disabled=true;exVerdict(ok,ok?'':`Réponse : ${fmt(e.num,1)} ${e.u}.`)};setTimeout(()=>$('#exIn')?.focus({preventScroll:true}),50)}
+ else $$('#exC button').forEach(b=>b.onclick=()=>{if(exRep!==null)return;exRep=+b.dataset.i;const ok=exRep===e.bon;$$('#exC button').forEach((x,i)=>{x.disabled=true;if(i===e.bon)x.classList.add('ok');else if(i===exRep)x.classList.add('bad')});exVerdict(ok,'')});
+}
+function exVerdict(ok,bonTxt){const e=exListe()[exI];if(ok)exPts++;
+ $('#exV').innerHTML=`<p class="verdict ${ok?'ok':'bad'}">${ok?'Bonne réponse!':'Pas tout à fait.'}</p>${bonTxt?`<p class="expl"><b>${bonTxt}</b></p>`:''}<p class="expl">${e.ex}</p><div class="nav"><button class="btn prim" id="exS">${exI+1<exListe().length?'Question suivante':'Voir le résultat'}</button></div>`;
+ $('.qn b').textContent=`${exPts} pt${exPts>1?'s':''}`;$('#exS').onclick=()=>{exI++;exRep=null;exAfficher()}}
+function dessExercice(){
+ const L=exListe();if(exI>=L.length){dessFin();return}
+ const e=L[exI],S=sombre();const items=e.d;const nb=items.filter(x=>!x.fleche).length,nf=items.length-nb;
+ const unite=W/(nb+nf*.55);let x=unite*.0;const hB=Math.min(H*.58,unite*1.05,380),wB=Math.min(unite*.7,hB*.78);const bas=H*.5+hB/2;
+ items.forEach((it,k)=>{if(it.fleche){const w=unite*.55,cx=x+w/2;ctx.save();ctx.strokeStyle=S?'#aab4c6':'#566176';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=3;ctx.lineCap='round';
+   const y=bas-hB*.4;if(it.fleche==='+'||it.fleche==='='){ctx.font=`800 ${Math.min(42,w*.6)}px Inter,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.fleche,cx,y)}
+   else{ctx.beginPath();ctx.moveTo(cx-w*.35,y);ctx.lineTo(cx+w*.35,y);ctx.moveTo(cx+w*.2,y-9);ctx.lineTo(cx+w*.35,y);ctx.lineTo(cx+w*.2,y+9);ctx.stroke();
+    ctx.font=`700 ${Math.max(11,Math.min(14,w*.15))}px Inter,system-ui`;ctx.textAlign='center';ctx.fillText(it.fleche,cx,y-18)}ctx.restore();x+=w;return}
+  const cx=x+unite/2;x+=unite;
+  const cache=it.cache&&exRep===null;
+  dessPetitBecher(cx,bas,wB,hB,it.V,e.cap,cache?0:it.n,cache,k);
+  ctx.save();ctx.textAlign='center';ctx.fillStyle=S?'#e9eef6':'#1b2230';if(it.lab){ctx.font=`800 ${Math.max(16,Math.min(24,wB*.16))}px Inter,system-ui`;ctx.fillText(it.lab,cx,bas-hB-14)}
+  ctx.fillStyle=S?'#aab4c6':'#566176';ctx.font=`700 ${Math.max(12,Math.min(15,wB*.11))}px Inter,system-ui`;ctx.fillText(it.info||`${fmt(it.V)} mL`,cx,bas+24);ctx.restore()});
+ if(exMode!=='calculs')pastille(exMode==='modele'?'1 particule = 1 g de soluté':'Modèle : chaque particule représente une quantité de soluté',W/2,28,S?'rgba(40,46,62,.92)':'rgba(255,255,255,.92)',S?'#e9eef6':'#1b2230',13);
+}
+function dessPetitBecher(cx,bas,w,h,Vml,cap,n,cache,seed){
+ const S=sombre();const x=cx-w/2,y=bas-h;const plein=h*.9;const lh=Vml/cap*plein;const ly=bas-lh;
+ ctx.save();ctx.fillStyle=S?'rgba(90,160,220,.16)':'rgba(90,160,230,.16)';rr(ctx,x+2,ly,w-4,lh-2,[2,2,10,10]);ctx.fill();
+ const re=Math.max(1.6,w/90);if(!cache){ctx.fillStyle=S?'rgba(150,200,255,.5)':'rgba(70,140,215,.42)';const ne=Math.round(Vml/cap*120);
+  for(let i=0;i<ne;i++){const[u,v]=r2(i,.13+seed*.07);ctx.beginPath();ctx.arc(x+8+u*(w-16)+Math.sin(t*1.6+i)*re*1.4,ly+6+v*(lh-12)+Math.cos(t*1.3+i)*re*1.4,re,0,7);ctx.fill()}
+  const rs=Math.max(3.5,Math.min(8,w/26));for(let i=0;i<n;i++){const[u,v]=r2(i,.5+seed*.11);dessPart(x+rs+5+u*(w-2*rs-10)+Math.sin(t*.9+i)*rs*.5,ly+rs+4+v*(lh-2*rs-8)+Math.cos(t*.7+i*1.3)*rs*.5,rs,'#e8962a')}}
+ else{ctx.fillStyle=S?'#aab4c6':'#566176';ctx.font=`800 ${Math.min(lh*.6,w*.35)}px Inter,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',cx,ly+lh/2)}
+ ctx.lineWidth=3;ctx.strokeStyle=S?'rgba(220,232,250,.75)':'rgba(70,90,120,.7)';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x,y+5);ctx.lineTo(x,bas-10);ctx.quadraticCurveTo(x,bas,x+10,bas);ctx.lineTo(x+w-10,bas);ctx.quadraticCurveTo(x+w,bas,x+w,bas-10);ctx.lineTo(x+w,y);ctx.stroke();
+ ctx.lineWidth=2;for(let k=1;k<=4;k++){const yy=bas-plein*k/4;ctx.beginPath();ctx.moveTo(x+w,yy);ctx.lineTo(x+w-w*.1,yy);ctx.stroke()}ctx.restore()}
+function dessFin(){const S=sombre();ctx.save();const n=exPts,tot=exListe().length;const R=Math.min(W,H)*.22;ctx.lineWidth=R*.18;ctx.lineCap='round';ctx.strokeStyle=S?'rgba(255,255,255,.1)':'rgba(0,0,0,.08)';ctx.beginPath();ctx.arc(W/2,H/2,R,0,7);ctx.stroke();
+ ctx.strokeStyle='#33b6a6';ctx.beginPath();ctx.arc(W/2,H/2,R,-Math.PI/2,-Math.PI/2+Math.PI*2*n/tot);ctx.stroke();ctx.fillStyle=S?'#e9eef6':'#1b2230';ctx.font=`800 ${R*.5}px Inter,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${n}/${tot}`,W/2,H/2);ctx.restore()}
+
+/* ---------- Boucle, taille, écrans ---------- */
+function taille(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);geomBec();majParticules(false);parts.forEach(p=>{p.x=p.hx;p.y=p.hy;p.tombe=false});eaux.forEach(p=>{p.x=p.hx;p.y=p.hy});majModele();if(ecran===1)majExplorer()}
+new ResizeObserver(taille).observe($('#stage'));
+let tPrec=performance.now();
+function frame(now){const dt=Math.min(.05,(now-tPrec)/1000);tPrec=now;if(enMarche)t+=dt;
+ ctx.clearRect(0,0,W,H);
+ if(ecran===1)dessBecher();else if(ecran===2){if(cmpRevele>0&&cmpRevele<1)cmpRevele=Math.min(1,cmpRevele+dt*1.2);dessComparer()}else dessExercice();
+ requestAnimationFrame(frame)}
+function majModele(){$('#modele').hidden=ecran!==1||W<760}
+function choisirEcran(e){ecran=e;$$('#onglets>button,#onglets .grp-ex>button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.e===e));
+ [1,2,3].forEach(k=>$('#p'+k).hidden=k!==e);$('#surs').hidden=e!==1;$('#choixEx').hidden=e!==3;$('#banner').hidden=true;
+ majModele();$('#modeleTxt').textContent=e===1?"1 particule de soluté = 0,5 g. Les particules d'eau sont bien plus nombreuses en réalité.":"La loupe montre le même petit volume de chaque solution. Les particules sont grossies.";
+ if(e===1)majExplorer();if(e===2)majComparer();if(e===3)exAfficher()}
+$$('#onglets [data-e]').forEach(b=>b.onclick=()=>choisirEcran(+b.dataset.e));
+$$('#choixEx button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();AE.choisir($('#choixEx'),b);exMode=b.dataset.ex;exDemarrer()});
+/* contrôles Explorer */
+$$('#tSol button').forEach(b=>b.onclick=()=>{AE.choisir($('#tSol'),b);sol=b.dataset.s;majExplorer()});
+$('#rm').oninput=e=>{const n=+e.target.value;const plus=n>m;m=n;majParticules(plus);majExplorer()};
+$('#rv').oninput=e=>{V=+e.target.value;majParticules(false);majExplorer()};
+$('#rc').oninput=e=>{const C=+e.target.value;const n=clamp(Math.round(C*V/1000),0,60);const plus=n>m;m=n;majParticules(plus);majExplorer()};
+$('#tgEch').onchange=majExplorer;$('#tgEau').onchange=()=>{};
+/* glisser l'échantillon */
+function posPtr(ev){const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]}
+cv.addEventListener('pointerdown',ev=>{if(ecran!==1||!$('#tgEch').checked)return;const[px,py]=posPtr(ev);const e=geomEch();if(px>=e.x&&px<=e.x+e.w&&py>=e.y-12&&py<=e.y+e.h){glisse={dy:py-e.y};cv.setPointerCapture(ev.pointerId)}});
+cv.addEventListener('pointermove',ev=>{const[px,py]=posPtr(ev);if(!glisse){if(ecran===1&&$('#tgEch').checked){const e=geomEch();cv.style.cursor=px>=e.x&&px<=e.x+e.w&&py>=e.y-12&&py<=e.y+e.h?'ns-resize':''}return}
+ const L=liquide(),e=geomEch();ech.v=clamp((py-glisse.dy-L.y)/Math.max(1,L.h-e.h),0,1);cv.style.cursor='grabbing';majExplorer()});
+cv.addEventListener('pointerup',()=>{glisse=null;cv.style.cursor=''});
+/* temps */
+const bp=$('#play');AE.pause(bp,true);bp.onclick=()=>{enMarche=!enMarche;AE.pause(bp,enMarche)};AE.espace(()=>bp.click());
+$('#reset').onclick=()=>{if(ecran===1){sol='sucre';AE.choisir($('#tSol'),$('#tSol [data-s=sucre]'));m=20;V=500;ech={v:1};parts.length=0;eaux.length=0;sortants.length=0;majParticules(false);majExplorer()}
+ else if(ecran===2){cmpRep=null;cmpRevele=0;majComparer()}else exDemarrer()};
+mqSombre.addEventListener('change',()=>{if(ecran===1)majExplorer()});
+geomBec();choisirEcran(1);requestAnimationFrame(frame);
+</script>
+
+<!-- Bouton de retour au sélectionneur d'animations (index.html) -->
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
