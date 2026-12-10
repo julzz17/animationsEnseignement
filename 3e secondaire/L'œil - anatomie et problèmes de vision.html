@@ -6,6 +6,8 @@
 <title>L'œil : anatomie et problèmes de vision</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* L'œil : anatomie et problèmes de vision. Les 3 tuniques, l'ouverture et les milieux transparents (couleurs et icônes du diaporama de Julien).
@@ -16,7 +18,7 @@
               5) défi (14 points), sans indice avant la réponse.
    Optique simplifiée en dioptries : image sur la rétine quand A + lentille − 1/distance = défaut de l'œil.
    Style Liquid Glass, un seul écran. */
-:root{color-scheme:light dark;
+:root{color-scheme:light dark;--ae-accent1:#5cc0cf;--ae-accent2:#2c8796;
 --ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
 --glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
 --gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
@@ -40,8 +42,6 @@ h1{font-size:clamp(22px,2.5vw,34px);line-height:1.05;letter-spacing:-.03em;margi
 .btn{min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 6px 16px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s}
 .btn:hover{transform:translateY(-1px)}
 .btn:disabled{opacity:.45;cursor:default;transform:none}
-#play{min-width:132px;background:linear-gradient(180deg,#ffc24d,#eb9a10);color:#2a1800;border-color:rgba(255,255,255,.6)}
-#play.paused{background:linear-gradient(180deg,#5fbf7e,#2f8f52);color:#fff}
 .btn.prim{background:linear-gradient(180deg,#5cc0cf,#2c8796);color:#fff;border-color:rgba(255,255,255,.6)}
 .bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:4px 22px 8px;min-height:58px}
 .bar[hidden]{display:none}
@@ -153,26 +153,31 @@ canvas.carre.petit{width:min(100%,24vh)}
 .dtile[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink),0 4px 14px rgba(0,0,0,.2)}
 #expl4 p{margin:4px 0;font-size:14px}
 #expl4 .bravo{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(47,158,91,.16);font-size:14px}
-@media (max-height:800px){canvas.carre{width:min(100%,30vh)}canvas.carre.petit{width:min(100%,17vh)}#pan4 .net{font-size:13.5px;margin:4px 0 0}.dtile{padding:8px 6px;font-size:14px;flex-direction:row;justify-content:center;gap:6px}.dtile svg{height:20px;width:26px}#expl4 p{font-size:13px}.top{padding-top:8px}.top p{display:none}.retour-selecteur{margin-bottom:6px!important}aside{gap:8px}aside .card{padding:10px 14px}.tile .nom{font-size:21px}.tile .fn{font-size:16.5px}canvas.zoom{height:100px}ol.etapes{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px}ol.etapes li{font-size:13px}.pill{font-size:11.5px}.cells{padding:5px}.exp p.muted{display:none}.exp p{font-size:13.5px;margin-top:4px}aside h2{font-size:15px;margin-bottom:4px}.tile .ic{display:none}.groupes h3{font-size:11.5px}.pill{padding:5px 4px}ol.etapes li{padding:3px 8px}.desc{min-height:0}.bar{min-height:50px}}
+@media (max-height:800px){canvas.carre{width:min(100%,30vh)}canvas.carre.petit{width:min(100%,17vh)}#pan4 .net{font-size:13.5px;margin:4px 0 0}.dtile{padding:8px 6px;font-size:14px;flex-direction:row;justify-content:center;gap:6px}.dtile svg{height:20px;width:26px}#expl4 p{font-size:13px}.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.tile .nom{font-size:21px}.tile .fn{font-size:16.5px}canvas.zoom{height:100px}ol.etapes{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px}ol.etapes li{font-size:13px}.pill{font-size:11.5px}.cells{padding:5px}.exp p.muted{display:none}.exp p{font-size:13.5px;margin-top:4px}aside h2{font-size:15px;margin-bottom:4px}.tile .ic{display:none}.groupes h3{font-size:11.5px}.pill{padding:5px 4px}ol.etapes li{padding:3px 8px}.desc{min-height:0}.bar{min-height:50px}}
 @media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:62vh}aside{overflow:visible}}
+.ae-entete{padding:8px 22px 4px}
+.btn .ic,.consigne .ic{width:19px;height:19px;vertical-align:-4px;margin-right:6px}#prec .ic,#suiv .ic{margin:0}
+@media(max-width:560px){.ae-entete .ae-onglets{flex-wrap:wrap;border-radius:24px}.ae-entete .ae-onglets button{flex:1 1 30%;font-size:13px;border-radius:18px}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div>
+<header class="ae-entete">
+  <div class="ae-titre">
     <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
     <h1>L'œil : anatomie et problèmes de vision</h1>
-    <p>Les parties de l'œil, le trajet de la lumière, l'accommodation et les problèmes de vision.</p>
+    <p class="ae-libelle">Les parties de l'œil, le trajet de la lumière, l'accommodation et les problèmes de vision.</p>
   </div>
-  <div class="ctrl">
-    <div class="seg" role="group" aria-label="Écran">
-      <button data-e="1" aria-pressed="true"><span class="n">1</span>Explorer</button>
-      <button data-e="2" aria-pressed="false"><span class="n">2</span>Trajet de la lumière</button>
-      <button data-e="3" aria-pressed="false"><span class="n">3</span>Accommodation</button>
-      <button data-e="4" aria-pressed="false"><span class="n">4</span>Problèmes de vision</button>
-      <button data-e="5" aria-pressed="false"><span class="n">5</span>Défi</button>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écran">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg>Explorer</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9 5-9 5"/><circle cx="18" cy="12" r="3.5"/></svg>Trajet de la lumière</button>
+      <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 3 3 15 0 18c-3-3-3-15 0-18z"/><path d="M3 12h4M17 12h4"/></svg>Accommodation</button>
+      <button type="button" data-e="4" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14c1.2-1 2.8-1 4 0M3 14l1-6M21 14l-1-6"/></svg>Problèmes de vision</button>
+      <button type="button" data-e="5" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button>
     </div>
-    <button class="btn" id="play">❚❚ Pause</button>
+    <div class="ae-temps" role="group" aria-label="Contrôles">
+      <button type="button" class="ae-rond pause" id="play"></button>
+    </div>
   </div>
 </header>
 
@@ -182,9 +187,9 @@ canvas.carre.petit{width:min(100%,24vh)}
   <span class="muted">Clique sur une partie de l'œil (ou dans la légende).</span>
 </div>
 <div class="bar" id="bar2" hidden>
-  <button class="btn prim" id="suivre">▶ Suivre la lumière</button>
-  <button class="btn" id="prec" aria-label="Étape précédente">◀</button>
-  <button class="btn" id="suiv" aria-label="Étape suivante">▶</button>
+  <button class="btn prim" id="suivre"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z" fill="currentColor"/></svg>Suivre la lumière</button>
+  <button class="btn" id="prec" aria-label="Étape précédente"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button class="btn" id="suiv" aria-label="Étape suivante"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   <div class="sl"><label for="lum2">Luminosité</label><input type="range" id="lum2" min="0" max="100" step="1" value="55"><output id="lum2v"></output></div>
   <label class="chk"><input type="checkbox" id="noms2" checked>Noms</label>
 </div>
@@ -199,9 +204,9 @@ canvas.carre.petit{width:min(100%,24vh)}
   <button class="btn" id="sansLentille">Sans lentille</button>
 </div>
 <div class="bar" id="bar5" hidden>
-  <div class="seg small" role="group" aria-label="Choix du défi" id="choixDefi"><button data-defi="anatomie" aria-pressed="true">Anatomie</button><button data-defi="accommodation" aria-pressed="false">Accommodation</button><button data-defi="lentilles" aria-pressed="false">Lentilles correctrices</button></div>
+  <div class="seg small" role="group" aria-label="Choix des exercices" id="choixDefi"><button data-defi="anatomie" aria-pressed="true">Anatomie</button><button data-defi="accommodation" aria-pressed="false">Accommodation</button><button data-defi="lentilles" aria-pressed="false">Lentilles correctrices</button></div>
   <div class="score" id="score">Score : 0 / 14</div>
-  <button class="btn" id="recommencer">↺ Recommencer</button>
+  <button class="btn" id="recommencer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>Recommencer</button>
 </div>
 
 <main class="wrap">
@@ -662,7 +667,7 @@ function ficheHTML(){
 }
 function experience(id){
   switch(id){
-    case"sclerotique":return`<h4>Expérience</h4><div class="row"><button class="btn" id="bPous">💨 Lancer des poussières</button></div><p>La sclérotique est solide : les poussières rebondissent sans entrer dans l'œil. À l'avant, elle devient transparente : c'est la cornée.</p>`;
+    case"sclerotique":return`<h4>Expérience</h4><div class="row"><button class="btn" id="bPous"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 18h6"/></svg>Lancer des poussières</button></div><p>La sclérotique est solide : les poussières rebondissent sans entrer dans l'œil. À l'avant, elle devient transparente : c'est la cornée.</p>`;
     case"choroide":return`<h4>Observe</h4><p>Le sang circule dans la choroïde (points rouges). Les nutriments et l'oxygène (points orange) passent vers la rétine. La partie brune près du cristallin retient celui-ci par de petits filaments.</p>`;
     case"retine":return`<h4>Zoom sur la rétine</h4><canvas class="zoom" id="zoom1"></canvas><p id="zoom1t"></p><p class="muted">Change la luminosité en haut.</p>`;
     case"iris":case"pupille":return`<h4>Vue de face</h4><div class="face"><svg viewBox="0 0 100 100" id="face"></svg><p style="margin:0">Change la luminosité en haut : ${id==="iris"?"l'iris rapetisse la pupille quand il y a beaucoup de lumière et l'agrandit dans le noir.":"la pupille rapetisse au soleil et s'agrandit dans le noir. Les rayons qui frappent l'iris (points orange) n'entrent pas."}</p></div>`;
@@ -672,7 +677,7 @@ function experience(id){
       return`<h4>Expérience : l'accommodation</h4><div class="row"><div class="seg small" role="group" aria-label="Distance de l'objet"><button data-dist="loin" aria-pressed="${!pres}">Objet loin</button><button data-dist="pres" aria-pressed="${pres}">Objet proche</button></div></div>
       <label class="chk" style="margin-top:8px;min-height:40px"><input type="checkbox" id="chkAj" ${ajuste?"checked":""}>Le cristallin s'ajuste</label>
       <p>${ok?`<b style="color:var(--ok)">Image nette</b> : les rayons se rejoignent sur la rétine. Le cristallin est ${pres?"plus bombé (objet proche)":"plus plat (objet loin)"}.`:`<b style="color:var(--bad)">Image floue</b> : les rayons ne se rejoignent pas sur la rétine. Coche « Le cristallin s'ajuste ».`}</p>`}
-    case"vitree":return`<h4>Expérience</h4><div class="row"><button class="btn" id="bVit">${vitCible?"↺ Remettre l'humeur vitrée":"Retirer l'humeur vitrée"}</button></div>
+    case"vitree":return`<h4>Expérience</h4><div class="row"><button class="btn" id="bVit">${vitCible?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>Remettre l\'humeur vitrée':"Retirer l'humeur vitrée"}</button></div>
       <p>${vitCible?"Sans la pression de l'humeur vitrée, l'œil perd sa forme ronde et la rétine se décolle de la paroi. (Ceci est un modèle exagéré.)":"Le gel pousse sur la paroi de l'œil : l'œil reste rond et la rétine reste collée contre la choroïde."}</p>`;
   }return""}
 function majCristallin(){lensCible=ajuste?(pres?40:30):30}
@@ -727,7 +732,7 @@ function allerEtape(i){etape=clamp(i,0,ETAPES.length-1);autoT=0;const id=ETAPES[
   if(etape>=5&&predite!==null)montrerVerdict()}
 function montrerVerdict(){const v=$("verdictImg");const bon=predite==="envers";
   v.innerHTML=`<b class="${bon?"ok":"bad"}">${bon?"Bonne prédiction!":"Surprise!"}</b> L'image sur la rétine est à l'envers : les rayons venant du haut de la flèche arrivent en bas de la rétine. Le cerveau la remet à l'endroit.`;v.hidden=false}
-function majSuivre(){$("suivre").textContent=auto?"❚❚ Arrêter":"▶ Suivre la lumière"}
+function majSuivre(){$("suivre").innerHTML=auto?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>Arrêter':'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z" fill="currentColor"/></svg>Suivre la lumière'}
 $("suivre").onclick=()=>{if(predite===null)return;auto=!auto;if(auto&&etape===ETAPES.length-1)allerEtape(0);autoT=0;majSuivre()};
 $("prec").onclick=()=>{auto=false;majSuivre();allerEtape(etape-1)};
 $("suiv").onclick=()=>{auto=false;majSuivre();allerEtape(etape+1)};
@@ -790,13 +795,13 @@ function preparerScene(Q){
 function verdictTxt(ok){return ok?"Bonne réponse!":"Ce n'est pas ça."}
 function defiHTML(){
   const d=$("defi");$("score").textContent=`Score : ${score} / ${QUESTIONS.length}`;
-  if(qi>=QUESTIONS.length){surligner(null);d.innerHTML=`<div class="q">Défi terminé!</div><p style="font-size:30px;font-weight:900;margin:10px 0">${score} / ${QUESTIONS.length}</p><p class="muted">${score>=QUESTIONS.length*0.85?"Excellent!":score>=QUESTIONS.length*0.6?"Bien! Retourne explorer ce que tu as manqué, puis recommence.":"Retourne explorer les écrans 1 à 4, puis recommence."}</p><button class="btn prim" id="rejouer" style="margin-top:10px">↺ Recommencer</button>`;$("rejouer").onclick=recommencer;return}
+  if(qi>=QUESTIONS.length){surligner(null);d.innerHTML=`<div class="q">Série terminée!</div><p style="font-size:30px;font-weight:900;margin:10px 0">${score} / ${QUESTIONS.length}</p><p class="muted">${score>=QUESTIONS.length*0.85?"Excellent!":score>=QUESTIONS.length*0.6?"Bien! Retourne explorer ce que tu as manqué, puis recommence.":"Retourne explorer les écrans 1 à 4, puis recommence."}</p><button class="btn prim" id="rejouer" style="margin-top:10px">↺ Recommencer</button>`;$("rejouer").onclick=recommencer;return}
   const Q=QUESTIONS[qi];preparerScene(Q);
   let h=`<p class="muted">Question ${qi+1} sur ${QUESTIONS.length}</p><div class="q">${Q.q}</div>`;
   if(Q.type==="regle"){const c=Q.mode==="cris";
     h+=`<div class="sl" style="margin-top:12px"><label for="regl">${c?"Cristallin":"Lentille"}</label><input type="range" id="regl" min="${c?0:-4}" max="4" step="${c?0.05:0.5}" value="${Q.depart}" class="${c?"cris":"lentille"}" style="flex:1;width:auto"><output id="reglv" style="min-width:${c?96:130}px;font-size:16px"></output></div>
     <button class="btn prim" id="valider" style="margin-top:10px">Valider</button>`}
-  if(Q.type==="clic")h+=`<span class="consigne">👆 Clique directement dans l'œil</span>`;
+  if(Q.type==="clic")h+=`<span class="consigne"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.6 1.6 0 0 1 2.4-2L9 15"/></svg>Clique directement dans l'œil</span>`;
   if(Q.type==="choix")h+=`<div class="choix">${Q.c.map((c,i)=>`<button data-c="${i}">${c}</button>`).join("")}</div>`;
   if(Q.type==="ordre"){const mel=["vitree","cornee","cristallin","aqueuse"];h+=`<div class="choix">${mel.map(id=>{const k=ordreRep.indexOf(id);return`<button data-o="${id}" ${k>=0?"disabled":""}>${k>=0?`<span class="ord">${k+1}</span>`:""}${P[id].nom}</button>`}).join("")}</div>`}
   h+=`<div id="fb"></div>`;d.innerHTML=h;
@@ -967,7 +972,7 @@ document.querySelector("#pan3 .endroit").onchange=()=>{cleOpt=""};
 
 /* ---------- Écrans ---------- */
 function changerEcran(n){
-  ecran=n;document.querySelectorAll(".seg[aria-label=Écran] button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n));
+  ecran=n;document.querySelectorAll(".ae-onglets button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n));
   for(const k of[1,2,3,4,5]){$("bar"+k).hidden=k!==n;$("pan"+k).hidden=k!==n}
   const grand=n===3||n===4;$("eye").setAttribute("viewBox",grand?"40 85 900 470":"0 0 1000 640");
   rpCible=grand?40:rpDe(lum);sxCible=n===4?DEFAUTS[defaut].sx:1;cleOpt="";
@@ -980,12 +985,12 @@ function changerEcran(n){
   else{recommencer()}
   dessinerLabels();bulle();
 }
-document.querySelectorAll(".seg[aria-label=Écran] button").forEach(b=>b.onclick=()=>changerEcran(+b.dataset.e));
+document.querySelectorAll(".ae-onglets button").forEach(b=>b.onclick=()=>changerEcran(+b.dataset.e));
 $("bomb").oninput=()=>{$("ajuste3").checked=false};
 $("noms1").onchange=dessinerLabels;$("noms2").onchange=dessinerLabels;
 function majLum(v){lum=+v;$("lum1").value=lum;$("lum2").value=lum;$("lum1v").textContent=$("lum2v").textContent=lum+" %";if(ecran<3)rpCible=rpDe(lum)}
 $("lum1").oninput=e=>majLum(e.target.value);$("lum2").oninput=e=>majLum(e.target.value);
-$("play").onclick=()=>{paused=!paused;$("play").textContent=paused?"▶ Lecture":"❚❚ Pause";$("play").classList.toggle("paused",paused)};
+$("play").onclick=()=>{paused=!paused;AE.pause($("play"),!paused)};AE.pause($("play"),true);AE.espace(()=>$("play").click());
 
 /* ---------- Boucle ---------- */
 let last=performance.now();
