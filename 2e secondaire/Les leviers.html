@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les leviers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Les leviers : 2e secondaire, thème « Les machines simples ».
+   3 écrans (interappui, interrésistant, interforce) + Exercices.
+   Contenu selon Allô Prof (fiche « Le levier », sec. 1-2) : point d'appui, force motrice, force résistante;
+   le nom du levier dit quel élément est au centre. Le levier peut casser : il plie le plus là où l'effort est le plus grand.
+   Couleurs communes aux machines simples : force motrice orange, force résistante (poids) gris ardoise. Accent sarcelle. */
+:root{color-scheme:light dark;--ae-accent1:#2bb39a;--ae-accent2:#12806d;
+--ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
+--glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
+--mot:light-dark(#e27612,#ffa043);--res:light-dark(#56657a,#b3bfcf);--app:light-dark(#12806d,#45d2b6);
+--ok:light-dark(#23874c,#4fd18a);--bad:light-dark(#c9363e,#ff7a7f)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{display:flex;flex-direction:column;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#c8efe4,#0d3d35) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#fbe3c4,#4a2a0c) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 92%,light-dark(#d3efe9,#123b3a) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#f4e9cf,#3a2f12) 0,transparent 70%) fixed,light-dark(#eef3f2,#0e1316);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.ae-entete{padding:8px 22px 4px}
+.wrap{height:calc(100vh - 160px);min-height:420px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:6px 22px 16px}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+aside .card{padding:13px 16px}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+aside [hidden]{display:none!important}
+/* Carte de contrôles */
+.ctl{display:flex;flex-direction:column;gap:12px}
+.ctl h2{margin:0}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(18,128,109,.13),rgba(43,179,154,.18));color:light-dark(#0f7462,#5fe0c6);flex:none}
+.ico svg{width:20px;height:20px}
+.rg label{font-weight:700;font-size:14.5px}
+.rg output{font-weight:800;font-size:16px;padding:3px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rg input[type=range]{grid-column:1/-1;width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;height:12px;border-radius:6px;background:linear-gradient(90deg,#a7e6d8,#12806d);outline:none;cursor:pointer;margin:4px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #12806d;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #12806d;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#kg{background:linear-gradient(90deg,light-dark(#d5dbe3,#3e4858),light-dark(#56657a,#b3bfcf))}
+#kg::-webkit-slider-thumb{border-color:#56657a}
+.tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28))}
+.tuiles button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:12px;padding:8px 4px 7px;background:transparent;color:var(--ink);font-weight:700;font-size:13.5px;line-height:1.15;cursor:pointer;transition:background .2s}
+.tuiles button svg{width:30px;height:30px}
+.tuiles button small{font-weight:600;font-size:11.5px;opacity:.75}
+.tuiles button[aria-pressed=true]{background:linear-gradient(180deg,#2bb39a,#12806d);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.etiq{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 -6px}
+/* Forces */
+.barres{display:flex;flex-direction:column;gap:8px}
+.barre .l{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:14px}
+.barre .l b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.barre .t{position:relative;height:14px;border-radius:7px;background:rgba(128,128,128,.18);margin-top:3px}
+.barre .t i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;transition:width .25s}
+#bRes i{background:var(--res)}#bMot i{background:var(--mot)}
+.barre .t .max{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.6;border-radius:1px}
+.barre .t .max span{position:absolute;top:19px;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--sub);white-space:nowrap}
+.verdict-f{margin:16px 0 0;font-size:14.5px;font-weight:600}
+.verdict-f b{font-weight:800}
+.dist{margin:6px 0 0;font-size:13.5px;color:var(--sub)}
+/* Flexion */
+.jauge{height:14px;border-radius:7px;background:rgba(128,128,128,.18);overflow:hidden;margin:6px 0 4px}
+.jauge i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#3cbf7a,#e9c23a 60%,#e8622c 85%,#c9363e);background-size:var(--bs,100%) 100%;transition:width .12s}
+.etat{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:15.5px}
+.etat span{font-size:13.5px;color:var(--sub);font-weight:600}
+.muted{color:var(--sub);font-size:13.5px;margin:2px 0 0}
+ul.ret{margin:2px 0 0;padding-left:18px;font-size:13.8px;line-height:1.4}
+ul.ret li{margin:3px 0}
+.exemples{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.exemples figure{margin:0;text-align:center;font-size:12px;font-weight:700;color:var(--sub)}
+.exemples canvas{width:100%;aspect-ratio:200/120;display:block;border-radius:12px;background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.22))}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;font-weight:700;color:var(--sub)}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:50%}
+.leg i.tri{border-radius:0;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid var(--app)}
+/* Sur l'animation */
+.surbouton[hidden]{display:none}
+.surbouton{position:absolute;left:12px;top:12px;z-index:3;display:flex;gap:6px;flex-wrap:wrap}
+.tg{display:flex;align-items:center;gap:7px;padding:7px 9px 7px 10px;border-radius:14px;background:var(--glass2);border:1px solid var(--gedge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px var(--gshadow);font-weight:700;font-size:13.5px;cursor:pointer}
+.tg svg{width:18px;height:18px;flex:none;color:var(--app)}
+.tg input{appearance:none;-webkit-appearance:none;margin:0 0 0 4px;width:38px;height:22px;border-radius:11px;background:rgba(128,128,128,.45);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:#12806d}.tg input:checked::after{transform:translateX(16px)}
+.flash{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(560px,70%);padding:9px 16px;border-radius:16px;background:light-dark(rgba(255,255,255,.94),rgba(40,46,62,.95));border:1px solid var(--gedge);box-shadow:0 8px 22px var(--gshadow);font-weight:600;font-size:15px;text-align:center;z-index:2;transition:opacity .4s}
+.flash.off{opacity:0;pointer-events:none}
+.flash b.bad{color:var(--bad)}
+.bulle{position:absolute;right:16px;top:64px;max-width:min(440px,52%);padding:10px 15px;border-radius:18px 18px 6px 18px;background:light-dark(rgba(255,255,255,.94),rgba(40,46,62,.95));border:1px solid var(--gedge);box-shadow:0 10px 26px var(--gshadow);font-size:15px;font-weight:600;transition:opacity .3s;z-index:3;cursor:pointer}
+.bulle.off{opacity:0;pointer-events:none}
+.bulle b.ok{color:var(--ok)}.bulle b.bad{color:var(--bad)}
+.pred{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:light-dark(rgba(238,243,242,.6),rgba(14,19,22,.6));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pred[hidden]{display:none}
+.pred .box{width:min(560px,92%);padding:20px 22px;text-align:center}
+.pred .box h2{margin:0 0 6px;font-size:21px;letter-spacing:-.02em}
+.pred .box p{margin:0;color:var(--sub);font-size:15px}
+.pred .grille{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.pred .grille button{min-height:56px;border-radius:16px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;padding:8px 10px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pred .grille button:hover{background:light-dark(rgba(43,179,154,.18),rgba(43,179,154,.22))}
+.pred .grille svg{width:64px;height:30px}
+/* Exercices */
+.q{font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.01em;margin:0}
+.qn{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--sub);font-weight:700;margin-bottom:6px}
+.qn b{font-size:16px;color:var(--ink);padding:2px 10px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge)}
+.choix{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.choix button{min-height:44px;border-radius:14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;text-align:left;padding:8px 14px;line-height:1.25}
+.choix button:hover:not(:disabled){background:light-dark(rgba(43,179,154,.16),rgba(43,179,154,.2))}
+.choix button.ok{background:rgba(47,158,91,.25);border-color:var(--ok)}
+.choix button.bad{background:rgba(217,67,74,.22);border-color:var(--bad)}
+.choix button:disabled{cursor:default}
+.choix button .ord{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;margin-right:8px;background:var(--ink);color:var(--glass2);font-size:13px}
+.verdict{font-size:17px;font-weight:800;margin:12px 0 2px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.expl{font-size:14px;margin:4px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border-radius:999px;padding:0 18px;font-weight:700;font-size:15.5px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge)}
+.btn.prim{background:linear-gradient(180deg,#2bb39a,#12806d);color:#fff;border-color:rgba(255,255,255,.5)}
+.btn svg{width:19px;height:19px}
+.nav{display:flex;gap:8px;margin-top:12px}.nav .btn{flex:1}
+.ae-onglets .sous{display:inline-flex;align-items:center;gap:3px;margin-left:-14px;padding:4px 5px 4px 12px;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#2bb39a,#12806d);box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.ae-onglets .sous[hidden]{display:none}
+.grp-ex{display:inline-flex;align-items:stretch}
+.ae-onglets:has(.sous:not([hidden])) [data-e="4"]{border-radius:999px 0 0 999px;padding-right:20px}
+.ae-onglets .sous button{min-height:34px;padding:0 12px;font-size:13.5px;color:#fff;background:rgba(255,255,255,.16);border-radius:999px}
+.ae-onglets .sous button:hover{background:rgba(255,255,255,.26)}
+.ae-onglets .sous button[aria-pressed=true]{background:#0b5547;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+.ae-temps[hidden]{display:none}
+.legende-bas{margin:0 22px 22px;padding:14px 18px}
+.legende-bas h2{margin:0 0 6px;font-size:16px}.legende-bas p{margin:6px 0;font-size:14.5px;color:var(--sub);max-width:980px}.legende-bas b{color:var(--ink)}
+@media (max-width:640px){.legende-bas{margin:0 10px 14px}}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}ul.ret{font-size:13.2px}.q{font-size:16.5px}.choix button{min-height:40px;font-size:14px;padding:6px 12px}.tuiles button svg{width:24px;height:24px}}
+@media (max-width:1200px) and (min-width:1001px){.wrap{grid-template-columns:minmax(0,1fr) 330px}}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr;height:auto!important}.stage{height:62vh;min-height:380px}aside{overflow:visible}}
+@media (max-width:640px){.wrap{padding:4px 10px 12px}.stage{height:56vh}.pred .grille{grid-template-columns:1fr}.bulle{max-width:none;left:10px;right:10px;top:104px;font-size:14px}.flash{width:88%;top:104px;font-size:14px}.ae-onglets .grp-ex{flex:1 1 0;flex-direction:column}.ae-onglets .grp-ex:has(.sous:not([hidden])){flex:1 1 100%}.ae-onglets button{font-size:12px!important}.ae-onglets:has(.sous:not([hidden])) .grp-ex>[data-e="4"]{border-radius:18px 18px 0 0;padding-right:15px}.ae-onglets .sous{margin:0;padding:4px;border-radius:0 0 18px 18px}.ae-onglets .sous button{flex:1}}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>Les leviers</h1>
+    <p class="ae-libelle">Un levier est une tige rigide qui pivote autour d'un point d'appui. Son nom dit quel élément est au centre.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écran">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 14.5l19-4"/><path d="M12 12.5l-3 6h6z"/></svg>Interappui</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17l16-5"/><circle cx="5" cy="17" r="2.6"/><rect x="9.5" y="8.5" width="5" height="5" rx="1"/></svg>Interrésistant</button>
+      <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l18 5"/><circle cx="3" cy="9" r="1.6"/><path d="M11 20v-7M8.5 15.5L11 13l2.5 2.5"/></svg>Interforce</button>
+      <span class="grp-ex"><button type="button" data-e="4" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button><span class="sous" id="choixEx" role="group" aria-label="Choix des exercices" hidden><button type="button" data-ex="types" aria-pressed="true">Types de leviers</button><button type="button" data-ex="forces" aria-pressed="false">Force et bris</button></span></span>
+    </div>
+    <div class="ae-temps" id="temps" role="group" aria-label="Contrôles du temps">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep"></span>
+      <button type="button" class="ae-rond" id="reco" data-ae-icone="recommencer" title="Recommencer (répare le levier)" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card stage" id="stage">
+    <canvas id="cv" role="img" aria-label="Un levier qui soulève une charge"></canvas>
+    <div class="surbouton" id="sur">
+      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M3 8v8M21 8v8"/></svg>Distances<input type="checkbox" id="vDist" checked></label>
+      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c3-1 5-5 6-9s3-6 8-6" stroke-dasharray="2.5 3"/><circle cx="5" cy="19" r="1.6"/></svg>Trajets<input type="checkbox" id="vTraj" checked></label>
+      <label class="tg" title="Afficher les masses (kg) au lieu des forces (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 0 1 8 0"/><path d="M5 9h14l2 11H3z"/></svg>En kilogrammes<input type="checkbox" id="tgMasse" checked></label>
+    </div>
+    <div class="flash off" id="flash"></div>
+    <div class="bulle off" id="bulle"></div>
+    <div class="pred" id="pred" hidden><div class="card box"><h2 id="predQ"></h2><p id="predP"></p><div class="grille" id="predC"></div></div></div>
+  </section>
+  <aside>
+    <div class="card ctl" id="cCtl">
+      <h2>Contrôle du levier</h2>
+      <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9h11l2 11h-15z"/><circle cx="12" cy="6" r="2.5"/></svg></span><label for="kg">Masse de la charge</label><output id="kgV"></output><input type="range" id="kg" min="5" max="300" step="5" value="80"></div>
+      <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></span><label for="lon">Longueur du levier</label><output id="lonV"></output><input type="range" id="lon" min="1" max="5" step="0.1" value="2.4"></div>
+      <div class="rg"><span class="ico" id="posIco"></span><label for="pos" id="posL"></label><output id="posV"></output><input type="range" id="pos" min="0.1" max="2.3" step="0.05" value="0.6"></div>
+      <p class="etiq">Matériau du levier</p>
+      <div class="tuiles" id="mat" role="group" aria-label="Matériau du levier">
+        <button type="button" data-m="branche" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21c6-2 12-5 26-9"/><path d="M14 17c1-3 3-5 6-6M21 13.5c2 1 3 3 3 5"/></svg>Branche<small>fragile</small></button>
+        <button type="button" data-m="planche" aria-pressed="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="12" width="26" height="8" rx="1.5"/><path d="M7 16h6M17 15c2 0 3 2 6 1"/></svg>Planche<small>moyenne</small></button>
+        <button type="button" data-m="acier" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="13" width="26" height="6" rx="3"/><path d="M8 15h16" opacity=".55"/></svg>Barre d'acier<small>très solide</small></button>
+      </div>
+    </div>
+    <div class="card" id="cForces">
+      <h2>Les forces</h2>
+      <div class="barres">
+        <div class="barre" id="bRes"><div class="l"><span>Force résistante <small style="color:var(--sub);font-weight:600" id="sRes">(poids de la charge)</small></span><b></b></div><div class="t"><i></i></div></div>
+        <div class="barre" id="bMot"><div class="l"><span>Force motrice <small style="color:var(--sub);font-weight:600" id="sMot">(ta force)</small></span><b></b></div><div class="t"><i></i><span class="max"><span id="maxT"></span></span></div></div>
+      </div>
+      <p class="verdict-f" id="vF"></p>
+      <p class="dist" id="vD"></p>
+    </div>
+    <div class="card" id="cFlex">
+      <h2>Le levier tient-il?</h2>
+      <div class="etat"><b id="etat"></b><span id="etatP"></span></div>
+      <div class="jauge"><i id="jauge"></i></div>
+      <p class="muted" id="flexT"></p>
+    </div>
+    <div class="card" id="cRet">
+      <h2>À retenir</h2>
+      <ul class="ret" id="ret"></ul>
+      <div class="exemples" id="exs"></div>
+      <div class="leg"><span><i class="tri"></i>Point d'appui</span><span><i style="background:var(--res)"></i>Force résistante</span><span><i style="background:var(--mot)"></i>Force motrice</span></div>
+    </div>
+    <div class="card" id="cEx" hidden></div>
+  </aside>
+</main>
+<section class="card legende-bas">
+  <h2>Pourquoi des kilogrammes plutôt que des newtons?</h2>
+  <p>Par défaut, l'animation affiche des <b>masses</b> (kg) : « tu pousses comme pour soulever 13 kg ». En 2e secondaire, les élèves se représentent beaucoup mieux une masse qu'une force en newtons : tout le monde sait ce que veut dire soulever un sac de 10 kg. Ce qu'on veut leur faire comprendre ici, c'est l'effet de la <b>position du point d'appui, de la charge et de la main</b> sur la force à fournir, et la <b>distance</b> parcourue en échange, pas la conversion des unités.</p>
+  <p>C'est un raccourci : une force se mesure en réalité en <b>newtons (N)</b>. Sur Terre, une masse de 1 kg a un poids d'environ 9,8 N. La bascule <b>En kilogrammes</b>, sur l'animation, permet de passer aux newtons pour les élèves prêts à faire le lien.</p>
+</section>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const D=Math.PI/180,G=9.8,FMAX=400,c0=.05;
+const MAT={branche:{nom:'la branche',M:260,ep:.065},planche:{nom:'la planche',M:1200,ep:.075},acier:{nom:"la barre d'acier",M:9000,ep:.055}};
+const NOM={appui:'Interappui',res:'Interrésistant',force:'Interforce'};
+const sombre=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+const nf=(x,d=0)=>x.toLocaleString('fr-CA',{minimumFractionDigits:d,maximumFractionDigits:d});
+let modeMasse=true;
+const N=x=>{if(!modeMasse)return nf(Math.round(x))+' N';const m=x/G;return nf(m,m<10&&Math.abs(m-Math.round(m))>.05?1:0)+' kg'};
+const col=()=>{const s=sombre();return{ink:s?'#e9eef6':'#1b2230',sub:s?'#aab4c6':'#566176',mot:s?'#ffa043':'#e27612',res:s?'#b3bfcf':'#56657a',app:s?'#45d2b6':'#12806d',sol:s?'#2a3138':'#c9cfc6',solL:s?'#56606b':'#8e978b',pill:s?'rgba(34,40,54,.92)':'rgba(255,255,255,.92)',boite:s?'#4a5566':'#5b6a7f',bad:s?'#ff7a7f':'#c9363e'}};
+
+/* ---------- Physique ---------- */
+// s : position le long du levier (m), de 0 (bout gauche) à L (bout droit)
+function calc(c){const L=c.L,p=c.pos,Fr=c.kg*G;let sP,sR,sM,dR,dM,Fm,M,sMax;
+ if(c.type=='appui'){sP=p;sR=0;sM=L;dR=p;dM=L-p;Fm=Fr*dR/dM;M=Fr*dR;sMax=sP}
+ else if(c.type=='res'){sP=0;sR=p;sM=L;dR=p;dM=L;Fm=Fr*p/L;M=Fr*p*(L-p)/L;sMax=sR}
+ else{sP=0;sM=p;sR=L;dR=L;dM=p;Fm=Fr*L/p;M=Fr*(L-p);sMax=sM}
+ return{L,sP,sR,sM,dR,dM,Fr,Fm,M,sMax,Mmax:MAT[c.mat].M,lourd:Fm>FMAX}}
+function geo(c,k){let hP,phR,phT;const L=c.L,a=14*D;
+ if(c.type=='appui'){hP=k.sP*Math.sin(a)+c0+.03;phR=-a;phT=Math.min(a,Math.asin(Math.min(.99,(hP-c0)/(L-k.sP))))}
+ else if(c.type=='res'){hP=.22;phR=-Math.asin((hP-c0)/L);phT=11*D}
+ else{hP=.55;phR=-Math.asin(Math.min(.95,(hP-c0-.02)/L));phT=11*D}
+ return{hP,phR,phT}}
+function boite(kg){const w=.26+.3*Math.sqrt(kg/300);return{w,h:w*.78}}
+
+/* ---------- Dessin de la scène ---------- */
+// o : {phi, p (0..1 force appliquée), casse:{...}|null, num, dist, traj, trace}
+function echelle(W,H,c){return{sc:Math.max(40,Math.min((W-(W<600?36:110))/(Math.max(c.L,2)+1.2),(H-250)/1.9)),gy:H-125}}
+function scene(ctx,W,H,c,o){const C=col(),k=calc(c),g=geo(c,k),ep=MAT[c.mat].ep,b=boite(c.kg);
+ const s0=Math.min(0,k.sR-b.w/2-.02),s1=Math.max(c.L,k.sR+b.w/2+.02);
+ const {sc,gy}=o.sc?o:echelle(W,H,c),ox=o.ox??W/2;
+ const th=c.type=='appui'?-o.phi:o.phi,cs=Math.cos(th),sn=Math.sin(th);
+ const xP=k.sP-(s0+s1)/2;
+ const X=x=>ox+x*sc,Y=y=>gy-y*sc;
+ const fApp=o.p*Math.min(1,FMAX/k.Fm),Mnow=k.M*fApp,r=Mnow/k.Mmax;
+ const del=.18*Math.min(r,1.05);
+ const v=s=>{if(c.type=='appui'){const m=Math.max(k.sP-s0,s1-k.sP);return-del*Math.pow(Math.abs(s-k.sP)/m,1.5)}
+  if(c.type=='res'){const t=s<=k.sR?Math.max(0,s)/k.sR:Math.max(0,c.L-s)/(c.L-k.sR);return-del*Math.sin(Math.min(1,t)*Math.PI/2)}
+  return s<=k.sM?0:-del*Math.pow((s-k.sM)/(s1-k.sM),1.5)};
+ const pt=(s,off=0)=>{const d=s-k.sP,vv=v(s)+off;return[xP+d*cs-vv*sn,g.hP+d*sn+vv*cs]};
+ const nrm=[-sn,cs];
+ // sol
+ ctx.fillStyle=C.sol;ctx.fillRect(0,gy,W,H-gy);ctx.fillStyle=C.solL;ctx.fillRect(0,gy,W,2);
+ // trajets
+ if(o.traj&&o.trace&&o.trace.m.length>1&&!o.casse){ctx.save();ctx.setLineDash([5,6]);ctx.lineWidth=2.5;
+  for(const [arr,cc] of [[o.trace.m,C.mot],[o.trace.r,C.res]]){ctx.strokeStyle=cc;ctx.beginPath();arr.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.stroke()}
+  ctx.restore()}
+ // point d'appui
+ const [px,py]=[xP,g.hP];
+ ctx.fillStyle=C.app;
+ if(c.type=='force'){ctx.fillRect(X(px)-5,Y(py)-2,10,(py)*sc+2);ctx.beginPath();ctx.arc(X(px),Y(py),9,0,7);ctx.fill();ctx.fillStyle=C.pill;ctx.beginPath();ctx.arc(X(px),Y(py),3.5,0,7);ctx.fill()}
+ else{const hw=Math.max(16,py*sc*.62);ctx.beginPath();ctx.moveTo(X(px),Y(py)+ep*sc*.5);ctx.lineTo(X(px)-hw,gy);ctx.lineTo(X(px)+hw,gy);ctx.closePath();ctx.fill()}
+ // levier (cassé ou non)
+ const dessinePoutre=(pts,wid)=>{ctx.lineCap='round';ctx.lineJoin='round';
+  const m=c.mat,base=m=='branche'?(sombre()?'#8a6440':'#7a5532'):m=='planche'?(sombre()?'#c99a5e':'#d4a464'):(sombre()?'#9aa6b6':'#8592a3');
+  const hi=m=='branche'?'rgba(255,230,190,.25)':m=='planche'?'rgba(255,245,220,.55)':'rgba(255,255,255,.6)';
+  ctx.strokeStyle=base;ctx.lineWidth=wid;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();
+  ctx.strokeStyle=hi;ctx.lineWidth=Math.max(1.5,wid*.22);ctx.beginPath();pts.forEach((q,i)=>{const yy=q[1]-wid*.22;i?ctx.lineTo(q[0],yy):ctx.moveTo(q[0],yy)});ctx.stroke()};
+ const wid=Math.max(7,ep*sc);
+ if(o.casse){for(const pc of o.casse.mor){dessinePoutre(pc.pts.map(q=>{const cc=Math.cos(pc.a),ss=Math.sin(pc.a);return[X(pc.x+q[0]*cc-q[1]*ss),Y(pc.y+q[0]*ss+q[1]*cc)]}),wid)}
+  const bx=o.casse.boite;ctx.save();ctx.translate(X(bx.x),Y(bx.y));ctx.rotate(-bx.a);dessineBoite(ctx,b,sc,c.kg,C);ctx.restore();
+  // éclats
+  ctx.fillStyle=c.mat=='acier'?'#9aa6b6':'#c9965a';for(const e of o.casse.ecl){ctx.fillRect(X(e.x)-2,Y(e.y)-2,4,3)}
+  return{k,r:Math.max(1,r),sc}}
+ const pts=[];for(let i=0;i<=48;i++){const s=s0+(s1-s0)*i/48,q=pt(s);pts.push([X(q[0]),Y(q[1])])}
+ dessinePoutre(pts,wid);
+ // fissures
+ if(r>.82){const q=pt(k.sMax),n=(r-.82)/.18;ctx.strokeStyle=sombre()?'#1b1f27':'#3a2a1a';ctx.lineWidth=1.6;
+  for(let j=-1;j<=1;j+=2){ctx.beginPath();const bx0=X(q[0])+j*4,by0=Y(q[1]);ctx.moveTo(bx0,by0-wid*.5*j);for(let i=1;i<=3;i++)ctx.lineTo(bx0+(i%2?3:-3)*j,by0-wid*.5*j+j*i*wid*.25*Math.min(1,n+.3));ctx.stroke()}}
+ // charge (boîte posée sur le levier)
+ const qb=pt(k.sR,ep/2+b.h/2);ctx.save();ctx.translate(X(qb[0]),Y(qb[1]));ctx.rotate(-Math.atan2(sn+0,cs));dessineBoite(ctx,b,sc,c.kg,C);ctx.restore();
+ // flèches
+ const Fref=Math.max(k.Fr,k.lourd?FMAX:k.Fm),lgF=F=>18+(o.sansEtiq?40:W<600?70:105)*Math.min(1,F/Fref);
+ const qr=pt(k.sR,ep/2+b.h+.03),lr=lgF(k.Fr),xr=X(qr[0]),yr=Y(qr[1]);
+ fleche(ctx,xr,yr-lr-4,xr,yr-2,C.res,7);
+ const Fapp=k.lourd?FMAX*o.p:k.Fm*o.p;let xm=null,ym=0,lm=0;
+ if(o.p>.02){lm=lgF(Fapp);
+  if(c.type=='appui'){const q=pt(k.sM,ep/2);xm=X(q[0]);ym=Y(q[1]);fleche(ctx,xm,ym-lm-6,xm,ym-4,C.mot,7);ym=ym-lm-20}
+  else if(c.type=='res'){const q=pt(k.sM,ep/2);xm=X(q[0]);ym=Y(q[1]);fleche(ctx,xm,ym-2,xm,ym-lm-4,C.mot,7);ym=ym-lm-20}
+  else{const q=pt(k.sM,-ep/2);xm=X(q[0]);ym=Y(q[1]);fleche(ctx,xm,ym+lm+4,xm,ym+3,C.mot,7);ym=Math.min(gy-24,ym+lm*.55)}}
+ const proche=xm!=null&&c.type!='force'&&Math.abs(xm-xr)<170;
+ if(!o.sansEtiq){if(xm!=null)etiq(ctx,c.type=='force'?xm+14:proche?xm+(xm>=xr?8:-8):xm,ym,'Force motrice',o.num?N(Fapp):'',C.mot,C,c.type=='force'?'g':proche?(xm>=xr?'g':'d'):'c');
+ etiq(ctx,proche?xr+(xm>=xr?-8:8):xr,yr-lr-20,'Force résistante',o.num?N(k.Fr):'',C.res,C,proche?(xm>=xr?'d':'g'):'c');}
+ // nom du point d'appui
+ if(!o.sansEtiq)etiq(ctx,X(px),Math.min(H-14,gy+16),"Point d'appui",'',C.app,C,'c',true);
+ // distances
+ if(o.dist){const yl=gy+(c.type=='force'?16:44),
+  cote=(a,bb,cc,txt,y)=>{const xa=X(xP+(a-k.sP)),xb=X(xP+(bb-k.sP));if(Math.abs(xb-xa)<4)return;ctx.strokeStyle=cc;ctx.fillStyle=cc;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(xa,y);ctx.lineTo(xb,y);ctx.moveTo(xa,y-6);ctx.lineTo(xa,y+6);ctx.moveTo(xb,y-6);ctx.lineTo(xb,y+6);ctx.stroke();
+   ctx.font='700 13px Inter,system-ui,sans-serif';const tw=ctx.measureText(txt).width+12,xm=(xa+xb)/2;ctx.fillStyle=C.pill;rr(ctx,xm-tw/2,y-10,tw,20,10);ctx.fill();ctx.fillStyle=cc;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,xm,y+1)};
+  const yA=c.type=='force'?gy+34:gy+40,yB=yA+28;
+  if(H-yB>14){cote(k.sP,k.sR,k.sR==k.sP?0:C.res,nf(k.dR,2)+' m',yA);cote(k.sP,k.sM,C.mot,nf(k.dM,2)+' m',yB)}}
+ return{k,r,sc,pt,X,Y}}
+function dessineBoite(ctx,b,sc,kg,C){const w=b.w*sc,h=b.h*sc;ctx.fillStyle=C.boite;rr(ctx,-w/2,-h/2,w,h,Math.min(8,w*.12));ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.14)';rr(ctx,-w/2+3,-h/2+3,w-6,h*.28,5);ctx.fill();
+ ctx.fillStyle='#fff';let fs=Math.min(22,h*.42);ctx.font=`800 ${fs}px Inter,system-ui,sans-serif`;const tw=ctx.measureText(nf(kg)+' kg').width;if(tw>w*.84){fs*=w*.84/tw;ctx.font=`800 ${fs}px Inter,system-ui,sans-serif`}ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(nf(kg)+' kg',0,2)}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function fleche(ctx,x0,y0,x1,y1,cc,w){const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0),hl=Math.min(16,l*.5);ctx.strokeStyle=cc;ctx.fillStyle=cc;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-Math.cos(a)*hl*.8,y1-Math.sin(a)*hl*.8);ctx.stroke();ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-Math.cos(a-.5)*hl,y1-Math.sin(a-.5)*hl);ctx.lineTo(x1-Math.cos(a+.5)*hl,y1-Math.sin(a+.5)*hl);ctx.closePath();ctx.fill()}
+function etiq(ctx,x,y,t1,t2,cc,C,al,plein){ctx.font='700 13px Inter,system-ui,sans-serif';const w1=ctx.measureText(t1).width;ctx.font='800 15px Inter,system-ui,sans-serif';const w2=t2?ctx.measureText(t2).width:0;
+ const w=Math.max(w1,w2)+18,h=t2?40:24;let x0=al=='c'?x-w/2:al=='g'?x:x-w;x0=Math.max(6,Math.min(ctx.canvas.width/(devicePixelRatio||1)-w-6,x0));const y0=y-h/2;
+ ctx.fillStyle=plein?cc:C.pill;rr(ctx,x0,y0,w,h,10);ctx.fill();ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillStyle=plein?'#fff':cc;ctx.font='700 13px Inter,system-ui,sans-serif';ctx.fillText(t1,x0+w/2,y0+(t2?12:h/2+1));if(t2){ctx.fillStyle=C.ink;ctx.font='800 15px Inter,system-ui,sans-serif';ctx.fillText(t2,x0+w/2,y0+28)}}
+
+/* ---------- Exemples de la vie (dessins simples, 200 x 120) ---------- */
+function marq(ctx,C,ap,rs,mo){const t=(x,y)=>{ctx.fillStyle=C.app;ctx.beginPath();ctx.moveTo(x,y-2);ctx.lineTo(x-8,y+11);ctx.lineTo(x+8,y+11);ctx.closePath();ctx.fill()};
+ const d=(x,y,cc)=>{ctx.fillStyle=C.pill;ctx.beginPath();ctx.arc(x,y,9.5,0,7);ctx.fill();ctx.fillStyle=cc;ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,2.6,0,7);ctx.fill()};
+ t(...ap);d(...rs,C.res);d(...mo,C.mot)}
+const EX={
+ balancoire:{nom:'Balançoire à bascule',type:'appui',d(x,C){x.fillStyle=C.sub;x.beginPath();x.moveTo(100,80);x.lineTo(84,104);x.lineTo(116,104);x.closePath();x.globalAlpha=.5;x.fill();x.globalAlpha=1;ln(x,'#c99a5e',8,[[18,92],[182,64]]);x.fillStyle=C.sub;
+  x.beginPath();x.arc(30,64,8,0,7);x.fill();rr(x,22,72,16,18,5);x.fill();x.beginPath();x.arc(170,38,8,0,7);x.fill();rr(x,162,46,16,18,5);x.fill();marq(x,C,[100,79],[30,96],[170,72])}},
+ ciseaux:{nom:'Ciseaux',type:'appui',d(x,C){ln(x,'#9aa6b6',6,[[92,60],[186,44]]);ln(x,'#9aa6b6',6,[[92,60],[186,74]]);x.strokeStyle=C.sub;x.lineWidth=5;x.beginPath();x.ellipse(38,40,18,11,0,0,7);x.stroke();x.beginPath();x.ellipse(38,82,18,11,0,0,7);x.stroke();ln(x,C.sub,5,[[54,46],[92,60]]);ln(x,C.sub,5,[[54,76],[92,60]]);
+  x.fillStyle='rgba(240,240,240,.85)';x.fillRect(150,20,10,80);marq(x,C,[92,58],[155,60],[38,61])}},
+ marteau:{nom:'Marteau qui arrache un clou',type:'appui',d(x,C){x.fillStyle='#c99a5e';x.fillRect(0,100,200,20);ln(x,'#9aa6b6',3,[[46,100],[40,72]]);ln(x,'#7a8594',11,[[44,84],[64,96]]);ln(x,'#8a6440',8,[[60,90],[176,20]]);marq(x,C,[66,96],[42,80],[168,26])}},
+ brouette:{nom:'Brouette',type:'res',d(x,C){x.strokeStyle=C.sub;x.lineWidth=4;x.beginPath();x.arc(34,92,15,0,7);x.stroke();x.fillStyle=sombre()?'#3f8f7f':'#2f9a84';x.beginPath();x.moveTo(50,52);x.lineTo(140,52);x.lineTo(126,86);x.lineTo(62,86);x.closePath();x.fill();ln(x,C.sub,4,[[34,92],[64,82],[188,68]]);ln(x,C.sub,4,[[124,86],[128,106]]);x.fillStyle=sombre()?'#8a7a5a':'#9d8a63';x.beginPath();x.ellipse(95,52,40,10,0,3.14,0);x.fill();marq(x,C,[34,84],[95,62],[184,68])}},
+ cassenoix:{nom:'Casse-noix',type:'res',d(x,C){ln(x,'#9aa6b6',7,[[24,60],[186,40]]);ln(x,'#9aa6b6',7,[[24,60],[186,80]]);x.fillStyle='#a8743d';x.beginPath();x.arc(74,60,11,0,7);x.fill();x.fillStyle=C.sub;x.beginPath();x.arc(24,60,6,0,7);x.fill();marq(x,C,[24,52],[74,60],[178,60])}},
+ decapsuleur:{nom:'Décapsuleur',type:'res',d(x,C){x.fillStyle=sombre()?'#3f7f5a':'#4f9a6c';x.beginPath();x.moveTo(28,120);x.lineTo(28,84);x.quadraticCurveTo(28,66,40,58);x.lineTo(40,46);x.lineTo(56,46);x.lineTo(56,58);x.quadraticCurveTo(68,66,68,84);x.lineTo(68,120);x.fill();x.fillStyle='#c9a227';x.fillRect(36,38,24,9);ln(x,'#9aa6b6',8,[[34,36],[188,64]]);ln(x,'#9aa6b6',4,[[60,48],[64,40]]);marq(x,C,[36,28],[60,46],[180,62])}},
+ pince:{nom:'Pince à épiler',type:'force',d(x,C){ln(x,'#9aa6b6',6,[[18,60],[100,44],[188,56]]);ln(x,'#9aa6b6',6,[[18,60],[100,76],[188,64]]);x.fillStyle=C.sub;x.beginPath();x.arc(18,60,6,0,7);x.fill();marq(x,C,[18,50],[186,60],[100,44])}},
+ hockey:{nom:'Bâton de hockey',type:'force',d(x,C){ln(x,'#8a6440',6,[[44,10],[150,100]]);ln(x,'#8a6440',8,[[148,101],[192,101]]);x.fillStyle=sombre()?'#ccc':'#1b2230';rr(x,170,106,18,7,3);x.fill();x.fillStyle=C.sub;x.beginPath();x.arc(50,16,9,0,7);x.fill();x.beginPath();x.arc(94,53,9,0,7);x.fill();marq(x,C,[50,6],[176,98],[94,53])}},
+ bras:{nom:'Avant-bras (biceps)',type:'force',d(x,C){ln(x,'#d8b49a',14,[[40,8],[40,88]]);ln(x,'#d8b49a',12,[[40,88],[166,88]]);x.fillStyle='#c98f84';x.beginPath();x.ellipse(52,50,10,26,0,0,7);x.fill();ln(x,'#c98f84',4,[[54,76],[72,86]]);x.fillStyle='#e56d4c';x.beginPath();x.arc(178,74,13,0,7);x.fill();marq(x,C,[40,90],[176,72],[72,86])}}};
+function ln(x,cc,w,pts){x.strokeStyle=cc;x.lineWidth=w;x.lineCap='round';x.lineJoin='round';x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()}
+function dessineEx(cv,key,box){const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1;cv.width=r.width*dp;cv.height=r.height*dp;const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);
+ const W=r.width,H=r.height,s=Math.min(W/200,H/120);x.clearRect(0,0,W,H);x.save();x.translate((W-200*s)/2,(H-120*s)/2);x.scale(s,s);EX[key].d(x,col());x.restore()}
+
+/* ---------- État ---------- */
+const etat={appui:{type:'appui',L:2.4,pos:.6,kg:80,mat:'planche'},res:{type:'res',L:1.6,pos:.5,kg:80,mat:'planche'},force:{type:'force',L:1.2,pos:.4,kg:5,mat:'planche'}};
+const TYP={1:'appui',2:'res',3:'force'};
+let ecran=1,enMarche=true,t=0,casse=null,trace={m:[],r:[]},vu={},flashT=0,bulleT=0;
+const cv=$('#cv'),ctx=cv.getContext('2d');let W=0,H=0;
+function fit(){const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dp;cv.height=H*dp;ctx.setTransform(dp,0,0,dp,0,0)}
+new ResizeObserver(()=>{fit();if(ecran<4)$$('#exs canvas').forEach(c=>dessineEx(c,c.dataset.k));else exDessine()}).observe(cv);
+const cfg=()=>etat[TYP[ecran]];
+
+const ICP={appui:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 7l-6 11h12z"/></svg>',res:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',force:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M6.5 10.5L12 5l5.5 5.5"/></svg>'};
+const RET={
+ appui:['Le <b>point d\'appui est au centre</b>, entre la force motrice et la force résistante.','Plus le point d\'appui est <b>près de la charge</b>, moins il faut de force. En échange, ta main parcourt une plus grande distance.','Point d\'appui près de ta main : il faut plus de force, mais on gagne en vitesse et en précision.','Le levier plie surtout au point d\'appui : c\'est là qu\'il casse.'],
+ res:['La <b>force résistante (la charge) est au centre</b>, entre le point d\'appui et la force motrice.','La charge est toujours plus près du point d\'appui que ta main : la force motrice est <b>toujours plus petite</b> que la charge.','Plus la charge est près du point d\'appui, moins il faut de force.','Le levier plie surtout sous la charge : c\'est là qu\'il casse.'],
+ force:['La <b>force motrice est au centre</b>, entre le point d\'appui et la charge.','Ta main est toujours plus près du point d\'appui que la charge : la force motrice est <b>toujours plus grande</b> que la charge.','En échange, le bout du levier bouge plus vite et plus loin : on gagne en vitesse et en précision.','Le levier plie surtout à l\'endroit de ta main : c\'est là qu\'il casse.']};
+const EXS={appui:['balancoire','ciseaux','marteau'],res:['brouette','cassenoix','decapsuleur'],force:['pince','hockey','bras']};
+
+function majCtl(){const c=cfg(),k=calc(c);
+ $('#kg').value=c.kg;$('#kgV').textContent=nf(c.kg)+' kg';
+ $('#lon').value=c.L;$('#lonV').textContent=nf(c.L,1)+' m';
+ const pos=$('#pos');pos.min=.1;pos.max=(c.L-.1).toFixed(2);pos.value=c.pos;
+ $('#posIco').innerHTML=ICP[c.type];
+ $('#posL').textContent=c.type=='appui'?"Point d'appui":c.type=='res'?'Position de la charge':'Position de ta main';
+ $('#posV').textContent=(c.type=='appui'?'à ':'')+nf(c.pos,2)+' m '+(c.type=='appui'?'de la charge':"de l'appui");
+ $$('#mat button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==c.mat));
+ // forces
+ const mx=Math.max(k.Fr,k.Fm,FMAX)*1.08;
+ $('#sRes').textContent=modeMasse?'(masse de la charge)':'(poids de la charge)';$('#sMot').textContent=modeMasse?'(comme pour soulever)':'(ta force)';$('#maxT').textContent="max d'un élève ≈ "+N(FMAX);
+ $('#bRes b').textContent=N(k.Fr);$('#bRes i').style.width=k.Fr/mx*100+'%';
+ $('#bMot b').textContent=N(k.Fm);$('#bMot i').style.width=k.Fm/mx*100+'%';$('#bMot .max').style.left=FMAX/mx*100+'%';$('#bMot .max span').style.transform=FMAX/mx>.72?'translateX(-92%)':FMAX/mx<.25?'translateX(-8%)':'';
+ const q=k.Fr/k.Fm;
+ $('#vF').innerHTML=k.lourd?`<b style="color:var(--bad)">Trop lourd pour un élève</b> : il faudrait ${modeMasse?'pousser comme pour soulever ':''}${N(k.Fm)}. ${c.type=='force'?'Allège la charge ou éloigne ta main du point d\'appui.':'Allonge le levier ou rapproche la charge du point d\'appui.'}`:
+  q>1.04?`Tu pousses <b>${nf(q,q<10?1:0)} fois moins fort</b> que ${modeMasse?'pour soulever la charge directement':'le poids de la charge'}.`:q<.96?`Tu dois pousser <b>${nf(1/q,1)} fois plus fort</b> que ${modeMasse?'pour soulever la charge directement':'le poids de la charge'}, mais la charge bouge plus vite et plus loin que ta main.`:`Tu pousses <b>aussi fort</b> que ${modeMasse?'pour soulever la charge directement':'le poids de la charge'}.`;
+ const g=geo(c,k),dy=(s)=>Math.abs((s-k.sP)*(Math.sin(c.type=='appui'?-g.phT:g.phT)-Math.sin(c.type=='appui'?-g.phR:g.phR)));
+ $('#vD').textContent=k.lourd?'':`Pendant la levée, ta main parcourt ${nf(dy(k.sM),2)} m et la charge monte de ${nf(dy(k.sR),2)} m.`;
+ $('#ret').innerHTML=RET[c.type].map(x=>`<li>${x}</li>`).join('');
+ const ex=$('#exs');if(ex.dataset.t!=c.type){ex.dataset.t=c.type;ex.innerHTML=EXS[c.type].map(k=>`<figure><canvas data-k="${k}"></canvas><figcaption>${EX[k].nom}</figcaption></figure>`).join('');requestAnimationFrame(()=>$$('#exs canvas').forEach(cc=>dessineEx(cc,cc.dataset.k)))}}
+function majFlex(r){const c=cfg();$('#jauge').style.width=Math.min(100,r*100)+'%';$('#jauge').style.setProperty('--bs',(100/Math.max(.01,Math.min(1,r)))+'%');
+ $('#etatP').textContent=nf(Math.min(100,r*100))+' %';
+ const [e,tx]=casse?['Cassé!',`L'effort a dépassé ce que ${MAT[c.mat].nom} peut supporter. Diminue la charge, raccourcis le levier ou prends un matériau plus solide.`]:r>=.82?['Ça craque!','Encore un peu et le levier casse.']:r>=.55?['Il plie beaucoup','Le levier plie de plus en plus sous l\'effort.']:['Il tient bien',`${MAT[c.mat].nom[0].toUpperCase()+MAT[c.mat].nom.slice(1)} résiste facilement.`];
+ $('#etat').textContent=e;$('#etat').style.color=casse||r>=.82?'var(--bad)':'';$('#flexT').textContent=tx}
+
+function flash(h,d=5){$('#bulle').classList.add('off');$('#flash').innerHTML=h;$('#flash').classList.remove('off');flashT=d}
+function bulle(h,d=9){$('#bulle').innerHTML=h;$('#bulle').classList.remove('off');bulleT=d}
+$('#bulle').onclick=()=>$('#bulle').classList.add('off');
+
+/* Cycle : repos → on pousse → levée → on tient → descente → on relâche */
+const CY=7.4;
+function etape(tt){tt%=CY;const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
+ const p=tt<.8?0:tt<1.4?(tt-.8)/.6:tt<6.6?1:tt<7.2?1-(tt-6.6)/.6:0;
+ const u=tt<1.4?0:tt<3.6?ease((tt-1.4)/2.2):tt<4.8?1:tt<6.6?1-ease((tt-4.8)/1.8):0;return{p,u,tt}}
+function recommencer(){casse=null;t=0;trace={m:[],r:[]};$('#flash').classList.add('off');majCtl()}
+function casser(c,res){const k=res.k,g=geo(c,k),b=boite(c.kg),th=c.type=='appui'?-res.phi:res.phi;
+ const s0=Math.min(0,k.sR-b.w/2-.02),s1=Math.max(c.L,k.sR+b.w/2+.02),mor=[];
+ for(const [a,bb] of [[s0,k.sMax],[k.sMax,s1]]){const pts=[];for(let i=0;i<=12;i++){const s=a+(bb-a)*i/12;pts.push(res.pt(s))}
+  const cx=pts.reduce((s,q)=>s+q[0],0)/pts.length,cy=pts.reduce((s,q)=>s+q[1],0)/pts.length;
+  const lie=(a+bb)/2<k.sP||(c.type!='appui'&&a<k.sMax);
+  mor.push({pts:pts.map(q=>[q[0]-cx,q[1]-cy]),x:cx,y:cy,a:0,vx:(a<k.sMax?-.25:.25),vy:.4,w:(a<k.sMax?1:-1)*(1.2+Math.random()),pose:false})}
+ const qb=res.pt(k.sR,MAT[c.mat].ep/2+b.h/2);
+ casse={mor,boite:{x:qb[0],y:qb[1],a:th,vy:0,w:(Math.random()-.5)*1.5,h:b.h,pose:false},ecl:Array.from({length:14},()=>{const q=res.pt(k.sMax);return{x:q[0],y:q[1],vx:(Math.random()-.5)*3,vy:Math.random()*3+1}})};
+ flash(`<b class="bad">Crac!</b> ${MAT[c.mat].nom[0].toUpperCase()+MAT[c.mat].nom.slice(1)} a cassé là où le levier plie le plus. Change un réglage ou appuie sur Recommencer.`,1e9)}
+function physique(dt){if(!casse)return;const gg=9.8;
+ for(const m of casse.mor){if(m.pose)continue;m.vy-=gg*dt;m.x+=m.vx*dt;m.y+=m.vy*dt;m.a+=m.w*dt*.6;
+  const lo=Math.min(...m.pts.map(q=>q[0]*Math.sin(m.a)+q[1]*Math.cos(m.a)));if(m.y+lo<=.02){m.y=.02-lo;m.pose=true}}
+ const bx=casse.boite;if(!bx.pose){bx.vy-=gg*dt;bx.y+=bx.vy*dt;bx.a+=bx.w*dt;if(bx.y-bx.h/2<=0){bx.y=bx.h/2;bx.a=0;bx.pose=true}}
+ for(const e of casse.ecl){if(e.y<=0)continue;e.vy-=gg*dt;e.x+=e.vx*dt;e.y=Math.max(0,e.y+e.vy*dt)}}
+
+/* Prédictions (une fois par écran, avant que l'animation démarre) */
+const SVGp={pres:'<svg viewBox="0 0 64 30"><path d="M4 18l56-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M14 17l-5 10h10z" fill="currentColor"/><rect x="2" y="6" width="9" height="9" rx="2" fill="currentColor" opacity=".55"/></svg>',
+ mil:'<svg viewBox="0 0 64 30"><path d="M4 18l56-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M32 14l-5 10h10z" fill="currentColor"/><rect x="2" y="6" width="9" height="9" rx="2" fill="currentColor" opacity=".55"/></svg>',
+ main:'<svg viewBox="0 0 64 30"><path d="M4 18l56-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M52 11l-5 10h10z" fill="currentColor"/><rect x="2" y="6" width="9" height="9" rx="2" fill="currentColor" opacity=".55"/></svg>'};
+const PRED={
+ 1:{q:"Avant de commencer : où places-tu le point d'appui?",p:'Tu veux soulever la charge de 80 kg en forçant le moins possible.',ch:[['Près de la charge',SVGp.pres,.35],['Au milieu',SVGp.mil,1.2],['Près de ta main',SVGp.main,2.05]],bon:0,
+  ok:"<b class=\"ok\">Bonne prédiction!</b> Point d'appui près de la charge = la plus petite force motrice. Déplace-le pour comparer.",non:"<b class=\"bad\">Regarde la force motrice.</b> Déplace maintenant le point d'appui vers la charge : que devient la flèche orange?"},
+ 2:{q:'Avant de commencer : où mets-tu la charge dans la brouette?',p:'Le point d\'appui est la roue. Tu veux forcer le moins possible en levant les poignées.',ch:[['Près de la roue',SVGp.pres.replace('M14 17l-5 10h10z','M5 20l-4 8h8z').replace('x="2" y="6"','x="12" y="5"'),.3],['Au milieu',SVGp.mil.replace('M32 14l-5 10h10z','M5 20l-4 8h8z').replace('x="2" y="6"','x="28" y="3"'),.8],['Près des poignées',SVGp.main.replace('M52 11l-5 10h10z','M5 20l-4 8h8z').replace('x="2" y="6"','x="46" y="0"'),1.3]],bon:0,
+  ok:'<b class="ok">Bonne prédiction!</b> Plus la charge est près de la roue, moins il faut forcer.',non:'<b class="bad">Regarde la force motrice.</b> Rapproche maintenant la charge de la roue (le point d\'appui) pour comparer.'},
+ 3:{q:'Avant de commencer : avec ce levier, ta force est…',p:'Ta main est au centre, entre le point d\'appui et la charge (comme une pince à épiler).',ch:[['Plus petite que le poids de la charge','',0],['Égale au poids de la charge','',0],['Plus grande que le poids de la charge','',0]],bon:2,
+  ok:'<b class="ok">Bonne prédiction!</b> Dans un levier interforce, il faut toujours plus de force que le poids de la charge.',non:'<b class="bad">Pas tout à fait.</b> Compare les deux flèches : la force motrice est toujours plus grande que la force résistante dans ce levier.'}};
+function montrerPred(){const P=PRED[ecran];if(!P||vu[ecran]){$('#pred').hidden=true;return}
+ $('#pred').hidden=false;$('#predQ').textContent=P.q;$('#predP').textContent=P.p;
+ $('#predC').innerHTML=P.ch.map((c,i)=>`<button type="button" data-i="${i}">${c[1]}${c[0]}</button>`).join('');
+ $$('#predC button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;vu[ecran]=1;$('#pred').hidden=true;if(P.ch[i][2]){cfg().pos=P.ch[i][2]}recommencer();bulle(i==P.bon?P.ok:P.non,11)})}
+
+/* Boucle */
+let last=performance.now(),phiCour=0,dern={};
+function boucle(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(ecran<4&&W>0){const c=cfg(),k=calc(c),g=geo(c,k);const bloque=!$('#pred').hidden;
+  if(enMarche&&!bloque&&!casse)t+=dt;
+  const e=etape(t);const p=bloque?0:e.p;const u=k.lourd?0:e.u;const phi=g.phR+(g.phT-g.phR)*u;
+  if(enMarche)physique(dt);
+  ctx.clearRect(0,0,W,H);
+  const res=scene(ctx,W,H,c,{phi,p,casse,num:true,dist:$('#vDist').checked,traj:$('#vTraj').checked,trace});
+  res.phi=phi;
+  if(!casse&&res.r>=1&&!bloque){casser(c,res)}
+  // trajets
+  if(!casse&&e.tt>1.4&&e.tt<3.6&&!k.lourd){const th=c.type=='appui'?-phi:phi;trace.m.push(res.pt(k.sM));trace.r.push(res.pt(k.sR))}
+  if(e.tt<1.4&&trace.m.length&&e.tt<.2)trace={m:[],r:[]};
+  if(k.lourd&&!casse&&e.tt>2&&e.tt<5&&flashT<=0&&bulleT<=0)flash(`Trop lourd : tu pousses de toutes tes forces (${modeMasse?'comme pour soulever ':''}≈ ${N(FMAX)}), mais il faudrait ${modeMasse?'pousser comme pour soulever ':''}<b>${N(k.Fm)}</b>.`,3);
+  majFlex(res.r);
+ }
+ if(flashT>0&&enMarche&&flashT<1e8){flashT-=dt;if(flashT<=0)$('#flash').classList.add('off')}
+ if(bulleT>0&&enMarche&&$('#pred').hidden){bulleT-=dt;if(bulleT<=0)$('#bulle').classList.add('off')}
+ requestAnimationFrame(boucle)}
+
+/* Contrôles */
+const surReglage=()=>{if(casse)recommencer();else{majCtl()}};
+$('#kg').oninput=e=>{cfg().kg=+e.target.value;surReglage()};
+$('#lon').oninput=e=>{const c=cfg(),L=+e.target.value,f=c.pos/c.L;c.L=L;c.pos=Math.max(.1,Math.min(L-.1,+(f*L).toFixed(2)));if(c.type=='appui')c.pos=Math.min(c.pos,L-.1);trace={m:[],r:[]};surReglage()};
+$('#pos').oninput=e=>{cfg().pos=+e.target.value;trace={m:[],r:[]};surReglage()};
+$$('#mat button').forEach(b=>b.onclick=()=>{cfg().mat=b.dataset.m;surReglage()});
+$('#play').onclick=()=>{enMarche=!enMarche;AE.pause($('#play'),enMarche)};AE.espace(()=>$('#play').click());AE.pause($('#play'),true);
+$('#reco').onclick=recommencer;
+$('#tgMasse').onchange=e=>{modeMasse=e.target.checked;majCtl()};
+AE.hauteur($('.wrap'),{reserve:90,min:420,actif:()=>innerWidth>1000});
+/* Glisser l'élément du centre directement sur le levier */
+let glisse=false;
+cv.addEventListener('pointerdown',e=>{if(ecran>3||!$('#pred').hidden)return;glisse=true;cv.setPointerCapture(e.pointerId);deplace(e)});
+cv.addEventListener('pointermove',e=>{if(glisse)deplace(e)});
+cv.addEventListener('pointerup',()=>glisse=false);
+function deplace(e){const c=cfg(),k=calc(c),b=boite(c.kg),r=cv.getBoundingClientRect(),x=e.clientX-r.left;
+ const s0=Math.min(0,k.sR-b.w/2-.02),s1=Math.max(c.L,k.sR+b.w/2+.02),{sc}=echelle(W,H,c);
+ const sW=(x-W/2)/sc+(s0+s1)/2; // position le long du levier (approx. horizontal)
+ c.pos=Math.max(.1,Math.min(c.L-.1,Math.round(sW/.05)*.05));trace={m:[],r:[]};surReglage()}
+
+/* ---------- Écrans ---------- */
+function allerA(n){ecran=n;$$('.ae-onglets>button,.grp-ex>button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.e==n));
+ const ex=n==4;$('#choixEx').hidden=!ex;$('#temps').hidden=ex;$('#sur').hidden=ex;
+ ['#cCtl','#cForces','#cFlex','#cRet'].forEach(s=>$(s).hidden=ex);$('#cEx').hidden=!ex;
+ $('#flash').classList.add('off');$('#bulle').classList.add('off');flashT=0;
+ if(ex){$('#pred').hidden=true;exDemarrer();return}
+ cv.setAttribute('aria-label','Levier '+NOM[TYP[n]].toLowerCase()+' qui soulève une charge');
+ recommencer();montrerPred()}
+$$('.ae-onglets>button,.grp-ex>button').forEach(b=>b.onclick=()=>allerA(+b.dataset.e));
+
+/* ---------- Exercices ---------- */
+let serie='types',exListe=[],exI=0,exScore=0,exRep=false,exReg=null;
+const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const TYPES=[['appui','Interappui'],['res','Interrésistant'],['force','Interforce']];
+const CENTRE={appui:"le point d'appui est au centre",res:'la force résistante (la charge) est au centre',force:'la force motrice est au centre'};
+function schema(ordre,inv){return(x,W,H)=>{const C=col(),y=H*.55,x0=W*.12,x1=W*.88;ln(x,sombre()?'#c99a5e':'#d4a464',14,[[x0,y],[x1,y]]);
+ const pos=[x0+10,(x0+x1)/2,x1-10];const o=inv?ordre.slice().reverse():ordre;
+ o.forEach((e,i)=>{const px=pos[i];if(e=='a'){x.fillStyle=C.app;x.beginPath();x.moveTo(px,y+8);x.lineTo(px-22,y+48);x.lineTo(px+22,y+48);x.closePath();x.fill()}
+  else if(e=='r'){x.fillStyle=C.boite;rr(x,px-26,y-58,52,48,8);x.fill();fleche(x,px,y-34,px,y+52,C.res,6)}
+  else{fleche(x,px,y+(i==1?-120:-120),px,y-12,C.mot,8)}});
+ legendeCv(x,W,H,C)}}
+function legendeCv(x,W,H,C){x.font='700 14px Inter,system-ui,sans-serif';x.textBaseline='middle';x.textAlign='left';const it=[["Point d'appui",C.app,'t'],['Force résistante',C.res,'d'],['Force motrice',C.mot,'d']];
+ let tot=0;it.forEach(i=>tot+=x.measureText(i[0]).width+40);let xx=(W-tot)/2;const y=H-22;
+ it.forEach(i=>{x.fillStyle=i[1];if(i[2]=='t'){x.beginPath();x.moveTo(xx+7,y-7);x.lineTo(xx,y+6);x.lineTo(xx+14,y+6);x.closePath();x.fill()}else{x.beginPath();x.arc(xx+7,y,6.5,0,7);x.fill()}x.fillStyle=C.sub;x.fillText(i[0],xx+20,y);xx+=x.measureText(i[0]).width+40})}
+function exemple(key){return(x,W,H)=>{const s=Math.min(2.6,W*.9/200,(H-60)/120);x.save();x.translate((W-200*s)/2,(H-40-120*s)/2);x.scale(s,s);EX[key].d(x,col());x.restore();legendeCv(x,W,H,col())}}
+function petitLevier(cs){return(x,W,H)=>{const h=(H-30)/3,C=col();cs.forEach((c,i)=>{x.save();x.translate(0,i*h);
+ const sc=Math.min((W-160)/3.4,(h-50)/1.25);scene(x,W,h,c,{phi:geo(c,calc(c)).phR,p:0,num:false,dist:false,sansEtiq:true,sc,gy:h-22,ox:W/2+30});x.restore();
+ x.fillStyle=C.ink;x.font='800 26px Inter,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('ABC'[i],40,i*h+h/2);
+ if(i){x.fillStyle=C.sub;x.globalAlpha=.35;x.fillRect(20,i*h,W-40,1);x.globalAlpha=1}});legendeCv(x,W,H+4,C)}}
+function sceneEx(c,o={}){return(x,W,H)=>{const k=calc(c),g=geo(c,k);scene(x,W,H,c,Object.assign({phi:g.phR,p:1,num:false,dist:true},o))}}
+function seriesTypes(){const L=[];
+ for(const k of Object.keys(EX))L.push({q:`${EX[k].nom} : quel type de levier?`,d:exemple(k),bon:EX[k].type,expl:{balancoire:"Le point d'appui (le pivot de la balançoire) est entre les deux enfants.",ciseaux:"Le rivet (point d'appui) est entre ta main et le papier.",marteau:"La tête du marteau appuie sur le bois : le point d'appui est entre le clou et ta main.",brouette:'La charge est entre la roue (point d\'appui) et tes mains.',cassenoix:'La noix (la charge) est entre la charnière et ta main.',decapsuleur:'Le décapsuleur s\'appuie sur le dessus du bouchon; le bord du bouchon (la charge) est entre l\'appui et ta main.',pince:'Tes doigts pressent au milieu, entre la charnière et le poil.',hockey:'La main du haut sert de point d\'appui; la main du bas pousse au milieu; la rondelle est au bout.',bras:'Le biceps tire entre le coude (point d\'appui) et la balle dans la main.'}[k]});
+ [[['r','a','m'],'appui'],[['a','r','m'],'res'],[['a','m','r'],'force']].forEach(([o,t])=>L.push({q:'Ce schéma montre quel type de levier?',d:schema(o,Math.random()<.5),bon:t}));
+ return melange(L).map(it=>({type:'choix',q:it.q,d:it.d,choix:TYPES.map(x=>x[1]),bon:TYPES.findIndex(x=>x[0]==it.bon),
+  expl:`${TYPES.find(x=>x[0]==it.bon)[1]} : ${CENTRE[it.bon]}. ${it.expl||''}`,pts:1}))}
+function seriesForces(){const L=[];
+ const cs=melange([.35,1.2,2.05]).map(p=>({type:'appui',L:2.4,pos:p,kg:80,mat:'planche'}));
+ L.push({type:'choix',q:'Même charge, même longueur. Avec quel levier pousses-tu le moins fort?',d:petitLevier(cs),choix:['A','B','C'],bon:cs.findIndex(c=>c.pos==.35),expl:"Le point d'appui le plus près de la charge demande la plus petite force motrice.",pts:1});
+ L.push({type:'choix',q:'La charge est trop lourde pour toi. Que fais-tu pour forcer moins?',d:sceneEx({type:'appui',L:1.6,pos:.6,kg:120,mat:'acier'}),choix:["J'allonge le côté de ma main (le point d'appui reste près de la charge)","Je rapproche le point d'appui de ma main","J'éloigne la charge du point d'appui"],bon:0,expl:'Plus ta main est loin du point d\'appui (comparé à la charge), moins il faut de force.',pts:1});
+ L.push({type:'choix',q:'Dans un levier interrésistant (comme une brouette), la force motrice est…',d:exemple('brouette'),choix:['Toujours plus petite que le poids de la charge','Toujours plus grande que le poids de la charge','Parfois plus petite, parfois plus grande'],bon:0,expl:'La charge est toujours plus près du point d\'appui que ta main : la force est toujours multipliée.',pts:1});
+ L.push({type:'choix',q:'Une pince à épiler (interforce) demande plus de force que le poids du poil. Pourquoi l\'utiliser?',d:exemple('pince'),choix:['Pour gagner en précision et en vitesse au bout de la pince','Pour multiplier sa force','Parce que le point d\'appui est au centre'],bon:0,expl:'Dans un levier interforce, on perd en force, mais on gagne en vitesse et en précision.',pts:1});
+ L.push({type:'choix',q:'Un levier te permet de pousser 3 fois moins fort que le poids de la charge. Comparée à la charge, ta main parcourt…',d:sceneEx({type:'appui',L:2.4,pos:.6,kg:80,mat:'planche'},{traj:true,trace:traceStat({type:'appui',L:2.4,pos:.6,kg:80,mat:'planche'})}),choix:['3 fois plus de distance','3 fois moins de distance','La même distance'],bon:0,expl:'Une machine simple ne donne rien gratuitement : on gagne en force, mais on perd en distance.',pts:1});
+ L.push({type:'choix',q:'Si on augmente la charge jusqu\'à ce que ce levier casse, où cassera-t-il?',d:sceneEx({type:'appui',L:2.4,pos:1,kg:100,mat:'acier'},{num:false,dist:false}),choix:["Au point d'appui","Sous la charge","Sous ta main"],bon:0,expl:"Dans un levier interappui, c'est au point d'appui que le levier plie le plus : c'est là qu'il casse.",pts:1});
+ L.push({type:'choix',get q(){return `Léa prend un très long levier et soulève 250 kg en poussant ${modeMasse?'comme pour soulever ':''}à peine ${N(300)}… puis le levier casse. Pourquoi?`},d:sceneEx({type:'appui',L:5,pos:1.1,kg:250,mat:'planche'},{p:.95,num:false}),choix:['La grande charge fait plier le levier : à un moment, il ne résiste plus','Elle a poussé trop fort','Un long levier casse toujours, même sans charge'],bon:0,expl:'Un long levier permet de soulever de grosses charges avec peu de force, mais le levier lui-même doit résister à l\'effort de cette grosse charge.',pts:1});
+ L.push({type:'regle',get q(){return `Place le point d'appui pour soulever 120 kg ${modeMasse?`en forçant au plus comme pour soulever ${N(FMAX)}`:`en poussant au plus ${N(FMAX)}`}.`},c:{type:'appui',L:2.4,pos:1.4,kg:120,mat:'planche'},lbl:"Point d'appui (distance de la charge)",min:.2,max:2.2,test:k=>!k.lourd&&k.M<k.Mmax,expl:k=>`Il faut ${N(k.Fm)}. ${k.lourd?"C'est plus que ${N(FMAX)} : rapproche le point d'appui de la charge.":"C'est moins de ${N(FMAX)} : le point d'appui est assez près de la charge."}`,pts:2});
+ L.push({type:'regle',get q(){return `Place la charge dans la brouette pour lever les poignées ${modeMasse?`en forçant au plus comme pour soulever ${N(FMAX)}`:`en poussant au plus ${N(FMAX)}`}.`},c:{type:'res',L:1.6,pos:1.2,kg:150,mat:'planche'},lbl:'Charge (distance de la roue)',min:.15,max:1.45,test:k=>!k.lourd,expl:k=>`Il faut ${N(k.Fm)}. ${k.lourd?'Rapproche la charge de la roue.':'La charge est assez près de la roue.'}`,pts:2});
+ L.push({type:'regle',get q(){return `Bâton de 1,5 m, rondelle de 3 kg au bout : place ta main pour ${modeMasse?`forcer au plus comme pour soulever ${N(9*G)}`:`pousser au plus ${N(9*G)}`}.`},c:{type:'force',L:1.5,pos:.25,kg:3,mat:'planche'},lbl:"Ta main (distance du point d'appui)",min:.15,max:1.35,test:k=>k.Fm<=9*G+.01,expl:k=>`Il faut ${N(k.Fm)}. ${k.Fm>9*G+.01?"Éloigne ta main du point d'appui.":"Ta main est assez loin du point d'appui."}`,pts:2});
+ return melange(L.slice(0,7)).concat(L.slice(7))}
+function traceStat(c){const k=calc(c),g=geo(c,k),m=[],r=[];for(let i=0;i<=20;i++){const phi=g.phR+(g.phT-g.phR)*i/20,th=-phi;
+ const P=s=>[k.sP-(Math.min(0,k.sR-boite(c.kg).w/2-.02)+Math.max(c.L,k.sR+boite(c.kg).w/2+.02))/2+(s-k.sP)*Math.cos(th),g.hP+(s-k.sP)*Math.sin(th)];m.push(P(k.sM));r.push(P(k.sR))}return{m,r}}
+const exTotal=()=>exListe.reduce((s,e)=>s+e.pts,0);
+function exDemarrer(){exListe=serie=='types'?seriesTypes():seriesForces();exI=0;exScore=0;exAffiche()}
+function exDessine(){if(ecran!=4)return;ctx.clearRect(0,0,W,H);const it=exListe[exI];if(!it)return;
+ if(it.type=='regle'){const k=calc(exReg),g=geo(exReg,k);scene(ctx,W,H,exReg,{phi:exRep&&!k.lourd?g.phT:g.phR,p:1,num:exRep,dist:true});return}
+ it.d(ctx,W,H)}
+const I={suiv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
+function exAffiche(){const c=$('#cEx');exRep=false;
+ if(exI>=exListe.length){ctx.clearRect(0,0,W,H);const pct=exScore/exTotal();c.innerHTML=`<h2>Résultat</h2><p class="q" style="font-size:34px">${exScore} / ${exTotal()}</p><p class="expl">${pct==1?'Parfait!':pct>=.7?'Très bien!':'Revois les trois leviers, puis réessaie.'}</p><div class="nav"><button class="btn prim" id="exRe">${AE.icones.recommencer}Recommencer</button></div>`;$('#exRe').onclick=exDemarrer;
+  ctx.fillStyle=col().ink;ctx.font='800 64px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${exScore} / ${exTotal()}`,W/2,H/2);return}
+ const it=exListe[exI];
+ let h=`<div class="qn">Question ${exI+1} sur ${exListe.length}<b>${exScore} pt${exScore>1?'s':''}</b></div><p class="q">${it.q}</p>`;
+ if(it.type=='choix')h+=`<div class="choix">${it.choix.map((x,i)=>`<button type="button" data-i="${i}">${it.choix.length==3&&x.length==1?'':`<span class="ord">${i+1}</span>`}${x}</button>`).join('')}</div>`;
+ else{exReg=Object.assign({},it.c);h+=`<div class="rg" style="margin-top:12px"><span class="ico">${ICP[exReg.type]}</span><label for="exPos">${it.lbl}</label><output id="exPosV"></output><input type="range" id="exPos" min="${it.min}" max="${it.max}" step="0.05" value="${exReg.pos}"></div><p class="expl" style="color:var(--sub)">Ajuste, puis valide. ${modeMasse?'Masse':'Poids'} de la charge : ${N(exReg.kg*G)}.</p><div class="nav"><button class="btn prim" id="exVal">${I.ok}Valider</button></div>`}
+ h+=`<div id="exV"></div>`;c.innerHTML=h;
+ if(it.type=='choix')$$('#cEx .choix button').forEach(b=>b.onclick=()=>repondre(+b.dataset.i==it.bon,b));
+ else{const s=$('#exPos'),maj=()=>{exReg.pos=+s.value;$('#exPosV').textContent=nf(exReg.pos,2)+' m';exDessine()};s.oninput=maj;maj();
+  $('#exVal').onclick=()=>{const k=calc(exReg);s.disabled=true;$('#exVal').remove();repondre(it.test(k),null,it.expl(k))}}
+ exDessine()}
+function repondre(ok,btn,ex2){const it=exListe[exI];if(exRep)return;exRep=true;if(ok)exScore+=it.pts;
+ if(it.type=='choix'){$$('#cEx .choix button').forEach(b=>{b.disabled=true;if(+b.dataset.i==it.bon)b.classList.add('ok')});if(btn&&!ok)btn.classList.add('bad')}
+ $('#exV').innerHTML=`<p class="verdict ${ok?'ok':'bad'}">${ok?'Bonne réponse!':'Pas tout à fait.'}</p><p class="expl">${ex2||it.expl}</p><div class="nav"><button class="btn prim" id="exS">${exI+1<exListe.length?'Question suivante':'Voir le résultat'}${I.suiv}</button></div>`;
+ $('#exS').onclick=()=>{exI++;exAffiche()};$('.qn b').textContent=exScore+' pt'+(exScore>1?'s':'');exDessine()}
+$$('#choixEx button').forEach(b=>b.onclick=e=>{e.stopPropagation();serie=b.dataset.ex;AE.choisir($('#choixEx'),b);exDemarrer()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(ecran<4)$$('#exs canvas').forEach(c=>dessineEx(c,c.dataset.k));else exDessine()});
+
+AE.fermer($('#pred .box'),()=>{vu[ecran]=1;$('#pred').hidden=true;recommencer()});
+fit();allerA(1);requestAnimationFrame(boucle);
+})();
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  .retour-selecteur:focus-visible { outline: none; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
