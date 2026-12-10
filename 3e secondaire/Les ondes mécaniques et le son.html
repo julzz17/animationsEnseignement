@@ -6,6 +6,8 @@
 <title>Les ondes mécaniques et le son</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* Les ondes mécaniques et le son : 3e secondaire, thème « Le système nerveux » (les ondes mécaniques).
@@ -13,7 +15,7 @@
               2) onde sonore au ralenti, audible (Web Audio, seulement après un clic, volume prudent)
               3) niveau sonore (dB) et durée d'exposition sans danger (85 dBA pendant 8 h, facteur 3 dB).
    Style Liquid Glass, un seul écran. */
-:root{color-scheme:light dark;
+:root{color-scheme:light dark;--ae-accent1:#27b9cc;--ae-accent2:#0d8197;
 --ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
 --glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
 --gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
@@ -36,9 +38,6 @@ h1{font-size:clamp(22px,2.5vw,34px);line-height:1.05;letter-spacing:-.03em;margi
 .seg.small button{min-height:38px;font-size:14.5px;padding:0 13px}
 .btn{min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-1px)}
-#play{min-width:132px;background:linear-gradient(180deg,#ffc24d,#eb9a10);color:#2a1800;border-color:rgba(255,255,255,.6)}
-#play.paused{background:linear-gradient(180deg,#5fbf7e,#2f8f52);color:#fff}
-#play[hidden]{display:none}
 #ecouter{min-width:150px;background:linear-gradient(180deg,#4fc7da,#0e8aa0);color:#fff;border-color:rgba(255,255,255,.6)}
 #ecouter.on{background:linear-gradient(180deg,#f0726f,#c93a3f)}
 /* Barre de contrôles de l'écran (en haut et en gros) */
@@ -96,24 +95,38 @@ ul.ret li{margin:3px 0}
 .gauge i{display:block;height:100%;border-radius:7px;transition:width .2s,background .2s}
 .gauge::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.55}
 .verdict{font-size:17px;font-weight:800;margin:4px 0 2px}
-@media (max-height:800px){.top{padding-top:8px}.top p{display:none}.retour-selecteur{margin-bottom:6px!important}aside{gap:8px}aside .card{padding:10px 14px}ul.ret{font-size:13.2px}#ouie{height:104px}}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}ul.ret{font-size:13.2px}#ouie{height:104px}}
 @media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:62vh}aside{overflow:visible}}
+.ae-entete{padding:8px 22px 4px}
+.ae-outils[hidden]{display:none}
+.ae-outils .chk{border:0;background:transparent;box-shadow:none;min-height:40px;padding:0 13px;font-size:14.5px}
+.ae-outils #ecouter{min-height:44px}
+.bar .sl{min-height:48px;padding:4px 14px 4px 12px}.bar .sl output{font-size:19px;min-width:72px}.bar input[type=range]{width:clamp(100px,7.5vw,160px)}.bar{gap:8px 10px}.bar .seg.small button{padding:0 12px;font-size:14px}
+.ae-temps[hidden]{display:none}
+.btn .ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
 </style>
 </head>
 <body>
-<header class="top">
-  <div>
+<header class="ae-entete">
+  <div class="ae-titre">
     <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
     <h1>Les ondes mécaniques et le son</h1>
-    <p>Une onde transporte de l'énergie dans un milieu, sans transporter la matière.</p>
+    <p class="ae-libelle">Une onde transporte de l'énergie dans un milieu, sans transporter la matière.</p>
   </div>
-  <div class="ctrl">
-    <div class="seg" role="group" aria-label="Écran">
-      <button data-e="1" aria-pressed="true"><span class="n">1</span>L'onde mécanique</button>
-      <button data-e="2" aria-pressed="false"><span class="n">2</span>L'onde sonore</button>
-      <button data-e="3" aria-pressed="false"><span class="n">3</span>Le niveau sonore</button>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écran">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0 2 3 2 3"/></svg>L'onde mécanique</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>L'onde sonore</button>
+      <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><path d="M6.5 14.5l1 .6M12 10v1M17.5 14.5l-1 .6"/></svg>Le niveau sonore</button>
     </div>
-    <button class="btn" id="play">❚❚ Pause</button>
+    <div class="ae-seg ae-outils" id="out1" role="group" aria-label="Options">
+      <label class="chk" title="Même milieu : la vitesse de l'onde reste constante"><input type="checkbox" id="lock" checked>Même milieu</label>
+      <label class="chk"><input type="checkbox" id="mes" checked>Mesures</label>
+    </div>
+    <div class="ae-outils" id="out2" hidden><button class="btn" id="ecouter"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Écouter</button></div>
+    <div class="ae-temps" id="temps" role="group" aria-label="Contrôles">
+      <button type="button" class="ae-rond pause" id="play"></button>
+    </div>
   </div>
 </header>
 
@@ -126,12 +139,10 @@ ul.ret li{margin:3px 0}
   <div class="sl"><label for="amp1">Amplitude</label><input type="range" id="amp1" min="0" max="50" step="1" value="25"><output id="amp1v"></output></div>
   <div class="sl"><label for="f1">Fréquence</label><input type="range" id="f1" min="0.25" max="2.5" step="0.05" value="1"><output id="f1v"></output></div>
   <div class="sl"><label for="l1">Longueur d'onde</label><input type="range" id="l1" min="0.5" max="3.5" step="0.05" value="1.5"><output id="l1v"></output></div>
-  <label class="chk"><input type="checkbox" id="lock" checked>Même milieu (vitesse constante)</label>
-  <label class="chk"><input type="checkbox" id="mes" checked>Mesures</label>
 </div>
 <!-- Contrôles écran 2 -->
 <div class="bar" id="bar2" hidden>
-  <button class="btn" id="ecouter">🔊 Écouter</button>
+  
   <div class="sl big"><label for="freqS">Fréquence (tonalité)</label><input type="range" id="freqS" min="0" max="1000" step="1" value="0"><output id="freqV"></output></div>
   <div class="sl big"><label for="amp2">Amplitude (volume)</label><input type="range" id="amp2" min="0" max="100" step="1" value="35"><output id="amp2v"></output></div>
 </div>
@@ -278,12 +289,12 @@ function label(c,txt,x,y,col,size=14,align="center",bg=true){c.font=`700 ${size}
 /* ---------- État général ---------- */
 let ecran=1,paused=false;
 const playBtn=$("#play");
-playBtn.onclick=()=>{paused=!paused;playBtn.textContent=paused?"▶ Reprendre":"❚❚ Pause";playBtn.classList.toggle("paused",paused)};
+playBtn.onclick=()=>{paused=!paused;AE.pause(playBtn,!paused)};AE.pause(playBtn,true);AE.espace(()=>playBtn.click());
 document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>choisirEcran(+b.dataset.e));
 function choisirEcran(n){ecran=n;
   document.querySelectorAll("[data-e]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n));
-  for(const i of [1,2,3]){$("#e"+i).hidden=i!==n;$("#bar"+i).hidden=i!==n}
-  playBtn.hidden=n===3;if(n!==2)stopSon();if(n===2)requestAnimationFrame(drawOuie);if(n===3)draw3()}
+  for(const i of [1,2,3]){$("#e"+i).hidden=i!==n;$("#bar"+i).hidden=i!==n}$("#out1").hidden=n!==1;$("#out2").hidden=n!==2;
+  $("#temps").hidden=n===3;if(n!==2)stopSon();if(n===2)requestAnimationFrame(drawOuie);if(n===3)draw3()}
 function flash(id,txt){const el=$(id);el.textContent=txt;el.classList.remove("off");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.add("off"),4200)}
 
 /* =========================================================
@@ -434,10 +445,10 @@ function majSon(){if(!son||!actx)return;const now=actx.currentTime,ok=f2>=20&&f2
   osc.frequency.setTargetAtTime(Math.min(f2,actx.sampleRate/2-50),now,.02);gain.gain.setTargetAtTime(ok?GMAX*A2*A2:0,now,.04)}
 function startSon(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();
   osc=actx.createOscillator();osc.type="sine";gain=actx.createGain();gain.gain.value=0;osc.connect(gain).connect(actx.destination);osc.start();
-  son=true;$("#ecouter").textContent="🔇 Arrêter le son";$("#ecouter").classList.add("on");majSon();
+  son=true;$("#ecouter").innerHTML='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>Arrêter le son';$("#ecouter").classList.add("on");majSon();
   if(f2<20||f2>20000)flash("#flash2","Cette fréquence est inaudible pour l'humain : choisis entre 20 Hz et 20 000 Hz.")}
 function stopSon(){if(!son)return;son=false;const now=actx.currentTime;gain.gain.setTargetAtTime(0,now,.03);const o=osc;setTimeout(()=>{try{o.stop();o.disconnect()}catch(e){}},250);
-  $("#ecouter").textContent="🔊 Écouter";$("#ecouter").classList.remove("on")}
+  $("#ecouter").innerHTML='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Écouter';$("#ecouter").classList.remove("on")}
 $("#ecouter").onclick=()=>son?stopSon():startSon();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopSon()});
 
