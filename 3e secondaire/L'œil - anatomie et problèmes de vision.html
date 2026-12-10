@@ -136,8 +136,8 @@ ol.etapes li.fait{color:var(--ink)}
 .neutre{background:linear-gradient(90deg,#d590ab,#a7d8df)!important}
 input.cris{background:linear-gradient(90deg,#a9c2cc,#46636e)!important}
 input.lentille{background:linear-gradient(90deg,#66b87c,#e9edf1 50%,#52b2d6)!important}
-canvas.carre{width:min(100%,38vh);aspect-ratio:1;display:block;margin:0 auto;border-radius:16px;background:#4a2836}
-canvas.carre.petit{width:min(100%,24vh)}
+canvas.carre{width:min(100%,28vh);aspect-ratio:1;display:block;margin:0 auto;border-radius:16px;background:#4a2836}
+canvas.carre.petit{width:min(100%,21vh)}
 .ovimg{position:absolute;right:14px;top:14px;width:min(250px,28%);padding:10px 12px}
 .ovimg[hidden]{display:none}
 .ovimg h2{margin:0 0 6px;font-size:14px}.ovimg .net{font-size:13.5px;margin:6px 0 0}
@@ -147,15 +147,45 @@ canvas.carre.petit{width:min(100%,24vh)}
 .gauge{height:14px;border-radius:7px;background:rgba(120,130,150,.22);overflow:hidden;margin:4px 0 8px}
 .gauge i{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,#6f8f9b,#46636e);transition:width .2s}
 .defauts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.dtile{border:0;border-radius:16px;padding:12px 6px;font-weight:800;font-size:16px;letter-spacing:-.01em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 4px 14px rgba(0,0,0,.14);transition:transform .12s}
-.dtile svg{width:38px;height:30px}
+.dtile{border:0;border-radius:16px;padding:8px 6px;font-weight:800;font-size:15px;letter-spacing:-.01em;cursor:pointer;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.14);transition:transform .12s}
+.dtile svg{width:28px;height:22px}
 .dtile:hover{transform:translateY(-1px)}
 .dtile[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink),0 4px 14px rgba(0,0,0,.2)}
 #expl4 p{margin:4px 0;font-size:14px}
 #expl4 .bravo{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(47,158,91,.16);font-size:14px}
-@media (max-height:800px){canvas.carre{width:min(100%,30vh)}canvas.carre.petit{width:min(100%,17vh)}#pan4 .net{font-size:13.5px;margin:4px 0 0}.dtile{padding:8px 6px;font-size:14px;flex-direction:row;justify-content:center;gap:6px}.dtile svg{height:20px;width:26px}#expl4 p{font-size:13px}.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.tile .nom{font-size:21px}.tile .fn{font-size:16.5px}canvas.zoom{height:100px}ol.etapes{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px}ol.etapes li{font-size:13px}.pill{font-size:11.5px}.cells{padding:5px}.exp p.muted{display:none}.exp p{font-size:13.5px;margin-top:4px}aside h2{font-size:15px;margin-bottom:4px}.tile .ic{display:none}.groupes h3{font-size:11.5px}.pill{padding:5px 4px}ol.etapes li{padding:3px 8px}.desc{min-height:0}.bar{min-height:50px}}
+@media (max-height:800px){canvas.carre{width:min(100%,24vh)}canvas.carre.petit{width:min(100%,17vh)}#pan4 .net{font-size:13.5px;margin:4px 0 0}.dtile{padding:8px 6px;font-size:14px;flex-direction:row;justify-content:center;gap:6px}.dtile svg{height:20px;width:26px}#expl4 p{font-size:13px}.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.tile .nom{font-size:21px}.tile .fn{font-size:16.5px}canvas.zoom{height:100px}ol.etapes{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px}ol.etapes li{font-size:13px}.pill{font-size:11.5px}.cells{padding:5px}.exp p.muted{display:none}.exp p{font-size:13.5px;margin-top:4px}aside h2{font-size:15px;margin-bottom:4px}.tile .ic{display:none}.groupes h3{font-size:11.5px}.pill{padding:5px 4px}ol.etapes li{padding:3px 8px}.desc{min-height:0}.bar{min-height:50px}}
 @media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:62vh}aside{overflow:visible}}
 .ae-entete{padding:8px 22px 4px}
+.ctl{display:flex;flex-direction:column;gap:12px}
+.ctl .seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28))}
+.ctl .seg2.trois{grid-template-columns:repeat(3,1fr)}
+.ctl .seg2 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:12px;padding:8px 6px;min-height:44px;background:transparent;color:var(--ink);font-family:inherit;font-weight:700;font-size:14px;line-height:1.15;cursor:pointer;transition:background .2s}
+.ctl .seg2 button svg{width:24px;height:24px}
+.ctl .seg2 button[aria-pressed=true]{background:linear-gradient(180deg,#5cc0cf,#2c8796);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(44,135,150,.14),rgba(92,192,207,.18));color:light-dark(#20707d,#7ad3e0);flex:none}
+.ico svg{width:20px;height:20px}
+.rg label{font-weight:700;font-size:14.5px}
+.rg output{font-weight:800;font-size:15px;padding:3px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0!important}
+.ctl input[type=range]{grid-column:1/-1;width:100%}
+.tg{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;border-radius:14px;background:rgba(128,128,128,.12);font-weight:700;font-size:14.5px;cursor:pointer}
+.tg svg{width:19px;height:19px;flex:none;color:light-dark(#20707d,#7ad3e0)}
+.tg input{appearance:none;-webkit-appearance:none;margin:0 0 0 auto;width:40px;height:24px;border-radius:12px;background:rgba(128,128,128,.45);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:#2c8796}.tg input:checked::after{transform:translateX(16px)}
+.ctl .nav{display:flex;gap:8px;align-items:center}.ctl .nav .large{flex:1}
+.ctl .nav #prec,.ctl .nav #suiv{width:48px;padding:0;justify-content:center}
+.ctl .nav .score{flex:1}
+.ctl #sansLentille{width:100%}
+/* Écran 1 : inviter à cliquer */
+.fiche.vide{border:2px solid #5cc0cf;box-shadow:0 0 0 4px rgba(92,192,207,.2),0 12px 30px var(--gshadow)}
+.fiche .appel{display:flex;gap:12px;align-items:center}
+.fiche .appel .main{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(180deg,#5cc0cf,#2c8796);color:#fff;animation:tape 1.6s ease-in-out infinite}
+.fiche .appel .main svg{width:26px;height:26px}
+@keyframes tape{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px) scale(1.05)}}
+.fiche .appel h2{margin:0;font-size:18px}
+#eye.invite .lbl{animation:luit 1.8s ease-in-out infinite}
+@keyframes luit{50%{opacity:.55}}
 .btn .ic,.consigne .ic{width:19px;height:19px;vertical-align:-4px;margin-right:6px}#prec .ic,#suiv .ic{margin:0}
 @media(max-width:560px){.ae-entete .ae-onglets{flex-wrap:wrap;border-radius:24px}.ae-entete .ae-onglets button{flex:1 1 30%;font-size:13px;border-radius:18px}}
 </style>
@@ -181,34 +211,6 @@ canvas.carre.petit{width:min(100%,24vh)}
   </div>
 </header>
 
-<div class="bar" id="bar1">
-  <label class="chk"><input type="checkbox" id="noms1" checked>Noms des parties</label>
-  <div class="sl"><label for="lum1">Luminosité</label><input type="range" id="lum1" min="0" max="100" step="1" value="55"><output id="lum1v"></output></div>
-  <span class="muted">Clique sur une partie de l'œil (ou dans la légende).</span>
-</div>
-<div class="bar" id="bar2" hidden>
-  <button class="btn prim" id="suivre"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z" fill="currentColor"/></svg>Suivre la lumière</button>
-  <button class="btn" id="prec" aria-label="Étape précédente"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-  <button class="btn" id="suiv" aria-label="Étape suivante"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-  <div class="sl"><label for="lum2">Luminosité</label><input type="range" id="lum2" min="0" max="100" step="1" value="55"><output id="lum2v"></output></div>
-  <label class="chk"><input type="checkbox" id="noms2" checked>Noms</label>
-</div>
-<div class="bar" id="bar3" hidden>
-  <div class="sl"><label for="dist">Distance de l'objet</label><input type="range" id="dist" min="0" max="100" step="1" value="100" class="neutre"><output id="distv" style="min-width:120px"></output></div>
-  <div class="sl"><label for="bomb">Cristallin</label><input type="range" id="bomb" min="0" max="4" step="0.05" value="0" class="cris"><output id="bombv" style="min-width:82px"></output></div>
-  <label class="chk"><input type="checkbox" id="ajuste3" checked>S'ajuste tout seul</label>
-</div>
-<div class="bar" id="bar4" hidden>
-  <div class="seg small" role="group" aria-label="Objet regardé"><button data-o4="loin" aria-pressed="true">Objet loin</button><button data-o4="pres" aria-pressed="false">Objet proche</button></div>
-  <div class="sl"><label for="pc">Lentille correctrice</label><input type="range" id="pc" min="-4" max="4" step="0.5" value="0" class="lentille"><output id="pcv" style="min-width:150px"></output></div>
-  <button class="btn" id="sansLentille">Sans lentille</button>
-</div>
-<div class="bar" id="bar5" hidden>
-  <div class="seg small" role="group" aria-label="Choix des exercices" id="choixDefi"><button data-defi="anatomie" aria-pressed="true">Anatomie</button><button data-defi="accommodation" aria-pressed="false">Accommodation</button><button data-defi="lentilles" aria-pressed="false">Lentilles correctrices</button></div>
-  <div class="score" id="score">Score : 0 / 14</div>
-  <button class="btn" id="recommencer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>Recommencer</button>
-</div>
-
 <main class="wrap">
   <section class="card stage" id="stage">
     <svg id="eye" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Coupe de l'œil humain : on peut cliquer sur chaque partie">
@@ -225,24 +227,26 @@ canvas.carre.petit{width:min(100%,24vh)}
       <g id="labels"></g>
     </svg>
     <div class="bulle off" id="bulle"></div>
-    <div class="pred" id="pred" hidden>
-      <div class="card box">
-        <h2>Avant de commencer</h2>
-        <p class="muted" style="font-size:15.5px">Une flèche pointe vers le haut devant l'œil. Selon toi, l'image de cette flèche qui se forme sur la rétine est…</p>
-        <div class="row"><button class="btn" data-p="endroit">À l'endroit ↑</button><button class="btn" data-p="envers">À l'envers ↓</button></div>
-      </div>
-    </div>
   </section>
   <aside>
     <!-- Écran 1 -->
     <div class="pan" id="pan1">
+      <div class="card fiche" id="fiche"></div>
+      <div class="card ctl">
+        <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Noms des parties<input type="checkbox" id="noms1" checked></label>
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><label for="lum1">Luminosité</label><output id="lum1v"></output><input type="range" id="lum1" min="0" max="100" step="1" value="55"></div>
+      </div>
       <div class="card">
         <div class="groupes" id="groupes"></div>
       </div>
-      <div class="card fiche" id="fiche"></div>
     </div>
     <!-- Écran 2 -->
     <div class="pan" id="pan2" hidden>
+      <div class="card ctl">
+        <div class="nav"><button class="btn prim large" id="suivre"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z" fill="currentColor"/></svg>Suivre la lumière</button><button class="btn" id="prec" aria-label="Étape précédente"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="btn" id="suiv" aria-label="Étape suivante"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><label for="lum2">Luminosité</label><output id="lum2v"></output><input type="range" id="lum2" min="0" max="100" step="1" value="55"></div>
+        <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Noms des parties<input type="checkbox" id="noms2" checked></label>
+      </div>
       <div class="card">
         <h2>Le trajet de la lumière</h2>
         <ol class="etapes" id="etapes"></ol>
@@ -263,22 +267,32 @@ canvas.carre.petit{width:min(100%,24vh)}
         <p class="net" id="net3"></p>
         <label class="chk mini"><input type="checkbox" class="endroit" checked>Voir à l'endroit (comme le cerveau)</label>
       </div>
-      <div class="card">
-        <h2>Le cristallin</h2>
-        <div class="gauge"><i id="g3"></i></div>
+      <div class="card ctl">
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><path d="M9 12h12M17 8l4 4-4 4"/></svg></span><label for="dist">Distance de l'objet</label><output id="distv"></output><input type="range" id="dist" min="0" max="100" step="1" value="100" class=neutre></div>
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 3 3 15 0 18c-3-3-3-15 0-18z"/></svg></span><label for="bomb">Cristallin</label><output id="bombv"></output><input type="range" id="bomb" min="0" max="4" step="0.05" value="0" class=cris></div>
+        <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>S'ajuste tout seul<input type="checkbox" id="ajuste3" checked></label>
         <p class="muted" id="exp3" style="font-size:14px"></p>
       </div>
     </div>
     <div class="pan" id="pan4" hidden>
-      <div class="card"><div class="defauts" id="defauts"></div></div>
-      <div class="card" id="expl4"></div>
       <div class="card">
         <h2>L'image sur la rétine</h2>
         <canvas class="carre petit" id="img4"></canvas>
         <p class="net" id="net4"></p>
       </div>
+      <div class="card ctl">
+        <div class="defauts" id="defauts"></div>
+        <div class="seg2" role="group" aria-label="Objet regardé"><button data-o4="loin" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4M10 12h4M17 12h4"/><path d="M18 8l3 4-3 4"/></svg>Objet loin</button><button data-o4="pres" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h8"/><path d="M9 8l3 4-3 4"/><circle cx="17" cy="12" r="3"/></svg>Objet proche</button></div>
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14c1.2-1 2.8-1 4 0"/></svg></span><label for="pc">Lentille correctrice</label><output id="pcv"></output><input type="range" id="pc" min="-4" max="4" step="0.5" value="0" class=lentille></div>
+        <button class="btn" id="sansLentille">Sans lentille</button>
+      </div>
+      <div class="card" id="expl4"></div>
     </div>
     <div class="pan" id="pan5" hidden>
+      <div class="card ctl">
+        <div class="seg2 trois" role="group" aria-label="Choix des exercices" id="choixDefi"><button data-defi="anatomie" aria-pressed="true">Anatomie</button><button data-defi="accommodation" aria-pressed="false">Accommodation</button><button data-defi="lentilles" aria-pressed="false">Lentilles correctrices</button></div>
+        <div class="nav"><div class="score" id="score">Score : 0 / 14</div><button class="btn" id="recommencer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>Recommencer</button></div>
+      </div>
       <div class="card" id="defi"></div>
     </div>
   </aside>
@@ -351,7 +365,7 @@ let lensRx=30, lensCible=30;// épaisseur du cristallin
 let vit=0, vitCible=0;      // 0 = humeur vitrée en place, 1 = retirée
 let pres=true;              // cristallin : objet loin (false) ou près (true)
 let ajuste=true;            // le cristallin s'ajuste
-let etape=0, auto=false, autoT=0, predite=null;
+let etape=6, auto=false, autoT=0, predite="vu";
 let poussieres=[];
 const rpDe=L=>60-0.45*L;
 
@@ -649,7 +663,8 @@ function groupesHTML(){
 }
 function ficheHTML(){
   const f=$("fiche");
-  if(!sel){f.innerHTML=`<h2>Clique sur une partie de l'œil</h2><p class="muted">Tu verras son nom, sa fonction principale et une petite expérience pour la voir en action.</p>
+  f.classList.toggle("vide",!sel);$("eye").classList.toggle("invite",!sel&&ecran===1);
+  if(!sel){f.innerHTML=`<div class="appel"><span class="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.6 1.6 0 0 1 2.4-2L9 15"/></svg></span><div><h2>Pour commencer, clique sur une partie de l'œil</h2></div></div><p class="muted" style="margin-top:8px">Tu verras son nom, sa fonction principale et une petite expérience pour la voir en action.</p>
     <p class="muted" style="margin-top:6px">Indice : la lumière arrive par la gauche.</p>`;return}
   const p=P[sel];
   let h=`<div class="tile" style="background:${p.bg};color:${p.fg}"><div class="ic">${ico(p.ic)}</div><div class="nom">${p.nom}</div></div>`;
@@ -729,14 +744,14 @@ function etapesHTML(){
 }
 function allerEtape(i){etape=clamp(i,0,ETAPES.length-1);autoT=0;const id=ETAPES[etape].id;
   surligner(id==="pupille"?["pupille","iris"]:[id]);etapesHTML();dessinerLabels();bulle();
-  if(etape>=5&&predite!==null)montrerVerdict()}
+  }
 function montrerVerdict(){const v=$("verdictImg");const bon=predite==="envers";
   v.innerHTML=`<b class="${bon?"ok":"bad"}">${bon?"Bonne prédiction!":"Surprise!"}</b> L'image sur la rétine est à l'envers : les rayons venant du haut de la flèche arrivent en bas de la rétine. Le cerveau la remet à l'endroit.`;v.hidden=false}
 function majSuivre(){$("suivre").innerHTML=auto?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>Arrêter':'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z" fill="currentColor"/></svg>Suivre la lumière'}
 $("suivre").onclick=()=>{if(predite===null)return;auto=!auto;if(auto&&etape===ETAPES.length-1)allerEtape(0);autoT=0;majSuivre()};
 $("prec").onclick=()=>{auto=false;majSuivre();allerEtape(etape-1)};
 $("suiv").onclick=()=>{auto=false;majSuivre();allerEtape(etape+1)};
-document.querySelectorAll("#pred [data-p]").forEach(b=>b.onclick=()=>{predite=b.dataset.p;$("pred").hidden=true;auto=true;majSuivre();allerEtape(0)});
+
 
 /* ---------- Écran 3 : défi ---------- */
 const DEFI_ANAT=[
@@ -888,7 +903,7 @@ function textesOptique(st){
   if(ecran===3){
     $("distv").textContent=texteDist(st.d);
     const n3=$("net3");n3.textContent=verdict;n3.className="net "+(net?"ok":"bad");
-    $("g3").style.width=(st.A/4*100)+"%";
+    
     let ex;
     if(st.manuel)ex=Math.abs(st.e)<0.3?"Bravo! Le cristallin a la bonne forme pour cette distance : l'image est nette.":st.e>0?"Le cristallin est trop bombé : il fait converger les rayons trop tôt. Rends-le plus plat.":"Le cristallin n'est pas assez bombé : les rayons se rejoindraient derrière la rétine. Bombe-le davantage.";
     else if(st.V<0.15)ex="Objet loin : le cristallin est plat, au repos.";
@@ -973,14 +988,14 @@ document.querySelector("#pan3 .endroit").onchange=()=>{cleOpt=""};
 /* ---------- Écrans ---------- */
 function changerEcran(n){
   ecran=n;document.querySelectorAll(".ae-onglets button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n));
-  for(const k of[1,2,3,4,5]){$("bar"+k).hidden=k!==n;$("pan"+k).hidden=k!==n}
+  for(const k of[1,2,3,4,5])$("pan"+k).hidden=k!==n;$("eye").classList.remove("invite");
   const grand=n===3||n===4;$("eye").setAttribute("viewBox",grand?"40 85 900 470":"0 0 1000 640");
   rpCible=grand?40:rpDe(lum);sxCible=n===4?DEFAUTS[defaut].sx:1;cleOpt="";
-  $("verdictImg").hidden=true;$("pred").hidden=!(n===2&&predite===null);
+  $("verdictImg").hidden=true;
   vitCible=0;lensCible=30;poussieres=[];
   fx.innerHTML="";raysG.innerHTML="";$("image").innerHTML="";$("objet").innerHTML="";axe=null;
   if(n===1){choisir(sel)}
-  else if(n===2){surligner(predite!==null?[ETAPES[etape].id]:null);etapesHTML();if(predite!==null&&etape>=5)montrerVerdict()}
+  else if(n===2){auto=false;majSuivre();allerEtape(ETAPES.length-1)}
   else if(grand){surligner(null);if(n===4)defautsHTML()}
   else{recommencer()}
   dessinerLabels();bulle();
