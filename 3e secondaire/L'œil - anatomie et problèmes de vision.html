@@ -177,6 +177,7 @@ canvas.carre.petit{width:min(100%,21vh)}
 .ctl .nav #prec,.ctl .nav #suiv{width:48px;padding:0;justify-content:center}
 .ctl .nav .score{flex:1}
 .ctl #sansLentille{width:100%}
+.tg.sur{position:absolute;top:12px;left:12px;z-index:3;background:var(--glass2);border:1px solid var(--gedge);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 4px 14px var(--gshadow);border-radius:999px;padding:6px 8px 6px 12px;font-size:14px}.tg.sur[hidden]{display:none}
 /* Écran 1 : inviter à cliquer */
 .fiche.vide{border:2px solid #5cc0cf;box-shadow:0 0 0 4px rgba(92,192,207,.2),0 12px 30px var(--gshadow)}
 .fiche .appel{display:flex;gap:12px;align-items:center}
@@ -227,13 +228,14 @@ canvas.carre.petit{width:min(100%,21vh)}
       <g id="labels"></g>
     </svg>
     <div class="bulle off" id="bulle"></div>
+    <label class="tg sur" id="tgNoms1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Noms des parties<input type="checkbox" id="noms1" checked></label>
+    <label class="tg sur" id="tgNoms2" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Noms des parties<input type="checkbox" id="noms2" checked></label>
   </section>
   <aside>
     <!-- Écran 1 -->
     <div class="pan" id="pan1">
       <div class="card fiche" id="fiche"></div>
       <div class="card ctl">
-        <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Noms des parties<input type="checkbox" id="noms1" checked></label>
         <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><label for="lum1">Luminosité</label><output id="lum1v"></output><input type="range" id="lum1" min="0" max="100" step="1" value="55"></div>
       </div>
       <div class="card">
@@ -245,7 +247,6 @@ canvas.carre.petit{width:min(100%,21vh)}
       <div class="card ctl">
         <div class="nav"><button class="btn prim large" id="suivre"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z" fill="currentColor"/></svg>Suivre la lumière</button><button class="btn" id="prec" aria-label="Étape précédente"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="btn" id="suiv" aria-label="Étape suivante"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
         <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><label for="lum2">Luminosité</label><output id="lum2v"></output><input type="range" id="lum2" min="0" max="100" step="1" value="55"></div>
-        <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Noms des parties<input type="checkbox" id="noms2" checked></label>
       </div>
       <div class="card">
         <h2>Le trajet de la lumière</h2>
@@ -988,7 +989,7 @@ document.querySelector("#pan3 .endroit").onchange=()=>{cleOpt=""};
 /* ---------- Écrans ---------- */
 function changerEcran(n){
   ecran=n;document.querySelectorAll(".ae-onglets button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n));
-  for(const k of[1,2,3,4,5])$("pan"+k).hidden=k!==n;$("eye").classList.remove("invite");
+  for(const k of[1,2,3,4,5])$("pan"+k).hidden=k!==n;$("tgNoms1").hidden=n!==1;$("tgNoms2").hidden=n!==2;$("eye").classList.remove("invite");
   const grand=n===3||n===4;$("eye").setAttribute("viewBox",grand?"40 85 900 470":"0 0 1000 640");
   rpCible=grand?40:rpDe(lum);sxCible=n===4?DEFAUTS[defaut].sx:1;cleOpt="";
   $("verdictImg").hidden=true;
