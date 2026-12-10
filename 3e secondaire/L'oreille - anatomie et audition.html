@@ -492,7 +492,8 @@ function majLabels(){const vis=noms.checked&&ecran!=4;$('#labels').style.display
 
 /* ---------- Écran 2 : Trajet du son ---------- */
 // Temps (au ralenti) où le front de l'onde arrive à chaque étape
-const T={conduit:2.2,tympan:4.6,osselets:5.2,cochlee:6.4,cils:9.4,nerf:10.6,cerveau:12.6};
+const T={conduit:2.2,tympan:4.6,osselets:7.2,cochlee:10,cils:16,nerf:18.6,cerveau:22.6};
+const DC=6;                                      // durée du passage de l'onde dans la cochlée
 const ETAPES=[
  {k:'pavillon',n:'Pavillon',ic:'pavillon',m:'air',t0:0,d:"Le pavillon capte l'onde sonore et la concentre vers le conduit auditif."},
  {k:'conduit',n:'Conduit auditif',ic:'conduit',m:'air',t0:T.conduit,d:"L'onde sonore (des compressions et des raréfactions de l'air) voyage dans le conduit auditif jusqu'au tympan.",lien:'les vibrations font vibrer le'},
@@ -517,7 +518,7 @@ function majCtl(){const f=fHz();$('#freqV').textContent=fmt(f)+(freq.value<34?' 
  zoomT=freq.value>66?"Son aigu : ce sont surtout les cils près de la base (près de l'étrier) qui vibrent.":freq.value<34?"Son grave : ce sont surtout les cils vers le bout de la cochlée qui vibrent.":"Son moyen : ce sont surtout les cils du milieu de la cochlée qui vibrent."}
 freq.oninput=majCtl;intens.oninput=majCtl;majCtl();
 let tT=0,predT=null,predTFaite=false,bulleT=0;
-const fvis=()=>.55+1.25*freq.value/100;       // fréquence montrée (très ralentie)
+const fvis=()=>.4+.8*freq.value/100;       // fréquence montrée (très ralentie)
 const ampl=()=>(intens.value-25)/75;
 // pools d'éléments
 const ondesD=$('#ondesDehors'),ondesC=$('#ondesConduit');
@@ -558,15 +559,15 @@ function trajet(dt){
   if(t<T.conduit||x>frontC||x<xc0-10||x>540){b.setAttribute('opacity',0);continue}
   b.setAttribute('x',x-5-4*A);b.setAttribute('width',10+8*A);b.setAttribute('opacity',.25+.5*A)}
  // tympan
- const vT=t>T.tympan?Math.min(1,(t-T.tympan)/.6)*Math.sin(2*Math.PI*f*(t-T.tympan)):0;
+ const vT=t>T.tympan?Math.min(1,(t-T.tympan)/1.2)*Math.sin(2*Math.PI*f*(t-T.tympan)):0;
  const off=14*A*vT;
  const dT=`M503 288Q${528+off} ${352} 537 402`;part.tympan.p.setAttribute('d',dT);part.tympan.p2.setAttribute('d',dT);
  // osselets : marteau + enclume pivotent, l'étrier pousse (amplifié)
- const vO=t>T.osselets?Math.min(1,(t-T.osselets)/.5)*Math.sin(2*Math.PI*f*(t-T.osselets)):0;
+ const vO=t>T.osselets?Math.min(1,(t-T.osselets)/1.2)*Math.sin(2*Math.PI*f*(t-T.osselets)):0;
  part.os.setAttribute('transform',`rotate(${(-5*A*vT).toFixed(2)} 552 238)`);
  part.etrier.mob.setAttribute('transform',`translate(${(7*A*vO).toFixed(2)} 0)`);
  // liquide de la cochlée : ondulation qui part de la base et meurt après l'endroit qui correspond à la fréquence
- const up=upeak(),uf=t>T.cochlee?Math.min(1,(t-T.cochlee)/3):0;
+ const up=upeak(),uf=t>T.cochlee?Math.min(1,(t-T.cochlee)/DC):0;
  for(let i=0;i<poolLiq.length;i++){const u=i/(poolLiq.length-1),p=poolLiq[i];
   if(u>uf||u>up+.14){p.setAttribute('opacity',0);continue}
   const env=Math.min(1,.25+.75*Math.pow(u/Math.max(.02,up),1.6))*(u>up?Math.max(0,1-(u-up)/.14):1);
@@ -575,7 +576,7 @@ function trajet(dt){
  // halo sur les cellules ciliées stimulées
  if(t>T.cils){const [x,y]=spir(up);halo.setAttribute('cx',x);halo.setAttribute('cy',y);halo.setAttribute('opacity',.55+.4*Math.sin(t*6));halo.setAttribute('r',12+larg(up)*.5)}else halo.setAttribute('opacity',0);
  // influx nerveux : impulsions le long du nerf cochléaire puis du nerf auditif
- const Lc=part.nerfCoch.path.getTotalLength(),La=part.nerfAud.path.getTotalLength(),tot=Lc+La,vitN=170,rate=1.2+3*A;
+ const Lc=part.nerfCoch.path.getTotalLength(),La=part.nerfAud.path.getTotalLength(),tot=Lc+La,vitN=55,rate=.8+1.6*A;
  for(let i=0;i<poolInf.length;i++){const p=poolInf[i];const t0=T.cils+i/rate+Math.floor(Math.max(0,(t-T.cils)*rate-i)/poolInf.length)*poolInf.length/rate;
   const s=(t-t0)*vitN;if(t<T.cils||t0>t||s<0||s>tot){p.setAttribute('opacity',0);continue}
   const pt=s<Lc?part.nerfCoch.path.getPointAtLength(s):part.nerfAud.path.getPointAtLength(s-Lc);p.setAttribute('cx',pt.x);p.setAttribute('cy',pt.y);p.setAttribute('opacity',.95)}
@@ -601,7 +602,7 @@ function zoomCochlee(t){const [x,w,h]=prep(zc);if(!w)return;x.clearRect(0,0,w,h)
  // tube (paroi dorée), liquide
  x.fillStyle='#e9a83c';x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y0+18);x.lineTo(x1,y1-18);x.lineTo(x0,y1);x.closePath();x.fill();
  x.fillStyle='#bfe6f7';x.beginPath();x.moveTo(x0+4,y0+5);x.lineTo(x1-4,y0+21);x.lineTo(x1-4,y1-21);x.lineTo(x0+4,y1-5);x.closePath();x.fill();
- const up=upeak(),f=fvis(),A=ampl(),uf=t>T.cochlee?Math.min(1,(t-T.cochlee)/3):0,ym=(y0+y1)/2;
+ const up=upeak(),f=fvis(),A=ampl(),uf=t>T.cochlee?Math.min(1,(t-T.cochlee)/DC):0,ym=(y0+y1)/2;
  // membrane qui ondule + cellules ciliées
  x.strokeStyle='#c96a62';x.lineWidth=3;x.beginPath();
  const dep=u=>{if(u>uf||t<T.cochlee)return 0;const env=Math.min(1,.15+.85*Math.pow(u/Math.max(.02,up),1.8))*(u>up?Math.max(0,1-(u-up)/.12):1);return env*A*Math.sin(2*Math.PI*(f*(t-T.cochlee)-u*(4+6*up)))};
@@ -609,7 +610,7 @@ function zoomCochlee(t){const [x,w,h]=prep(zc);if(!w)return;x.clearRect(0,0,w,h)
  const n=26;for(let i=0;i<n;i++){const u=(i+.5)/n,xx=x0+6+(x1-x0-12)*u,d=dep(u),yy=ym+10+14*d;
   const fort=t>T.cils&&Math.abs(u-up)<.08;x.fillStyle=fort?'#e0796f':'#f0b3aa';x.beginPath();x.ellipse(xx,yy+6,4.5,6,0,0,7);x.fill();
   x.strokeStyle=fort?'#7a2e28':'#a9645c';x.lineWidth=1.4;for(let j=-1;j<=1;j++){x.beginPath();x.moveTo(xx+j*2.2,yy);x.lineTo(xx+j*2.2+7*d,yy-9);x.stroke()}
-  if(fort){const k=((t*3+i*.37)%1);x.fillStyle='#ffd23f';x.beginPath();x.arc(xx,yy+14+k*14,2.6,0,7);x.fill()}}
+  if(fort){const k=((t*1.2+i*.37)%1);x.fillStyle='#ffd23f';x.beginPath();x.arc(xx,yy+14+k*14,2.6,0,7);x.fill()}}
  x.font='600 11.5px -apple-system,Inter,sans-serif';x.fillStyle=sub;x.textAlign='left';x.fillText("Base (près de l'étrier) : sons aigus",x0,h-8);x.textAlign='right';x.fillText('Bout : sons graves',x1,h-8);
  
  if(t>T.cils){const xx=x0+6+(x1-x0-12)*up;x.textAlign='center';x.fillStyle='#b8860b';x.fillText('influx nerveux',Math.min(x1-40,Math.max(x0+40,xx)),h-20)}}
