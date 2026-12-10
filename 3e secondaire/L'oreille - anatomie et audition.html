@@ -74,6 +74,7 @@ aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
 /* Contrôles (carte à droite) */
 .ctl{display:flex;flex-direction:column;gap:12px}
 .ctl h2{margin:0}
+.btn.son{grid-column:1/-1;width:100%;min-height:48px;font-size:16.5px;background:linear-gradient(180deg,#6aa6b9,#3b6878);color:#fff;border-color:rgba(255,255,255,.6)}.btn.son[aria-pressed=true]{background:linear-gradient(180deg,#f0726f,#c93a3f)}.btn.son svg{width:21px;height:21px}
 .ctl.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.ctl.deux .rg{grid-template-columns:auto 1fr;gap:6px 8px}.ctl.deux .rg output{grid-column:1/-1;justify-self:start;order:3;display:none}.ctl.deux .rg label{display:flex;flex-direction:column;line-height:1.15}.ctl.deux .rg label small{font-weight:800;font-size:13.5px;color:var(--sub);font-variant-numeric:tabular-nums}
 .rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
 .ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(59,104,120,.14),rgba(106,166,185,.2));color:light-dark(#2f5d6c,#8cc8da);flex:none}
@@ -240,6 +241,7 @@ canvas.zoom{width:100%;height:136px;display:block;border-radius:14px;background:
     <!-- Écran 2 : Trajet du son -->
     <div class="pan" id="pan2" hidden>
       <div class="card ctl deux">
+        <button type="button" class="btn son" id="son" aria-pressed="false"></button>
         <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l2-6 4 12 2-6h8"/></svg></span><label for="freq">Fréquence<small id="freqS"></small></label><output id="freqV"></output><input type="range" id="freq" min="0" max="100" step="1" value="50"></div>
         <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></span><label for="intens">Intensité<small id="intensS"></small></label><output id="intensV"></output><input type="range" id="intens" min="30" max="100" step="5" value="65"></div>
       </div>
@@ -517,6 +519,18 @@ let zoomT='';
 function majCtl(){const f=fHz();$('#freqV').textContent=fmt(f)+(freq.value<34?' grave':freq.value>66?' aigu':'');$('#intensV').textContent=intens.value+' dB';$('#freqS').textContent=$('#freqV').textContent;$('#intensS').textContent=$('#intensV').textContent;
  zoomT=freq.value>66?"Son aigu : ce sont surtout les cils près de la base (près de l'étrier) qui vibrent.":freq.value<34?"Son grave : ce sont surtout les cils vers le bout de la cochlée qui vibrent.":"Son moyen : ce sont surtout les cils du milieu de la cochlée qui vibrent."}
 freq.oninput=majCtl;intens.oninput=majCtl;majCtl();
+/* ---------- Son (Web Audio) : seulement après un clic, volume prudent (max 0,12), 20 à 20 000 Hz ---------- */
+const ICO_SON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',ICO_MUET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+let actx=null,osc=null,gain=null,sonVoulu=true;
+const btnSon=$('#son');
+function majBtnSon(){const on=sonVoulu&&!!actx&&actx.state==='running';btnSon.innerHTML=on?ICO_MUET+'Couper le son':ICO_SON+'Écouter le son';btnSon.setAttribute('aria-pressed',on)}
+function activerSon(){try{if(!actx){const AC=window.AudioContext||window.webkitAudioContext;actx=new AC();gain=actx.createGain();gain.gain.value=0;gain.connect(actx.destination);osc=actx.createOscillator();osc.type='sine';osc.connect(gain);osc.start()}if(actx.state!=='running')actx.resume().then(majBtnSon)}catch(e){}majBtnSon()}
+btnSon.onclick=()=>{if(sonVoulu&&actx&&actx.state==='running')sonVoulu=false;else{sonVoulu=true;activerSon()}majBtnSon()};
+function majSon(){if(!actx)return;const jouer=sonVoulu&&ecran==2&&enMarche&&$('#pred').hidden;
+ const f=Math.min(20000,Math.max(20,fHz())),g=jouer?Math.min(.12,.12*Math.pow(10,(intens.value-100)/45)):0,t=actx.currentTime;
+ osc.frequency.setTargetAtTime(f,t,.03);gain.gain.setTargetAtTime(g,t,.05)}
+majBtnSon();
+
 let tT=0,predT=null,predTFaite=false,bulleT=0;
 const fvis=()=>.4+.8*freq.value/100;       // fréquence montrée (très ralentie)
 const ampl=()=>(intens.value-25)/75;
@@ -766,7 +780,7 @@ function allerA(n){ecran=n;
  ear.classList.toggle('fige',n==2||n==3);
  vbCible=VB[n];
  if(n==1){majSel()}
- if(n==2){tT=0;if(!predT)prediction("Avant de faire jouer le son : selon toi, où l'onde sonore est-elle transformée en influx nerveux?","Fais ton choix, puis observe le trajet du son.",[['tympan','Dans le tympan'],['osselets','Dans les osselets'],['cochlee','Dans la cochlée'],['cerveau','Dans le cerveau']],k=>{predT=k;tT=0;enMarche=true;AE.pause(play,true)})}
+ if(n==2){tT=0;if(!predT)prediction("Avant de faire jouer le son : selon toi, où l'onde sonore est-elle transformée en influx nerveux?","Fais ton choix, puis observe le trajet du son.",[['tympan','Dans le tympan'],['osselets','Dans les osselets'],['cochlee','Dans la cochlée'],['cerveau','Dans le cerveau']],k=>{predT=k;tT=0;enMarche=true;AE.pause(play,true);if(sonVoulu)activerSon()})}
  if(n==3){if(!predE){choisirMouv('immobile');prediction("Tu fais signe que non avec la tête. Selon toi, quelle partie de l'oreille détecte ce mouvement?","Fais ton choix, puis observe.",[['cochlee','La cochlée'],['canaux','Les canaux semi-circulaires'],['tympan','Le tympan'],['trompe','La trompe auditive']],k=>{predE=k;choisirMouv('non');enMarche=true;AE.pause(play,true)})}else choisirMouv(mouv)}
  if(n==4){exDemarrer()}
  for(const k in CAN)part.canaux.liq[k].setAttribute('opacity',0);vesDots.forEach(d=>d.setAttribute('opacity',0));
@@ -780,6 +794,7 @@ function boucle(now){const dt=Math.min(.05,(now-tp)/1000);tp=now;
  // viewBox (zoom doux vers l'oreille interne à l'écran Équilibre)
  let bouge=false;vb=vb.map((v,i)=>{const d=vbCible[i]-v;if(Math.abs(d)>.3)bouge=true;return reduit?vbCible[i]:v+d*Math.min(1,dt*5)});ear.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));
  if(ecran==2&&$('#pred').hidden){if(enMarche)tT+=dt*vit;trajet(dt)}
+ majSon();
  if(ecran==3&&$('#pred').hidden){if(enMarche)tE+=dt*vit;equilibre(enMarche?dt:0)}
  if(bulleT>0&&enMarche){bulleT-=dt;if(bulleT<=0)$('#bulle').classList.add('off')}
  requestAnimationFrame(boucle)}
