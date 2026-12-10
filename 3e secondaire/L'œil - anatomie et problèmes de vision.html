@@ -178,6 +178,14 @@ canvas.carre.petit{width:min(100%,21vh)}
 .ctl .nav .score{flex:1}
 .ctl #sansLentille{width:100%}
 .tg.sur{position:absolute;top:12px;left:12px;z-index:3;background:var(--glass2);border:1px solid var(--gedge);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 4px 14px var(--gshadow);border-radius:999px;padding:6px 8px 6px 12px;font-size:14px}.tg.sur[hidden]{display:none}
+.ae-onglets .sous{display:inline-flex;align-items:center;gap:3px;margin-left:-14px;padding:4px 5px 4px 12px;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#5cc0cf,#2c8796);box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.ae-onglets .sous[hidden]{display:none}
+.grp-ex{display:inline-flex;align-items:stretch}
+@media(max-width:560px){.grp-ex{flex:1 1 100%;min-width:0;flex-direction:column}.grp-ex>button{width:100%}.ae-onglets:has(.sous:not([hidden])) .grp-ex>[data-e="5"]{border-radius:18px 18px 0 0;padding-right:15px}.ae-onglets .sous{margin:0;padding:4px;min-width:0;max-width:100%;box-sizing:border-box;border-radius:0 0 18px 18px;justify-content:stretch}.ae-onglets .sous button{flex:1;white-space:normal;font-size:12.5px;line-height:1.1}}
+.ae-onglets:has(.sous:not([hidden])) [data-e="5"]{border-radius:999px 0 0 999px;padding-right:20px}
+.ae-onglets .sous button{min-height:34px;padding:0 12px;font-size:13.5px;color:#fff;background:rgba(255,255,255,.16);border-radius:999px}
+.ae-onglets .sous button:hover{background:rgba(255,255,255,.26)}
+.ae-onglets .sous button[aria-pressed=true]{background:#1d5f6a;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
 /* Écran 1 : inviter à cliquer */
 .fiche.vide{border:2px solid #5cc0cf;box-shadow:0 0 0 4px rgba(92,192,207,.2),0 12px 30px var(--gshadow)}
 .fiche .appel{display:flex;gap:12px;align-items:center}
@@ -204,7 +212,7 @@ canvas.carre.petit{width:min(100%,21vh)}
       <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9 5-9 5"/><circle cx="18" cy="12" r="3.5"/></svg>Trajet de la lumière</button>
       <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 3 3 15 0 18c-3-3-3-15 0-18z"/><path d="M3 12h4M17 12h4"/></svg>Accommodation</button>
       <button type="button" data-e="4" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14c1.2-1 2.8-1 4 0M3 14l1-6M21 14l-1-6"/></svg>Problèmes de vision</button>
-      <button type="button" data-e="5" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button>
+      <span class="grp-ex"><button type="button" data-e="5" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button><span class="sous" id="choixDefi" role="group" aria-label="Choix des exercices" hidden><button type="button" data-defi="anatomie" aria-pressed="true">Anatomie</button><button type="button" data-defi="accommodation" aria-pressed="false">Accommodation</button><button type="button" data-defi="lentilles" aria-pressed="false">Lentilles correctrices</button></span></span>
     </div>
     <div class="ae-temps" role="group" aria-label="Contrôles">
       <button type="button" class="ae-rond pause" id="play"></button>
@@ -291,7 +299,6 @@ canvas.carre.petit{width:min(100%,21vh)}
     </div>
     <div class="pan" id="pan5" hidden>
       <div class="card ctl">
-        <div class="seg2 trois" role="group" aria-label="Choix des exercices" id="choixDefi"><button data-defi="anatomie" aria-pressed="true">Anatomie</button><button data-defi="accommodation" aria-pressed="false">Accommodation</button><button data-defi="lentilles" aria-pressed="false">Lentilles correctrices</button></div>
         <div class="nav"><div class="score" id="score">Score : 0 / 14</div><button class="btn" id="recommencer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>Recommencer</button></div>
       </div>
       <div class="card" id="defi"></div>
@@ -988,8 +995,8 @@ document.querySelector("#pan3 .endroit").onchange=()=>{cleOpt=""};
 
 /* ---------- Écrans ---------- */
 function changerEcran(n){
-  ecran=n;document.querySelectorAll(".ae-onglets button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n));
-  for(const k of[1,2,3,4,5])$("pan"+k).hidden=k!==n;$("tgNoms1").hidden=n!==1;$("tgNoms2").hidden=n!==2;$("eye").classList.remove("invite");
+  ecran=n;document.querySelectorAll(".ae-onglets [data-e]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n));
+  for(const k of[1,2,3,4,5])$("pan"+k).hidden=k!==n;$("tgNoms1").hidden=n!==1;$("choixDefi").hidden=n!==5;$("tgNoms2").hidden=n!==2;$("eye").classList.remove("invite");
   const grand=n===3||n===4;$("eye").setAttribute("viewBox",grand?"40 85 900 470":"0 0 1000 640");
   rpCible=grand?40:rpDe(lum);sxCible=n===4?DEFAUTS[defaut].sx:1;cleOpt="";
   $("verdictImg").hidden=true;
@@ -1001,7 +1008,7 @@ function changerEcran(n){
   else{recommencer()}
   dessinerLabels();bulle();
 }
-document.querySelectorAll(".ae-onglets button").forEach(b=>b.onclick=()=>changerEcran(+b.dataset.e));
+document.querySelectorAll(".ae-onglets [data-e]").forEach(b=>b.onclick=()=>changerEcran(+b.dataset.e));
 $("bomb").oninput=()=>{$("ajuste3").checked=false};
 $("noms1").onchange=dessinerLabels;$("noms2").onchange=dessinerLabels;
 function majLum(v){lum=+v;$("lum1").value=lum;$("lum2").value=lum;$("lum1v").textContent=$("lum2v").textContent=lum+" %";if(ecran<3)rpCible=rpDe(lum)}
