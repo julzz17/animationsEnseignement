@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lire le tableau périodique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Lire le tableau périodique. 2e secondaire, thème proposé « Le tableau périodique ».
+   Contenu selon Allô Prof (sec. 1-2) : une case = numéro atomique, nom, symbole, masse atomique (u);
+   1 u ≈ masse d'un atome d'hydrogène; couleur de la case = état à 0 °C (gaz jaune, liquide bleu, solide vert, synthétique orange).
+   Pas de moles, pas de protons (vus plus tard).
+   3 écrans : 1) Lire une case (tableau cliquable + grande case annotée, parcours dans l'ordre des numéros)
+              2) Masse atomique (balance : combien d'atomes d'hydrogène pour équilibrer un atome? prédiction d'abord)
+              3) Exercices (Lire une case / Masse atomique), sans indice avant la réponse. */
+:root{color-scheme:light dark;--ae-accent1:#7b6cf0;--ae-accent2:#4a3bb5;
+--ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
+--glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
+--ok:#2f9e5b;--bad:#d9434a;--acc:#5b4bd6;--acc2:light-dark(#4a3bb5,#a99cff);
+--gaz:light-dark(#f7e07a,#7a6614);--liq:light-dark(#93cdf2,#1f5c88);--sol:light-dark(#a6dca0,#2c6a37);--syn:light-dark(#f6b583,#8c4b1d);--vide:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.06))}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#dcd6fb,#231a52) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#f8e3b8,#3d2c0c) 0,transparent 70%),radial-gradient(48vw 44vw at 72% 92%,light-dark(#f4d3ea,#3c1636) 0,transparent 70%),radial-gradient(44vw 44vw at 10% 94%,light-dark(#d4e0f5,#15213d) 0,transparent 70%) fixed,light-dark(#f0eff6,#11121b);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 6px 16px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.prim{background:linear-gradient(180deg,#7b6cf0,#4a3bb5);color:#fff;border-color:rgba(255,255,255,.6)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn svg{width:19px;height:19px}
+button:focus-visible,input:focus-visible,.ae-rond:focus-visible,.ae-seg button:focus-visible{outline:none}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:4px 22px 16px}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:26px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage>svg,.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage>[hidden]{display:none}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+aside .card{padding:13px 16px}
+aside .pan{display:flex;flex-direction:column;gap:12px}
+aside .pan[hidden]{display:none}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:14px;margin:0}
+/* Tableau */
+#tab .el{cursor:pointer}
+#tab.fige .el{cursor:default}
+#tab .el rect{transition:fill .2s,opacity .2s}
+#tab .el text{pointer-events:none;fill:var(--ink)}
+#tab .el .z{font-size:12.5px;font-weight:650}
+#tab .el .s{font-size:23px;font-weight:800;letter-spacing:-.02em}
+#tab .el .m{font-size:10.5px;font-weight:600;opacity:.85}
+#tab:not(.masses) .el .m{display:none}
+#tab .el:hover rect{opacity:.8}
+#tab .el.sel rect{fill:var(--acc)}#tab .el.sel text{fill:#fff}
+#tab .el.bon rect{fill:var(--ok)}#tab .el.bon text{fill:#fff}
+#tab .el.faux rect{fill:var(--bad)}#tab .el.faux text{fill:#fff}
+#tab .el.vu rect{opacity:.55}
+#tab .ph rect{fill:var(--vide)}#tab .ph text{fill:var(--sub);font-size:12px;font-weight:700}
+#tab .leg text{fill:var(--ink);font-size:15px;font-weight:700}
+#tab .leg .t{font-size:15.5px;font-weight:800}
+#tab .leg .petit{font-size:13.5px;font-weight:600;fill:var(--sub)}
+#tab .fleche{stroke:var(--acc2);stroke-width:3;fill:none;stroke-linecap:round;stroke-dasharray:2 7}
+.tg{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;border-radius:14px;background:rgba(128,128,128,.12);font-weight:700;font-size:14.5px;cursor:pointer}
+.tg svg{width:19px;height:19px;flex:none;color:var(--acc2)}
+.tg input{appearance:none;-webkit-appearance:none;margin:0 0 0 auto;width:40px;height:24px;border-radius:12px;background:rgba(128,128,128,.45);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:#4a3bb5}.tg input:checked::after{transform:translateX(16px)}
+.tg.sur{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3;background:var(--glass2);border:1px solid var(--gedge);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 4px 14px var(--gshadow);border-radius:999px;padding:6px 8px 6px 12px;font-size:14px}
+.tg.sur[hidden]{display:none}
+/* Grande case annotée */
+#grande{width:100%;height:auto;display:block}
+#grande .zone{cursor:pointer;transition:opacity .25s}
+#grande.focus .zone:not(.on){opacity:.28}
+#grande .lab{cursor:pointer}
+#grande .lab rect{fill:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));transition:fill .2s}
+#grande .lab text{fill:var(--ink);font-size:14.5px;font-weight:700}
+#grande .lab line{stroke:var(--sub);stroke-width:1.5}
+#grande .lab circle{fill:var(--sub)}
+#grande .lab.on rect{fill:var(--acc)}#grande .lab.on text{fill:#fff}#grande .lab.on line{stroke:var(--acc2)}#grande .lab.on circle{fill:var(--acc2)}
+#grande .boite{stroke:none}
+.expl h3{margin:0 0 4px;font-size:17px;letter-spacing:-.01em}
+.expl p{margin:6px 0 0;font-size:14.5px;line-height:1.42}
+.expl .note{font-size:13px;color:var(--sub)}
+.expl .btn{margin-top:10px;min-height:40px;font-size:14.5px;padding:0 16px}
+.pastille{display:inline-block;padding:1px 9px;border-radius:999px;font-weight:800;background:var(--glass2);border:1px solid var(--gedge)}
+/* Carte de contrôles (balance) */
+.ctl{display:flex;flex-direction:column;gap:10px}
+.ctl h3{margin:2px 0 0;font-size:13.5px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:7px}
+.ctl h3 svg{width:17px;height:17px;color:var(--acc2)}
+.tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tuiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;border-radius:14px;padding:6px 2px;min-height:56px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28));color:var(--ink);cursor:pointer;line-height:1.05;transition:background .2s,opacity .2s}
+.tuiles button b{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.tuiles button small{font-size:11px;font-weight:650;opacity:.85}
+.tuiles button[aria-pressed=true]{background:linear-gradient(180deg,#7b6cf0,#4a3bb5);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.tuiles button:disabled{opacity:.3;cursor:default}
+.unite{display:flex;gap:12px;align-items:center}
+.unite .h{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:#333;background:radial-gradient(circle at 35% 30%,#fff,#d6dbe3 70%,#aab2bf)}
+.unite p{margin:0;font-size:14px;line-height:1.4}
+.res{font-size:15px;line-height:1.4;margin:0}
+.res b.ok{color:var(--ok)}.res b.bad{color:var(--bad)}
+/* Prédiction */
+.pred{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:light-dark(rgba(240,239,246,.6),rgba(17,18,27,.6));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pred[hidden]{display:none}
+.pred .box{width:min(600px,92%);padding:20px 22px;text-align:center}
+.pred .box h2{margin:0 0 6px;font-size:21px;letter-spacing:-.02em;line-height:1.2}
+.pred .rang{display:flex;gap:16px;align-items:center;justify-content:center;margin:12px 0 4px}
+.pred .grille{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.minicase{width:110px;height:124px;border-radius:14px;position:relative;flex:none;text-align:center;color:var(--ink);box-shadow:0 4px 12px var(--gshadow)}
+.minicase .z{position:absolute;left:10px;top:7px;font-weight:700;font-size:16px}
+.minicase .s{position:absolute;left:0;right:0;top:24px;font-size:42px;font-weight:800;letter-spacing:-.03em}
+.minicase .n{position:absolute;left:0;right:0;top:76px;font-size:13.5px;font-weight:700}
+.minicase .m{position:absolute;left:0;right:0;top:96px;font-size:14px;font-weight:650}
+.bulle{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;width:max-content;max-width:min(620px,90%);padding:10px 16px;border-radius:18px;background:light-dark(rgba(255,255,255,.93),rgba(40,44,62,.94));border:1px solid var(--gedge);box-shadow:0 10px 26px var(--gshadow);font-size:15px;font-weight:600;transition:opacity .3s;z-index:3;text-align:center}
+.bulle.off{opacity:0;pointer-events:none}
+.bulle b.ok{color:var(--ok)}.bulle b.bad{color:var(--bad)}
+.modele{position:absolute;left:14px;top:12px;z-index:3;font-size:12.5px;font-weight:700;color:var(--sub);padding:4px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge)}
+.modele[hidden]{display:none}
+/* Recherche (exercices) */
+.champ{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:46px;border-radius:14px;background:light-dark(rgba(255,255,255,.7),rgba(0,0,0,.25));border:1px solid var(--gedge)}
+.champ svg{width:19px;height:19px;flex:none;color:var(--acc2)}
+.champ input{flex:1;border:0;background:transparent;color:var(--ink);font-size:16px;font-weight:600;min-height:44px;outline:none}
+.trouves{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.trouves:empty{display:none}
+.trouves button{border:0;border-radius:999px;padding:5px 11px;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--ink);background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1))}
+.trouves button[aria-pressed=true]{background:linear-gradient(180deg,#7b6cf0,#4a3bb5);color:#fff}
+#caseCherche{margin-top:10px}
+#caseCherche .grand{display:flex;gap:14px;align-items:center}
+#caseCherche .minicase{width:132px;height:150px}
+#caseCherche .minicase .z{font-size:19px}#caseCherche .minicase .s{font-size:52px;top:28px}#caseCherche .minicase .n{top:94px;font-size:15px}#caseCherche .minicase .m{top:118px;font-size:16px}
+#caseCherche dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:13.5px}
+#caseCherche dt{color:var(--sub);font-weight:700}#caseCherche dd{margin:0;font-weight:700}
+/* Exercices */
+.q{font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+.qn{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--sub);font-weight:700;margin-bottom:6px}
+.qn b{font-size:16px;color:var(--ink);padding:2px 10px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge)}
+.choix{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.choix button{min-height:44px;border-radius:14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;text-align:left;padding:8px 14px;line-height:1.25}
+.choix button.ok{background:rgba(47,158,91,.25);border-color:var(--ok)}
+.choix button.bad{background:rgba(217,67,74,.22);border-color:var(--bad)}
+.choix button.pris{background:rgba(123,108,240,.28)}
+.choix button:disabled{cursor:default}
+.verdict{font-size:17px;font-weight:800;margin:12px 0 2px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.ex-expl{font-size:14px;margin:4px 0 0}
+.consigne{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;border-radius:10px;background:rgba(128,128,128,.14);font-size:13.5px;font-weight:700}
+.consigne svg{width:18px;height:18px;flex:none}
+.nav{display:flex;gap:8px;margin-top:12px}.nav .btn{flex:1}
+.pas{display:flex;align-items:center;gap:8px;margin-top:10px;justify-content:center}
+.pas button{width:46px;height:46px;border-radius:50%;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:800;font-size:15px;cursor:pointer;display:grid;place-items:center;box-shadow:0 3px 10px var(--gshadow)}
+.pas button svg{width:20px;height:20px}
+.pas output{min-width:64px;text-align:center;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.pas button:disabled{opacity:.4;cursor:default}
+/* Sous-modes des exercices, dans l'onglet */
+.ae-onglets .sous{display:inline-flex;align-items:center;gap:3px;margin-left:-14px;padding:4px 5px 4px 12px;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#7b6cf0,#4a3bb5);box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.ae-onglets .sous[hidden]{display:none}
+.grp-ex{display:inline-flex;align-items:stretch}
+.ae-onglets:has(.sous:not([hidden])) [data-e="3"]{border-radius:999px 0 0 999px;padding-right:20px}
+.ae-onglets .sous button{min-height:34px;padding:0 12px;font-size:13.5px;color:#fff;background:rgba(255,255,255,.16);border-radius:999px}
+.ae-onglets .sous button:hover{background:rgba(255,255,255,.26)}
+.ae-onglets .sous button[aria-pressed=true]{background:#33287f;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+@media(max-width:560px){.grp-ex:has(.sous:not([hidden])){flex:1 1 100%}.grp-ex{flex:1 1 40%;min-width:0;flex-direction:column}.grp-ex>button{width:100%}.ae-onglets:has(.sous:not([hidden])) .grp-ex>[data-e="3"]{border-radius:18px 18px 0 0;padding-right:15px}.ae-onglets .sous{margin:0;padding:4px;min-width:0;max-width:100%;border-radius:0 0 18px 18px;justify-content:stretch}.ae-onglets .sous button{flex:1;white-space:normal;font-size:12.5px;line-height:1.1}.ae-entete .ae-onglets{flex-wrap:wrap;border-radius:24px}.ae-entete .ae-onglets>button{flex:1 1 40%;font-size:13px;border-radius:18px}}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.expl p{font-size:13.5px}.q{font-size:16.5px}.choix button{min-height:40px;font-size:14px;padding:6px 12px}.tuiles button{min-height:48px}.tuiles button b{font-size:18px}}
+@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:62vh}aside{overflow:visible}}
+@media (max-width:1200px) and (min-width:1001px){.wrap{grid-template-columns:minmax(0,1fr) 330px}}
+@media (max-width:560px){.wrap{padding:4px 10px 12px}.stage{height:auto;aspect-ratio:1085/660}#etage2.stage,.wrap.bal .stage{aspect-ratio:1/1}.tg.sur .long{display:none}.tg.sur{font-size:12px;top:6px;padding:3px 6px 3px 9px}.tg.sur input{width:34px;height:20px}.tg.sur input::after{width:14px;height:14px}.tg.sur input:checked::after{transform:translateX(14px)}.bulle{font-size:13.5px;bottom:8px}}
+.ae-entete{padding:8px 22px 4px}
+.ae-temps[hidden]{display:none}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>Lire le tableau périodique</h1>
+    <p class="ae-libelle">Ce que contient une case : numéro atomique, symbole, nom et masse atomique, comparée à celle d'un atome d'hydrogène.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écran">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="10" width="5" height="5" rx="1"/><rect x="9.5" y="10" width="5" height="5" rx="1"/><rect x="16" y="10" width="5" height="5" rx="1"/><path d="M5 18.5h14"/></svg>Lire une case</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M4 7h16"/><path d="M4 7l-2.5 6h5zM20 7l-2.5 6h5z"/></svg>Masse atomique</button>
+      <span class="grp-ex"><button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button><span class="sous" id="choixEx" role="group" aria-label="Choix des exercices" hidden><button type="button" data-ex="case" aria-pressed="true">Lire une case</button><button type="button" data-ex="masse" aria-pressed="false">Masse atomique</button></span></span>
+    </div>
+    <div class="ae-temps" id="temps" role="group" aria-label="Contrôles">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep"></span>
+      <button type="button" class="ae-rond" data-v="1" aria-pressed="true" title="Vitesse normale">×1</button>
+      <button type="button" class="ae-rond" data-v="4" aria-pressed="false" title="Quatre fois plus vite">×4</button>
+      <span class="sep"></span>
+      <button type="button" class="ae-rond" id="reco" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card stage" id="stage">
+    <svg id="tab" class="masses" viewBox="0 0 1085 660" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Tableau périodique des éléments. On peut cliquer sur chaque élément."></svg>
+    <canvas id="bal" hidden aria-label="Balance à plateaux : un atome d'un élément d'un côté, des atomes d'hydrogène de l'autre."></canvas>
+    <label class="tg sur" id="tgMasses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M4 7h16"/><path d="M4 7l-2.5 6h5zM20 7l-2.5 6h5z"/></svg>Masses<span class="long">&nbsp;dans le tableau</span><input type="checkbox" id="masses" checked></label>
+    <div class="modele" id="modele" hidden>Ceci est un modèle : la taille des atomes n'est pas à l'échelle.</div>
+    <div class="bulle off" id="bulle"></div>
+    <div class="pred" id="pred" hidden><div class="card box"><h2 id="predQ"></h2><div class="rang" id="predCase"></div><p class="muted" id="predS"></p><div class="grille" id="predC"></div></div></div>
+  </section>
+  <aside>
+    <!-- Écran 1 : Lire une case -->
+    <div class="pan" id="pan1">
+      <div class="card">
+        <svg id="grande" viewBox="0 0 330 214" role="img" aria-label="Case agrandie de l'élément choisi"></svg>
+      </div>
+      <div class="card expl" id="expl"></div>
+    </div>
+    <!-- Écran 2 : Masse atomique -->
+    <div class="pan" id="pan2" hidden>
+      <div class="card ctl">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/></svg>Atome à peser</h3>
+        <div class="tuiles" id="cibles"></div>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="15" r="3"/><circle cx="14" cy="15" r="3"/><circle cx="10.5" cy="9" r="3"/></svg>Équilibrer avec des atomes de</h3>
+        <div class="tuiles" id="poids"></div>
+      </div>
+      <div class="card">
+        <h2>L'unité de masse atomique (u)</h2>
+        <div class="unite"><div class="h">H</div><p>Un atome est beaucoup trop léger pour être pesé en grammes. On compare donc sa masse à celle de l'atome le plus léger, l'<b>hydrogène</b> : <b>1 u ≈ la masse d'un atome d'hydrogène</b>.</p></div>
+      </div>
+      <div class="card"><h2>Résultat</h2><p class="res" id="res">Fais ta prédiction pour lancer la balance.</p></div>
+    </div>
+    <!-- Écran 3 : Exercices -->
+    <div class="pan" id="pan3" hidden>
+      <div class="card" id="exCarte"></div>
+      <div class="card cherche">
+        <h2>Chercher un élément</h2>
+        <label class="champ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg><input type="search" id="qCherche" placeholder="Nom, symbole ou numéro" autocomplete="off" spellcheck="false" aria-label="Chercher un élément par son nom, son symbole ou son numéro atomique"></label>
+        <div class="trouves" id="trouves"></div>
+        <div id="caseCherche"><p class="muted">Écris le nom d'un élément (ex. : fer, potassium) ou touche une case du tableau pour la voir en grand.</p></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+/* ---------- Données : numéro, symbole, nom, masse (entier = élément synthétique ou sans masse stable : [ ]) ---------- */
+const D=`1 H Hydrogène 1.008|2 He Hélium 4.003|3 Li Lithium 6.94|4 Be Béryllium 9.012|5 B Bore 10.81|6 C Carbone 12.011|7 N Azote 14.007|8 O Oxygène 15.999|9 F Fluor 18.998|10 Ne Néon 20.180|11 Na Sodium 22.990|12 Mg Magnésium 24.305|13 Al Aluminium 26.982|14 Si Silicium 28.085|15 P Phosphore 30.974|16 S Soufre 32.06|17 Cl Chlore 35.45|18 Ar Argon 39.948|19 K Potassium 39.098|20 Ca Calcium 40.078|21 Sc Scandium 44.956|22 Ti Titane 47.867|23 V Vanadium 50.942|24 Cr Chrome 51.996|25 Mn Manganèse 54.938|26 Fe Fer 55.845|27 Co Cobalt 58.933|28 Ni Nickel 58.693|29 Cu Cuivre 63.546|30 Zn Zinc 65.38|31 Ga Gallium 69.723|32 Ge Germanium 72.630|33 As Arsenic 74.922|34 Se Sélénium 78.971|35 Br Brome 79.904|36 Kr Krypton 83.798|37 Rb Rubidium 85.468|38 Sr Strontium 87.62|39 Y Yttrium 88.906|40 Zr Zirconium 91.224|41 Nb Niobium 92.906|42 Mo Molybdène 95.95|43 Tc Technétium [98]|44 Ru Ruthénium 101.07|45 Rh Rhodium 102.906|46 Pd Palladium 106.42|47 Ag Argent 107.868|48 Cd Cadmium 112.414|49 In Indium 114.818|50 Sn Étain 118.710|51 Sb Antimoine 121.760|52 Te Tellure 127.60|53 I Iode 126.904|54 Xe Xénon 131.293|55 Cs Césium 132.905|56 Ba Baryum 137.327|57 La Lanthane 138.905|58 Ce Cérium 140.116|59 Pr Praséodyme 140.908|60 Nd Néodyme 144.242|61 Pm Prométhium [145]|62 Sm Samarium 150.36|63 Eu Europium 151.964|64 Gd Gadolinium 157.25|65 Tb Terbium 158.925|66 Dy Dysprosium 162.500|67 Ho Holmium 164.930|68 Er Erbium 167.259|69 Tm Thulium 168.934|70 Yb Ytterbium 173.045|71 Lu Lutécium 174.967|72 Hf Hafnium 178.49|73 Ta Tantale 180.948|74 W Tungstène 183.84|75 Re Rhénium 186.207|76 Os Osmium 190.23|77 Ir Iridium 192.217|78 Pt Platine 195.084|79 Au Or 196.967|80 Hg Mercure 200.592|81 Tl Thallium 204.38|82 Pb Plomb 207.2|83 Bi Bismuth 208.980|84 Po Polonium [209]|85 At Astate [210]|86 Rn Radon [222]|87 Fr Francium [223]|88 Ra Radium [226]|89 Ac Actinium [227]|90 Th Thorium 232.038|91 Pa Protactinium 231.036|92 U Uranium 238.029|93 Np Neptunium [237]|94 Pu Plutonium [244]|95 Am Américium [243]|96 Cm Curium [247]|97 Bk Berkélium [247]|98 Cf Californium [251]|99 Es Einsteinium [252]|100 Fm Fermium [257]|101 Md Mendélévium [258]|102 No Nobélium [259]|103 Lr Lawrencium [266]|104 Rf Rutherfordium [267]|105 Db Dubnium [268]|106 Sg Seaborgium [269]|107 Bh Bohrium [270]|108 Hs Hassium [269]|109 Mt Meitnérium [278]|110 Ds Darmstadtium [281]|111 Rg Roentgenium [282]|112 Cn Copernicium [285]|113 Nh Nihonium [286]|114 Fl Flérovium [289]|115 Mc Moscovium [290]|116 Lv Livermorium [293]|117 Ts Tennesse [294]|118 Og Oganesson [294]`;
+const GAZ=new Set([1,2,7,8,9,10,17,18,36,54,86]),LIQ=new Set([35,80]);
+const E=[null];
+D.split('|').forEach(l=>{const [z,s,n,m]=l.split(' ');const Z=+z,br=m.startsWith('[');
+ const e={z:Z,s,n,m:parseFloat(br?m.slice(1):m),br,raw:m};
+ e.st=(Z===43||Z===61||Z>=93)?'syn':GAZ.has(Z)?'gaz':LIQ.has(Z)?'liq':'sol';
+ /* position */
+ let r,c;
+ if(Z===1){r=0;c=0}else if(Z===2){r=0;c=17}
+ else if(Z<=4){r=1;c=Z-3}else if(Z<=10){r=1;c=Z-5+12}
+ else if(Z<=12){r=2;c=Z-11}else if(Z<=18){r=2;c=Z-13+12}
+ else if(Z<=36){r=3;c=Z-19}else if(Z<=54){r=4;c=Z-37}
+ else if(Z<=56){r=5;c=Z-55}else if(Z<=71){r=7.35;c=Z-57+2}else if(Z<=86){r=5;c=Z-72+3}
+ else if(Z<=88){r=6;c=Z-87}else if(Z<=103){r=8.35;c=Z-89+2}else{r=6;c=Z-104+3}
+ e.r=r;e.c=c;E.push(e)});
+const BY={};E.slice(1).forEach(e=>BY[e.s]=e);
+const ETAT={gaz:['gaz','jaune','Gaz'],liq:['liquide','bleue','Liquide'],sol:['solide','verte','Solide'],syn:['solide synthétique','orange','Synthétique']};
+const fr=(x,d)=>x.toLocaleString('fr-CA',{maximumFractionDigits:d??3,minimumFractionDigits:0});
+const fmtM=e=>e.br?`[${e.m}]`:e.raw.replace('.',',');
+const art=e=>(/^[AEÉIOUY]/.test(e.n)||['H','He','Ho','Hf'].includes(e.s)?"l'":'le ')+e.n.toLowerCase();
+const LATIN={Na:'natrium',K:'kalium',Fe:'ferrum',Cu:'cuprum',Ag:'argentum',Au:'aurum',Sn:'stannum',Sb:'stibium',Pb:'plumbum',Hg:'hydrargyrum, « argent liquide »',W:'wolfram (nom allemand)'};
+const ORIG={1:"vient du grec et veut dire « qui produit de l'eau ».",2:"vient de hélios, le Soleil en grec : on l'a d'abord découvert dans la lumière du Soleil.",17:"vient d'un mot grec qui veut dire « vert pâle », sa couleur.",35:"vient d'un mot grec qui veut dire « puanteur », à cause de son odeur.",53:"vient d'un mot grec qui veut dire « violet », la couleur de l'iode.",84:"rend hommage à la Pologne, le pays de Marie Curie.",87:"rend hommage à la France.",95:"rend hommage à l'Amérique.",96:"rend hommage à Marie et Pierre Curie.",99:"rend hommage à Albert Einstein.",101:"rend hommage à Dmitri Mendeleïev, qui a créé le tableau périodique.",113:"vient de Nihon, le nom du Japon en japonais."};
+const ANGL={7:'nitrogen',26:'iron',82:'lead',47:'silver',79:'gold',29:'copper',16:'sulfur',50:'tin',80:'mercury',8:'oxygen'};
+/* ---------- état ---------- */
+let ecran=1,vit=1,enMarche=false,sel=6,zone='z',ser='case';
+/* ---------- Tableau SVG ---------- */
+const tab=$('#tab');const P=60,PH=68,CW=56,CH=64;
+const mk=(t,a,p)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(p)p.appendChild(n);return n};
+const cases={};
+function construireTab(){
+ tab.innerHTML='';
+ const g=mk('g',{},tab);
+ // Légende dans le trou du haut
+ const lg=mk('g',{class:'leg'},g);
+ mk('text',{x:500,y:92,'text-anchor':'middle',class:'t'},lg).textContent='Couleur de la case = état à 0 °C';
+ const it=[['gaz','Gaz'],['liq','Liquide'],['sol','Solide'],['syn','Synthétique']];
+ it.forEach(([k,t],i)=>{const x=172+i*122;mk('rect',{x,y:108,width:26,height:26,rx:6,fill:`var(--${k})`},lg);mk('text',{x:x+34,y:127},lg).textContent=t});
+ mk('text',{x:500,y:160,'text-anchor':'middle',class:'petit'},lg).textContent='Synthétique : fabriqué en laboratoire, absent de la nature.';
+ // Cases réservées (séries du bas)
+ [[5,'57–71'],[6,'89–103']].forEach(([r,t])=>{const gg=mk('g',{class:'ph'},g);mk('rect',{x:2*P+5,y:r*PH+5,width:CW,height:CH,rx:8},gg);mk('text',{x:2*P+5+CW/2,y:r*PH+5+38,'text-anchor':'middle'},gg).textContent=t});
+ mk('path',{class:'fleche',id:'fl',d:''},g);
+ E.slice(1).forEach(e=>{const x=e.c*P+5,y=e.r*PH+5;const gg=mk('g',{class:'el','data-z':e.z,tabindex:0,role:'button','aria-label':`${e.n}, numéro ${e.z}`},g);
+  mk('rect',{x,y,width:CW,height:CH,rx:8,fill:`var(--${e.st})`},gg);
+  mk('text',{x:x+6,y:y+15,class:'z'},gg).textContent=e.z;
+  mk('text',{x:x+CW/2,y:y+42,'text-anchor':'middle',class:'s'},gg).textContent=e.s;
+  mk('text',{x:x+CW/2,y:y+58,'text-anchor':'middle',class:'m'},gg).textContent=e.br?`[${e.m}]`:fr(e.m,e.m<100?2:1);
+  cases[e.z]=gg});
+}
+construireTab();
+const centre=z=>{const e=E[z];return[e.c*P+5+CW/2,e.r*PH+5+CH/2]};
+function marquerSel(){Object.values(cases).forEach(c=>c.classList.toggle('sel',+c.dataset.z===sel))}
+tab.addEventListener('click',ev=>{const c=ev.target.closest('.el');if(!c)return;const z=+c.dataset.z;
+ if(ecran===1){sel=z;if(enMarche)basculer(false);$('#fl').setAttribute('d','');marquerSel();majCase()}
+ else if(ecran===3)clicEx(z)});
+tab.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.closest('.el')){ev.preventDefault();ev.stopPropagation();ev.target.closest('.el').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('#masses').addEventListener('change',e=>tab.classList.toggle('masses',e.target.checked));
+/* ---------- Grande case annotée ---------- */
+const gr=$('#grande');
+const ZONES=[['z','Numéro atomique',36],['s','Symbole',86],['n','Nom',128],['m','Masse atomique',166],['c','Couleur de la case',196]];
+function majCase(){
+ const e=E[sel];
+ gr.innerHTML=`<rect class="boite zone ${zone==='c'?'on':''}" data-zone="c" x="6" y="6" width="160" height="186" rx="16" fill="var(--${e.st})"/>
+ <text class="zone" data-zone="z" x="20" y="38" font-size="25" font-weight="700" fill="var(--ink)">${e.z}</text>
+ <text class="zone" data-zone="s" x="86" y="104" text-anchor="middle" font-size="${e.s.length>1?62:70}" font-weight="800" letter-spacing="-2" fill="var(--ink)">${e.s}</text>
+ <text class="zone" data-zone="n" x="86" y="140" text-anchor="middle" font-size="${e.n.length>11?14:17}" font-weight="700" fill="var(--ink)">${e.n}</text>
+ <text class="zone" data-zone="m" x="86" y="174" text-anchor="middle" font-size="18" font-weight="650" fill="var(--ink)">${fmtM(e)}</text>`;
+ // étiquettes
+ const ancre={z:[26+15*String(e.z).length,30],s:[126,78],n:[150,135],m:[140,168],c:[166,196-14]};
+ ZONES.forEach(([k,t,y])=>{const lab=mk('g',{class:'lab'+(zone===k?' on':''),'data-zone':k,role:'button',tabindex:0},gr);
+  const [ax,ay]=ancre[k];
+  mk('line',{x1:ax,y1:ay,x2:186,y2:y},lab);mk('circle',{cx:ax,cy:ay,r:3.2},lab);
+  mk('rect',{x:186,y:y-14,width:140,height:26,rx:13},lab);
+  mk('text',{x:256,y:y+4.5,'text-anchor':'middle'},lab).textContent=t});
+ gr.classList.toggle('focus',true);
+ gr.querySelectorAll('.zone').forEach(z=>z.classList.toggle('on',z.dataset.zone===zone||(zone!=='c'&&z.dataset.zone==='c')));
+ // la couleur de fond reste visible sauf si une autre zone de texte est choisie
+ const fond=gr.querySelector('.boite');fond.classList.add('on');fond.style.opacity=zone==='c'?1:.55;
+ majExpl();
+}
+gr.addEventListener('click',ev=>{const t=ev.target.closest('[data-zone]');if(!t)return;zone=t.dataset.zone;majCase()});
+gr.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){const t=ev.target.closest('[data-zone]');if(t){ev.preventDefault();zone=t.dataset.zone;majCase()}}});
+function majExpl(){
+ const e=E[sel],x=$('#expl');let h='';
+ if(zone==='z'){
+  const av=sel>1?E[sel-1]:null,ap=sel<118?E[sel+1]:null;
+  h=`<h3>Numéro atomique : <span class="pastille">${e.z}</span></h3>
+  <p>${cap(art(e))} est le <b>${e.z}<sup>e</sup></b> élément du tableau${e.z===1?' (le tout premier)':''}. Chaque élément a son propre numéro, de 1 à 118.</p>
+  <p>Les éléments sont placés en <b>ordre croissant</b> de numéro atomique : on lit le tableau comme un livre, de gauche à droite, une ligne après l'autre.${av?` Juste avant : ${av.s} (${av.z}).`:''}${ap?` Juste après : ${ap.s} (${ap.z}).`:''}</p>
+  <p class="note">Appuie sur lecture pour parcourir le tableau dans l'ordre. En 4<sup>e</sup> secondaire, tu verras ce que ce numéro représente dans l'atome.</p>`}
+ else if(zone==='s'){
+  h=`<h3>Symbole chimique : <span class="pastille">${e.s}</span></h3>
+  <p>Une <b>majuscule</b>, parfois suivie d'une <b>minuscule</b>. Le symbole est le même dans toutes les langues.</p>
+  <p>${LATIN[e.s]?`${e.s} ne ressemble pas à « ${e.n} » : il vient de son nom latin, <b>${LATIN[e.s]}</b>.`:e.s.length>1?`Attention : ${e.s} n'est pas ${e.s.toUpperCase()}. ${e.s.toUpperCase()} voudrait dire deux éléments différents.`:`Une seule lettre, toujours en majuscule.`}</p>`}
+ else if(zone==='n'){
+  h=`<h3>Nom : <span class="pastille">${e.n}</span></h3>
+  <p>Le nom change selon la langue${ANGL[e.z]?` (en anglais : <i>${ANGL[e.z]}</i>)`:''}, mais le symbole, lui, ne change pas.</p>
+  ${ORIG[e.z]?`<p>Le nom « ${e.n} » ${ORIG[e.z]}</p>`:`<p>Certains noms rendent hommage à des scientifiques ou à des lieux (curium, einsteinium, polonium), d'autres décrivent une propriété (iode : « violet »).</p>`}`}
+ else if(zone==='m'){
+  const r=Math.round(e.m);
+  h=`<h3>Masse atomique : <span class="pastille">${fmtM(e)} u</span></h3>
+  <p>C'est la masse d'<b>un seul atome</b>, en <b>unités de masse atomique (u)</b>. 1 u ≈ la masse d'un atome d'hydrogène, le plus léger de tous.</p>
+  <p>${e.z===1?"Un atome d'hydrogène a donc une masse d'environ 1 u.":`Un atome ${de(e)} est donc environ <b>${r} fois</b> plus lourd qu'un atome d'hydrogène.`}${e.br?' Le nombre entre crochets est utilisé pour les éléments instables, qui ne durent pas longtemps.':(Math.abs(e.m-r)>.05?` On peut arrondir à ${r} u.`:'')}</p>
+  ${e.z>1?`<button type="button" class="btn prim" id="versBal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M4 7h16"/><path d="M4 7l-2.5 6h5zM20 7l-2.5 6h5z"/></svg>Peser cet atome sur la balance</button>`:''}`}
+ else{
+  const t=ETAT[e.st];
+  h=`<h3>Couleur de la case : <span class="pastille">${t[1]}</span></h3>
+  <p>La couleur dit l'état de l'élément à 0 °C. ${cap(art(e))} est ${e.st==='syn'?'<b>synthétique</b> : il est fabriqué en laboratoire et n\'existe pas dans la nature.':`<b>${t[0]}</b> à 0 °C.`}</p>
+  <p class="note">Les couleurs changent d'un tableau à l'autre : lis toujours la légende.</p>`}
+ x.innerHTML=h;
+ const b=$('#versBal');if(b)b.onclick=()=>{cible=sel;if(E[poids].m>E[cible].m)poids=1;allerA(2)};
+}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const de=e=>{const a=art(e);return a.startsWith("l'")?"d'"+a.slice(2):'de '+a.slice(3)};
+/* ---------- Parcours dans l'ordre (écran 1) ---------- */
+let tPas=0;
+function pas1(dt){tPas+=dt*vit;if(tPas<.9)return;tPas=0;if(sel>=118){basculer(false);return}
+ const [x1,y1]=centre(sel);sel++;const [x2,y2]=centre(sel);
+ $('#fl').setAttribute('d',`M${x1} ${y1}L${x2} ${y2}`);zone='z';marquerSel();majCase();
+ Object.values(cases).forEach(c=>c.classList.toggle('vu',+c.dataset.z<sel))}
+/* ---------- Balance (écran 2) ---------- */
+const CIBLES=['He','C','N','O','Na','Mg','Al','S','Ca','Fe','Cu','Au'].map(s=>BY[s].z);
+const POIDS=[1,2,6,8];
+let cible=8,poids=1,nR=0,nBut=0,chutes=[],ang=0,bal='attente',prediction=null,tAjout=0,figee=false,exBal=null;
+const COUL={1:'#eef1f5',2:'#7fe0e8',6:'#4b4f57',7:'#4f7bea',8:'#e6463d',11:'#a36be0',12:'#59c26a',13:'#b9b2c4',16:'#f2d33c',20:'#7fae8f',26:'#d0762f',29:'#c9774a',79:'#f2b630'};
+const couleurAt=z=>COUL[z]||({gaz:'#f2d660',liq:'#5aa9e6',sol:'#7cc576',syn:'#f0995a'})[E[z].st];
+function tuiles(){
+ const c=$('#cibles');const liste=[...CIBLES];if(!liste.includes(cible))liste.push(cible);
+ c.innerHTML=liste.map(z=>`<button type="button" data-z="${z}" aria-pressed="${z===cible}"><b>${E[z].s}</b><small>${E[z].n}</small></button>`).join('');
+ c.style.gridTemplateColumns=`repeat(${liste.length>12?5:4},1fr)`;
+ $('#poids').innerHTML=POIDS.map(z=>`<button type="button" data-z="${z}" aria-pressed="${z===poids}" ${E[z].m>E[cible].m?'disabled':''}><b>${E[z].s}</b><small>${E[z].n}</small></button>`).join('');
+}
+$('#cibles').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;cible=+b.dataset.z;if(E[poids].m>E[cible].m)poids=1;nouvellePesee()});
+$('#poids').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;poids=+b.dataset.z;nouvellePesee()});
+const mP=()=>poids===1?1:E[poids].m; /* 1 u = un atome d'hydrogène dans le modèle */
+function rapport(){const q=E[cible].m/mP(),n=Math.round(q),juste=Math.abs(n*mP()-E[cible].m)/E[cible].m<.03;return{q,n:juste?n:Math.ceil(q),juste}}
+function nouvellePesee(){
+ tuiles();nR=0;chutes=[];bal='attente';prediction=null;tAjout=0;
+ const R=rapport();nBut=R.n;
+ bulle('');$('#res').innerHTML='Fais ta prédiction pour lancer la balance.';
+ // Prédiction (avant que la balance démarre)
+ const X=E[cible],Y=E[poids];
+ $('#predQ').textContent=`Combien d'atomes ${de(Y)} faut-il pour équilibrer 1 atome ${de(X)}?`;
+ $('#predCase').innerHTML=miniCase(X)+(poids!==1?miniCase(Y):'');
+ $('#predS').textContent='Lis la case avant de répondre.';
+ let ch;
+ if(R.juste){const c=R.n;const s=new Set([c]);[poids===1?X.z:Math.round(X.z/Y.z),Math.max(1,Math.round(c/2)),c*2,c+Math.max(2,Math.round(c*.3)),c-1].forEach(v=>{if(v>0&&s.size<4)s.add(v)});ch=[...s].sort((a,b)=>a-b).map(v=>({t:String(v),v}))}
+ else{const f=Math.floor(R.q);ch=[{t:String(f),v:f},{t:String(f+1),v:f+1},{t:String(f*2),v:f*2},{t:'Ça ne tombera pas juste',v:-1}]}
+ $('#predC').innerHTML=ch.map(c=>`<button type="button" class="btn" data-v="${c.v}">${c.t}</button>`).join('');
+ $('#pred').hidden=ecran!==2;
+ if(!enMarche)basculer(true);
+}
+function miniCase(e){return `<div class="minicase" style="background:var(--${e.st})"><span class="z">${e.z}</span><span class="s">${e.s}</span><span class="n">${e.n}</span><span class="m">${fmtM(e)}</span></div>`}
+$('#predC').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;prediction=+b.dataset.v;$('#pred').hidden=true;bal='ajout';if(!enMarche)basculer(true);
+ $('#res').innerHTML=`Prédiction : <b>${prediction<0?'ça ne tombera pas juste':prediction+' atomes'}</b>. On regarde…`});
+function finPesee(){
+ bal='fini';const X=E[cible],Y=E[poids],R=rapport();
+ const bon=R.juste?prediction===R.n:prediction===-1;
+ let t;
+ if(R.juste)t=`Il a fallu <b>${R.n}</b> atome${R.n>1?'s':''} ${de(Y)} pour équilibrer 1 atome ${de(X)}.`;
+ else t=`Avec ${R.n-1} atomes ${de(Y)}, c'est trop léger; avec ${R.n}, c'est trop lourd : <b>ça ne tombe pas juste</b>.`;
+ let m=poids===1?` La masse atomique ${de(X)} est d'environ <b>${Math.round(X.m)} u</b>.`:` ${fmtM(X)} u ÷ ${fmtM(Y)} u ≈ ${fr(X.m/Y.m,2)}.`;
+ let v=bon?'<b class="ok">Bonne prédiction!</b> ':`<b class="bad">Ta prédiction : ${prediction<0?'« ne tombera pas juste »':prediction}.</b> `;
+ if(!bon&&poids===1&&prediction===X.z)v+=`Attention : ${X.z}, c'est le numéro atomique, pas la masse! `;
+ $('#res').innerHTML=v+t+m;
+ bulle((bon?'<b class="ok">Bonne prédiction!</b> ':'')+t.replace(/<b>/g,'<b>'));
+}
+function bulle(h){const b=$('#bulle');if(!h){b.classList.add('off');return}b.innerHTML=h;b.classList.remove('off')}
+/* Dessin de la balance */
+const cv=$('#bal'),cx=cv.getContext('2d');let W=0,H=0,dpr=1;
+function taille(){const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+const rayon=z=>{const m=E[z].m;return 10+5.2*Math.cbrt(m)};
+function geo(){
+ const L=Math.min((W-24)/1.42,H*1.15,760),px=W/2,py=H*.3,fil=Math.min(H*.34,240),pw=L*.42;
+ return{L,px,py,fil,pw}}
+function pile(i,r,pw){ // position du i-e atome sur le plateau (rangées décalées)
+ const k=Math.max(3,Math.floor((pw-8)/(2*r)));let rang=0,reste=i,cap=k;
+ while(reste>=cap){reste-=cap;rang++;cap=Math.max(1,k-rang)}
+ const nb=Math.max(1,k-rang);const x0=-(nb-1)*r;return[x0+reste*2*r,-r-rang*r*1.73]}
+function rPoids(){const n=Math.max(nBut,exBal?40:1);let r=rayon(poids)*.75;const g=geo();
+ while(r>4){const k=Math.max(3,Math.floor((g.pw-8)/(2*r)));let cap=0,rg=0;while(cap<n&&rg<40){cap+=Math.max(1,k-rg);rg++}if(rg*r*1.73<H*.42)break;r-=.5}return r}
+function dessinBal(){
+ if(!W)taille();cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+ const g=geo(),{L,px,py,fil,pw}=g;const ink=getComputedStyle(document.body).color;const sombre=matchMedia('(prefers-color-scheme: dark)').matches;
+ const metal=sombre?'#9aa6bb':'#6f7a8e',metal2=sombre?'#c7d0de':'#8f99ab';
+ // pied
+ cx.fillStyle=metal;cx.beginPath();cx.moveTo(px-14,py);cx.lineTo(px+14,py);cx.lineTo(px+8,H-58);cx.lineTo(px-8,H-58);cx.closePath();cx.fill();
+ cx.beginPath();cx.roundRect(px-110,H-58,220,22,11);cx.fill();
+ // aiguille et cadran
+ cx.save();cx.translate(px,py);cx.strokeStyle=sombre?'rgba(255,255,255,.35)':'rgba(0,0,0,.25)';cx.lineWidth=2;
+ for(let a=-3;a<=3;a++){const t=Math.PI/2+a*.08;cx.beginPath();cx.moveTo(Math.cos(t)*52,Math.sin(t)*52);cx.lineTo(Math.cos(t)*(a?60:66),Math.sin(t)*(a?60:66));cx.stroke()}
+ cx.rotate(-ang);cx.strokeStyle=sombre?'#ffb347':'#e07b12';cx.lineWidth=3.5;cx.lineCap='round';cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,58);cx.stroke();cx.restore();
+ // fléau
+ const ca=Math.cos(ang),sa=Math.sin(ang);
+ const xl=px-L/2*ca,yl=py+L/2*sa,xr=px+L/2*ca,yr=py-L/2*sa;
+ cx.strokeStyle=metal2;cx.lineWidth=10;cx.lineCap='round';cx.beginPath();cx.moveTo(xl,yl);cx.lineTo(xr,yr);cx.stroke();
+ cx.fillStyle=metal;cx.beginPath();cx.arc(px,py,12,0,7);cx.fill();
+ // plateaux
+ const plat=(x,y)=>{cx.strokeStyle=metal;cx.lineWidth=2;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-pw/2+6,y+fil);cx.moveTo(x,y);cx.lineTo(x+pw/2-6,y+fil);cx.stroke();
+  cx.fillStyle=metal2;cx.beginPath();cx.ellipse(x,y+fil,pw/2,9,0,0,7);cx.fill();return[x,y+fil-6]};
+ const [lx,ly]=plat(xl,yl),[rx,ry]=plat(xr,yr);
+ // atome à peser
+ const RX=rayon(cible);atome(lx,ly-RX,RX,cible);
+ // atomes du contrepoids
+ const r=rPoids();
+ for(let i=0;i<nR;i++){const [dx,dy]=pile(i,r,pw);atome(rx+dx,ry+dy,r,poids,true)}
+ chutes.forEach(c=>{const [dx,dy]=pile(c.i,r,pw);const y0=py-fil*.2-60,yy=y0+(ry+dy-y0)*c.t*c.t;atome(rx+dx,yy,r,poids,true)});
+ // étiquettes
+ cx.fillStyle=ink;cx.textAlign='center';cx.font=`700 ${W<520?13:16}px ${getComputedStyle(document.body).fontFamily}`;
+ cx.fillText(`1 atome ${de(E[cible])}`,lx,ly+44);
+ cx.fillText(`${nR} atome${nR>1?'s':''} ${de(E[poids])}`,rx,ry+44);
+ cx.font=`650 ${W<520?12:14.5}px ${getComputedStyle(document.body).fontFamily}`;cx.fillStyle=sombre?'#aab4c6':'#566176';
+ if(bal==='fini'||(exBal&&exBal.valide))cx.fillText(`≈ ${fr(E[cible].m,1)} u`,lx,ly+64);
+ if(bal==='fini'||(exBal&&exBal.valide)||(!exBal&&bal==='ajout'))cx.fillText(`≈ ${fr(nR*mP(),1)} u`,rx,ry+64);
+ if(figee){cx.fillStyle=ink;cx.font=`700 14px ${getComputedStyle(document.body).fontFamily}`;cx.fillText('Balance bloquée jusqu\'à ce que tu valides',px,py-28)}
+}
+function atome(x,y,r,z,petit){
+ const c=couleurAt(z);const g=cx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.35,c);g.addColorStop(1,ombre(c));
+ cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+ if(r>=9){cx.fillStyle=lum(c)>.6?'#1b2230':'#fff';cx.font=`800 ${Math.round(r*(E[z].s.length>1?.8:.95))}px ${getComputedStyle(document.body).fontFamily}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(E[z].s,x,y+1);cx.textBaseline='alphabetic'}
+}
+function hex(c){return[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))}
+function lum(c){const [r,g,b]=hex(c);return(.299*r+.587*g+.114*b)/255}
+function ombre(c){const [r,g,b]=hex(c);return`rgb(${r*.55|0},${g*.55|0},${b*.6|0})`}
+function cibleAng(){if(figee)return 0;const d=E[cible].m-nR*mP();return .3*Math.tanh(2.4*d/E[cible].m)}
+function pas2(dt){
+ if(bal==='ajout'){tAjout+=dt*vit;const deb=nR+chutes.length<20?.55:.12;
+  while(tAjout>deb&&nR+chutes.length<nBut){tAjout-=deb;chutes.push({i:nR+chutes.length,t:0})}
+  if(nR+chutes.length>=nBut)tAjout=0}
+ chutes.forEach(c=>c.t=Math.min(1,c.t+dt*vit*2.6));
+ while(chutes.length&&chutes[0].t>=1){chutes.shift();nR++}
+ if(bal==='ajout'&&nR>=nBut&&!chutes.length)finPesee();
+}
+/* ---------- Exercices ---------- */
+const ic={clic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 15a1.5 1.5 0 0 1 2.4-1.8L9 16"/></svg>',
+ bal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M4 7h16"/><path d="M4 7l-2.5 6h5zM20 7l-2.5 6h5z"/></svg>',
+ moins:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>'};
+const SERIES={
+case:[
+ {t:'qcm',q:'Quel est le numéro atomique du sodium?',c:['11','22,990','23','Na'],b:0,x:"Le numéro atomique est le nombre entier en haut de la case : le sodium est le 11<sup>e</sup> élément. 22,990, c'est sa masse atomique."},
+ {t:'clic',q:"Clique sur l'élément dont le numéro atomique est 26.",b:[26],x:"Le 26<sup>e</sup> élément est le fer (Fe). On compte dans l'ordre, ligne par ligne, comme dans un livre."},
+ {t:'qcm',q:'Quel symbole est bien écrit pour le cobalt?',c:['Co','CO','co','cO'],b:0,x:"Une majuscule, puis une minuscule : Co. CO voudrait dire deux éléments : le carbone (C) et l'oxygène (O)."},
+ {t:'clic',q:"Clique sur l'élément dont le symbole est K.",b:[19],x:"K, c'est le potassium (numéro 19). Son symbole vient de son nom latin, kalium."},
+ {t:'qcm',q:"Pourquoi le symbole de l'or est-il Au?",c:["Il vient de son nom latin, aurum","Ce sont les deux dernières lettres d'un mot","On l'a choisi au hasard","Parce que O était déjà pris par l'oxygène, et rien d'autre"],b:0,x:"Plusieurs symboles viennent du latin : Au (aurum), Ag (argentum), Fe (ferrum), Pb (plumbum)."},
+ {t:'qcm',q:'Quelle est la masse atomique du chlore?',c:['35,45 u','17 u','35,45 g','Cl'],b:0,x:"La masse atomique est le nombre à virgule de la case, en unités de masse atomique (u). 17 est le numéro atomique du chlore."},
+ {t:'clic',q:"Clique sur un élément qui est liquide à 0 °C.",b:[35,80],x:"Selon la légende, les cases bleues sont liquides à 0 °C : le brome (Br) et le mercure (Hg)."},
+ {t:'clic',q:"Clique sur l'élément qui vient juste après le baryum (Ba).",b:[57],x:"Le baryum est le numéro 56, donc le suivant est le 57 : le lanthane (La). Il est dans la rangée du bas : la case « 57–71 » indique que ces éléments ont été placés en dessous pour que le tableau ne soit pas trop large."},
+ {t:'qcm',q:"Dans le tableau, en quelle unité la masse atomique est-elle donnée?",c:["En unités de masse atomique (u)","En grammes (g)","En kilogrammes (kg)","Elle n'a pas d'unité"],b:0,x:"Un atome est bien trop léger pour être mesuré en grammes. On utilise l'unité de masse atomique (u)."},
+ {t:'qcm',q:"Le numéro atomique de l'azote est 7. Combien d'éléments ont un numéro atomique plus petit?",c:['6','7','8','14'],b:0,x:"Les numéros 1, 2, 3, 4, 5 et 6 : il y a 6 éléments avant l'azote."},
+ {t:'qcm',q:'Quel est l\'état du néon (Ne) à 0 °C?',c:['Gaz','Liquide','Solide','Synthétique'],b:0,x:"La case du néon est jaune : selon la légende, c'est un gaz à 0 °C."},
+ {t:'qcm',q:"Une case est orange dans ce tableau. Qu'est-ce que ça veut dire?",c:["L'élément est fabriqué en laboratoire","L'élément est très chaud","L'élément est un liquide","L'élément est le plus lourd"],b:0,x:"Orange = synthétique : l'élément n'existe pas dans la nature, on le produit en laboratoire."}],
+masse:[
+ {t:'bal',el:8,y:1,b:16,q:"Place le bon nombre d'atomes d'hydrogène pour équilibrer 1 atome d'oxygène.",x:"La masse atomique de l'oxygène est 15,999 u ≈ 16 u : il faut 16 atomes d'hydrogène."},
+ {t:'qcm',q:'Que représente 1 u (unité de masse atomique)?',c:["Environ la masse d'un atome d'hydrogène","1 gramme","La masse d'un atome de carbone","Le numéro atomique"],b:0,x:"1 u ≈ la masse d'un atome d'hydrogène, l'atome le plus léger."},
+ {t:'qcm',q:'La masse atomique du carbone est 12,011 u. Qu\'est-ce que ça veut dire?',c:["Un atome de carbone est environ 12 fois plus lourd qu'un atome d'hydrogène","Un atome de carbone pèse 12 grammes","Le carbone est le 12e élément","Il y a 12 atomes dans le carbone"],b:0,x:"Comparer à l'hydrogène : 12 u ≈ 12 atomes d'hydrogène. Le carbone est le 6e élément (numéro atomique 6)."},
+ {t:'bal',el:6,y:2,b:3,q:"Combien d'atomes d'hélium faut-il pour équilibrer 1 atome de carbone?",x:"12,011 u ÷ 4,003 u ≈ 3 : il faut 3 atomes d'hélium."},
+ {t:'qcm',q:"Lequel est le plus lourd : 1 atome de soufre (32,06 u) ou 2 atomes d'oxygène (15,999 u chacun)?",c:["Ils ont environ la même masse","L'atome de soufre","Les 2 atomes d'oxygène","On ne peut pas le savoir"],b:0,x:"2 × 16 u = 32 u, et le soufre a une masse d'environ 32 u : la balance serait en équilibre."},
+ {t:'qcm',q:"Quelle est la masse d'environ 3 atomes de carbone?",c:['36 u','18 u','12 u','6 u'],b:0,x:"3 × 12 u = 36 u."},
+ {t:'qcm',q:"Un atome a une masse d'environ 56 fois celle d'un atome d'hydrogène. Quel élément est-ce?",c:['Le fer (Fe)','Le baryum (Ba)','Le carbone (C)','On ne peut pas le savoir'],b:0,x:"Le fer a une masse atomique de 55,845 u ≈ 56 u. Le baryum a le numéro atomique 56, mais sa masse est d'environ 137 u."},
+ {t:'bal',el:11,y:1,b:23,q:"Place le bon nombre d'atomes d'hydrogène pour équilibrer 1 atome de sodium.",x:"La masse atomique du sodium est 22,990 u ≈ 23 u : il faut 23 atomes d'hydrogène. Son numéro atomique (11) ne sert pas ici."},
+ {t:'qcm',q:"Le numéro atomique de l'oxygène est 8. Un élève dit : « Un atome d'oxygène a la masse de 8 atomes d'hydrogène. » A-t-il raison?",c:["Non, il faut 16 atomes d'hydrogène","Oui, c'est exact","Non, il en faut 1","Non, il en faut 32"],b:0,x:"Il a confondu le numéro atomique (8) et la masse atomique (16 u). C'est la masse qu'il faut lire."},
+ {t:'qcm',q:"Pourquoi n'utilise-t-on pas le gramme pour donner la masse d'un atome?",c:["Un atome est beaucoup trop léger","Les atomes n'ont pas de masse","Le gramme est réservé aux liquides","Les atomes sont trop gros"],b:0,x:"Un atome d'hydrogène a une masse d'environ 0,000 000 000 000 000 000 000 001 7 g! On compare donc à l'hydrogène avec l'unité u."}]};
+let ex=null;
+function demarrerSerie(){const L=SERIES[ser].map(q=>({...q}));L.forEach(q=>{if(q.c){const bon=q.c[q.b];q.c=[...q.c].sort(()=>Math.random()-.5);q.b=q.c.indexOf(bon)}});ex={L,i:0,score:0,rep:null,valide:false};afficherEx()}
+function vueEx(){const q=ex.L[ex.i];
+ if(!q){montrer('tab');return}
+ if(q.t==='bal'){montrer('bal');cible=q.el;poids=q.y;nR=0;chutes=[];bal='ex';exBal={valide:false};nBut=60;figee=true;ang=0;
+ }else{montrer('tab');exBal=null;figee=false;Object.values(cases).forEach(c=>c.classList.remove('sel','bon','faux','vu'));$('#fl').setAttribute('d','');tab.classList.remove('fige')}}
+function afficherEx(){
+ const c=$('#exCarte'),q=ex.L[ex.i];vueEx();
+ if(!q){const n=ex.L.length;c.innerHTML=`<div class="q">Série terminée!</div><p class="ex-expl" style="font-size:16px;margin-top:8px">Score : <b>${ex.score} / ${n}</b>. ${ex.score===n?'Parfait!':ex.score>=n*.7?'Très bien!':'Relis les explications et recommence.'}</p><div class="nav"><button type="button" class="btn prim" id="exReco">${AE.icones.recommencer}Recommencer la série</button></div>`;$('#exReco').onclick=demarrerSerie;return}
+ let h=`<div class="qn"><span>Question ${ex.i+1} / ${ex.L.length}</span><b>${ex.score} pt${ex.score>1?'s':''}</b></div><div class="q">${q.q}</div>`;
+ if(q.t==='qcm')h+=`<div class="choix">${q.c.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join('')}</div>`;
+ if(q.t==='clic')h+=`<div class="consigne">${ic.clic}Clique dans le tableau, puis valide.</div><p class="ex-expl" id="pris" style="margin-top:8px">Aucun élément choisi.</p>`;
+ if(q.t==='bal')h+=`<div class="consigne">${ic.bal}Ajoute ou retire des atomes, puis valide.</div><div class="pas"><button type="button" data-d="-10">−10</button><button type="button" data-d="-1" aria-label="Retirer un atome">${ic.moins}</button><output id="nEx">0</output><button type="button" data-d="1" aria-label="Ajouter un atome">${ic.plus}</button><button type="button" data-d="10">+10</button></div>`;
+ h+=`<div id="exFin"></div><div class="nav"><button type="button" class="btn prim" id="exVal" disabled>Valider</button></div>`;
+ c.innerHTML=h;ex.rep=null;ex.valide=false;
+ c.querySelectorAll('.choix button').forEach(b=>b.onclick=()=>{if(ex.valide)return;ex.rep=+b.dataset.i;c.querySelectorAll('.choix button').forEach(x=>x.classList.toggle('pris',x===b));$('#exVal').disabled=false});
+ c.querySelectorAll('.pas button').forEach(b=>b.onclick=()=>{if(ex.valide)return;nR=Math.max(0,Math.min(60,nR+ +b.dataset.d));$('#nEx').textContent=nR;ex.rep=nR;$('#exVal').disabled=nR===0});
+ $('#exVal').onclick=valider;
+}
+function clicEx(z){montrerCase(z);const q=ex&&ex.L[ex.i];if(!q||q.t!=='clic'||ex.valide)return;ex.rep=z;Object.values(cases).forEach(c=>c.classList.toggle('sel',+c.dataset.z===z));$('#pris').innerHTML=`Choisi : <b>${E[z].n} (${E[z].s})</b>`;$('#exVal').disabled=false}
+function valider(){
+ const q=ex.L[ex.i];if(ex.valide)return;ex.valide=true;let ok;
+ if(q.t==='qcm'){ok=ex.rep===q.b;document.querySelectorAll('#exCarte .choix button').forEach((b,i)=>{b.disabled=true;b.classList.remove('pris');if(i===q.b)b.classList.add('ok');else if(i===ex.rep)b.classList.add('bad')})}
+ if(q.t==='clic'){ok=q.b.includes(ex.rep);Object.values(cases).forEach(c=>{const z=+c.dataset.z;c.classList.remove('sel');if(q.b.includes(z))c.classList.add('bon');else if(z===ex.rep)c.classList.add('faux')})}
+ if(q.t==='bal'){ok=ex.rep===q.b;figee=false;exBal.valide=true;document.querySelectorAll('.pas button').forEach(b=>b.disabled=true)}
+ if(ok)ex.score++;
+ const fin=ex.i+1>=ex.L.length;
+ $('#exFin').innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?'Bonne réponse!':(q.t==='bal'?`Pas tout à fait : il en faut ${q.b}.`:'Pas tout à fait.')}</div><p class="ex-expl">${q.x}</p>`;
+ const v=$('#exVal');v.disabled=false;v.textContent=fin?'Voir mon score':'Question suivante';v.onclick=()=>{ex.i++;afficherEx()};
+ document.querySelector('#exCarte .qn b').textContent=`${ex.score} pt${ex.score>1?'s':''}`;
+}
+/* ---------- Recherche d'un élément (exercices) ---------- */
+const sansAcc=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function chercher(t){
+ const q=sansAcc(t);if(!q)return[];
+ if(/^\d+$/.test(q)){const z=+q;return z>=1&&z<=118?[E[z]]:[]}
+ const L=E.slice(1),r=[];const aj=e=>{if(!r.includes(e))r.push(e)};
+ L.filter(e=>e.s.toLowerCase()===q).forEach(aj);
+ L.filter(e=>sansAcc(e.n)===q).forEach(aj);
+ L.filter(e=>sansAcc(e.n).startsWith(q)).forEach(aj);
+ if(q.length>=3)L.filter(e=>sansAcc(e.n).includes(q)).forEach(aj);
+ return r.slice(0,6)}
+function montrerCase(z){const e=E[z];
+ $('#caseCherche').innerHTML=`<div class="grand">${miniCase(e)}<dl><dt>Numéro atomique</dt><dd>${e.z}</dd><dt>Symbole</dt><dd>${e.s}</dd><dt>Nom</dt><dd>${e.n}</dd><dt>Masse atomique</dt><dd>${fmtM(e)} u</dd><dt>État à 0 °C</dt><dd>${cap(ETAT[e.st][0])}</dd></dl></div>`;
+ document.querySelectorAll('#trouves button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===z))}
+$('#qCherche').addEventListener('input',ev=>{const r=chercher(ev.target.value);
+ $('#trouves').innerHTML=r.length>1?r.map(e=>`<button type="button" data-z="${e.z}">${e.n} (${e.s})</button>`).join(''):'';
+ if(r.length)montrerCase(r[0].z);else if(ev.target.value.trim())$('#caseCherche').innerHTML='<p class="muted">Aucun élément trouvé. Vérifie l\'orthographe.</p>'});
+$('#trouves').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)montrerCase(+b.dataset.z)});
+/* ---------- Écrans ---------- */
+function montrer(v){tab.toggleAttribute('hidden',v!=='tab');cv.hidden=v!=='bal';$('#modele').hidden=v!=='bal';$('#tgMasses').hidden=!(v==='tab'&&ecran===1);if(v==='bal'){taille()}}
+function allerA(n){
+ ecran=n;document.querySelectorAll('.ae-onglets>button,.grp-ex>button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.e===n));
+ $('#choixEx').hidden=n!==3;
+ [1,2,3].forEach(i=>$('#pan'+i).hidden=i!==n);
+ $('#temps').hidden=n===3;$('#pred').hidden=true;bulle('');
+ Object.values(cases).forEach(c=>c.classList.remove('sel','bon','faux','vu'));$('#fl').setAttribute('d','');
+ document.querySelector('.wrap').classList.toggle('bal',n===2);
+ if(n===1){montrer('tab');tab.classList.remove('fige');tab.classList.toggle('masses',$('#masses').checked);exBal=null;figee=false;marquerSel();majCase();basculer(false)}
+ if(n===2){montrer('bal');exBal=null;figee=false;nouvellePesee()}
+ if(n===3){basculer(false);tab.classList.add('masses');demarrerSerie()}
+ majHauteur&&majHauteur();
+}
+document.querySelectorAll('[data-e]').forEach(b=>b.addEventListener('click',()=>allerA(+b.dataset.e)));
+$('#choixEx').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;ev.stopPropagation();ser=b.dataset.ex;AE.choisir($('#choixEx'),b);demarrerSerie()});
+/* ---------- Temps ---------- */
+function basculer(v){enMarche=v??!enMarche;AE.pause($('#play'),enMarche);
+ if(ecran===1&&enMarche&&sel>=118){sel=1;marquerSel();majCase()}}
+$('#play').onclick=()=>basculer();
+AE.espace(()=>{if(ecran!==3)basculer()});
+document.querySelectorAll('#temps [data-v]').forEach(b=>b.onclick=()=>{vit=+b.dataset.v;document.querySelectorAll('#temps [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#reco').onclick=()=>{if(ecran===1){sel=1;zone='z';$('#fl').setAttribute('d','');Object.values(cases).forEach(c=>c.classList.remove('vu'));marquerSel();majCase();basculer(false)}else if(ecran===2)nouvellePesee()};
+/* ---------- Boucle ---------- */
+let t0=performance.now();
+function boucle(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;
+ if(enMarche&&ecran===1)pas1(dt);
+ if(enMarche&&ecran===2)pas2(dt);
+ if(!cv.hidden&&ecran!==1){ang+=(cibleAng()-ang)*Math.min(1,dt*4);dessinBal()}
+ requestAnimationFrame(boucle)}
+addEventListener('resize',()=>{if(!cv.hidden)taille()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{});
+const majHauteur=AE.hauteur($('#stage'),{reserve:16,min:360,actif:()=>innerWidth>1000});
+AE.pause($('#play'),false);
+allerA(1);requestAnimationFrame(boucle);
+})();
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  .retour-selecteur:focus-visible { outline: none; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
