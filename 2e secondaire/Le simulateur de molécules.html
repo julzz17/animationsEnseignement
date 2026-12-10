@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le simulateur de molécules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Le simulateur de molécules : 2e secondaire, modèle atomique de Dalton (contenu selon Allô Prof).
+   3 écrans : 1) Construire : l'élève assemble des atomes, la formule chimique s'écrit en direct
+              2) Écrire une formule : l'élève écrit une formule, prédit si elle est plausible, puis la voit se former
+              3) Exercices : formule → modèle, modèle → formule, plausible ou non, compter les atomes (12 questions).
+   Modèle simplifié : chaque atome a un nombre fixe de liaisons (H 1, O 2, N 3, C 4, P 3, S 2, Cl 1). */
+:root{color-scheme:light dark;--ae-accent1:#6f78f4;--ae-accent2:#3a43c2;
+--ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
+--glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(30,60,110,.14),rgba(0,0,0,.45));
+--accent:#5560e6;--accentTxt:light-dark(#3a43c2,#a9b0ff);--bon:#2fa66a;--mal:#e0484d;
+--bonFond:light-dark(rgba(47,166,106,.2),rgba(47,166,106,.3));--malFond:light-dark(rgba(224,72,77,.16),rgba(224,72,77,.3))}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#d6dbff,#1c2160) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#f8d6e8,#4a1638) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 92%,light-dark(#cdeff0,#0f3a44) 0,transparent 70%),radial-gradient(44vw 44vw at 10% 94%,light-dark(#e6d9ff,#2c1a58) 0,transparent 70%) fixed,light-dark(#eef1f8,#0f1119);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.ae-entete{padding:8px 22px 4px}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:6px 22px 16px}
+.wrap[hidden]{display:none}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage>canvas:not(.modeleQ){position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-bottom:2px}
+aside .card{padding:13px 16px}
+aside h2{margin:0 0 8px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:13.5px;margin:0}
+ul.ret{margin:2px 0 0;padding-left:18px;font-size:13.8px;line-height:1.4}
+ul.ret li{margin:4px 0}
+sub{font-size:.68em;line-height:0}
+.ic{width:20px;height:20px;flex:none}
+#outils1[hidden]{display:none}
+/* Boutons ordinaires */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;padding:0 18px;font-weight:700;font-size:15.5px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,opacity .2s}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.plein{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;border-color:rgba(255,255,255,.5)}
+/* Message flottant sur l'animation */
+.flash{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:min(620px,90%);padding:9px 16px;border-radius:16px;background:light-dark(rgba(255,255,255,.95),rgba(40,46,62,.95));border:1px solid light-dark(rgba(60,90,140,.2),rgba(255,255,255,.18));box-shadow:0 8px 22px var(--gshadow);font-weight:650;font-size:15px;text-align:center;z-index:3;transition:opacity .4s;pointer-events:none}
+.flash.off{opacity:0}
+.flash.bravo{background:linear-gradient(180deg,#43c483,#21945a);color:#fff;border-color:rgba(255,255,255,.4)}
+/* Bascules posées sur l'animation (coin haut gauche) */
+.sur{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;z-index:2}
+.tg{display:flex;align-items:center;gap:7px;padding:7px 9px 7px 11px;border-radius:14px;background:var(--glass2);border:1px solid var(--gedge);box-shadow:0 4px 12px var(--gshadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-weight:700;font-size:13.5px;cursor:pointer;user-select:none}
+.tg svg{width:18px;height:18px;flex:none;color:var(--accentTxt)}
+.tg input{appearance:none;-webkit-appearance:none;margin:0 0 0 4px;width:38px;height:22px;border-radius:11px;background:rgba(128,128,128,.45);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:var(--accent)}.tg input:checked::after{transform:translateX(16px)}
+.objectif{position:absolute;right:12px;top:12px;z-index:2;display:flex;align-items:center;gap:8px;padding:7px 8px 7px 13px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);box-shadow:0 4px 12px var(--gshadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-weight:700;font-size:15px}
+.objectif[hidden]{display:none}
+.objectif svg{width:19px;height:19px;color:var(--accentTxt)}
+.objectif.reussi{background:linear-gradient(180deg,#43c483,#21945a);color:#fff}.objectif.reussi svg{color:#fff}
+.objectif button{border:0;background:rgba(128,128,128,.18);color:inherit;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0}
+.objectif button svg{width:15px;height:15px;color:inherit}
+/* Carte de contrôles : tuiles d'atomes */
+.ctl{display:flex;flex-direction:column;gap:10px}
+.ctl h2{margin:0}
+.tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tuile{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:14px;padding:8px 2px 7px;background:rgba(128,128,128,.12);color:var(--ink);cursor:pointer;font-weight:700;font-size:12.5px;line-height:1.1;transition:background .2s,opacity .2s,transform .15s}
+.tuile:hover:not(:disabled){background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.12));transform:translateY(-1px)}
+.tuile:disabled{opacity:.32;cursor:not-allowed}
+.tuile .boule{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.tuile .mains{display:flex;gap:3px;height:6px;margin-top:1px}
+.tuile .mains i{width:6px;height:6px;border-radius:50%;background:var(--sub);opacity:.7}
+.tuile small{font-weight:600;font-size:11px;color:var(--sub)}
+.ctl .astuce{font-size:13px;color:var(--sub);line-height:1.35;margin:0}
+/* Carte Formule */
+.formule{font-size:40px;font-weight:850;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums;min-height:46px;word-break:break-all}
+.formule.vide{color:var(--sub);font-size:20px;font-weight:650;min-height:0}
+.nom{font-size:17px;font-weight:750;margin-top:4px}
+.compte{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 2px}
+.compte span{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px}
+.compte i{width:16px;height:16px;border-radius:50%;display:inline-block;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.etat{margin-top:8px;padding:8px 11px;border-radius:12px;background:rgba(128,128,128,.12);font-size:14px;line-height:1.35}
+.etat b{font-weight:800}
+.etat.ok{background:var(--bonFond)}
+.etat.non{background:var(--malFond)}
+.info{font-size:13.5px;color:var(--sub);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;cursor:pointer}
+.chips button:hover{background:light-dark(rgba(85,96,230,.14),rgba(111,120,244,.25))}
+.chips button[aria-pressed=true]{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;border-color:rgba(255,255,255,.5)}
+.chips button.fait::after{content:"";width:13px;height:13px;margin-left:2px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/contain no-repeat;color:var(--bon)}
+.chips button[aria-pressed=true].fait::after{color:#fff}
+/* Écran 2 : saisie d'une formule */
+.saisie{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:16px;background:light-dark(rgba(255,255,255,.8),rgba(0,0,0,.25));border:1px solid var(--gedge)}
+.saisie .apercu{flex:1;font-size:32px;font-weight:850;letter-spacing:-.02em;min-height:44px;line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saisie .apercu .curseur{display:inline-block;width:2px;height:30px;vertical-align:-4px;background:var(--accent);margin-left:2px;animation:clig 1s steps(2) infinite}
+@keyframes clig{50%{opacity:0}}
+.saisie .apercu .indice{color:var(--sub);font-size:18px;font-weight:600}
+#saisieTxt{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.clavier{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.clavier button{min-height:40px;border:0;border-radius:11px;background:rgba(128,128,128,.14);color:var(--ink);font-weight:800;font-size:15px;cursor:pointer;display:grid;place-items:center;padding:0}
+.clavier button:hover{background:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.13))}
+.clavier button.el{color:#fff;font-size:15.5px}
+.clavier button svg{width:20px;height:20px}
+.clavier .large{grid-column:span 2}
+.predire{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.predire .btn{border-radius:14px;min-height:50px;font-size:15px;padding:0 10px}
+.predire .btn.choisi{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff}
+.erreur{color:var(--mal);font-weight:700;font-size:14px;margin:0}
+.tally{font-size:14px;margin:6px 0 0;font-variant-numeric:tabular-nums}
+/* Écran 3 : exercices */
+.quiz{overflow:auto;padding:18px 22px 22px}
+.qnum{font-size:13.5px;font-weight:800;color:var(--accentTxt);text-transform:uppercase;letter-spacing:.06em}
+.qtxt{font-size:clamp(19px,1.9vw,25px);font-weight:750;letter-spacing:-.015em;margin:6px 0 14px;line-height:1.25}
+.qtxt .gros{font-size:1.5em;font-weight:850}
+.legendeQ{display:flex;flex-wrap:wrap;gap:6px 14px;margin:-4px 0 14px;font-size:13.5px;font-weight:650;color:var(--sub)}
+.legendeQ span{display:inline-flex;align-items:center;gap:5px}
+.legendeQ i{width:14px;height:14px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{position:relative;border:1px solid var(--gedge);border-radius:18px;background:var(--glass2);color:var(--ink);cursor:pointer;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;font-weight:800;font-size:26px;box-shadow:0 4px 14px var(--gshadow);transition:transform .15s,opacity .25s,background .25s}
+.opt:hover:not(:disabled){transform:translateY(-2px)}
+.opt:disabled{cursor:default}
+.opt canvas{width:100%;height:clamp(120px,22vh,200px);display:block}
+.opt .lettre{position:absolute;left:12px;top:9px;font-size:13px;font-weight:800;color:var(--sub)}
+.opt.bon{background:var(--bonFond)}
+.opt.mal{background:var(--malFond)}
+.opt.pale{opacity:.42}
+.modeleQ{width:min(520px,100%);height:clamp(170px,30vh,280px);display:block;margin:0 auto 14px;border-radius:18px;background:rgba(128,128,128,.08)}
+.retro{margin-top:14px;padding:12px 15px;border-radius:16px;font-size:15.5px;line-height:1.4}
+.retro.ok{background:var(--bonFond)}.retro.non{background:var(--malFond)}
+.retro b{font-weight:800}
+.suite{display:flex;justify-content:flex-end;margin-top:14px}
+.points{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.points i{width:20px;height:20px;border-radius:50%;background:rgba(128,128,128,.25)}
+.points i.ok{background:var(--bon)}.points i.non{background:var(--mal)}.points i.ici{background:var(--accent)}
+.score{font-size:30px;font-weight:850;letter-spacing:-.02em}
+.fin{text-align:center;padding:30px 10px}
+.fin .score{font-size:56px}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.formule{font-size:34px}}
+@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:64vh}.quiz{height:auto}#e3 .stage{height:auto}aside{overflow:visible}}
+@media (max-width:640px){.opts{gap:8px}.opt{font-size:21px}.sur .tg{font-size:12.5px}.objectif{top:auto;bottom:12px;right:12px}.flash{bottom:62px}}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>Le simulateur de molécules</h1>
+    <p class="ae-libelle">Selon le modèle de Dalton, une molécule est un groupe d'au moins deux atomes liés. Assemble des atomes et regarde la formule chimique s'écrire.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écran">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.6"/><circle cx="18" cy="7" r="2.6"/><circle cx="12" cy="17" r="3.2"/><path d="M7.6 9.1l2.6 5M16.4 9.1l-2.6 5"/></svg>Construire</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>Écrire une formule</button>
+      <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.3 1.3L7.3 4.8M3.5 12l1.3 1.3 2.5-2.5M3.5 18l1.3 1.3 2.5-2.5"/></svg>Exercices</button>
+    </div>
+    <div class="ae-seg ae-outils" id="outils1" role="group" aria-label="Outils">
+      <button type="button" id="annuler" title="Annuler la dernière action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Annuler</button>
+      <button type="button" id="retirer" title="Retirer l'atome choisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Retirer l'atome</button>
+    </div>
+    <div class="ae-temps" role="group" aria-label="Contrôles">
+      <button type="button" class="ae-rond" id="recommencer" data-ae-icone="recommencer" title="Tout effacer" aria-label="Tout effacer"></button>
+    </div>
+  </div>
+</header>
+
+<!-- Écran 1 : Construire -->
+<main class="wrap" id="e1">
+  <section class="card stage" id="stage1">
+    <canvas id="cv1" role="img" aria-label="Espace de construction : des atomes en boules reliés par des liaisons"></canvas>
+    <div class="sur">
+      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19l5-14 5 14M5.8 14h6.4"/><path d="M15.5 12.5h5M18 10v7"/></svg>Symboles<input type="checkbox" id="symboles" checked></label>
+      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="4"/><path d="M12 9V3M15.5 15.5 19.5 19M8.5 15.5 4.5 19"/></svg>Liaisons libres<input type="checkbox" id="libres" checked></label>
+    </div>
+    <div class="objectif" id="objectif" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span id="objTxt"></span><button type="button" id="objFermer" title="Retirer l'objectif" aria-label="Retirer l'objectif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="flash off" id="flash1"></div>
+  </section>
+  <aside>
+    <div class="card ctl">
+      <h2>Ajouter un atome</h2>
+      <div class="tuiles" id="tuiles"></div>
+      <p class="astuce">Le nouvel atome se lie à l'atome choisi (touche un atome pour le choisir). <b>Glisse</b> un atome sur un autre pour les lier. <b>Touche une liaison</b> pour la doubler ou la tripler.</p>
+    </div>
+    <div class="card" aria-live="polite">
+      <h2>Formule chimique</h2>
+      <div class="formule vide" id="formule">Aucun atome</div>
+      <div class="nom" id="nom"></div>
+      <div class="compte" id="compte"></div>
+      <div class="etat" id="etat">Choisis un atome pour commencer.</div>
+      <div class="info" id="info"></div>
+    </div>
+    <div class="card">
+      <h2>Essaie de construire</h2>
+      <div class="chips" id="idees"></div>
+    </div>
+    <div class="card">
+      <h2>À retenir</h2>
+      <ul class="ret">
+        <li>Selon <b>Dalton</b>, la matière est faite d'<b>atomes</b>, comme de minuscules billes. Les atomes d'un même élément sont identiques (même couleur dans le modèle).</li>
+        <li>Une <b>molécule</b> est un groupe d'au moins <b>deux atomes liés</b>. Ils peuvent être pareils (O<sub>2</sub>) ou différents (H<sub>2</sub>O).</li>
+        <li>Dans une formule chimique, chaque symbole commence par une <b>majuscule</b>. L'<b>indice</b> donne le nombre d'atomes; on n'écrit pas l'indice 1.</li>
+        <li>Une molécule n'a pas les mêmes propriétés que les éléments qui la forment : l'eau n'est pas combustible, l'hydrogène l'est.</li>
+        <li>Dans ce simulateur, chaque atome fait un nombre fixe de liaisons : H 1, O 2, N 3, C 4.</li>
+      </ul>
+    </div>
+  </aside>
+</main>
+
+<!-- Écran 2 : Écrire une formule -->
+<main class="wrap" id="e2" hidden>
+  <section class="card stage" id="stage2">
+    <canvas id="cv2" role="img" aria-label="Les atomes de la formule écrite, qui se lient s'ils le peuvent"></canvas>
+    <div class="flash off" id="flash2"></div>
+  </section>
+  <aside>
+    <div class="card ctl">
+      <h2>Écris une formule</h2>
+      <div class="saisie" id="saisie" title="Écris avec le clavier ou les touches ci-dessous"><div class="apercu" id="apercu"></div><input id="saisieTxt" autocomplete="off" spellcheck="false" aria-label="Formule chimique"></div>
+      <div class="clavier" id="clavier"></div>
+      <p class="erreur" id="erreur"></p>
+      <h2 style="margin-top:2px">À ton avis, cette molécule est-elle possible ?</h2>
+      <div class="predire">
+        <button type="button" class="btn" id="pOui" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Plausible</button>
+        <button type="button" class="btn" id="pNon" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Pas plausible</button>
+      </div>
+    </div>
+    <div class="card" id="resultat2" aria-live="polite">
+      <h2>Résultat</h2>
+      <p class="muted" id="res2">Écris une formule, puis fais ta prédiction : les atomes se lieront ensuite… s'ils le peuvent.</p>
+    </div>
+    <div class="card">
+      <h2>Des formules à essayer</h2>
+      <div class="chips" id="essais"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- Écran 3 : Exercices -->
+<main class="wrap" id="e3" hidden>
+  <section class="card stage quiz" id="quiz" aria-live="polite"></section>
+  <aside>
+    <div class="card">
+      <h2>Ta progression</h2>
+      <div class="score" id="score">0 / 12</div>
+      <div class="points" id="points"></div>
+    </div>
+    <div class="card">
+      <h2>Couleurs des atomes</h2>
+      <div class="legendeQ" id="legendeAside" style="margin:0"></div>
+    </div>
+    <div class="card">
+      <h2>Comment lire une formule</h2>
+      <ul class="ret">
+        <li>Une majuscule = un nouvel élément : HCl contient H et Cl.</li>
+        <li>L'indice compte les atomes de l'élément juste avant : H<sub>2</sub>O a 2 H et 1 O.</li>
+        <li>Pour dessiner : une boule par atome, de la couleur de son élément.</li>
+      </ul>
+    </div>
+  </aside>
+</main>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const mqDark=matchMedia("(prefers-color-scheme: dark)");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const SVG={
+ ok:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+ suivant:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+ effacer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg>'};
+
+/* ================= Éléments (couleurs du modèle en boules) ================= */
+const EL={
+ H:{nom:"Hydrogène",v:1,r:13,c:["#ffffff","#e6eaf0","#a6aebb"],txt:"#2a3140",lp:0},
+ C:{nom:"Carbone",v:4,r:21,c:["#8d949f","#3b4048","#14171c"],txt:"#fff",lp:0},
+ O:{nom:"Oxygène",v:2,r:20,c:["#ffaaa2","#e2392f","#8c150f"],txt:"#fff",lp:2},
+ N:{nom:"Azote",v:3,r:20,c:["#a9c2ff","#3366e0","#1a378a"],txt:"#fff",lp:1},
+ P:{nom:"Phosphore",v:3,r:24,c:["#ffd3a0","#f08a24","#99490a"],txt:"#2a1800",lp:1},
+ S:{nom:"Soufre",v:2,r:24,c:["#fff2b0","#f0c232","#9c7608"],txt:"#2a2000",lp:2},
+ Cl:{nom:"Chlore",v:1,r:23,c:["#acf2b8","#33b04f","#146426"],txt:"#fff",lp:3}};
+const LISTE=["C","H","O","N","P","S","Cl"];
+const bouleCSS=e=>`radial-gradient(circle at 35% 30%,${EL[e].c[0]},${EL[e].c[1]} 55%,${EL[e].c[2]})`;
+
+/* ================= Formules ================= */
+const ORDRE_EN=["C","P","N","H","S","Cl","O"]; // ordre usuel quand il n'y a pas de carbone (NH3, H2O, HCl…)
+function ordre(cnt){const els=Object.keys(cnt).filter(e=>cnt[e]>0);
+  if(cnt.C)return["C",...(cnt.H?["H"]:[]),...els.filter(e=>e!=="C"&&e!=="H").sort()];
+  if(cnt.H&&cnt.O&&els.length>=3)return["H",...els.filter(e=>e!=="H"&&e!=="O").sort((a,b)=>ORDRE_EN.indexOf(a)-ORDRE_EN.indexOf(b)),"O"];
+  return els.sort((a,b)=>ORDRE_EN.indexOf(a)-ORDRE_EN.indexOf(b))}
+const cle=cnt=>ordre(cnt).map(e=>e+(cnt[e]>1?cnt[e]:"")).join("");
+const enHTML=f=>f.replace(/(\d+)/g,"<sub>$1</sub>");
+const fHTML=cnt=>enHTML(cle(cnt));
+function compter(atomes){const c={};for(const a of atomes)c[a.el]=(c[a.el]||0)+1;return c}
+function lire(txt){ // « C2H6O » → {C:2,H:6,O:1} ou {erreur}
+  const t=txt.replace(/\s+/g,"");if(!t)return{vide:true};
+  const c={};let i=0;
+  while(i<t.length){const m=/^([A-Za-z][a-z]?)(\d*)/.exec(t.slice(i));
+    if(!m)return{erreur:`« ${t[i]} » n'est pas permis : seulement des symboles et des chiffres.`};
+    let s=m[1],n=m[2];
+    if(s[0]!==s[0].toUpperCase())return{erreur:`Chaque symbole commence par une majuscule (« ${s} »).`};
+    if(!EL[s]){ if(s.length===2&&EL[s[0]]){s=s[0];n="";m[0]=s} else return{erreur:`« ${s} » n'est pas offert ici. Choisis parmi C, H, O, N, P, S et Cl.`} }
+    if(n==="0"||/^0/.test(n))return{erreur:"Un indice ne peut pas être 0."};
+    c[s]=(c[s]||0)+(n?+n:1);i+=m[0].length}
+  const tot=Object.values(c).reduce((a,b)=>a+b,0);
+  if(tot>24)return{erreur:"Maximum 24 atomes dans ce simulateur."};
+  return{c,tot}}
+
+/* Noms des molécules connues (clé = formule écrite comme dans ce simulateur) */
+const NOMS={
+ H2:["Dihydrogène","Un gaz très léger et combustible."],O2:["Dioxygène","Le gaz que tu respires : environ 21 % de l'air."],N2:["Diazote","Le gaz le plus abondant de l'air (78 %)."],Cl2:["Dichlore","Un gaz jaune-vert toxique."],
+ H2O:["Eau","Environ 60 % de ton corps est fait d'eau."],H2O2:["Peroxyde d'hydrogène","On l'utilise pour désinfecter une plaie."],CO2:["Dioxyde de carbone","Tu l'expires; il fait les bulles des boissons gazeuses."],
+ CH4:["Méthane","Le gaz naturel; aussi produit par les vaches."],NH3:["Ammoniac","Dans certains produits nettoyants. Odeur piquante !"],HCl:["Chlorure d'hydrogène","Dissous dans l'eau, c'est l'acide de ton estomac."],
+ H2S:["Sulfure d'hydrogène","Odeur d'œuf pourri."],PH3:["Phosphine","Un gaz très toxique."],HCN:["Cyanure d'hydrogène","Un poison violent; il y en a des traces dans les noyaux d'abricot."],
+ C2H6:["Éthane","Un gaz combustible présent dans le gaz naturel."],C2H4:["Éthène (éthylène)","Il fait mûrir les fruits, comme les bananes."],C2H2:["Éthyne (acétylène)","Le gaz des chalumeaux de soudure."],
+ C3H8:["Propane","Le gaz du barbecue."],C4H10:["Butane","Le gaz des briquets."],CH4O:["Méthanol","L'alcool du lave-glace. Toxique !"],C2H6O:["Éthanol (ou un autre arrangement)","L'éthanol est l'alcool des boissons et du désinfectant pour les mains."],
+ CH2O:["Méthanal (formaldéhyde)","On l'utilise pour conserver des spécimens."],C2H4O2:["Acide acétique (ou un autre arrangement)","L'acide acétique donne son goût au vinaigre. On l'écrit aussi CH₃COOH."],
+ C3H6O:["Acétone (ou un autre arrangement)","L'acétone est dans le dissolvant à vernis à ongles."],CCl4:["Tétrachlorure de carbone","Un ancien liquide de nettoyage, aujourd'hui interdit."],CH3Cl:["Chlorométhane",""],
+ N2H4:["Hydrazine","Un carburant de fusée !"],HClO:["Acide hypochloreux","Il désinfecte l'eau des piscines."],C6H6:["Benzène (ou un autre arrangement)","Le vrai benzène forme un anneau de 6 carbones."],
+ C6H12O6:["Glucose (ou un autre arrangement)","Le sucre que tes cellules utilisent pour avoir de l'énergie."],CH5N:["Méthylamine","Une odeur de poisson !"],C3H8O:["Propanol (ou un autre arrangement)",""],
+ PCl3:["Trichlorure de phosphore",""],NCl3:["Trichlorure d'azote","Un liquide explosif."],SCl2:["Dichlorure de soufre",""],Cl2O:["Monoxyde de dichlore",""]};
+/* Molécules réelles qui ne suivent pas la règle simple des liaisons */
+const EXCEPTIONS={
+ CO:"Le monoxyde de carbone (CO) existe vraiment : c'est un gaz toxique et sans odeur. C'est une exception à la règle simple des liaisons.",
+ NO:"Le monoxyde d'azote (NO) existe vraiment, mais il ne suit pas la règle simple des liaisons.",
+ NO2:"Le dioxyde d'azote (NO₂) existe vraiment (un polluant brun des villes), mais il ne suit pas la règle simple des liaisons.",
+ SO2:"Le dioxyde de soufre (SO₂) existe vraiment (gaz des volcans), mais le soufre y fait plus de 2 liaisons : c'est une exception.",
+ SO3:"Le trioxyde de soufre (SO₃) existe vraiment, mais le soufre y fait plus de 2 liaisons : c'est une exception.",
+ H2SO4:"L'acide sulfurique (H₂SO₄) existe vraiment (batteries d'auto), mais le soufre y fait plus de 2 liaisons : c'est une exception.",
+ H3PO4:"L'acide phosphorique (H₃PO₄) existe vraiment (dans les colas), mais le phosphore y fait plus de 3 liaisons : c'est une exception.",
+ HNO3:"L'acide nitrique (HNO₃) existe vraiment, mais il ne suit pas la règle simple des liaisons.",
+ PCl5:"Le pentachlorure de phosphore (PCl₅) existe vraiment, mais le phosphore y fait 5 liaisons : c'est une exception."};
+
+/* ================= Molécules : liaisons ================= */
+const deg=(m,a)=>m.bonds.reduce((s,b)=>s+(b.a===a||b.b===a?b.o:0),0);
+const libre=(m,a)=>EL[a.el].v-deg(m,a);
+const lien=(m,a,b)=>m.bonds.find(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
+const voisins=(m,a)=>m.bonds.filter(b=>b.a===a||b.b===a).map(b=>b.a===a?b.b:b.a);
+function morceaux(m){const vus=new Set();let n=0;for(const a of m.atoms){if(vus.has(a))continue;n++;const pile=[a];vus.add(a);while(pile.length){const x=pile.pop();for(const y of voisins(m,x))if(!vus.has(y)){vus.add(y);pile.push(y)}}}return n}
+
+/* Construire une molécule à partir d'une liste d'éléments.
+   Les atomes à plusieurs liaisons forment le squelette; ceux à une liaison (H, Cl) s'accrochent autour.
+   Retour : {ok, bonds:[[i,j,o]], seuls:[i], libres:{i:n}} */
+function assembler(els){
+  const n=els.length,v=els.map(e=>EL[e].v);
+  const lourds=[...Array(n).keys()].filter(i=>v[i]>=2),bouts=[...Array(n).keys()].filter(i=>v[i]===1);
+  const k=lourds.length,T=bouts.length,S=lourds.reduce((s,i)=>s+v[i],0);
+  if(k===0){const bonds=[],seuls=[];for(let i=0;i<T;i+=2){if(i+1<T&&!bonds.length)bonds.push([bouts[i],bouts[i+1],1]);else{seuls.push(bouts[i]);if(i+1<T)seuls.push(bouts[i+1])}}
+    return{ok:T===2,bonds,seuls,libres:T===1?{[bouts[0]]:1}:{}}}
+  const b=(S-T)/2;
+  const essai=(exact,alea)=>{
+    const rem=v.slice(),bonds=[],idx=new Map();
+    const ajoute=(i,j)=>{const key=i<j?i+","+j:j+","+i;if(idx.has(key))idx.get(key)[2]++;else{const x=[i,j,1];idx.set(key,x);bonds.push(x)}rem[i]--;rem[j]--};
+    const ord=lourds.slice().sort((x,y)=>v[y]-v[x]||(alea?Math.random()-.5:x-y));
+    const places=[ord[0]];
+    for(const i of ord.slice(1)){const c=places.filter(p=>rem[p]>=1);if(!c.length)return null;
+      const max=Math.max(...c.map(p=>rem[p]));const cs=c.filter(p=>rem[p]===max);ajoute(cs[alea?Math.floor(Math.random()*cs.length):0],i);places.push(i)}
+    let extra=exact?b-(k-1):Infinity;
+    const plusLiens=()=>{ // doubler/tripler une liaison existante, sinon fermer un anneau
+      let best=null,bs=-1;for(const x of bonds){if(v[x[0]]<2||v[x[1]]<2||x[2]>=3)continue;const s=Math.min(rem[x[0]],rem[x[1]]);if(s>=1&&(s>bs||(s===bs&&alea&&Math.random()<.5))){bs=s;best=x}}
+      if(best){ajoute(best[0],best[1]);return true}
+      for(let a=0;a<k;a++)for(let c=a+1;c<k;c++){const i=lourds[a],j=lourds[c];if(rem[i]>=1&&rem[j]>=1&&!idx.has((i<j?i+","+j:j+","+i))){ajoute(i,j);return true}}
+      return false};
+    if(exact){while(extra>0){if(!plusLiens())return null;extra--}}
+    const seuls=[];
+    for(const t of bouts){const c=lourds.filter(i=>rem[i]>=1);if(!c.length){seuls.push(t);continue}
+      const max=Math.max(...c.map(i=>rem[i]));const i=c.find(i=>rem[i]===max);ajoute(i,t)}
+    if(!exact){while(plusLiens());}
+    const libres={};lourds.forEach(i=>{if(rem[i]>0)libres[i]=rem[i]});
+    return{bonds,seuls,libres}};
+  if(Number.isInteger(b)&&b>=k-1&&(k>1||b===0)){
+    for(let t=0;t<80;t++){const r=essai(true,t>0);if(r&&!r.seuls.length&&!Object.keys(r.libres).length)return{ok:true,...r}}}
+  // Pas possible : on montre ce qui arrive quand on lie tout ce qu'on peut
+  const r=essai(false,false);
+  // les « bouts » restés seuls peuvent se lier entre eux (une autre molécule)
+  return{ok:false,...r}}
+
+/* Mise en place des positions (arbre), puis relaxation */
+function disposer(m,cx,cy,L0){
+  if(!m.atoms.length)return;
+  const fait=new Set();const deb=m.atoms.slice().sort((a,b)=>voisins(m,b).length-voisins(m,a).length);
+  let ox=cx;
+  for(const r of deb){if(fait.has(r))continue;r.x=ox;r.y=cy;fait.add(r);const file=[[r,null]];
+    while(file.length){const[a,p]=file.shift();const vs=voisins(m,a).filter(x=>!fait.has(x));const base=p?Math.atan2(a.y-p.y,a.x-p.x):-Math.PI/2;
+      const tot=vs.length+(p?1:0);vs.forEach((x,i)=>{const ang=p?base+Math.PI+(2*Math.PI/tot)*(i+1)-Math.PI:base+2*Math.PI*i/Math.max(1,vs.length);
+        const L=L0*(EL[a.el].r+EL[x.el].r)/26;x.x=a.x+Math.cos(ang)*L+(Math.random()-.5);x.y=a.y+Math.sin(ang)*L+(Math.random()-.5);fait.add(x);file.push([x,a])})}
+    ox+=L0*3}}
+
+/* Physique douce : ressorts pour les liaisons, répulsion entre atomes, angles en V pour O, N, S */
+function relaxer(m,S,o={}){
+  const A=m.atoms;for(const a of A){a.fx=0;a.fy=0}
+  for(const b of m.bonds){const L=(EL[b.a.el].r+EL[b.b.el].r)*S*1.5;const dx=b.b.x-b.a.x,dy=b.b.y-b.a.y,d=Math.hypot(dx,dy)||.01;const f=(d-L)*.14/d;
+    b.a.fx+=dx*f;b.a.fy+=dy*f;b.b.fx-=dx*f;b.b.fy-=dy*f}
+  for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],c=A[j];if(lien(m,a,c))continue;
+    const R=(EL[a.el].r+EL[c.el].r)*S*(o.loin?3.4:2.5);const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||.01;
+    if(d<R){const f=(R-d)*.06/d;a.fx-=dx*f;a.fy-=dy*f;c.fx+=dx*f;c.fy+=dy*f}}
+  for(const a of A){const vs=voisins(m,a);if(vs.length!==2)continue;const dom=2+EL[a.el].lp;const ideal=dom<=2?Math.PI:dom===3?2.094:1.88;
+    const u=vs[0],w=vs[1];const a1=Math.atan2(u.y-a.y,u.x-a.x),a2=Math.atan2(w.y-a.y,w.x-a.x);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+    const th=Math.abs(d),s=Math.sign(d)||1,corr=(ideal-th)*.08;
+    for(const[x,ang,sg]of[[u,a1,-s],[w,a2,s]]){const r=Math.hypot(x.x-a.x,x.y-a.y);const na=ang+sg*corr/2;x.fx+=(a.x+Math.cos(na)*r-x.x);x.fy+=(a.y+Math.sin(na)*r-x.y)}}
+  let gx=0,gy=0;if(o.centre&&A.length){for(const a of A){gx+=a.x;gy+=a.y}gx=o.centre[0]-gx/A.length;gy=o.centre[1]-gy/A.length}
+  for(const a of A){if(a===o.fixe)continue;a.vx=((a.vx||0)+a.fx)*.55;a.vy=((a.vy||0)+a.fy)*.55;a.x+=a.vx+gx*.03;a.y+=a.vy+gy*.03;
+    if(o.bornes){const r=EL[a.el].r*S+6;a.x=clamp(a.x,r,o.bornes[0]-r);a.y=clamp(a.y,r,o.bornes[1]-r)}}}
+
+/* Directions des liaisons libres (petites tiges) */
+function tiges(m,a,f=libre(m,a)){
+  if(f<=0)return[];const vs=voisins(m,a).map(x=>Math.atan2(x.y-a.y,x.x-a.x)).sort((p,q)=>p-q);
+  if(!vs.length)return[...Array(f).keys()].map(i=>-Math.PI/2+2*Math.PI*i/f);
+  const gaps=vs.map((g,i)=>{const nx=i+1<vs.length?vs[i+1]:vs[0]+2*Math.PI;return{deb:g,taille:nx-g,n:0}});
+  for(let i=0;i<f;i++){gaps.sort((p,q)=>q.taille/(q.n+1)-p.taille/(p.n+1));gaps[0].n++}
+  const out=[];for(const g of gaps)for(let i=1;i<=g.n;i++)out.push(g.deb+g.taille*i/(g.n+1));return out}
+
+/* ================= Dessin ================= */
+function couleurs(){const d=mqDark.matches;return{lien:d?"#c3cad6":"#8b94a3",tige:d?"rgba(205,212,225,.55)":"rgba(90,100,118,.45)",
+  sel:d?"#a9b0ff":"#4b55d8",rouge:"#ff5a5f",ombre:d?"rgba(0,0,0,.45)":"rgba(30,50,90,.22)",txt:d?"#e9eef6":"#1b2230"}}
+function dessinerMol(ctx,m,S,o={}){
+  const C=couleurs();
+  for(const b of m.bonds){const dx=b.b.x-b.a.x,dy=b.b.y-b.a.y,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d;
+    const w=(b.o===1?7:b.o===2?5:4)*S,ec=b.o===1?0:b.o===2?5.2*S:7*S;ctx.strokeStyle=C.lien;ctx.lineCap="round";ctx.lineWidth=w;
+    const offs=b.o===1?[0]:b.o===2?[-ec,ec]:[-ec,0,ec];
+    for(const of of offs){ctx.beginPath();ctx.moveTo(b.a.x+nx*of,b.a.y+ny*of);ctx.lineTo(b.b.x+nx*of,b.b.y+ny*of);ctx.stroke()}}
+  for(const a of m.atoms){
+    const r=EL[a.el].r*S*(a===o.sel?1.08:1);
+    const rouge=o.rouges&&o.rouges.has(a);
+    if(o.tiges||a===o.sel||rouge){const f=rouge?o.rouges.get(a):libre(m,a);
+      ctx.lineCap="round";ctx.lineWidth=(a===o.sel?5:4)*S;ctx.strokeStyle=rouge?C.rouge:a===o.sel?C.sel:C.tige;
+      for(const t of tiges(m,a,f)){const L=r+(a===o.sel?16:12)*S;ctx.beginPath();ctx.moveTo(a.x+Math.cos(t)*r*.7,a.y+Math.sin(t)*r*.7);ctx.lineTo(a.x+Math.cos(t)*L,a.y+Math.sin(t)*L);ctx.stroke();
+        ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(a.x+Math.cos(t)*L,a.y+Math.sin(t)*L,(a===o.sel?4:3.2)*S,0,7);ctx.fill()}}}
+  const ordreDessin=m.atoms.slice().sort((p,q)=>(p===o.drag)-(q===o.drag));
+  for(const a of ordreDessin){const e=EL[a.el];const r=e.r*S*(a===o.sel?1.08:1);
+    ctx.globalAlpha=o.pale&&o.pale(a)?.35:1;
+    ctx.fillStyle=C.ombre;ctx.beginPath();ctx.ellipse(a.x+r*.12,a.y+r*.22,r*.98,r*.98,0,0,7);ctx.fill();
+    const g=ctx.createRadialGradient(a.x-r*.35,a.y-r*.4,r*.08,a.x,a.y,r);g.addColorStop(0,e.c[0]);g.addColorStop(.55,e.c[1]);g.addColorStop(1,e.c[2]);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(a.x,a.y,r,0,7);ctx.fill();
+    if(o.symboles){ctx.fillStyle=e.txt;ctx.font=`800 ${Math.round((a.el.length>1?.78:.9)*r)}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(a.el,a.x,a.y+r*.05)}
+    ctx.globalAlpha=1}}
+function cadrer(m,w,h,marge){ // ramène une molécule dans une boîte (pour les exercices)
+  if(!m.atoms.length)return 1;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const a of m.atoms){const r=EL[a.el].r;x0=Math.min(x0,a.x-r);y0=Math.min(y0,a.y-r);x1=Math.max(x1,a.x+r);y1=Math.max(y1,a.y+r)}
+  const s=Math.min(1.6,(w-2*marge)/(x1-x0),(h-2*marge)/(y1-y0));const cx=(x0+x1)/2,cy=(y0+y1)/2;
+  for(const a of m.atoms){a.x=w/2+(a.x-cx)*s;a.y=h/2+(a.y-cy)*s}return s}
+function molDe(els,assemblage){ // molécule dessinable à partir d'une liste d'éléments
+  const m={atoms:els.map((e,i)=>({el:e,id:i,x:0,y:0})),bonds:[]};
+  for(const[i,j,o]of assemblage.bonds)m.bonds.push({a:m.atoms[i],b:m.atoms[j],o});return m}
+function deplier(cnt){const out=[];for(const e of ordre(cnt))for(let i=0;i<cnt[e];i++)out.push(e);return out}
+function molPrete(cnt){ // assemble, dispose et relaxe (sans affichage)
+  const els=deplier(cnt);const as=assembler(els);const m=molDe(els,as);disposer(m,0,0,40);
+  for(let i=0;i<500;i++)relaxer(m,1,{loin:i<200});return{m,as}}
+function preparerCanevas(cv){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);return{ctx,w:r.width,h:r.height}}
+
+function flash(el,txt,bravo,ms=2600){el.textContent=txt;el.classList.toggle("bravo",!!bravo);el.classList.remove("off");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.add("off"),ms)}
+
+/* ================= Écran 1 : Construire ================= */
+const cv1=$("#cv1"),flash1=$("#flash1");
+const B={atoms:[],bonds:[],sel:null,id:1,histo:[],cible:null,reussies:new Set()};
+const echelle1=()=>{const r=cv1.getBoundingClientRect();return clamp(Math.min(r.width,r.height)/460,.8,1.7)};
+function instantane(){return JSON.stringify({a:B.atoms.map(a=>[a.id,a.el,Math.round(a.x),Math.round(a.y)]),b:B.bonds.map(b=>[b.a.id,b.b.id,b.o]),s:B.sel?B.sel.id:null})}
+function memoriser(){B.histo.push(instantane());if(B.histo.length>60)B.histo.shift()}
+function restaurer(t){const d=JSON.parse(t);const par={};B.atoms=d.a.map(([id,el,x,y])=>par[id]={id,el,x,y,vx:0,vy:0});B.bonds=d.b.map(([a,b,o])=>({a:par[a],b:par[b],o}));B.sel=d.s?par[d.s]:null}
+function hote(){if(B.sel&&B.atoms.includes(B.sel)&&libre(B,B.sel)>0)return B.sel;
+  const c=B.atoms.filter(a=>libre(B,a)>0);if(!c.length)return null;
+  if(B.sel){c.sort((p,q)=>Math.hypot(p.x-B.sel.x,p.y-B.sel.y)-Math.hypot(q.x-B.sel.x,q.y-B.sel.y));return c[0]}return c[c.length-1]}
+function ajouterAtome(el){
+  const r=cv1.getBoundingClientRect(),S=echelle1();
+  if(B.atoms.length&&!hote()){flash(flash1,"Ta molécule est complète : plus aucune liaison libre. Recommence pour en faire une autre.");return}
+  memoriser();const a={id:B.id++,el,x:r.width/2,y:r.height/2,vx:0,vy:0};const h=hote();
+  if(h){const t=tiges(B,h)[0];const L=(EL[h.el].r+EL[el].r)*S*1.5;a.x=h.x+Math.cos(t)*L;a.y=h.y+Math.sin(t)*L;B.atoms.push(a);B.bonds.push({a:h,b:a,o:1})}
+  else B.atoms.push(a);
+  B.sel=h&&libre(B,h)>0?h:libre(B,a)>0?a:hote();majB()}
+function retirer(a){if(!a)return;memoriser();B.bonds=B.bonds.filter(b=>b.a!==a&&b.b!==a);B.atoms=B.atoms.filter(x=>x!==a);B.sel=hote();majB()}
+function cyclerLien(b){memoriser();if(b.o<3&&libre(B,b.a)>0&&libre(B,b.b)>0){b.o++;flash(flash1,b.o===2?"Liaison double":"Liaison triple")}
+  else if(b.o>1){b.o=1;flash(flash1,"Liaison simple")}else{B.histo.pop();flash(flash1,"Pour doubler cette liaison, les deux atomes doivent avoir une liaison libre.")}majB()}
+function lier(a,c){
+  const b=lien(B,a,c);
+  if(libre(B,a)<1||libre(B,c)<1){const qui=libre(B,a)<1?a:c;flash(flash1,`${EL[qui.el].nom} (${qui.el}) n'a plus de liaison libre.`);return}
+  if(b&&b.o>=3){flash(flash1,"Une liaison est au plus triple.");return}
+  memoriser();if(b)b.o++;else B.bonds.push({a,b:c,o:1});B.sel=libre(B,c)>0?c:libre(B,a)>0?a:hote();majB()}
+
+const tuilesEl=$("#tuiles");
+tuilesEl.innerHTML=LISTE.map(e=>`<button type="button" class="tuile" data-el="${e}" title="${EL[e].nom} : ${EL[e].v} liaison${EL[e].v>1?"s":""}"><span class="boule" style="background:${bouleCSS(e)};color:${EL[e].txt}">${e}</span>${EL[e].nom}<span class="mains">${"<i></i>".repeat(EL[e].v)}</span><small>${EL[e].v} liaison${EL[e].v>1?"s":""}</small></button>`).join("");
+tuilesEl.addEventListener("click",ev=>{const t=ev.target.closest(".tuile");if(t&&!t.disabled)ajouterAtome(t.dataset.el)});
+
+const IDEES=["H2O","CO2","CH4","NH3","O2","N2","HCl","H2O2","C2H6O","HCN","C2H4","C3H8"];
+$("#idees").innerHTML=IDEES.map(f=>`<button type="button" data-f="${f}" aria-pressed="false"><span>${enHTML(f)}</span></button>`).join("");
+$("#idees").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
+  const on=B.cible!==b.dataset.f;B.cible=on?b.dataset.f:null;B.cibleOk=false;majCible();majB(true)});
+$("#objFermer").addEventListener("click",()=>{B.cible=null;majCible()});
+function majCible(){document.querySelectorAll("#idees button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.f===B.cible);b.classList.toggle("fait",B.reussies.has(b.dataset.f))});
+  const o=$("#objectif");o.hidden=!B.cible;if(B.cible){$("#objTxt").innerHTML="Objectif : "+enHTML(B.cible);o.classList.toggle("reussi",!!B.cibleOk)}}
+
+function majB(silence){
+  const cnt=compter(B.atoms),n=B.atoms.length;
+  const fo=$("#formule"),nom=$("#nom"),etat=$("#etat"),info=$("#info");
+  const libresTot=B.atoms.reduce((s,a)=>s+libre(B,a),0),pieces=morceaux(B);
+  fo.classList.toggle("vide",!n);fo.innerHTML=n?fHTML(cnt):"Aucun atome";
+  $("#compte").innerHTML=ordre(cnt).map(e=>`<span><i style="background:${bouleCSS(e)}"></i>${cnt[e]} ${EL[e].nom.toLowerCase()}</span>`).join("");
+  const k=cle(cnt);let complete=false;nom.textContent="";info.textContent="";etat.className="etat";
+  if(!n)etat.textContent="Choisis un atome pour commencer.";
+  else if(n===1){etat.innerHTML=`Un atome seul n'est pas une molécule : il faut <b>au moins deux atomes liés</b>.`}
+  else if(pieces>1){etat.className="etat non";etat.innerHTML=`Il y a <b>${pieces} morceaux séparés</b> : ce n'est pas une seule molécule. Glisse un atome sur un autre pour les lier.`}
+  else if(libresTot>0){etat.innerHTML=`Il reste <b>${libresTot} liaison${libresTot>1?"s":""} libre${libresTot>1?"s":""}</b> (les petites tiges). Ajoute des atomes ou double une liaison.`;
+    if(EXCEPTIONS[k]){info.textContent=EXCEPTIONS[k]}}
+  else{complete=true;etat.className="etat ok";etat.innerHTML=`<b>Molécule complète !</b> Chaque atome utilise toutes ses liaisons.`;
+    if(NOMS[k]){nom.textContent=NOMS[k][0];info.textContent=NOMS[k][1]}else info.textContent="Une molécule possible selon le modèle. Elle n'a pas de nom dans ce simulateur… existe-t-elle vraiment ?"}
+  for(const t of tuilesEl.querySelectorAll(".tuile"))t.disabled=n>0&&libresTot===0;
+  $("#retirer").disabled=!B.sel;$("#annuler").disabled=!B.histo.length;
+  if(B.cible&&complete&&k===B.cible&&!B.cibleOk){B.cibleOk=true;B.reussies.add(k);if(!silence)flash(flash1,`Bravo ! Tu as construit ${NOMS[k]?NOMS[k][0].split(" (")[0].toLowerCase():"la molécule"}.`,true,3200)}
+  else if(B.cible&&!(complete&&k===B.cible))B.cibleOk=false;
+  majCible()}
+
+/* Pointeur : glisser un atome (sur un autre = lier; hors de l'écran = retirer), toucher une liaison = doubler */
+let P=null;
+function pos(ev){const r=cv1.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]}
+function atomeA(x,y,sauf,marge=8){const S=echelle1();let best=null,bd=1e9;for(const a of B.atoms){if(a===sauf)continue;const d=Math.hypot(a.x-x,a.y-y);if(d<EL[a.el].r*S+marge&&d<bd){bd=d;best=a}}return best}
+function lienA(x,y){for(const b of B.bonds){const dx=b.b.x-b.a.x,dy=b.b.y-b.a.y,L2=dx*dx+dy*dy;const t=clamp(((x-b.a.x)*dx+(y-b.a.y)*dy)/L2,0,1);if(Math.hypot(b.a.x+dx*t-x,b.a.y+dy*t-y)<14)return b}return null}
+function dansPoubelle(x,y){const r=cv1.getBoundingClientRect();return Math.hypot(x-(r.width-44),y-(r.height-44))<36}
+cv1.addEventListener("pointerdown",ev=>{const[x,y]=pos(ev);const a=lienA(x,y)?atomeA(x,y,null,0):atomeA(x,y);
+  if(a){P={a,x0:x,y0:y,dx:a.x-x,dy:a.y-y,bouge:false,avant:instantane()};cv1.setPointerCapture(ev.pointerId);return}
+  const b=lienA(x,y);if(b){cyclerLien(b);return}
+  B.sel=null;majB()});
+cv1.addEventListener("pointermove",ev=>{const[x,y]=pos(ev);
+  if(!P){cv1.style.cursor=(lienA(x,y)?atomeA(x,y,null,0):atomeA(x,y))?"grab":lienA(x,y)?"pointer":"default";return}
+  if(!P.bouge&&Math.hypot(x-P.x0,y-P.y0)>5)P.bouge=true;
+  if(P.bouge){P.a.x=x+P.dx;P.a.y=y+P.dy;P.a.vx=P.a.vy=0;P.cible=atomeA(P.a.x,P.a.y,P.a);P.poub=dansPoubelle(x,y);cv1.style.cursor="grabbing"}});
+cv1.addEventListener("pointerup",ev=>{if(!P)return;const p=P;P=null;
+  if(!p.bouge){B.sel=p.a;majB();return}
+  if(p.poub){retirer(p.a);return}
+  if(p.cible)lier(p.a,p.cible)});
+cv1.addEventListener("pointercancel",()=>{P=null});
+$("#annuler").addEventListener("click",()=>{if(!B.histo.length)return;restaurer(B.histo.pop());majB(true)});
+$("#retirer").addEventListener("click",()=>retirer(B.sel));
+document.addEventListener("keydown",ev=>{if(ecran!==1||/^(INPUT|TEXTAREA)$/.test(ev.target.tagName))return;
+  if((ev.key==="Delete"||ev.key==="Backspace")&&B.sel){ev.preventDefault();retirer(B.sel)}
+  if(ev.key==="z"&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();$("#annuler").click()}});
+const symb=$("#symboles"),libs=$("#libres");
+
+function dessin1(){const{ctx,w,h}=preparerCanevas(cv1);const S=echelle1();
+  if(!B.atoms.length){ctx.fillStyle=couleurs().txt;ctx.globalAlpha=.55;ctx.textAlign="center";ctx.font="600 17px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif";
+    ctx.fillText("Choisis un atome dans le menu de droite pour commencer",w/2,h/2);ctx.globalAlpha=1;return}
+  for(let i=0;i<2;i++)relaxer(B,S,{fixe:P&&P.bouge?P.a:null,bornes:[w,h],centre:P?null:[w/2,h/2]});
+  dessinerMol(ctx,B,S,{symboles:symb.checked,tiges:libs.checked,sel:B.sel,drag:P&&P.a});
+  if(P&&P.bouge){ // aide pendant le glisser
+    const C=couleurs();
+    ctx.globalAlpha=P.poub?1:.55;ctx.fillStyle=P.poub?C.rouge:"rgba(128,128,128,.25)";ctx.beginPath();ctx.arc(w-44,h-44,30,0,7);ctx.fill();ctx.globalAlpha=1;
+    ctx.save();ctx.translate(w-56,h-56);ctx.scale(1,1);ctx.strokeStyle=P.poub?"#fff":C.txt;ctx.lineWidth=2.2;ctx.lineCap="round";ctx.lineJoin="round";
+    ctx.stroke(new Path2D("M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"));ctx.restore();
+    if(P.cible){const ok=libre(B,P.a)>0&&libre(B,P.cible)>0;const t=ok?"Lâche pour lier":"Plus de liaison libre";
+      ctx.font="700 14px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif";const tw=ctx.measureText(t).width+22;const bx=P.cible.x-tw/2,by=P.cible.y-EL[P.cible.el].r*S-40;
+      ctx.fillStyle=ok?"#4b55d8":C.rouge;ctx.beginPath();ctx.roundRect(bx,by,tw,28,14);ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(t,P.cible.x,by+14.5)}}}
+
+/* ================= Écran 2 : Écrire une formule ================= */
+const cv2=$("#cv2"),flash2=$("#flash2"),txt2=$("#saisieTxt");
+const W={m:{atoms:[],bonds:[]},lu:null,revele:false,rouges:null,choix:null};
+const ESSAIS=["H2O","CH4","CH5","NH3","H3O2","CO2","C2H6O","HCl2","N2","C2H7","H2O2","HCN"];
+$("#essais").innerHTML=ESSAIS.map(f=>`<button type="button" data-f="${f}"><span>${enHTML(f)}</span></button>`).join("");
+$("#essais").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b){txt2.value=b.dataset.f;majSaisie()}});
+const clav=$("#clavier");
+clav.innerHTML=LISTE.map(e=>`<button type="button" class="el" data-k="${e}" style="background:${bouleCSS(e)};color:${EL[e].txt}" title="${EL[e].nom}">${e}</button>`).join("")+
+  [1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" data-k="${d}" title="Indice ${d}">${d}</button>`).join("")+
+  `<button type="button" data-k="del" title="Effacer le dernier caractère" aria-label="Effacer">${SVG.effacer}</button><button type="button" data-k="vider" class="large" style="font-size:13.5px">Tout effacer</button>`;
+clav.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const k=b.dataset.k;
+  if(k==="del")txt2.value=txt2.value.slice(0,-1);else if(k==="vider")txt2.value="";else txt2.value+=k;majSaisie()});
+$("#saisie").addEventListener("click",()=>txt2.focus({preventScroll:true}));
+txt2.addEventListener("input",majSaisie);
+txt2.addEventListener("focus",()=>rendreApercu());txt2.addEventListener("blur",()=>rendreApercu());
+function rendreApercu(){const v=txt2.value;$("#apercu").innerHTML=(v?enHTML(v.replace(/[<>&]/g,"")):"<span class='indice'>ex. H2O</span>")+(document.activeElement===txt2?"<span class='curseur'></span>":"")}
+function majSaisie(){
+  rendreApercu();const lu=lire(txt2.value);W.revele=false;W.choix=null;W.rouges=null;
+  document.querySelectorAll(".predire .btn").forEach(b=>b.classList.remove("choisi"));
+  $("#erreur").textContent=lu.erreur||"";W.lu=lu.c?lu:null;
+  $("#pOui").disabled=$("#pNon").disabled=!W.lu;
+  const r=cv2.getBoundingClientRect();
+  if(!W.lu){W.m={atoms:[],bonds:[]};$("#res2").innerHTML=lu.erreur?"Corrige la formule pour continuer.":"Écris une formule, puis fais ta prédiction : les atomes se lieront ensuite… s'ils le peuvent.";return}
+  const els=deplier(W.lu.c);const anciens=W.m.atoms;
+  W.m={atoms:els.map((e,i)=>{const vieux=anciens.find(a=>a.el===e&&!a.pris);if(vieux){vieux.pris=true}
+    const ang=2*Math.PI*i/els.length,R=Math.min(r.width,r.height)*.3;return{el:e,id:i,x:vieux?vieux.x:r.width/2+Math.cos(ang)*R,y:vieux?vieux.y:r.height/2+Math.sin(ang)*R,vx:0,vy:0}}),bonds:[]};
+  $("#res2").innerHTML=`<b>${fHTML(W.lu.c)}</b> : ${W.lu.tot} atome${W.lu.tot>1?"s":""}. Regarde les liaisons libres de chaque atome, puis fais ta prédiction.`}
+function predire(oui){
+  if(!W.lu)return;W.choix=oui;$("#pOui").classList.toggle("choisi",oui);$("#pNon").classList.toggle("choisi",!oui);
+  const els=W.m.atoms.map(a=>a.el);const as=assembler(els);W.as=as;
+  W.m.bonds=as.bonds.map(([i,j,o])=>({a:W.m.atoms[i],b:W.m.atoms[j],o}));
+  W.rouges=new Map();for(const i in as.libres)W.rouges.set(W.m.atoms[i],as.libres[i]);
+  for(const i of as.seuls)if(!W.rouges.has(W.m.atoms[i]))W.rouges.set(W.m.atoms[i],libre(W.m,W.m.atoms[i]));
+  W.revele=true;
+  const cnt=W.lu.c,k=cle(cnt),ok=as.ok;
+  const tot=ordre(cnt).reduce((s,e)=>s+cnt[e]*EL[e].v,0);
+  const tally=ordre(cnt).map(e=>`${cnt[e]} ${e} × ${EL[e].v}`).join(" + ")+` = ${tot} liaisons à remplir`;
+  let h=`<div class="etat ${ok===oui?"ok":"non"}" style="margin-top:0">${ok===oui?"<b>Bonne prédiction !</b>":"<b>Ce n'est pas ce que tu avais prédit.</b>"} ${fHTML(cnt)} est <b>${ok?"plausible":"pas plausible"}</b> selon le modèle.</div>`;
+  const msgs=[];
+  if(ok){msgs.push("Tous les atomes sont reliés en <b>une seule molécule</b>, et chacun utilise toutes ses liaisons.");if(NOMS[k])msgs.push(`C'est <b>${NOMS[k][0]}</b>. ${NOMS[k][1]}`)}
+  else{
+    if(W.lu.tot===1)msgs.push("Un seul atome : ce n'est pas une molécule.");
+    const nl=Object.values(as.libres).reduce((s,x)=>s+x,0);
+    if(tot%2===1&&W.lu.tot>1)msgs.push("Le total est <b>impair</b> : chaque liaison relie deux atomes, donc il restera toujours une liaison seule.");
+    if(nl>0)msgs.push(`Il reste <b>${nl} liaison${nl>1?"s":""} libre${nl>1?"s":""}</b> (en rouge) : il manque des atomes pour les compléter.`);
+    if(as.seuls.length&&W.lu.tot>1)msgs.push(`<b>${as.seuls.length} atome${as.seuls.length>1?"s":""} en trop</b> ne trouve${as.seuls.length>1?"nt":""} plus de liaison libre où s'accrocher.`);
+    if(EXCEPTIONS[k])msgs.push(EXCEPTIONS[k])}
+  h+=`<p class="tally">${tally}</p><ul class="ret">${msgs.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  $("#res2").innerHTML=h;flash(flash2,ok?"Les atomes se lient en une molécule !":"Les atomes ne peuvent pas tous se lier.",ok)}
+$("#pOui").addEventListener("click",()=>predire(true));$("#pNon").addEventListener("click",()=>predire(false));
+function dessin2(){const{ctx,w,h}=preparerCanevas(cv2);const S=clamp(Math.min(w,h)/460,.8,1.7);
+  if(!W.m.atoms.length){ctx.fillStyle=couleurs().txt;ctx.globalAlpha=.55;ctx.textAlign="center";ctx.font="600 17px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif";ctx.fillText("Écris une formule dans le menu de droite",w/2,h/2);ctx.globalAlpha=1;return}
+  for(let i=0;i<2;i++)relaxer(W.m,S,{bornes:[w,h],centre:[w/2,h/2],loin:!W.revele});
+  dessinerMol(ctx,W.m,S,{symboles:true,tiges:true,rouges:W.revele&&!W.as.ok?W.rouges:null})}
+
+/* ================= Écran 3 : Exercices ================= */
+const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const QUESTIONS=[
+ {t:"f2m",f:"H2O",d:["H2O2","H2S","HO"],exp:"H₂O : 2 boules blanches (hydrogène) et 1 rouge (oxygène)."},
+ {t:"f2m",f:"CO2",d:["CO","C2O","CH2O"],exp:"CO₂ : 1 boule noire (carbone) et 2 rouges (oxygène)."},
+ {t:"f2m",f:"NH3",d:["PH3","CH4","N2H4"],exp:"NH₃ : 1 boule bleue (azote) et 3 blanches (hydrogène)."},
+ {t:"f2m",f:"C2H6O",d:["C2H6","C2H4O2","C3H8O"],exp:"C₂H₆O : 2 noires, 6 blanches et 1 rouge."},
+ {t:"m2f",f:"CH4",d:["C4H","CH3","NH4"],exp:"1 boule noire (C) et 4 blanches (H) : CH₄. L'indice suit le symbole qu'il compte."},
+ {t:"m2f",f:"H2O2",d:["H2O","HO","H4O2"],exp:"2 blanches (H) et 2 rouges (O) : H₂O₂, le peroxyde d'hydrogène."},
+ {t:"m2f",f:"C2H4",d:["CH2","C2H6","C4H2"],exp:"2 noires (C) et 4 blanches (H) : C₂H₄. On compte toutes les boules de chaque couleur."},
+ {t:"plaus",f:"C2H6",a:true,exp:"Oui : les deux carbones se lient ensemble, et chacun garde 3 liaisons pour 3 hydrogènes (2 × 4 + 6 × 1 = 14, aucune liaison libre)."},
+ {t:"plaus",f:"CH5",a:false,exp:"Non : le carbone ne fait que 4 liaisons. Le 5e hydrogène n'a plus de place."},
+ {t:"plaus",f:"HCl2",a:false,exp:"Non : H et Cl ne font qu'une liaison chacun. H–Cl est déjà complet, le 2e chlore reste seul."},
+ {t:"compte",f:"C2H6O",q:"Combien d'atomes en tout dans une molécule de",a:9,o:[3,8,9,10],exp:"2 C + 6 H + 1 O = 9 atomes. Le 3 est faux : il compte les éléments, pas les atomes."},
+ {t:"compte",f:"CH3COOH",q:"Combien d'atomes d'hydrogène dans l'acide acétique (vinaigre),",a:4,o:[1,3,4,6],exp:"CH₃COOH : 3 H dans CH₃ + 1 H à la fin = 4 hydrogènes."}];
+const X={i:0,res:[],ordre:[]};
+function legendeHTML(els){return els.map(e=>`<span><i style="background:${bouleCSS(e)}"></i>${EL[e].nom} (${e})</span>`).join("")}
+$("#legendeAside").innerHTML=legendeHTML(LISTE);
+function demarrerX(){X.i=0;X.res=[];X.qs=QUESTIONS.map(q=>({...q,opts:q.t==="f2m"||q.t==="m2f"?melange([q.f,...q.d]):q.t==="compte"?q.o.slice():[true,false]}));afficherQ()}
+function majPoints(){$("#score").textContent=`${X.res.filter(Boolean).length} / ${QUESTIONS.length}`;
+  $("#points").innerHTML=QUESTIONS.map((_,i)=>`<i class="${X.res[i]===true?"ok":X.res[i]===false?"non":i===X.i?"ici":""}" title="Question ${i+1}"></i>`).join("")}
+function dessinerDans(cv,f){const lu=lire(f).c;const{m}=molPrete(lu);const{ctx,w,h}=preparerCanevas(cv);const s=cadrer(m,w,h,14);dessinerMol(ctx,m,s,{})}
+function afficherQ(){
+  const z=$("#quiz");majPoints();
+  if(X.i>=QUESTIONS.length){const n=X.res.filter(Boolean).length;
+    z.innerHTML=`<div class="fin"><div class="qnum">Terminé</div><div class="score">${n} / ${QUESTIONS.length}</div><p class="qtxt">${n===QUESTIONS.length?"Parfait ! Tu lis les formules comme un ou une chimiste.":n>=9?"Très bien ! Revois les questions en rouge.":"Reprends l'écran Construire pour pratiquer, puis réessaie."}</p><button type="button" class="btn plein" id="reX">Recommencer les exercices</button></div>`;
+    $("#reX").onclick=demarrerX;return}
+  const q=X.qs[X.i];let h=`<div class="qnum">Question ${X.i+1} sur ${QUESTIONS.length}</div>`;
+  const els=[...new Set([q.f,...(q.d||[])].flatMap(f=>Object.keys(lire(f).c||{})))].sort((a,b)=>LISTE.indexOf(a)-LISTE.indexOf(b));
+  if(q.t==="f2m"){h+=`<p class="qtxt">Quel modèle représente la molécule <span class="gros">${enHTML(q.f)}</span> ?</p><div class="legendeQ">${legendeHTML(els)}</div><div class="opts">${q.opts.map((f,i)=>`<button type="button" class="opt" data-i="${i}" aria-label="Modèle ${"ABCD"[i]}"><span class="lettre">${"ABCD"[i]}</span><canvas></canvas></button>`).join("")}</div>`}
+  else if(q.t==="m2f"){h+=`<p class="qtxt">Quelle formule chimique correspond à ce modèle ?</p><div class="legendeQ">${legendeHTML(els)}</div><canvas class="modeleQ" id="modeleQ"></canvas><div class="opts">${q.opts.map((f,i)=>`<button type="button" class="opt" data-i="${i}"><span>${enHTML(f)}</span></button>`).join("")}</div>`}
+  else if(q.t==="plaus"){h+=`<p class="qtxt">Selon le modèle des liaisons (H 1, O 2, N 3, C 4, Cl 1), la molécule <span class="gros">${enHTML(q.f)}</span> est-elle possible ?</p><div class="opts"><button type="button" class="opt" data-i="0" style="font-size:20px;flex-direction:row">${SVG.ok} Plausible</button><button type="button" class="opt" data-i="1" style="font-size:20px;flex-direction:row"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Pas plausible</button></div><canvas class="modeleQ" id="modeleQ" style="display:none;margin-top:14px"></canvas>`}
+  else{h+=`<p class="qtxt">${q.q} <span class="gros">${enHTML(q.f)}</span> ?</p><div class="opts">${q.opts.map((v,i)=>`<button type="button" class="opt" data-i="${i}">${v}</button>`).join("")}</div>`}
+  h+=`<div id="retro"></div>`;z.innerHTML=h;z.scrollTop=0;
+  requestAnimationFrame(()=>{if(q.t==="f2m")z.querySelectorAll(".opt canvas").forEach((cv,i)=>dessinerDans(cv,q.opts[i]));if(q.t==="m2f")dessinerDans($("#modeleQ"),q.f)});
+  z.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>repondre(+b.dataset.i)))}
+function repondre(i){const q=X.qs[X.i];if(X.res[X.i]!==undefined)return;
+  const bonne=q.t==="plaus"?(q.a?0:1):q.t==="compte"?q.opts.indexOf(q.a):q.opts.indexOf(q.f);const ok=i===bonne;X.res[X.i]=ok;
+  document.querySelectorAll("#quiz .opt").forEach((b,j)=>{b.disabled=true;if(j===bonne)b.classList.add("bon");else if(j===i)b.classList.add("mal");else b.classList.add("pale")});
+  let extra="";if(q.t==="f2m"&&!ok)extra=` Le modèle que tu as choisi représente ${enHTML(q.opts[i])}.`;
+  $("#retro").innerHTML=`<div class="retro ${ok?"ok":"non"}"><b>${ok?"Bonne réponse !":"Pas tout à fait."}</b> ${q.exp}${extra}</div><div class="suite"><button type="button" class="btn plein" id="suivant">${X.i+1<QUESTIONS.length?"Question suivante":"Voir mon résultat"}${SVG.suivant}</button></div>`;
+  if(q.t==="plaus"){const cv=$("#modeleQ");cv.style.display="block";dessinerPlaus(cv,q.f)}
+  majPoints();$("#suivant").onclick=()=>{X.i++;afficherQ()};$("#suivant").focus({preventScroll:true})}
+function dessinerPlaus(cv,f){const lu=lire(f).c;const{m,as}=molPrete(lu);const{ctx,w,h}=preparerCanevas(cv);const s=cadrer(m,w,h,26);
+  const rouges=new Map();for(const k in as.libres)rouges.set(m.atoms[k],as.libres[k]);for(const k of as.seuls)rouges.set(m.atoms[k],1);
+  dessinerMol(ctx,m,s,{symboles:true,rouges:as.ok?null:rouges})}
+
+/* ================= Écrans, boucle ================= */
+let ecran=1;
+const ong=document.querySelector(".ae-onglets");
+ong.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;AE.choisir(ong,b);ecran=+b.dataset.e;
+  for(const n of[1,2,3])$("#e"+n).hidden=n!==ecran;$("#outils1").hidden=ecran!==1;
+  $("#recommencer").title=$("#recommencer").ariaLabel=ecran===1?"Tout effacer":ecran===2?"Effacer la formule":"Recommencer les exercices";
+  if(ecran===3&&!X.qs)demarrerX();else if(ecran===3)afficherQ()});
+$("#recommencer").addEventListener("click",()=>{
+  if(ecran===1){if(B.atoms.length)memoriser();B.atoms=[];B.bonds=[];B.sel=null;majB(true)}
+  else if(ecran===2){txt2.value="";majSaisie()}else demarrerX()});
+function boucle(){if(ecran===1)dessin1();else if(ecran===2)dessin2();requestAnimationFrame(boucle)}
+addEventListener("resize",()=>{if(ecran===3&&X.qs&&X.i<QUESTIONS.length){const q=X.qs[X.i];if(q.t==="f2m")document.querySelectorAll("#quiz .opt canvas").forEach((cv,i)=>dessinerDans(cv,q.opts[i]));else if(q.t==="m2f")dessinerDans($("#modeleQ"),q.f)}});
+mqDark.addEventListener("change",()=>{if(ecran===3)dispatchEvent(new Event("resize"))});
+// Exemple de départ : une molécule d'eau (Recommencer pour tout effacer)
+for(const e of["O","H","H"])ajouterAtome(e);B.histo=[];B.sel=null;majB(true);rendreApercu();requestAnimationFrame(boucle);
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  .retour-selecteur:focus-visible { outline: 3px solid #93aaff; outline-offset: 2px; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
