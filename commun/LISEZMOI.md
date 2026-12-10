@@ -51,3 +51,7 @@ Toutes les animations utilisent le même menu supérieur. Il est inspiré des *O
 - Tous les éléments de `.ae-actions` ont la même hauteur : 54 px (onglets, outils, bulle de temps).
 - Les onglets sont à gauche; les outils (`.ae-outils`) sont alignés à droite, juste à côté de la bulle de temps; la bulle de temps est toujours la plus à droite.
 - Les contrôles qui ne tiennent pas dans la barre vont dans la carte de contrôles (`.ctl`) en haut du menu de droite.
+
+## Moteur particulaire (`particules.js`)
+
+Molécules en boules et bâtonnets qui changent d'état selon la vraie courbe de chauffage (plateaux, énergie absorbée ou libérée dans l'environnement). Utilisé par *Les changements d'état* (1re sec.) et la loupe de l'eau qui bout. Mode d'emploi en tête du fichier : `Particules.creer(...)`, `sim.etape(dt)`, `sim.dessiner(...)`, ou `Particules.loupe(ctx, cx, cy, R, T, {vapeur})`.

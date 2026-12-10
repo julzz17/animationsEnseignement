@@ -154,7 +154,7 @@ function creer(o={}){
   for(const m of M)if(m.e==="L"){const b=Math.min(nb-1,Math.max(0,Math.floor(m.x/W*nb)));if(m.y<surf[b])surf[b]=m.y}
   for(const m of M)if(m.e==="L"){const b=Math.min(nb-1,Math.max(0,Math.floor(m.x/W*nb)));
    const g=b>0?surf[b-1]:-1e9,d=b<nb-1?surf[b+1]:-1e9; // plus grand y = surface plus basse
-   if(m.y<surf[b]+d0*1.5){const pg=g-m.y,pd=d-m.y;if(pg>d0*.6&&pg>=pd)m.fx-=Math.min(2500,pg*60);else if(pd>d0*.6)m.fx+=Math.min(2500,pd*60)}}
+   if(m.y<surf[b]+d0*1.5){const pg=g-m.y,pd=d-m.y;if(pg>d0*.4&&pg>=pd)m.fx-=Math.min(4000,pg*130);else if(pd>d0*.4)m.fx+=Math.min(4000,pd*130)}}
   for(const m of M){
    const v=agitation(s,m.e,sim.T);let gam;
    if(m.e==="S"){m.k=Math.min(1,m.k+h*1.6);const p=m.site;m.fx-=KS*m.k*(m.x-p.x);m.fy-=KS*m.k*(m.y-p.y);gam=9;

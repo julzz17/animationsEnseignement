@@ -38,9 +38,17 @@ button,input{font-family:inherit}
 button:focus-visible,input:focus-visible{outline:none}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:6px 22px 28px;align-items:start}
 .wrap>.stage{grid-column:1;grid-row:1;height:calc(100vh - 260px);min-height:420px}
-.wrap>aside{grid-column:2;grid-row:1}
-.wrap.long>aside{grid-row:1/span 2}
-.wrap>.notes{grid-column:1/-1;grid-row:2}
+.wrap>aside{grid-column:2;grid-row:1/span 2}
+.wrap.long>aside{grid-row:1/span 3}
+.wrap>.etat{grid-column:1;grid-row:2}
+.wrap>.notes{grid-column:1/-1;grid-row:3}
+/* Ce qui se passe : bande sous l'animation */
+.etat{display:flex;align-items:center;gap:14px;padding:10px 14px;flex-wrap:wrap}
+.etat .eb{flex:1 1 240px}
+.etat .barre{margin:0 0 4px;height:22px}
+.etat .cles{font-size:12px;gap:10px}
+.etat .chg{margin:0;flex:1 1 320px}
+.etat .chg b{font-size:15.5px}.etat .chg small{font-size:12.5px}
 .wrap.long>.notes{grid-column:1}
 .card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
 .stage{position:relative;min-height:0;overflow:hidden}
@@ -123,7 +131,7 @@ input[type=range]:disabled{opacity:.4;cursor:not-allowed}
 .notes ul{margin:4px 0 0;padding-left:18px}
 @media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.tuiles button{min-height:54px;padding:5px 4px}.tuiles button svg{width:24px;height:24px}#graphe{height:140px}#mini{height:160px}.q{font-size:16.5px}.choix button{min-height:40px;font-size:14px;padding:6px 12px}}
 @media (max-width:1200px) and (min-width:1001px){.wrap{grid-template-columns:minmax(0,1fr) 330px}}
-@media (max-width:1000px){.wrap{grid-template-columns:1fr}.wrap>.stage{height:62vh!important}.wrap>aside,.wrap.long>aside{grid-column:1;grid-row:2}.wrap>.notes,.wrap.long>.notes{grid-column:1;grid-row:3}}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}.wrap>.stage{height:62vh!important}.wrap>.etat{grid-row:2}.wrap>aside,.wrap.long>aside{grid-column:1;grid-row:3}.wrap>.notes,.wrap.long>.notes{grid-column:1;grid-row:4}}
 @media (max-width:560px){.wrap{padding:6px 10px 20px}.ae-entete{padding:8px 10px 4px}.modele{max-width:200px;font-size:11.5px}}
 </style>
 </head>
@@ -162,6 +170,11 @@ input[type=range]:disabled{opacity:.4;cursor:not-allowed}
     </div>
   </section>
 
+  <section class="card etat" id="etatCard" aria-label="Ce qui se passe">
+    <div class="eb"><div class="barre" aria-hidden="true"><span class="s" id="bS"></span><span class="l" id="bL"></span><span class="g" id="bG"></span></div><div class="cles" id="cles"></div></div>
+    <div class="chg" id="chg"></div>
+  </section>
+
   <aside>
     <!-- Écran 1 : Chauffer et refroidir -->
     <div class="pan" id="pan1">
@@ -176,12 +189,6 @@ input[type=range]:disabled{opacity:.4;cursor:not-allowed}
           <button type="button" data-a="refroidir" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4v24M5.6 10l20.8 12M5.6 22l20.8-12"/><path d="m12.5 5.5 3.5 3 3.5-3M12.5 26.5l3.5-3 3.5 3"/></svg>Refroidir</button>
         </div>
         <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg></span><label for="puiss">Puissance</label><output id="puisso"></output><input type="range" id="puiss" min="1" max="3" step="1" value="2"></div>
-      </div>
-      <div class="card" id="etatCard">
-        <h2>Ce qui se passe</h2>
-        <div class="barre" aria-hidden="true"><span class="s" id="bS"></span><span class="l" id="bL"></span><span class="g" id="bG"></span></div>
-        <div class="cles" id="cles"></div>
-        <div class="chg" id="chg"></div>
       </div>
       <div class="card"><h2>Température selon le temps</h2><canvas id="graphe"></canvas></div>
       <div class="card" id="verdict" hidden></div>
@@ -206,7 +213,7 @@ input[type=range]:disabled{opacity:.4;cursor:not-allowed}
     <p>Plus la température est élevée, plus les particules s'agitent et s'éloignent.</p></div>
   <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M3 20V4"/><path d="M5 17l3-4h4l3-5h4"/></svg>Pendant un changement d'état</h3>
     <p>La <b>température reste constante</b> : on voit un <b>plateau</b> sur la courbe. L'énergie sert à changer l'état, pas à changer la température. Les deux états sont présents en même temps.</p>
-    <p><b>Absorbent de l'énergie :</b> fusion, vaporisation, sublimation.<br><b>Libèrent de l'énergie :</b> solidification, condensation liquide, condensation solide.</p>
+    <p><b>Absorbent de l'énergie :</b> fusion, vaporisation, sublimation.<br><b>Libèrent de l'énergie dans l'environnement :</b> solidification, condensation liquide, condensation solide.</p>
     <p>Un changement d'état est un <b>changement physique</b> : les molécules restent les mêmes (des molécules d'eau restent des molécules d'eau).</p></div>
   <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>Ceci est un modèle</h3>
     <p>Les molécules sont énormément grossies et leurs vitesses sont exagérées pour qu'on voie bien la différence. Les températures (0 °C, 100 °C, −78,5 °C) et les énergies, elles, sont les vraies, à la pression normale.</p>
@@ -271,7 +278,7 @@ function contenant(g,sim,x,y,w,h,o={}){
   g.fillStyle=grd;rrect(g,bx-10,py,bw+20,ph,6);g.fill();
   if(p){g.fillStyle=p>0?'rgba(255,150,70,.22)':'rgba(120,190,255,.25)';g.fillRect(bx,py-14,bw,12)}
   g.fillStyle=p?'#fff':(sombre?'#c9d0dc':'#3c4352');g.font=police(Math.min(14,ph*.7),800);g.textAlign='center';g.textBaseline='middle';
-  const court=bw<420;g.fillText(p>0?(court?'Absorbe de l\'énergie':'On chauffe : la substance absorbe de l\'énergie'):p<0?(court?'Libère de l\'énergie':'On refroidit : la substance libère de l\'énergie'):'Source éteinte',bx+bw/2,py+ph/2+1)}
+  const court=bw<420;g.fillText(p>0?(court?'Absorbe de l\'énergie':'On chauffe : la substance absorbe de l\'énergie'):p<0?(court?'Libère de l\'énergie dans l\'environnement':'On refroidit : la substance libère de l\'énergie dans l\'environnement'):'Source éteinte',bx+bw/2,py+ph/2+1)}
  return{bx,by,bw,bh}}
 
 function thermometre(g,x,y,h,T,s){
@@ -310,7 +317,7 @@ function majEtat(){
  const etats=E1.sub==='co2'?['S','G']:['S','L','G'];
  $('#cles').innerHTML=etats.map(k=>`<span><i style="background:${cS[k]}"></i>${ETATS[k]} ${Math.round(c[k]/n*100)} %</span>`).join('');
  const box=$('#chg');
- if(sim.changement){box.className='chg '+(sim.absorbe?'chaud':'froid');box.innerHTML=`${sim.absorbe?I.flamme:I.flocon}<span><b>${sim.changement} en cours</b><small>${sim.absorbe?'Absorbe':'Libère'} de l'énergie, mais la température ne change pas.</small></span>`}
+ if(sim.changement){box.className='chg '+(sim.absorbe?'chaud':'froid');box.innerHTML=`${sim.absorbe?I.flamme:I.flocon}<span><b>${sim.changement} en cours</b><small>${sim.absorbe?'Absorbe de l\'énergie':'Libère de l\'énergie dans l\'environnement'}, mais la température ne change pas.</small></span>`}
  else{box.className='chg'+(sim.puissance>0?' chaud':sim.puissance<0?' froid':'');
   const etat=etats.filter(k=>c[k]).map(k=>ETATS[k].toLowerCase()).join(' et ');
   box.innerHTML=`${sim.puissance>0?I.flamme:sim.puissance<0?I.flocon:I.egal}<span><b>Aucun changement d'état</b><small>${sim.puissance>0?'La température monte : les molécules bougent de plus en plus vite.':sim.puissance<0?'La température baisse : les molécules ralentissent.':'Rien ne chauffe ni ne refroidit : la température reste la même.'}${etat?' État : '+etat+'.':''}</small></span>`}
@@ -334,7 +341,7 @@ function graphe(){
  const [g,w,h]=prep($('#graphe'));const s=E1.sim.substance;const L=34,R=8,T_=8,B=22;const pw=w-L-R,ph=h-T_-B;
  const span=Math.max(30,E1.t*1.08);const X=t=>L+t/span*pw,Y=T=>T_+ph-(T-s.Tmin)/(s.Tmax-s.Tmin)*ph;
  g.strokeStyle=sombre?'rgba(255,255,255,.12)':'rgba(0,0,0,.08)';g.lineWidth=1;g.font=police(11,700);g.fillStyle=sombre?'#aab4c6':'#566176';g.textAlign='right';g.textBaseline='middle';
- const pas=s.Tmax-s.Tmin>100?40:20;for(let t=Math.ceil(s.Tmin/pas)*pas;t<=s.Tmax;t+=pas){g.beginPath();g.moveTo(L,Y(t));g.lineTo(w-R,Y(t));g.stroke();g.fillText(fmt(t),L-5,Y(t))}
+ const pas=s.Tmax-s.Tmin>100?40:20;for(let t=Math.ceil(s.Tmin/pas)*pas;t<=s.Tmax;t+=pas){g.beginPath();g.moveTo(L,Y(t));g.lineTo(w-R,Y(t));g.stroke();g.fillText(fmt(t+0),L-5,Y(t))}
  g.strokeStyle=sombre?'rgba(255,255,255,.45)':'rgba(0,0,0,.4)';g.beginPath();g.moveTo(L,T_);g.lineTo(L,T_+ph);g.lineTo(w-R,T_+ph);g.stroke();
  g.textAlign='center';g.textBaseline='top';g.fillText('Temps',L+pw/2,T_+ph+5);
  g.save();g.translate(9,T_+ph/2);g.rotate(-Math.PI/2);g.textBaseline='middle';g.fillText('°C',0,0);g.restore();
@@ -357,7 +364,7 @@ function prep2(){
  E2.noeuds={S:mini('S',-15),L:mini('L',40),G:mini('G',120)};choisirChg(E2.sel);legende('eau');$('#banner').hidden=true}
 function choisirChg(k){E2.sel=k;const c=CHG[k];E2.tm=0;E2.mini=mini(c.de,c.T);
  const abs=P.ABSORBE[k];
- $('#fiche').innerHTML=`<h2>${c.nom}</h2><dl><dt>Passage</dt><dd>${ETATS[c.de].toLowerCase()} → ${ETATS[c.vers].toLowerCase()}</dd><dt>Énergie</dt><dd style="color:${abs?'var(--chaud)':'var(--froid)'}">${abs?'absorbée':'libérée'}</dd></dl><canvas id="mini"></canvas><h2 style="font-size:15px;margin-top:8px">Exemples</h2><ul>${c.ex.map(e=>`<li>${e}</li>`).join('')}</ul><p class="muted" style="margin-top:8px">Touche une autre flèche du schéma pour voir un autre changement.</p>`;
+ $('#fiche').innerHTML=`<h2>${c.nom}</h2><dl><dt>Passage</dt><dd>${ETATS[c.de].toLowerCase()} → ${ETATS[c.vers].toLowerCase()}</dd><dt>Énergie</dt><dd style="color:${abs?'var(--chaud)':'var(--froid)'}">${abs?'absorbée':'libérée dans l\'environnement'}</dd></dl><canvas id="mini"></canvas><h2 style="font-size:15px;margin-top:8px">Exemples</h2><ul>${c.ex.map(e=>`<li>${e}</li>`).join('')}</ul><p class="muted" style="margin-top:8px">Touche une autre flèche du schéma pour voir un autre changement.</p>`;
  dim($('#mini'))}
 function boucleTransition(sim,c,t){ // tient 1 s, change en 4 s, tient 1,5 s, recommence
  const x=clamp((t-1)/4,0,1);sim.fixer({T:c.T,[c.de]:1-x,[c.vers]:x});return t>6.5}
@@ -392,7 +399,7 @@ function dessiner2(){
   contenant(ctx,E2.noeuds[e],p.x-bw/2,p.y-bh/2,bw,bh+10,{plaque:false})}
  // légende des couleurs
  ctx.font=police(13,700);ctx.textAlign='left';ctx.textBaseline='middle';const ly=h-14;let lx=16;
- if(w>=700){for(const [c,t] of[['#e8692c','Absorbe de l\'énergie'],['#2f7fd6','Libère de l\'énergie']]){ctx.fillStyle=c;rrect(ctx,lx,ly-4,22,8,4);ctx.fill();ctx.fillStyle=sombre?'#e9eef6':'#1b2230';ctx.fillText(t,lx+28,ly);lx+=ctx.measureText(t).width+52}}
+ if(w>=700){for(const [c,t] of[['#e8692c','Absorbe de l\'énergie'],['#2f7fd6','Libère de l\'énergie dans l\'environnement']]){ctx.fillStyle=c;rrect(ctx,lx,ly-4,22,8,4);ctx.fill();ctx.fillStyle=sombre?'#e9eef6':'#1b2230';ctx.fillText(t,lx+28,ly);lx+=ctx.measureText(t).width+52}}
  // mini animation dans la fiche
  const m=$('#mini');if(m){const [g,mw,mh]=prep(m);const c=CHG[E2.sel];const sv=ctx;
   contenantMini(g,E2.mini,mw,mh,P.ABSORBE[E2.sel])}
@@ -495,7 +502,7 @@ function genererEx(){
  L.push({type:'courbe',ref,seg:seg2,q:`Pendant le segment ${'ABCDE'[seg2]}, dans quel état est l'eau?`,choix:Object.entries(etq),rep:cle2,
   expl:cle2.length===2?`Le segment ${'ABCDE'[seg2]} est un plateau : pendant un changement d'état, les deux états sont présents en même temps.`:`Pendant le segment ${'ABCDE'[seg2]}, la température change : il n'y a qu'un seul état.`});
  const ke=NOMS6[Math.random()*6|0];
- L.push({type:'texte',q:`La ${CHG[ke].nom.toLowerCase()} absorbe-t-elle ou libère-t-elle de l'énergie?`,choix:[['a','Elle absorbe de l\'énergie'],['l','Elle libère de l\'énergie']],rep:P.ABSORBE[ke]?'a':'l',
+ L.push({type:'texte',q:`La ${CHG[ke].nom.toLowerCase()} absorbe-t-elle ou libère-t-elle de l'énergie?`,choix:[['a','Elle absorbe de l\'énergie'],['l','Elle libère de l\'énergie dans l\'environnement']],rep:P.ABSORBE[ke]?'a':'l',
   expl:P.ABSORBE[ke]?`Pour passer de l'état ${ETATS[CHG[ke].de].toLowerCase()} à l'état ${ETATS[CHG[ke].vers].toLowerCase()}, les molécules doivent s'éloigner : il faut leur donner de l'énergie.`:`En passant de l'état ${ETATS[CHG[ke].de].toLowerCase()} à l'état ${ETATS[CHG[ke].vers].toLowerCase()}, les molécules se rapprochent et ralentissent : la substance libère de l'énergie.`});
  const fin=[
   {q:"Quand on chauffe de l'eau liquide de 20 °C à 80 °C, que font ses molécules?",choix:[['v','Elles bougent de plus en plus vite'],['g','Elles grossissent'],['l','Elles ralentissent'],['c','Elles deviennent d\'autres molécules']],rep:'v',expl:"Plus la température est élevée, plus les particules s'agitent. Elles ne grossissent pas et restent des molécules d'eau."},
@@ -552,7 +559,7 @@ function boucle(now){
 /* ---------- Interface ---------- */
 function choisirEcran(e){
  ecran=e;AE.choisir($('.ae-onglets'),$(`.ae-onglets [data-e="${e}"]`));
- for(const k of[1,2,3])$('#pan'+k).hidden=k!==e;
+ for(const k of[1,2,3])$('#pan'+k).hidden=k!==e;$('#etatCard').hidden=e!==1;hauteurCase();
  $('#banner').hidden=true;$('#modele').hidden=false;
  if(e===1)prep1();else if(e===2)prep2();else exDemarrer();
  requestAnimationFrame(dimensionner)}
@@ -567,9 +574,12 @@ $('#reset').onclick=()=>{if(ecran===1){E1.predFaite=false;E1.pred=null}choisirEc
 mq.addEventListener('change',()=>{palette();if(ecran===1)majEtat()});
 
 palette();
-AE.hauteur($('#stage'),{reserve:90,min:420,actif:()=>innerWidth>1000});
-const majLong=()=>$('#wrap').classList.toggle('long',innerWidth>1000&&$('aside').offsetHeight>$('#stage').offsetHeight+1);
-new ResizeObserver(majLong).observe($('aside'));new ResizeObserver(majLong).observe($('#stage'));
+/* Hauteur de la case : à l'écran 1, la bande « Ce qui se passe » reste visible sous l'animation */
+function hauteurCase(){const st=$('#stage');if(innerWidth<=1000){st.style.height='';return}
+ const e=$('#etatCard'),res=ecran===1&&!e.hidden?e.offsetHeight+16+16:90;const t=st.getBoundingClientRect().top+scrollY;st.style.height=Math.max(420,innerHeight-t-res)+'px'}
+addEventListener('resize',()=>requestAnimationFrame(hauteurCase));
+const majLong=()=>{const e=$('#etatCard'),h=$('#stage').offsetHeight+(e.hidden?0:e.offsetHeight+16);$('#wrap').classList.toggle('long',innerWidth>1000&&$('aside').offsetHeight>h+1)};
+new ResizeObserver(majLong).observe($('aside'));new ResizeObserver(majLong).observe($('#stage'));new ResizeObserver(()=>{majLong();hauteurCase()}).observe($('#etatCard'));
 const ro=new ResizeObserver(()=>dimensionner());[$('#stage'),$('#graphe')].forEach(e=>ro.observe(e));
 choisirEcran(1);dimensionner();requestAnimationFrame(boucle);
 </script>
