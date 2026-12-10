@@ -120,6 +120,8 @@ input.thermo{background:linear-gradient(90deg,#4a8ee6,#9cc7f0 30%,#f1c75a 75%,#e
 .esp .becs b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
 .esp .becs .max b{color:var(--vert)}
 .eteinte{color:var(--rouge);font-weight:800}
+.cpt div{position:relative}.cpt .dl{position:absolute;bottom:9px;right:8px;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1));color:var(--sub)}.cpt .dl.plus{color:light-dark(#1d6fb8,#7cc0ff)}.cpt .dl.moins{color:light-dark(#b4521b,#ffb27a)}
+.cpt .depuis{grid-column:1/-1;background:none;padding:0 2px;font-size:12px;font-weight:650;color:var(--sub)}
 .cpt b .eteinte{display:inline;font-size:17px;color:var(--rouge);font-weight:800}
 .esp .eteinte{color:var(--rouge);font-weight:800}
 .btn.large{width:100%;justify-content:center}
@@ -379,12 +381,13 @@ let ecran="camo",sol=0,vitesse=1,enMarche=false,voirMut=true;
 let T=T0,Tcible=T0,Tvit=.22,secheresse=0,predEv=0,graines="deux",choixF="beau";
 $("sols").innerHTML=SOLS.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===sol}"><i style="background:${rgb(coul(s.t))}"></i>${s.nom}</button>`).join("");
 $("sols").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;if(i===sol)return;
-  sol=i;AE.choisir($("sols"),b);fondPret=false;
+  sol=i;AE.choisir($("sols"),b);fondPret=false;if(question.hidden)noterRepere();
   if(question.hidden&&monde.pop.length)flash(`Le milieu a changé : le sol est maintenant « ${SOLS[i].nom.toLowerCase()} ». Qui sera le mieux camouflé ?`,5);
   else majQuestion()});
 const pred=$("pred"),nour=$("nour"),mut=$("mut"),temp=$("temp");
 function majCtl(){$("predV").textContent=pred.value==0?"Aucun":pred.value;$("nourV").textContent=NOUR[nour.value].n;$("mutV").textContent=MUT[mut.value].n;$("tempV").textContent=fmtT(+temp.value);ajusterPredateurs()}
-[pred,nour,mut].forEach(x=>x.addEventListener("input",majCtl));
+[pred,nour,mut].forEach(x=>x.addEventListener("input",majCtl));[pred,nour].forEach(x=>x.addEventListener("change",()=>{if(question.hidden)noterRepere()}));
+temp.addEventListener("change",()=>{if(question.hidden)noterRepere()});
 temp.addEventListener("input",()=>{majCtl();Tcible=+temp.value;Tvit=.22;if(question.hidden)flash(`Le climat change lentement vers ${fmtT(Tcible)}.`,3)});
 $("graines").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.g===graines)return;graines=b.dataset.g;AE.choisir($("graines"),b);
   if(question.hidden){monde.baies.forEach(f=>f.s=tailleGraine());flash(graines==="moy"?"Il ne pousse plus que des graines moyennes.":"Il pousse maintenant des petites et des grosses graines.",4)}else majQuestion()});
@@ -392,7 +395,7 @@ function tailleGraine(){return ecran!=="compet"?undefined:graines==="moy"?.56:(M
 $("choixF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.c===choixF)return;choixF=b.dataset.c;AE.choisir($("choixF"),b);
   if(question.hidden)flash(choixF==="beau"?"Les femelles choisissent maintenant le mâle au plus grand panache.":"Les femelles choisissent maintenant leur partenaire au hasard.",4);else majQuestion()});
 $("modifier").addEventListener("click",()=>{setMarche(false);majQuestion();question.hidden=false});
-$("labComp").addEventListener("change",()=>{if(!question.hidden)return;if($("labComp").checked){ajouterPointus();flash("Des Pointus sauvages arrivent : ils mangent les mêmes baies que ton espèce.",4)}else{monde.pop=monde.pop.filter(b=>b.sp!==1);flash("Les Pointus sont partis.",3)}});
+$("labComp").addEventListener("change",()=>{if(!question.hidden)return;if($("labComp").checked){ajouterPointus();flash("Des Pointus sauvages arrivent : ils mangent les mêmes baies que ton espèce.",4)}else{monde.pop=monde.pop.filter(b=>b.sp!==1);flash("Les Pointus sont partis.",3)}noterRepere()});
 $("evts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!question.hidden)return;evenement(b.dataset.ev)});
 $("voirMut").addEventListener("change",e=>voirMut=e.target.checked);
 const play=$("play");
@@ -486,7 +489,7 @@ function recommencer(){
   monde.pop=[];monde.baies=[];monde.preds=[];monde.etiq=[];monde.bulles=[];
   monde.cpt={nai:0,man:0,faim:0,temp:0,mut:0,ut:0,nu:0,pest:0};
   T=Tcible=T0;Tvit=.22;secheresse=0;predEv=0;temp.value=T0;
-  if(ecran==="labo"){objectif=null;defiActif=null;}
+  repere=null;if(ecran==="labo"){objectif=null;defiActif=null;}
   if(ecran==="reel")debutReel();
   for(let i=0;i<50;i++){
     if(ecran==="compet"){const b=nouveauBloup(rnd(20,W-20),rnd(20,H-20),.5,.3,1,1,rnd(45,70),i%2,clamp01((i%2?.62:.38)+gauss()*.04));b.age=rnd(0,10);monde.pop.push(b);continue}
@@ -505,6 +508,7 @@ function ajusterPredateurs(){const n=nbPred();while(monde.preds.length<n)monde.p
 
 /* ===================== Événements brusques (écran Climat) ===================== */
 function evenement(k){
+  noterRepere();
   if(k==="glace"){Tcible=T_FROID;Tvit=4;temp.value=T_FROID;flash("Glaciation brusque ! La température chute en quelques secondes.",5)}
   if(k==="chaud"){Tcible=35;Tvit=4;temp.value=35;flash("Canicule ! La température grimpe en quelques secondes.",5)}
   if(k==="seche"){secheresse=40;flash("Sécheresse ! Presque plus aucune baie ne pousse pendant 40 s.",5)}
@@ -996,19 +1000,28 @@ function relacher(){
   monde.pop=[];monde.etiq=[];monde.bulles=[];monde.cpt={nai:0,man:0,faim:0,temp:0,mut:0,ut:0,nu:0};
   for(let i=0;i<40;i++){const b=nouveauBloup(rnd(20,W-20),rnd(20,H-20),labo.t,labo.f,1,1,rnd(50,75));Object.assign(b,{v:labo.v,z:labo.z,c:labo.c,n:labo.n,age:rnd(0,10)});monde.pop.push(b)}
   if($("labComp").checked)ajouterPointus();
-  question.hidden=true;setMarche(true);verdictFait=false;if(defiActif)defiActif.fini=false;
+  question.hidden=true;setMarche(true);verdictFait=false;if(defiActif)defiActif.fini=false;noterRepere();
   if(labSous==="defis"&&defiActif){flash(`Défi « ${defiActif.nom} » : survis ${defiActif.gen} générations !`,5);return}
   flash(`Ton espèce est relâchée sur ${SOLS[sol].le} à ${fmtT(T)}${labo.mode==="reel"?" (mode réaliste)":" (mode créatif)"}. Va-t-elle survivre ?`,5)}
 function ajouterPointus(){for(let i=0;i<30;i++){const b=nouveauBloup(rnd(20,W-20),rnd(20,H-20),.5,fIdeal(15),1,1,rnd(50,75),1);b.age=rnd(0,10);monde.pop.push(b)}}
+/* Repère : l'espèce au dernier changement du milieu (demande de Julien) ; chaque case montre l'écart depuis ce moment */
+let repere=null;
+function noterRepere(){if(ecran!=="labo")return;const L=monde.pop.filter(b=>b.sp===0);if(!L.length){repere=null;return}
+  const m=k=>L.reduce((s,b)=>s+b[k],0)/L.length;repere={nb:L.length,P:monde.pop.length-L.length,gen:Math.max(1,Math.floor(genMoy())),t:m("t"),v:m("v"),z:m("z"),f:m("f"),c:m("c"),n:m("n")}}
+function ecartDe(d,pas,fmtD){if(repere===null||Math.abs(d)<pas)return"";return `<i class="dl ${d>0?"plus":"moins"}" title="Depuis le dernier changement du milieu">${d>0?"+":"−"}${fmtD(Math.abs(d))}</i>`}
 function majLabo(){
   const L=monde.pop.filter(b=>b.sp===0),P=monde.pop.length-L.length,moy=k=>L.length?L.reduce((s,b)=>s+b[k],0)/L.length:0;
   const d10=k=>L.length?(moy(k)*10).toLocaleString("fr-CA",{maximumFractionDigits:1}):"–";
-  if(labSous==="elever"){$("labStats").innerHTML=`<div><span>Bloups vivants</span><b>${L.length?fmt(L.length):'<span class="eteinte">Aucun</span>'}</b></div><div><span>Reproducteurs choisis</span><b>${L.filter(b=>b.choisi).length}</b></div><div><span>Génération</span><b>${Math.max(1,Math.floor(genMoy()))}</b></div><div><span>Objectif</span><b style="font-size:14px">${objectif?objectif.nom:"–"}</b></div><div><span>Taille moyenne</span><b>${d10("z")}<small style="font-size:13px;color:var(--sub)"> / 10</small></b></div><div><span>Couleur moyenne</span><b style="font-size:16px">${L.length?NOMS_COUL[Math.round(moy("t")*4)]:"–"}</b></div>`;return}
-  $("labStats").innerHTML=(labSous==="defis"&&defiActif?`<div style="grid-column:1/-1"><span>Défi : ${defiActif.nom}</span><b>Génération ${Math.min(defiActif.gen,Math.max(1,Math.floor(genMoy())))} / ${defiActif.gen}</b></div>`:"")+`<div><span>Ton espèce</span><b>${L.length?fmt(L.length):'<span class="eteinte">Éteinte</span>'}</b></div>`+
-    ($("labComp").checked||P?`<div><span>Pointus</span><b>${fmt(P)}</b></div>`:"")+
-    `<div><span>Couleur</span><b style="font-size:16px">${L.length?NOMS_COUL[Math.round(moy("t")*4)]:"–"}</b></div>`+
-    ["v","z","f","c"].map(k=>`<div><span>${NOMS_LAB[k]} moyenne</span><b>${d10(k)}<small style="font-size:13px;color:var(--sub)"> / 10</small></b></div>`).join("")+
-    `<div><span>Petits par portée</span><b>${L.length?moy("n").toLocaleString("fr-CA",{maximumFractionDigits:1}):"–"}</b></div>`}
+  const un=x=>x.toLocaleString("fr-CA",{maximumFractionDigits:1}),ok=repere&&L.length;
+  const dk=k=>ok?ecartDe((moy(k)-repere[k])*10,.1,un):"",dN=ok?ecartDe(L.length-repere.nb,1,x=>fmt(Math.round(x))):"",dP=repere?ecartDe(P-repere.P,1,x=>fmt(Math.round(x))):"";
+  const dC=ok&&Math.round(moy("t")*4)!==Math.round(repere.t*4)?`<i class="dl ${moy("t")>repere.t?"plus":"moins"}" title="Depuis le dernier changement du milieu">était ${NOMS_COUL[Math.round(repere.t*4)].toLowerCase()}</i>`:"";
+  const dep=repere?`<div class="depuis">Pastilles : ce qui a changé ${repere.gen>1?`depuis le dernier changement du milieu (génération ${repere.gen})`:"depuis le départ"}</div>`:"";
+  if(labSous==="elever"){$("labStats").innerHTML=`${dep}<div>${dN}<span>Bloups vivants</span><b>${L.length?fmt(L.length):'<span class="eteinte">Aucun</span>'}</b></div><div><span>Reproducteurs choisis</span><b>${L.filter(b=>b.choisi).length}</b></div><div><span>Génération</span><b>${Math.max(1,Math.floor(genMoy()))}</b></div><div><span>Objectif</span><b style="font-size:14px">${objectif?objectif.nom:"–"}</b></div><div>${dk("z")}<span>Taille moyenne</span><b>${d10("z")}<small style="font-size:13px;color:var(--sub)"> / 10</small></b></div><div>${dC}<span>Couleur moyenne</span><b style="font-size:16px">${L.length?NOMS_COUL[Math.round(moy("t")*4)]:"–"}</b></div>`;return}
+  $("labStats").innerHTML=(labSous==="defis"&&defiActif?`<div style="grid-column:1/-1"><span>Défi : ${defiActif.nom}</span><b>Génération ${Math.min(defiActif.gen,Math.max(1,Math.floor(genMoy())))} / ${defiActif.gen}</b></div>`:"")+dep+`<div>${dN}<span>Ton espèce</span><b>${L.length?fmt(L.length):'<span class="eteinte">Éteinte</span>'}</b></div>`+
+    ($("labComp").checked||P?`<div>${dP}<span>Pointus</span><b>${fmt(P)}</b></div>`:"")+
+    `<div>${dC}<span>Couleur</span><b style="font-size:16px">${L.length?NOMS_COUL[Math.round(moy("t")*4)]:"–"}</b></div>`+
+    ["v","z","f","c"].map(k=>`<div>${dk(k)}<span>${NOMS_LAB[k]} moyenne</span><b>${d10(k)}<small style="font-size:13px;color:var(--sub)"> / 10</small></b></div>`).join("")+
+    `<div>${ok?ecartDe(moy("n")-repere.n,.1,un):""}<span>Petits par portée</span><b>${L.length?moy("n").toLocaleString("fr-CA",{maximumFractionDigits:1}):"–"}</b></div>`}
 
 /* ===================== Laboratoire : Élevage (sélection artificielle) et Défis ===================== */
 let labSous="inventer",objectif=null,defiActif=null;
@@ -1043,7 +1056,7 @@ $("qChoix").addEventListener("click",e=>{const b=e.target.closest("button[data-o
 function lancerElevage(i){objectif=OBJECTIFS[i];
   monde.pop=[];monde.etiq=[];monde.bulles=[];sel=null;$("fiche").hidden=true;
   for(let k=0;k<40;k++){const b=nouveauBloup(rnd(20,W-20),rnd(20,H-20),rnd(0,1),fIdeal(15),1,1,rnd(50,75));Object.assign(b,{z:rnd(.25,.6),v:.4,c:0,n:1,f:0,age:rnd(0,10)});monde.pop.push(b)}
-  question.hidden=true;verdictFait=false;setMarche(false);
+  question.hidden=true;verdictFait=false;setMarche(false);noterRepere();
   flash(`Objectif : <b>${objectif.nom.toLowerCase()}</b>. Clique sur les Bloups qui auront le droit d'avoir des petits (une pastille dorée apparaît), puis appuie sur Lecture. Les autres ne se reproduisent pas.`,12)}
 
 /* ===================== Exercices ===================== */
@@ -1086,7 +1099,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 addEventListener("resize",redim);
 redim();montrerEcran();recommencer();
 requestAnimationFrame(frame);
-window.__evo={get reel(){return{cas,ecorce,nbPest,tauxPest,neigeFr,jour}},verifier,get verdictFait(){return verdictFait},labo,relacher,quiz,get choixF(){return choixF},set choixF(c){choixF=c},get graines(){return graines},set graines(g){graines=g},valeurBec,monde,pas,bins,genMoy,recommencer,evenement,get T(){return T},set ecranTest(e){ecran=e;montrerEcran();recommencer()}};
+window.__evo={noterRepere,get reel(){return{cas,ecorce,nbPest,tauxPest,neigeFr,jour}},verifier,get verdictFait(){return verdictFait},labo,relacher,quiz,get choixF(){return choixF},set choixF(c){choixF=c},get graines(){return graines},set graines(g){graines=g},valeurBec,monde,pas,bins,genMoy,recommencer,evenement,get T(){return T},set ecranTest(e){ecran=e;montrerEcran();recommencer()}};
 }
 </script>
 <style>
