@@ -35,7 +35,7 @@ button,input{font-family:inherit}
 .btn:hover{transform:translateY(-1px)}
 .btn.prim{background:linear-gradient(180deg,#6aa6b9,#3b6878);color:#fff;border-color:rgba(255,255,255,.6)}
 .btn svg{width:19px;height:19px}
-button:focus-visible,input:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+button:focus-visible,input:focus-visible,.ae-rond:focus-visible,.ae-seg button:focus-visible{outline:none}
 .wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:4px 22px 16px}
 .card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:26px}
 .stage{position:relative;min-height:0;overflow:hidden}
@@ -144,17 +144,15 @@ canvas.zoom{width:100%;height:136px;display:block;border-radius:14px;background:
 #ear.fige [data-s]{cursor:default}
 #ear [data-s]>.vis{transition:opacity .25s}
 #ear .dim>.vis{opacity:.3}
-#ear .sel>.vis{filter:drop-shadow(0 0 5px rgba(255,214,80,.95)) drop-shadow(0 0 2px rgba(255,214,80,.95))}
-#ear .bon>.vis{filter:drop-shadow(0 0 6px rgba(47,158,91,1)) drop-shadow(0 0 2px rgba(47,158,91,1))}
-#ear .faux>.vis{filter:drop-shadow(0 0 6px rgba(217,67,74,1)) drop-shadow(0 0 2px rgba(217,67,74,1))}
-#ear:not(.fige) [data-s]:hover>.vis{filter:drop-shadow(0 0 4px rgba(90,182,204,.95))}
+#ear.focus [data-s]:not(.sel):not(.bon):not(.faux)>.vis{opacity:.3}
+#ear:not(.fige) [data-s]:hover>.vis{opacity:.85}
 #ear .hit{fill:none;stroke:transparent;pointer-events:stroke}
 #ear .lbl rect{fill:light-dark(rgba(255,255,255,.9),rgba(30,36,50,.9));stroke:light-dark(rgba(0,0,0,.12),rgba(255,255,255,.2))}
 #ear .lbl text{font-size:16px;font-weight:700;fill:var(--ink)}
 #ear .lbl line{stroke:var(--rouge);stroke-width:1.5}
 #ear .lbl circle{fill:var(--rouge)}
-#ear .lbl.on rect{stroke:#e0a800;stroke-width:2.5}
-#ear .zone text{font-size:15px;font-weight:800;paint-order:stroke;stroke:light-dark(rgba(255,255,255,.9),rgba(16,20,27,.9));stroke-width:5px;stroke-linejoin:round}
+#ear .lbl.on rect{fill:#3b6878}#ear .lbl.on text{fill:#fff}
+#ear .zone text{font-size:15px;font-weight:800}
 #ear .petit{font-size:14px;font-weight:700;fill:var(--sub)}
 .bulle{position:absolute;right:18px;bottom:16px;max-width:min(480px,62%);padding:10px 15px;border-radius:18px 18px 6px 18px;background:light-dark(rgba(255,255,255,.92),rgba(40,46,62,.94));border:1px solid var(--gedge);box-shadow:0 10px 26px var(--gshadow);font-size:15px;font-weight:600;transition:opacity .3s;z-index:3}
 .bulle.off{opacity:0;pointer-events:none}
@@ -435,7 +433,7 @@ function dessiner(){
  const z=$('#zones');
  [['ext',96,502],['moy',505,666],['int',668,890]].forEach(([g,a,b])=>{const zz=el('g',{class:'zone'},z);
   el('path',{d:`M${a+3} 34V22H${b-3}V34M${(a+b)/2} 22V12`,stroke:G[g].c,'stroke-width':3,fill:'none','stroke-linecap':'round'},zz);
-  const t=el('text',{x:(a+b)/2,y:52,'text-anchor':'middle',fill:G[g].c},zz);t.textContent=G[g].nom});
+  const t=el('text',{x:(a+b)/2,y:52,'text-anchor':'middle',style:`fill:light-dark(${G[g].c},${{ext:'#b4d0e3',moy:'#f6b3ab',int:'#f6cd7c'}[g]})`},zz);t.textContent=G[g].nom});
  // ne pas laisser la zone moyenne cacher le texte de l'externe
 }
 dessiner();
@@ -589,7 +587,7 @@ function trajet(dt){
  const e=ETAPES[ie];const zt=$('#chaine .zt');if(zt)zt.textContent=zoomT;if(trajet.ie!==ie){trajet.ie=ie;$('#milieuB').textContent=MIL[e.m][0];$('#milieuB').style.background=MIL[e.m][1];
   // allumer la partie en cours sur le dessin
   const map={pavillon:['pavillon'],conduit:['conduit'],tympan:['tympan'],osselets:['marteau','enclume','etrier'],cochlee:['cochlee'],cils:['cochlee'],nerf:['nerfCoch','nerfAud'],cerveau:[]};
-  for(const id in P){part[id].g.classList.toggle('sel',map[e.k].includes(id))}
+  for(const id in P){part[id].g.classList.toggle('sel',map[e.k].includes(id))}ear.classList.toggle('focus',map[e.k].length>0);
   if(e.k=='cils'&&predT&&!predTFaite){predTFaite=true;const ok=predT=='cochlee';bulle(`Ta prédiction : <b class="${ok?'ok':'bad'}">${ok?'exact':'pas tout à fait'}</b>. Ce sont les cellules ciliées de la <b>cochlée</b> qui transforment l'onde sonore en influx nerveux.`,7)}}
  zoomCochlee(t);
 }
@@ -630,7 +628,7 @@ function choisirMouv(k){mouv=k;tE=0;$$('#mouvs button').forEach(b=>b.setAttribut
  $('#descE').textContent=o.d||"La tête ne bouge pas : le liquide est immobile et les cils restent droits. Aucun influx nerveux supplémentaire.";
  $('#zoomEh').textContent=o.ves?'Zoom : les cellules ciliées du vestibule':o.can?"Zoom : les cellules ciliées d'un canal semi-circulaire":'Zoom : les cellules ciliées';
  $('#teteT').textContent=o.n;
- for(const id of ['canaux','vestibule'])part[id].g.classList.toggle('sel',(id=='canaux'&&!!o.can)||(id=='vestibule'&&!!o.ves))}
+ for(const id of ['canaux','vestibule'])part[id].g.classList.toggle('sel',(id=='canaux'&&!!o.can)||(id=='vestibule'&&!!o.ves));ear.classList.toggle('focus',!!(o.can||o.ves))}
 tuiles();
 const FLUX=[['Récepteurs sensoriels (cils vibratiles)','rec'],['influx nerveux','inf'],['Nerf vestibulaire','nerf'],['SNC','snc'],['yeux','yeux'],['système musculosquelettique','mus'],["Maintien de l'équilibre",'eq']];
 $('#fluxE').innerHTML=`<span data-f="rec">Cils vibratiles</span>${I.fleche}<span data-f="inf">Influx nerveux</span>${I.fleche}<span data-f="nerf">Nerf vestibulaire</span>${I.fleche}<span data-f="snc" class="snc">SNC</span><span style="background:none;padding:0 2px">+</span><span data-f="yeux" class="yeux">Yeux</span><span data-f="mus" class="mus">Système musculosquelettique</span>${I.fleche}<span data-f="eq">Maintien de l'équilibre</span>`;
@@ -731,7 +729,7 @@ const EX={
 function exDemarrer(){exI=0;exScore=0;exRep=false;exListe=exMode=='anatomie'?melange(EX.anatomie):EX[exMode].map(q=>q.c?{...q,ordreC:melange(q.c.map((t,i)=>i))}:{...q,ordreC:melange(q.ordre.map((t,i)=>i))});ordreChoisi=[];exAfficher()}
 function exTotal(){return exListe.length}
 function exAfficher(){const c=$('#exCarte');ear.classList.toggle('fige',exMode!='anatomie'||exRep);
- for(const id in P)part[id].g.classList.remove('bon','faux','sel','dim');
+ for(const id in P)part[id].g.classList.remove('bon','faux','sel','dim');ear.classList.remove('focus');
  if(exI>=exListe.length){const pct=exScore/exTotal();c.innerHTML=`<h2>Résultat</h2><p class="q" style="font-size:34px">${exScore} / ${exTotal()}</p><p class="expl">${pct==1?'Parfait!':pct>=.7?'Très bien!':'Revois l\'écran Explorer, puis réessaie.'}</p><div class="nav"><button class="btn prim" id="exRe">${AE.icones.recommencer.replace('<svg','<svg style="width:19px;height:19px"')}Recommencer</button></div>`;$('#exRe').onclick=exDemarrer;return}
  const q=exListe[exI];
  let h=`<div class="qn">Question ${exI+1} sur ${exTotal()}<b>${exScore} pt${exScore>1?'s':''}</b></div><div class="q">${q.q}</div>`;
@@ -748,7 +746,7 @@ function finir(ok,expl,bonTxt){if(ok)exScore++;exRep=true;
  $('#exS').onclick=()=>{exI++;exRep=false;ordreChoisi=[];exAfficher()};ear.classList.add('fige')}
 function repondre(i){if(exRep)return;const q=exListe[exI],ok=i===q.b;$$('#exCarte [data-c]').forEach(b=>{const k=+b.dataset.c;b.disabled=true;if(k===q.b)b.classList.add('ok');else if(k===i)b.classList.add('bad')});finir(ok,q.e)}
 function repondreClic(id){if(exMode!='anatomie'||exRep||exI>=exListe.length)return;const q=exListe[exI],ok=id===q.clic;
- part[q.clic].g.classList.add('bon');if(!ok)part[id].g.classList.add('faux');
+ part[q.clic].g.classList.add('bon');if(!ok)part[id].g.classList.add('faux');ear.classList.add('focus');
  finir(ok,'',ok?`C'est bien : <b>${P[q.clic].n}</b>.`:`Tu as cliqué sur : ${P[id].n}. La bonne réponse (en vert) : <b>${P[q.clic].n}</b>.`)}
 $$('#choixEx button').forEach(b=>b.onclick=()=>{AE.choisir($('#choixEx'),b);exMode=b.dataset.ex;exDemarrer();majLabels()});
 
@@ -763,7 +761,7 @@ function allerA(n){ecran=n;
  $('#bulle').classList.add('off');$('#pred').hidden=true;
  hautP.style.display=n==2?'':'none';cerBox.style.display=n==2?'':'none';part.versCerveau.style.display=n==2||n==3?'none':'';
  ondesD.style.display=ondesC.style.display=n==2?'':'none';infG.style.display=n==2||n==3?'':'none';halo.style.display=n==2?'':'none';part.cochlee.liq.style.display=n==2?'':'none';
- for(const id in P)part[id].g.classList.remove('sel','dim','bon','faux');
+ for(const id in P)part[id].g.classList.remove('sel','dim','bon','faux');ear.classList.remove('focus');
  ear.classList.toggle('fige',n==2||n==3);
  vbCible=VB[n];
  if(n==1){majSel()}
@@ -801,7 +799,7 @@ fiche();allerA(1);requestAnimationFrame(boucle);
     transition: background-color 150ms ease, opacity 150ms ease;
   }
   .retour-selecteur:hover { opacity: 1; }
-  .retour-selecteur:focus-visible { outline: 3px solid #93aaff; outline-offset: 2px; }
+  .retour-selecteur:focus-visible { outline: none; }
   @media print { .retour-selecteur { display: none; } }
 </style>
 <!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
