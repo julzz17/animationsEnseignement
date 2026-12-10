@@ -101,12 +101,12 @@ sub{font-size:.68em;line-height:0}
 @keyframes clig{50%{opacity:0}}
 .saisie .apercu .indice{color:var(--sub);font-size:18px;font-weight:600}
 #saisieTxt{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
-.clavier{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.clavier{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 .clavier button{min-height:40px;border:0;border-radius:11px;background:rgba(128,128,128,.14);color:var(--ink);font-weight:800;font-size:15px;cursor:pointer;display:grid;place-items:center;padding:0}
 .clavier button:hover{background:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.13))}
 .clavier button.el{color:#fff;font-size:15.5px}
 .clavier button svg{width:20px;height:20px}
-.clavier .large{grid-column:span 2}
+.clavier .large{grid-column:span 3}
 .predire{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .predire .btn{border-radius:14px;min-height:50px;font-size:15px;padding:0 10px}
 .predire .btn.choisi{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff}
@@ -204,7 +204,7 @@ sub{font-size:.68em;line-height:0}
         <li>Une <b>molécule</b> est un groupe d'au moins <b>deux atomes liés</b>. Ils peuvent être pareils (O<sub>2</sub>) ou différents (H<sub>2</sub>O).</li>
         <li>Dans une formule chimique, chaque symbole commence par une <b>majuscule</b>. L'<b>indice</b> donne le nombre d'atomes; on n'écrit pas l'indice 1.</li>
         <li>Une molécule n'a pas les mêmes propriétés que les éléments qui la forment : l'eau n'est pas combustible, l'hydrogène l'est.</li>
-        <li>Dans ce simulateur, chaque atome fait un nombre fixe de liaisons : H 1, O 2, N 3, C 4.</li>
+        <li>Dans ce simulateur, chaque atome fait un nombre fixe de liaisons : H 1, O 2, N 3, C 4, Na 1, Ca 2…</li>
       </ul>
     </div>
   </aside>
@@ -281,28 +281,39 @@ const EL={
  N:{nom:"Azote",v:3,r:20,c:["#a9c2ff","#3366e0","#1a378a"],txt:"#fff",lp:1},
  P:{nom:"Phosphore",v:3,r:24,c:["#ffd3a0","#f08a24","#99490a"],txt:"#2a1800",lp:1},
  S:{nom:"Soufre",v:2,r:24,c:["#fff2b0","#f0c232","#9c7608"],txt:"#2a2000",lp:2},
- Cl:{nom:"Chlore",v:1,r:23,c:["#acf2b8","#33b04f","#146426"],txt:"#fff",lp:3}};
-const LISTE=["C","H","O","N","P","S","Cl"];
+ Cl:{nom:"Chlore",v:1,r:23,c:["#acf2b8","#33b04f","#146426"],txt:"#fff",lp:3},
+ F:{nom:"Fluor",v:1,r:17,c:["#c8f1ff","#4cc3ea","#16708f"],txt:"#0d2a36",lp:3},
+ Na:{nom:"Sodium",v:1,r:26,c:["#dcc0ff","#9256e6","#4b2296"],txt:"#fff",lp:0,metal:true},
+ K:{nom:"Potassium",v:1,r:29,c:["#ffc0dd","#df4f97","#87194f"],txt:"#fff",lp:0,metal:true},
+ Mg:{nom:"Magnésium",v:2,r:25,c:["#a8efe8","#1fa69c","#0b5a54"],txt:"#fff",lp:0,metal:true},
+ Ca:{nom:"Calcium",v:2,r:28,c:["#f5e2c2","#cf9f5f","#7a5521"],txt:"#2a1a05",lp:0,metal:true}};
+const LISTE=["C","H","O","N","P","S","Cl","F","Na","K","Mg","Ca"];
+const METAUX=["Na","K","Mg","Ca"];
 const bouleCSS=e=>`radial-gradient(circle at 35% 30%,${EL[e].c[0]},${EL[e].c[1]} 55%,${EL[e].c[2]})`;
 
 /* ================= Formules ================= */
-const ORDRE_EN=["C","P","N","H","S","Cl","O"]; // ordre usuel quand il n'y a pas de carbone (NH3, H2O, HCl…)
+const ORDRE_EN=["Na","K","Mg","Ca","C","P","N","H","S","Cl","O","F"]; // ordre usuel quand il n'y a pas de carbone (NH3, H2O, HCl…)
 function ordre(cnt){const els=Object.keys(cnt).filter(e=>cnt[e]>0);
   if(cnt.C)return["C",...(cnt.H?["H"]:[]),...els.filter(e=>e!=="C"&&e!=="H").sort()];
-  if(cnt.H&&cnt.O&&els.length>=3)return["H",...els.filter(e=>e!=="H"&&e!=="O").sort((a,b)=>ORDRE_EN.indexOf(a)-ORDRE_EN.indexOf(b)),"O"];
+  if(cnt.H&&cnt.O&&els.length>=3&&!els.some(e=>EL[e].metal))return["H",...els.filter(e=>e!=="H"&&e!=="O").sort((a,b)=>ORDRE_EN.indexOf(a)-ORDRE_EN.indexOf(b)),"O"];
   return els.sort((a,b)=>ORDRE_EN.indexOf(a)-ORDRE_EN.indexOf(b))}
-const cle=cnt=>ordre(cnt).map(e=>e+(cnt[e]>1?cnt[e]:"")).join("");
+function cle(cnt){const els=Object.keys(cnt).filter(e=>cnt[e]>0);
+  // hydroxydes : NaOH, Ca(OH)2
+  if(els.length===3&&cnt.O&&cnt.O===cnt.H){const m=els.find(e=>EL[e].metal);if(m)return m+(cnt[m]>1?cnt[m]:"")+(cnt.O>1?"(OH)"+cnt.O:"OH")}
+  return ordre(cnt).map(e=>e+(cnt[e]>1?cnt[e]:"")).join("")}
 const enHTML=f=>f.replace(/(\d+)/g,"<sub>$1</sub>");
 const fHTML=cnt=>enHTML(cle(cnt));
 function compter(atomes){const c={};for(const a of atomes)c[a.el]=(c[a.el]||0)+1;return c}
 function lire(txt){ // « C2H6O » → {C:2,H:6,O:1} ou {erreur}
-  const t=txt.replace(/\s+/g,"");if(!t)return{vide:true};
+  let t=txt.replace(/\s+/g,"");if(!t)return{vide:true};
+  for(let k=0;k<5&&/\(/.test(t);k++)t=t.replace(/\(([^()]*)\)(\d*)/g,(_,x,n)=>x.repeat(n?+n:1));
+  if(/[()]/.test(t))return{erreur:"Il manque une parenthèse."};
   const c={};let i=0;
   while(i<t.length){const m=/^([A-Za-z][a-z]?)(\d*)/.exec(t.slice(i));
     if(!m)return{erreur:`« ${t[i]} » n'est pas permis : seulement des symboles et des chiffres.`};
     let s=m[1],n=m[2];
     if(s[0]!==s[0].toUpperCase())return{erreur:`Chaque symbole commence par une majuscule (« ${s} »).`};
-    if(!EL[s]){ if(s.length===2&&EL[s[0]]){s=s[0];n="";m[0]=s} else return{erreur:`« ${s} » n'est pas offert ici. Choisis parmi C, H, O, N, P, S et Cl.`} }
+    if(!EL[s]){ if(s.length===2&&EL[s[0]]){s=s[0];n="";m[0]=s} else return{erreur:`« ${s} » n'est pas offert ici. Choisis parmi C, H, O, N, P, S, Cl, F, Na, K, Mg et Ca.`} }
     if(n==="0"||/^0/.test(n))return{erreur:"Un indice ne peut pas être 0."};
     c[s]=(c[s]||0)+(n?+n:1);i+=m[0].length}
   const tot=Object.values(c).reduce((a,b)=>a+b,0);
@@ -321,7 +332,13 @@ const NOMS={
  C3H6O:["Acétone (ou un autre arrangement)","L'acétone est dans le dissolvant à vernis à ongles."],CCl4:["Tétrachlorure de carbone","Un ancien liquide de nettoyage, aujourd'hui interdit."],CH3Cl:["Chlorométhane",""],
  N2H4:["Hydrazine","Un carburant de fusée !"],HClO:["Acide hypochloreux","Il désinfecte l'eau des piscines."],C6H6:["Benzène (ou un autre arrangement)","Le vrai benzène forme un anneau de 6 carbones."],
  C6H12O6:["Glucose (ou un autre arrangement)","Le sucre que tes cellules utilisent pour avoir de l'énergie."],CH5N:["Méthylamine","Une odeur de poisson !"],C3H8O:["Propanol (ou un autre arrangement)",""],
- PCl3:["Trichlorure de phosphore",""],NCl3:["Trichlorure d'azote","Un liquide explosif."],SCl2:["Dichlorure de soufre",""],Cl2O:["Monoxyde de dichlore",""]};
+ PCl3:["Trichlorure de phosphore",""],
+ NaCl:["Chlorure de sodium","Le sel de table !"],KCl:["Chlorure de potassium","Le « sel sans sodium » des épiceries."],CaCl2:["Chlorure de calcium","Le sel de déglaçage des trottoirs l'hiver."],MgCl2:["Chlorure de magnésium","Aussi utilisé comme abat-poussière sur les routes de gravier."],
+ NaF:["Fluorure de sodium","Le fluor de certains dentifrices."],KF:["Fluorure de potassium",""],CaF2:["Fluorure de calcium","Un minéral, la fluorite."],HF:["Fluorure d'hydrogène","Dissous dans l'eau, il attaque même le verre !"],F2:["Difluor","Un gaz jaune pâle, très réactif."],
+ NaOH:["Hydroxyde de sodium","La soude caustique des déboucheurs. Très corrosive !"],KOH:["Hydroxyde de potassium","On l'utilise pour faire du savon."],"Ca(OH)2":["Hydroxyde de calcium","La chaux éteinte, dans le mortier et le plâtre."],"Mg(OH)2":["Hydroxyde de magnésium","Le « lait de magnésie », contre les brûlures d'estomac."],
+ CaO:["Oxyde de calcium","La chaux vive."],MgO:["Oxyde de magnésium","La poudre blanche qui se forme quand le magnésium brûle."],Na2O:["Oxyde de sodium",""],K2O:["Oxyde de potassium",""],NaH:["Hydrure de sodium",""],
+ CF4:["Tétrafluorure de carbone",""],CCl2F2:["Dichlorodifluorométhane (un CFC)","Un ancien gaz de réfrigérateur qui abîmait la couche d'ozone."],CaS:["Sulfure de calcium",""],Na2S:["Sulfure de sodium",""],NCl3:["Trichlorure d'azote","Un liquide explosif."],SCl2:["Dichlorure de soufre",""],Cl2O:["Monoxyde de dichlore",""]};
+const NOTE_METAL="À savoir : avec un métal comme le sodium, les atomes ne forment pas vraiment une molécule, mais un cristal d'ions (un composé ionique). On l'écrit quand même avec une formule chimique.";
 /* Molécules réelles qui ne suivent pas la règle simple des liaisons */
 const EXCEPTIONS={
  CO:"Le monoxyde de carbone (CO) existe vraiment : c'est un gaz toxique et sans odeur. C'est une exception à la règle simple des liaisons.",
@@ -484,7 +501,7 @@ const tuilesEl=$("#tuiles");
 tuilesEl.innerHTML=LISTE.map(e=>`<button type="button" class="tuile" data-el="${e}" title="${EL[e].nom} : ${EL[e].v} liaison${EL[e].v>1?"s":""}"><span class="boule" style="background:${bouleCSS(e)};color:${EL[e].txt}">${e}</span>${EL[e].nom}<span class="mains">${"<i></i>".repeat(EL[e].v)}</span><small>${EL[e].v} liaison${EL[e].v>1?"s":""}</small></button>`).join("");
 tuilesEl.addEventListener("click",ev=>{const t=ev.target.closest(".tuile");if(t&&!t.disabled)ajouterAtome(t.dataset.el)});
 
-const IDEES=["H2O","CO2","CH4","NH3","O2","N2","HCl","H2O2","C2H6O","HCN","C2H4","C3H8"];
+const IDEES=["H2O","CO2","CH4","NH3","O2","N2","HCl","H2O2","C2H6O","HCN","C2H4","C3H8","NaCl","CaCl2","NaOH","HF"];
 $("#idees").innerHTML=IDEES.map(f=>`<button type="button" data-f="${f}" aria-pressed="false"><span>${enHTML(f)}</span></button>`).join("");
 $("#idees").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
   const on=B.cible!==b.dataset.f;B.cible=on?b.dataset.f:null;B.cibleOk=false;majCible();majB(true)});
@@ -505,7 +522,8 @@ function majB(silence){
   else if(libresTot>0){etat.innerHTML=`Il reste <b>${libresTot} liaison${libresTot>1?"s":""} libre${libresTot>1?"s":""}</b> (les petites tiges). Ajoute des atomes ou double une liaison.`;
     if(EXCEPTIONS[k]){info.textContent=EXCEPTIONS[k]}}
   else{complete=true;etat.className="etat ok";etat.innerHTML=`<b>Molécule complète !</b> Chaque atome utilise toutes ses liaisons.`;
-    if(NOMS[k]){nom.textContent=NOMS[k][0];info.textContent=NOMS[k][1]}else info.textContent="Une molécule possible selon le modèle. Elle n'a pas de nom dans ce simulateur… existe-t-elle vraiment ?"}
+    if(NOMS[k]){nom.textContent=NOMS[k][0];info.textContent=NOMS[k][1]}else info.textContent="Une molécule possible selon le modèle. Elle n'a pas de nom dans ce simulateur… existe-t-elle vraiment ?";
+    if(METAUX.some(e=>cnt[e]))info.textContent+=" "+NOTE_METAL}
   for(const t of tuilesEl.querySelectorAll(".tuile"))t.disabled=n>0&&libresTot===0;
   $("#retirer").disabled=!B.sel;$("#annuler").disabled=!B.histo.length;
   if(B.cible&&complete&&k===B.cible&&!B.cibleOk){B.cibleOk=true;B.reussies.add(k);if(!silence)flash(flash1,`Bravo ! Tu as construit ${NOMS[k]?NOMS[k][0].split(" (")[0].toLowerCase():"la molécule"}.`,true,3200)}
@@ -555,13 +573,13 @@ function dessin1(){const{ctx,w,h}=preparerCanevas(cv1);const S=echelle1();
 /* ================= Écran 2 : Écrire une formule ================= */
 const cv2=$("#cv2"),flash2=$("#flash2"),txt2=$("#saisieTxt");
 const W={m:{atoms:[],bonds:[]},lu:null,revele:false,rouges:null,choix:null};
-const ESSAIS=["H2O","CH4","CH5","NH3","H3O2","CO2","C2H6O","HCl2","N2","C2H7","H2O2","HCN"];
+const ESSAIS=["H2O","CH4","CH5","NH3","H3O2","CO2","C2H6O","HCl2","N2","C2H7","H2O2","HCN","NaCl","MgCl3","Ca(OH)2","NaF"];
 $("#essais").innerHTML=ESSAIS.map(f=>`<button type="button" data-f="${f}"><span>${enHTML(f)}</span></button>`).join("");
 $("#essais").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b){txt2.value=b.dataset.f;majSaisie()}});
 const clav=$("#clavier");
 clav.innerHTML=LISTE.map(e=>`<button type="button" class="el" data-k="${e}" style="background:${bouleCSS(e)};color:${EL[e].txt}" title="${EL[e].nom}">${e}</button>`).join("")+
   [1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" data-k="${d}" title="Indice ${d}">${d}</button>`).join("")+
-  `<button type="button" data-k="del" title="Effacer le dernier caractère" aria-label="Effacer">${SVG.effacer}</button><button type="button" data-k="vider" class="large" style="font-size:13.5px">Tout effacer</button>`;
+  `<button type="button" data-k="(" title="Parenthèse, ex. Ca(OH)2">(</button><button type="button" data-k=")" title="Parenthèse">)</button><button type="button" data-k="del" class="large" title="Effacer le dernier caractère" aria-label="Effacer">${SVG.effacer}</button><button type="button" data-k="vider" class="large" style="font-size:13.5px">Tout effacer</button>`;
 clav.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const k=b.dataset.k;
   if(k==="del")txt2.value=txt2.value.slice(0,-1);else if(k==="vider")txt2.value="";else txt2.value+=k;majSaisie()});
 $("#saisie").addEventListener("click",()=>txt2.focus({preventScroll:true}));
@@ -589,9 +607,9 @@ function predire(oui){
   const cnt=W.lu.c,k=cle(cnt),ok=as.ok;
   const tot=ordre(cnt).reduce((s,e)=>s+cnt[e]*EL[e].v,0);
   const tally=ordre(cnt).map(e=>`${cnt[e]} ${e} × ${EL[e].v}`).join(" + ")+` = ${tot} liaisons à remplir`;
-  let h=`<div class="etat ${ok===oui?"ok":"non"}" style="margin-top:0">${ok===oui?"<b>Bonne prédiction !</b>":"<b>Ce n'est pas ce que tu avais prédit.</b>"} ${fHTML(cnt)} est <b>${ok?"plausible":"pas plausible"}</b> selon le modèle.</div>`;
+  let h=`<div class="etat ${ok===oui?"ok":"non"}" style="margin-top:0">${ok===oui?"<b>Bonne prédiction !</b>":"<b>Ce n'est pas ce que tu avais prédit.</b>"} ${fHTML(cnt)} ${ok?"est <b>plausible</b>":"n'est <b>pas plausible</b>"} selon le modèle.</div>`;
   const msgs=[];
-  if(ok){msgs.push("Tous les atomes sont reliés en <b>une seule molécule</b>, et chacun utilise toutes ses liaisons.");if(NOMS[k])msgs.push(`C'est <b>${NOMS[k][0]}</b>. ${NOMS[k][1]}`)}
+  if(ok){msgs.push("Tous les atomes sont reliés en <b>une seule molécule</b>, et chacun utilise toutes ses liaisons.");if(NOMS[k])msgs.push(`C'est <b>${NOMS[k][0]}</b>. ${NOMS[k][1]}`);if(METAUX.some(e=>cnt[e]))msgs.push(NOTE_METAL)}
   else{
     if(W.lu.tot===1)msgs.push("Un seul atome : ce n'est pas une molécule.");
     const nl=Object.values(as.libres).reduce((s,x)=>s+x,0);
