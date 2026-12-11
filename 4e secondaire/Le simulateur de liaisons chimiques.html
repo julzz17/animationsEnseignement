@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le simulateur de liaisons chimiques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Le simulateur de liaisons chimiques : 4e secondaire (ST et STE), contenu selon Allô Prof.
+   Écrans : 1) L'atome (Rutherford-Bohr et Lewis)  2) Devenir un ion (règles du duet et de l'octet)
+            3) Liaison covalente (STE)  4) Liaison ionique / formules ioniques  5) Bac à sable (STE)  6) Exercices
+   Bascule ST / STE : en ST, les écrans 3 et 5 sont cachés et l'écran 4 se limite aux formules et aux noms. */
+:root{color-scheme:light dark;--ae-accent1:#1fb5a3;--ae-accent2:#0b7a6e;
+--ink:light-dark(#152029,#e8f0f2);--sub:light-dark(#53636e,#a8b8bf);
+--glass:light-dark(rgba(255,255,255,.5),rgba(26,38,46,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(54,72,82,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(20,70,80,.14),rgba(0,0,0,.45));
+--accent:#14a594;--accentTxt:light-dark(#0b7a6e,#6fe3d3);--bon:#2fa66a;--mal:#e0484d;
+--bonFond:light-dark(rgba(47,166,106,.2),rgba(47,166,106,.3));--malFond:light-dark(rgba(224,72,77,.16),rgba(224,72,77,.3));
+--metal:light-dark(#bccbf3,#2f4374);--nonmetal:light-dark(#b2e8c8,#21603f);--metalloide:light-dark(#f2d792,#6a5316);--inerte:light-dark(#e3c9f4,#563170);--vide:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.05))}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#c9f0ea,#0d3a3a) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#d8defc,#1a2358) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 92%,light-dark(#f6d9ec,#3d1538) 0,transparent 70%),radial-gradient(44vw 44vw at 10% 94%,light-dark(#d6f3dc,#123a22) 0,transparent 70%) fixed,light-dark(#eef4f5,#0e1417);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+button:focus-visible,input:focus-visible,.ae-rond:focus-visible,.ae-seg button:focus-visible{outline:none}
+.ae-entete{padding:8px 22px 4px}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:6px 22px 16px}
+.wrap[hidden]{display:none}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-bottom:2px}
+aside .card{padding:13px 16px}
+aside h2{margin:0 0 8px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:13.5px;margin:0}
+ul.ret,ol.ret{margin:2px 0 0;padding-left:18px;font-size:13.8px;line-height:1.4}
+ul.ret li,ol.ret li{margin:4px 0}
+sub,sup{font-size:.68em;line-height:0}
+.ic{width:20px;height:20px;flex:none}
+.cache{display:none!important}
+#outils[hidden]{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;padding:0 18px;font-weight:700;font-size:15.5px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,opacity .2s}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.plein{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;border-color:rgba(255,255,255,.5)}
+.btn svg{width:19px;height:19px}
+.rangee{display:flex;flex-wrap:wrap;gap:8px}
+.flash{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:min(620px,90%);padding:9px 16px;border-radius:16px;background:light-dark(rgba(255,255,255,.95),rgba(36,48,56,.95));border:1px solid light-dark(rgba(40,100,110,.2),rgba(255,255,255,.18));box-shadow:0 8px 22px var(--gshadow);font-weight:650;font-size:15px;text-align:center;z-index:3;transition:opacity .4s;pointer-events:none}
+.flash.off{opacity:0}
+.flash.bravo{background:linear-gradient(180deg,#43c483,#21945a);color:#fff;border-color:rgba(255,255,255,.4)}
+/* Interrupteurs */
+.tg{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;border-radius:14px;background:rgba(128,128,128,.12);font-weight:700;font-size:14.5px;cursor:pointer;user-select:none}
+.tg svg{width:19px;height:19px;flex:none;color:var(--accentTxt)}
+.tg input{appearance:none;-webkit-appearance:none;margin:0 0 0 auto;width:40px;height:24px;border-radius:12px;background:rgba(128,128,128,.45);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:var(--accent)}.tg input:checked::after{transform:translateX(16px)}
+/* Tableau périodique (SVG) */
+.tableau .el{cursor:pointer}
+.tableau .el rect{transition:opacity .2s,fill .2s}
+.tableau .el text{pointer-events:none;fill:var(--ink)}
+.tableau .el .z{font-size:12px;font-weight:650}
+.tableau .el .s{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.tableau .el.off{cursor:not-allowed}
+.tableau .el.off rect{opacity:.28}.tableau .el.off text{opacity:.4}
+.tableau .el:not(.off):hover rect{opacity:.78}
+.tableau .el.sel rect{fill:var(--accent)}.tableau .el.sel text{fill:#fff}
+.tableau .el.trouve rect{fill:light-dark(#ffd36b,#b98a12)}
+.tableau .fam{fill:var(--sub);font-size:13px;font-weight:800}
+.tableau .per{fill:var(--sub);font-size:13px;font-weight:800}
+.tableau .leg text{fill:var(--ink);font-size:14px;font-weight:700}
+.tableau .leg .t{font-size:13px;font-weight:600;fill:var(--sub)}
+.champ{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:46px;border-radius:14px;background:light-dark(rgba(255,255,255,.7),rgba(0,0,0,.25));border:1px solid var(--gedge)}
+.champ svg{width:19px;height:19px;flex:none;color:var(--accentTxt)}
+.champ input{flex:1;border:0;background:transparent;color:var(--ink);font-size:16px;font-weight:600;min-height:44px;outline:none}
+.trouves{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.trouves:empty{display:none}
+.trouves button,.chips button{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;cursor:pointer}
+.trouves button[aria-pressed=true],.chips button[aria-pressed=true]{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;border-color:rgba(255,255,255,.5)}
+.trouves button:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+/* Écran 1 */
+#e1 .stage{display:flex;flex-direction:column}
+#e1 .tableau{flex:none;width:100%;height:auto;max-height:44%;padding:12px 12px 0}
+#e1 .modeles{position:relative;flex:1;min-height:0}
+#e1 .modeles canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fiche{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14.5px;align-items:baseline}
+.fiche dt{color:var(--sub);font-weight:650}
+.fiche dd{margin:0;font-weight:750}
+.titreEl{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.titreEl .case{width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font-size:27px;font-weight:850;position:relative;flex:none}
+.titreEl .case small{position:absolute;left:6px;top:3px;font-size:11px;font-weight:700}
+.titreEl b{font-size:20px;display:block;line-height:1.1}
+.titreEl span{color:var(--sub);font-size:13.5px;font-weight:650}
+/* Question de départ (sur l'animation) */
+.pred{position:absolute;z-index:4;width:min(380px,44%);right:16px;top:50%;transform:translateY(-50%);padding:16px 18px 18px;text-align:center}
+.pred[hidden]{display:none}
+.pred h2{margin:0 0 4px;font-size:18px;letter-spacing:-.01em;line-height:1.25}
+.pred p{margin:0 0 10px;color:var(--sub);font-size:13.5px}
+.choix{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.choix button{min-height:46px;border-radius:14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 3px 10px var(--gshadow)}
+.choix button:hover{transform:translateY(-1px)}
+.choix.trois{grid-template-columns:repeat(3,1fr)}.choix.trois button{font-size:14.5px;padding:0 4px}
+.choix .large{grid-column:1/-1}
+/* Écran 2 */
+#e2 .pred{left:16px;right:auto;top:16px;transform:none;width:min(420px,60%)}
+.bilan{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:15px;font-variant-numeric:tabular-nums}
+.bilan .v{font-weight:800;text-align:right}
+.bilan .tot{border-top:1px solid var(--gedge);padding-top:4px;margin-top:2px;font-weight:800}
+.ion{font-size:40px;font-weight:850;letter-spacing:-.02em;line-height:1.1;margin:2px 0 4px}
+.etat{margin-top:8px;padding:8px 11px;border-radius:12px;background:rgba(128,128,128,.12);font-size:14px;line-height:1.35}
+.etat b{font-weight:800}
+.etat.ok{background:var(--bonFond)}.etat.non{background:var(--malFond)}
+.atomeChoisi{display:flex;align-items:center;gap:12px}
+.atomeChoisi .case{width:50px;height:50px;border-radius:13px;display:grid;place-items:center;font-size:23px;font-weight:850;flex:none}
+.atomeChoisi div{flex:1}
+.atomeChoisi b{display:block;font-size:17px}
+.atomeChoisi span{font-size:13px;color:var(--sub);font-weight:650}
+/* Sélecteur d'atome (fenêtre) */
+.voile{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:light-dark(rgba(230,240,242,.55),rgba(5,10,12,.6));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.voile[hidden]{display:none}
+.fen{width:min(1100px,94vw);max-height:92vh;overflow:auto;padding:16px 18px 18px;position:relative}
+.fen header{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.fen header h2{margin:0;font-size:20px;flex:1 1 auto}
+.fen header .champ{flex:0 1 340px}
+.fen .fermerFen{width:40px;height:40px;border-radius:50%;border:0;background:rgba(128,128,128,.16);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.fen .fermerFen svg{width:18px;height:18px}
+.fen .tableau{width:100%;height:auto;display:block}
+.bientot{display:grid;place-items:center;text-align:center;padding:30px;color:var(--sub);font-size:17px;font-weight:650}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}}
+@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:70vh}#e1 .stage{height:84vh}aside{overflow:visible}.pred{width:min(380px,90%)}}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>Le simulateur de liaisons chimiques</h1>
+    <p class="ae-libelle">Les atomes perdent, gagnent ou partagent des électrons pour ressembler au gaz inerte le plus proche : c'est la règle de l'octet.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écran" id="onglets">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/></svg>L'atome</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="13" r="6.5"/><path d="M7 13h6"/><path d="M18 3v6M15 6h6"/></svg>Devenir un ion</button>
+      <button type="button" data-e="3" aria-pressed="false" class="ste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="12" r="4.5"/><circle cx="17" cy="12" r="4.5"/><circle cx="12" cy="10.2" r=".9" fill="currentColor"/><circle cx="12" cy="13.8" r=".9" fill="currentColor"/></svg>Liaison covalente</button>
+      <button type="button" data-e="4" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="3.5"/><circle cx="18.5" cy="12" r="3.5"/><path d="M9.5 9.5c1.6-1.6 3.4-1.6 5 0"/><path d="M13.2 7.6l1.4 1.9-2.2.6"/></svg><span id="nom4">Liaison ionique</span></button>
+      <button type="button" data-e="5" aria-pressed="false" class="ste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h18l-2 4H5z"/><circle cx="8" cy="11" r="2.6"/><circle cx="15.5" cy="9" r="3.2"/><path d="M10.4 10.4l2-.8"/></svg>Bac à sable</button>
+      <button type="button" data-e="6" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.3 1.3L7.3 4.8M3.5 12l1.3 1.3 2.5-2.5M3.5 18l1.3 1.3 2.5-2.5"/></svg>Exercices</button>
+    </div>
+    <div class="ae-seg ae-outils" id="outils" role="group" aria-label="Programme">
+      <button type="button" data-prog="ST" aria-pressed="false" title="Science et technologie : atome, ions, formules ioniques">ST</button>
+      <button type="button" data-prog="STE" aria-pressed="true" title="Science et technologie de l'environnement : ajoute les liaisons covalentes et ioniques">STE</button>
+    </div>
+    <div class="ae-temps" role="group" aria-label="Contrôles">
+      <button type="button" class="ae-rond" id="recommencer" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+
+<!-- Écran 1 : L'atome -->
+<main class="wrap" id="e1">
+  <section class="card stage">
+    <svg class="tableau" id="tab1" viewBox="0 0 1110 330" role="group" aria-label="Tableau périodique : touche un élément"></svg>
+    <div class="modeles">
+      <canvas id="cv1" role="img" aria-label="L'atome choisi selon le modèle de Rutherford-Bohr et en notation de Lewis"></canvas>
+      <div class="card pred" id="pred1" hidden>
+        <h2 id="pred1Q"></h2>
+        <p>Compte les électrons de la dernière couche, ou utilise la famille.</p>
+        <div class="choix" id="pred1C"></div>
+      </div>
+    </div>
+    <div class="flash off" id="flash1"></div>
+  </section>
+  <aside>
+    <div class="card">
+      <h2>Chercher un élément</h2>
+      <label class="champ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg><input type="search" id="q1" placeholder="Nom, symbole ou numéro" autocomplete="off" spellcheck="false" aria-label="Chercher un élément"></label>
+      <div class="trouves" id="trouves1"></div>
+    </div>
+    <div class="card" aria-live="polite">
+      <div class="titreEl" id="titre1"></div>
+      <dl class="fiche" id="fiche1"></dl>
+    </div>
+    <div class="card">
+      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.3 2.5c-.6.2-.8.7-.8 1.3v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>Prédire avant de voir<input type="checkbox" id="predire1" checked></label>
+    </div>
+    <div class="card">
+      <h2>Dessiner la notation de Lewis</h2>
+      <ol class="ret">
+        <li>Trouve les <b>électrons de valence</b> : ceux de la dernière couche. Leur nombre = le numéro de la <b>famille</b> (IA = 1, IIA = 2, IIIA = 3…).</li>
+        <li>Écris le <b>symbole</b> de l'élément. Il a 4 côtés.</li>
+        <li>Place les électrons <b>un à la fois</b> sur chaque côté (haut, droite, bas, gauche), puis forme des <b>doublets</b>. Au plus 2 par côté.</li>
+        <li>Exception : l'hélium a ses 2 électrons ensemble, en un doublet.</li>
+      </ol>
+      <p class="muted" style="margin-top:6px">Dans Rutherford-Bohr : 2 électrons au plus sur la 1<sup>re</sup> couche, 8 sur les suivantes (jusqu'au calcium). Le numéro de la <b>période</b> = le nombre de couches.</p>
+    </div>
+  </aside>
+</main>
+
+<!-- Écran 2 : Devenir un ion -->
+<main class="wrap" id="e2" hidden>
+  <section class="card stage">
+    <canvas id="cv2" role="img" aria-label="Modèle de Rutherford-Bohr : glisse des électrons vers la réserve ou vers l'atome"></canvas>
+    <div class="card pred" id="pred2" hidden>
+      <h2 id="pred2Q"></h2>
+      <p>Pour ressembler au gaz inerte le plus proche.</p>
+      <div class="choix trois" id="pred2C"></div>
+    </div>
+    <div class="flash off" id="flash2"></div>
+  </section>
+  <aside>
+    <div class="card">
+      <h2>Atome</h2>
+      <div class="atomeChoisi" id="choisi2"></div>
+      <div class="rangee" style="margin-top:10px">
+        <button type="button" class="btn" id="montre2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Montre-moi</button>
+      </div>
+      <p class="muted" style="margin-top:8px"><b>Glisse</b> (ou touche) un électron de la dernière couche vers la réserve pour le retirer, ou un électron de la réserve vers l'atome pour l'ajouter.</p>
+    </div>
+    <div class="card" aria-live="polite">
+      <h2>Bilan des charges</h2>
+      <div class="ion" id="ion2"></div>
+      <div class="bilan" id="bilan2"></div>
+      <div class="etat" id="etat2"></div>
+    </div>
+    <div class="card">
+      <h2>À retenir</h2>
+      <ul class="ret">
+        <li>Un <b>ion</b> est un atome qui a perdu ou gagné des électrons. Le nombre de protons ne change pas.</li>
+        <li>Les <b>métaux</b> perdent des électrons : ils deviennent des <b>cations</b> (+). Les <b>non-métaux</b> en gagnent : ils deviennent des <b>anions</b> (−).</li>
+        <li><b>Règle de l'octet</b> : l'atome imite le gaz inerte le plus proche, avec 8 électrons sur sa dernière couche. <b>Règle du duet</b> : 2 électrons, comme l'hélium.</li>
+        <li>Charges selon la famille : IA +1, IIA +2, IIIA +3, IVA ±4, VA −3, VIA −2, VIIA −1, VIIIA aucun ion. L'hydrogène : +1 ou −1.</li>
+      </ul>
+    </div>
+  </aside>
+</main>
+
+<!-- Écrans 3 à 6 : à venir -->
+<main class="wrap" id="e3" hidden><section class="card stage bientot">La liaison covalente arrive bientôt.</section><aside></aside></main>
+<main class="wrap" id="e4" hidden><section class="card stage bientot">La liaison ionique arrive bientôt.</section><aside></aside></main>
+<main class="wrap" id="e5" hidden><section class="card stage bientot">Le bac à sable arrive bientôt.</section><aside></aside></main>
+<main class="wrap" id="e6" hidden><section class="card stage bientot">Les exercices arrivent bientôt.</section><aside></aside></main>
+
+<!-- Sélecteur d'atome (tableau périodique + recherche) -->
+<div class="voile" id="voile" hidden>
+  <div class="card fen" role="dialog" aria-modal="true" aria-labelledby="fenTitre">
+    <header>
+      <h2 id="fenTitre">Choisis un atome</h2>
+      <label class="champ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg><input type="search" id="qFen" placeholder="Nom, symbole ou numéro" autocomplete="off" spellcheck="false" aria-label="Chercher un élément"></label>
+      <button type="button" class="fermerFen" id="fermerFen" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="trouves" id="trouvesFen"></div>
+    <svg class="tableau" id="tabFen" viewBox="0 0 1110 330" role="group" aria-label="Tableau périodique"></svg>
+    <p class="muted" id="noteFen" style="margin-top:8px">Les éléments pâles ne sont pas offerts dans ce simulateur (la règle 2-8-8 ne s'applique pas simplement).</p>
+  </div>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+const mqDark=matchMedia("(prefers-color-scheme: dark)");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sansAcc=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+const FONTE="-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif";
+
+/* ================= Éléments 1 à 54 ================= */
+const D="1 H Hydrogène|2 He Hélium|3 Li Lithium|4 Be Béryllium|5 B Bore|6 C Carbone|7 N Azote|8 O Oxygène|9 F Fluor|10 Ne Néon|11 Na Sodium|12 Mg Magnésium|13 Al Aluminium|14 Si Silicium|15 P Phosphore|16 S Soufre|17 Cl Chlore|18 Ar Argon|19 K Potassium|20 Ca Calcium|21 Sc Scandium|22 Ti Titane|23 V Vanadium|24 Cr Chrome|25 Mn Manganèse|26 Fe Fer|27 Co Cobalt|28 Ni Nickel|29 Cu Cuivre|30 Zn Zinc|31 Ga Gallium|32 Ge Germanium|33 As Arsenic|34 Se Sélénium|35 Br Brome|36 Kr Krypton|37 Rb Rubidium|38 Sr Strontium|39 Y Yttrium|40 Zr Zirconium|41 Nb Niobium|42 Mo Molybdène|43 Tc Technétium|44 Ru Ruthénium|45 Rh Rhodium|46 Pd Palladium|47 Ag Argent|48 Cd Cadmium|49 In Indium|50 Sn Étain|51 Sb Antimoine|52 Te Tellure|53 I Iode|54 Xe Xénon";
+const METALLOIDES=new Set([5,14,32,33,51,52]),INERTES=new Set([2,10,18,36,54]),NONMET=new Set([1,6,7,8,9,15,16,17,34,35,53]);
+const ACTIFS=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,35,53]);
+const CAT={metal:"Métal",nonmetal:"Non-métal",metalloide:"Métalloïde",inerte:"Gaz inerte"};
+const ROM=["","IA","IIA","IIIA","IVA","VA","VIA","VIIA","VIIIA"];
+const NOMFAM={1:"les alcalins",2:"les alcalino-terreux",7:"les halogènes",8:"les gaz inertes"};
+const E=[null];
+D.split("|").forEach(l=>{const[z,s,n]=l.split(" ");const Z=+z;let r,c;
+ if(Z===1){r=0;c=0}else if(Z===2){r=0;c=17}else if(Z<=4){r=1;c=Z-3}else if(Z<=10){r=1;c=Z+7}
+ else if(Z<=12){r=2;c=Z-11}else if(Z<=18){r=2;c=Z-1}else if(Z<=36){r=3;c=Z-19}else{r=4;c=Z-37}
+ const cat=INERTES.has(Z)?"inerte":METALLOIDES.has(Z)?"metalloide":NONMET.has(Z)?"nonmetal":"metal";
+ const g=c+1,fam=g<=2?g:g>=13?g-10:0;
+ E.push({z:Z,s,n,r,c,cat,g,fam,actif:ACTIFS.has(Z)})});
+const BY={};E.slice(1).forEach(e=>BY[e.s]=e);
+function couches(z){if(z===35)return[2,8,18,7];if(z===53)return[2,8,18,18,7];const o=[];let n=z;for(const cap of[2,8,8,8]){if(n<=0)break;const t=Math.min(cap,n);o.push(t);n-=t}return o}
+const valence=z=>{const c=couches(z);return c[c.length-1]};
+const art=e=>(/^[AEÉIOUY]/.test(e.n)||e.s==="H"?"l'":"le ")+e.n.toLowerCase();
+const de=e=>{const a=art(e);return a.startsWith("l'")?"de l'"+a.slice(2):"du "+a.slice(3)};
+const Cap=s=>s[0].toUpperCase()+s.slice(1);
+/* Charges les plus probables (Allô Prof, « Les ions ») */
+function charges(z){const e=E[z];if(z===1)return[1,-1];return({1:[1],2:[2],3:[3],4:[4,-4],5:[-3],6:[-2],7:[-1],8:[0]})[e.fam]||[0]}
+const GAZ={2:[2],10:[2,8],18:[2,8,8],36:[2,8,18,8],54:[2,8,18,18,8]};
+function gazPareil(sh){for(const z in GAZ)if(GAZ[z].join()===sh.join())return E[z];return null}
+const chargeTxt=q=>q===0?"":(Math.abs(q)===1?"":Math.abs(q))+(q>0?"+":"−");
+const ionHTML=(s,q)=>s+(q?`<sup>${chargeTxt(q)}</sup>`:"");
+/* Couleur des électrons de chaque élément (lisible en mode clair et sombre) */
+const ECOUL={H:"#8d9bb3",He:"#c084fc",Li:"#a855f7",Be:"#14b8a6",B:"#f59e0b",C:"#7c8796",N:"#3b82f6",O:"#ef4444",F:"#06b6d4",Ne:"#d946ef",Na:"#8b5cf6",Mg:"#10b981",Al:"#94a3b8",Si:"#d97706",P:"#f97316",S:"#eab308",Cl:"#22c55e",Ar:"#c026d3",K:"#ec4899",Ca:"#c08a4a",Br:"#c2410c",I:"#7c3aed"};
+const ecoul=s=>ECOUL[s]||"#888";
+const caseFond=e=>`var(--${e.cat})`;
+
+/* ================= Outils de dessin ================= */
+function preparerCanevas(cv){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);return{ctx,w:r.width,h:r.height}}
+function C(){const d=mqDark.matches;return{ink:d?"#e8f0f2":"#152029",sub:d?"#a8b8bf":"#53636e",anneau:d?"rgba(200,220,228,.35)":"rgba(40,70,85,.28)",val:d?"#6fe3d3":"#0b8f80",
+ noyau:[d?"#ffb98a":"#ffc49e",d?"#e0703a":"#ec7a42",d?"#8a3510":"#a8461a"],interne:d?"#7d8c94":"#8f9ca4",fond:d?"rgba(255,255,255,.06)":"rgba(20,60,70,.06)",bord:d?"rgba(255,255,255,.18)":"rgba(20,60,70,.16)",accent:"#14a594",rouge:"#e0484d"}}
+function flash(el,txt,bravo,ms=2800){el.textContent=txt;el.classList.toggle("bravo",!!bravo);el.classList.remove("off");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.add("off"),ms)}
+/* Répartition sur 4 côtés (haut, droite, bas, gauche) : un à la fois, puis en doublets */
+function cotes(n,he){if(he&&n===2)return[2,0,0,0];const o=[0,0,0,0];for(let i=0;i<Math.min(n,8);i++)o[i%4]++;return o}
+const ANG=[-Math.PI/2,0,Math.PI/2,Math.PI];
+/* Rutherford-Bohr : positions des électrons */
+function geoBohr(sh,cx,cy,R){const rn=R*.2,pas=(R-rn)/5,rad=sh.map((_,k)=>rn+pas*(k+1.15)),pts=[];
+ sh.forEach((c,k)=>{const r=rad[k];
+  if(c<=8){const n=k===0?[c>=1?1:0,0,c>=2?1:0,0]:cotes(c);const dA=Math.min(.22,9/r);
+   let i=0;for(let s=0;s<4;s++)for(let j=0;j<n[s];j++){const a=ANG[s]+(n[s]===2?(j?dA:-dA):0);pts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,k,i:i++})}}
+  else for(let i=0;i<c;i++){const a=-Math.PI/2+2*Math.PI*i/c;pts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,k,i})}});
+ return{rn,rad,pts,er:clamp(R*.032,3.6,7.5)}}
+function dessinerBohr(ctx,z,sh,cx,cy,R,o={}){const c=C(),g=geoBohr(sh,cx,cy,R),der=sh.length-1,sym=E[z].s;
+ g.rad.forEach((r,k)=>{ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.lineWidth=k===der&&o.valence!==false?2.6:1.5;ctx.strokeStyle=k===der&&o.valence!==false?c.val:c.anneau;
+  if(o.fantome===k)ctx.setLineDash([5,6]);ctx.stroke();ctx.setLineDash([])});
+ if(o.fantomeR){ctx.beginPath();ctx.arc(cx,cy,o.fantomeR,0,7);ctx.lineWidth=1.5;ctx.strokeStyle=c.anneau;ctx.setLineDash([5,6]);ctx.stroke();ctx.setLineDash([])}
+ const gr=ctx.createRadialGradient(cx-g.rn*.35,cy-g.rn*.4,g.rn*.1,cx,cy,g.rn);gr.addColorStop(0,c.noyau[0]);gr.addColorStop(.6,c.noyau[1]);gr.addColorStop(1,c.noyau[2]);
+ ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,g.rn,0,7);ctx.fill();
+ ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";const fs=clamp(g.rn*.62,10,26);ctx.font=`800 ${fs}px ${FONTE}`;ctx.fillText(z+"p\u207a",cx,cy+1);
+ const n=o.n??g.pts.length;g.pts.forEach((p,i)=>{if(i>=n)return;const v=p.k===der&&o.valence!==false;
+  ctx.fillStyle=v?(o.couleurs&&o.couleurs[p.i]||ecoul(sym)):c.interne;ctx.beginPath();ctx.arc(p.x,p.y,g.er*(o.cache&&o.cache(p)?0:1),0,7);ctx.fill()});
+ return g}
+/* Notation de Lewis : sides = 4 listes de couleurs (haut, droite, bas, gauche) */
+function dessinerLewis(ctx,x,y,sym,sides,fs,o={}){const c=C();ctx.font=`800 ${fs}px ${FONTE}`;ctx.textAlign="center";ctx.textBaseline="middle";
+ const w=ctx.measureText(sym).width,hh=fs*.36,g=fs*.15,d=Math.max(2.5,fs*.07),s=fs*.24;
+ ctx.fillStyle=o.ink||c.ink;ctx.fillText(sym,x,y+fs*.04);
+ const pos=[(j,n)=>[x+(n===2?(j?s/2:-s/2):0),y-hh-g-d],(j,n)=>[x+w/2+g+d*.6,y+(n===2?(j?s/2:-s/2):0)],(j,n)=>[x+(n===2?(j?s/2:-s/2):0),y+hh+g+d],(j,n)=>[x-w/2-g-d*.6,y+(n===2?(j?s/2:-s/2):0)]];
+ sides.forEach((L,si)=>L.forEach((col,j)=>{if(!col)return;const[px,py]=pos[si](j,L.length);ctx.fillStyle=col;ctx.beginPath();ctx.arc(px,py,d,0,7);ctx.fill()}));
+ const ex=w/2+g+d*2.6,ey=hh+g+d*2.6;
+ if(o.crochets){ctx.strokeStyle=o.ink||c.ink;ctx.lineWidth=Math.max(1.6,fs*.05);ctx.lineCap="round";ctx.lineJoin="round";const t=fs*.14;
+  ctx.beginPath();ctx.moveTo(x-ex+t,y-ey);ctx.lineTo(x-ex,y-ey);ctx.lineTo(x-ex,y+ey);ctx.lineTo(x-ex+t,y+ey);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+ex-t,y-ey);ctx.lineTo(x+ex,y-ey);ctx.lineTo(x+ex,y+ey);ctx.lineTo(x+ex-t,y+ey);ctx.stroke()}
+ if(o.charge){ctx.fillStyle=o.ink||c.ink;ctx.font=`800 ${fs*.42}px ${FONTE}`;ctx.textAlign="left";ctx.fillText(chargeTxt(o.charge),x+ex+fs*.06,y-ey+fs*.08)}
+ return{w:ex*2,h:ey*2}}
+/* Couleurs des électrons de Lewis pour n électrons (la couleur de chaque électron dans l'ordre de placement) */
+function sidesDe(cols,he){const n=cols.length,ct=cotes(n,he),out=[[],[],[],[]];let i=0;
+ if(he&&n===2){out[0]=[cols[0],cols[1]];return out}
+ for(let k=0;k<n;k++){out[k%4].push(cols[i++])}void ct;return out}
+function fleche(ctx,x0,y0,x1,y1,col){ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2.4;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-8,y1);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-11,y1-6);ctx.lineTo(x1-11,y1+6);ctx.closePath();ctx.fill()}
+function etiquette(ctx,t,x,y,o={}){ctx.font=`${o.poids||750} ${o.fs||13}px ${FONTE}`;ctx.textAlign=o.align||"center";ctx.textBaseline="middle";ctx.fillStyle=o.col||C().sub;
+ if(o.maj){ctx.save();ctx.letterSpacing="0.08em";ctx.fillText(t.toUpperCase(),x,y);ctx.restore()}else ctx.fillText(t,x,y)}
+
+/* ================= Tableau périodique (SVG) ================= */
+const X0=34,Y0=28,PT=60,CS=56;
+const mk=(t,a,p)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(p)p.appendChild(n);return n};
+function construireTableau(svg,onClic){
+ svg.setAttribute("viewBox",`0 0 ${X0+18*PT} ${Y0+5*PT}`);svg.innerHTML="";const cases={};
+ for(let g=1;g<=18;g++){const fam=g<=2?g:g>=13?g-10:0;if(fam)mk("text",{x:X0+(g-1)*PT+CS/2,y:18,"text-anchor":"middle",class:"fam"},svg).textContent=ROM[fam]}
+ for(let p=1;p<=5;p++)mk("text",{x:14,y:Y0+(p-1)*PT+CS/2+5,"text-anchor":"middle",class:"per"},svg).textContent=p;
+ const lg=mk("g",{class:"leg"},svg);
+ [["metal","Métal"],["nonmetal","Non-métal"],["metalloide","Métalloïde"],["inerte","Gaz inerte"]].forEach(([k,t],i)=>{const x=X0+2*PT+18+i*150;
+  mk("rect",{x,y:Y0+6,width:24,height:24,rx:6,fill:`var(--${k})`},lg);mk("text",{x:x+32,y:Y0+24},lg).textContent=t});
+ mk("text",{x:X0+2*PT+18,y:Y0+PT+22,class:"t"},lg).textContent="Familles : chiffres romains en haut. Périodes : à gauche.";
+ mk("text",{x:X0+2*PT+18,y:Y0+PT+44,class:"t"},lg).textContent="Éléments pâles : pas offerts dans ce simulateur.";
+ E.slice(1).forEach(e=>{const x=X0+e.c*PT,y=Y0+e.r*PT;
+  const g=mk("g",{class:"el"+(e.actif?"":" off"),"data-z":e.z,tabindex:e.actif?0:-1,role:"button","aria-label":`${e.n}, numéro ${e.z}`+(e.actif?"":", non offert"),"aria-disabled":!e.actif},svg);
+  mk("rect",{x,y,width:CS,height:CS,rx:9,fill:caseFond(e)},g);
+  mk("text",{x:x+6,y:y+14,class:"z"},g).textContent=e.z;
+  mk("text",{x:x+CS/2,y:y+39,"text-anchor":"middle",class:"s"},g).textContent=e.s;
+  if(!e.actif)mk("title",{},g).textContent=e.n+" : pas offert dans ce simulateur";
+  cases[e.z]=g});
+ svg.addEventListener("click",ev=>{const g=ev.target.closest(".el");if(!g)return;const z=+g.dataset.z;if(!E[z].actif){onClic(z,true);return}onClic(z)});
+ svg.addEventListener("keydown",ev=>{if((ev.key==="Enter"||ev.key===" ")&&ev.target.closest(".el")){ev.preventDefault();ev.target.closest(".el").dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+ return{sel(z){Object.values(cases).forEach(c=>c.classList.toggle("sel",+c.dataset.z===z))},trouve(zs){Object.values(cases).forEach(c=>c.classList.toggle("trouve",zs.includes(+c.dataset.z)))}}}
+function chercher(t){const q=sansAcc(t);if(!q)return[];
+ if(/^\d+$/.test(q)){const z=+q;return z>=1&&z<=54?[E[z]]:[]}
+ const L=E.slice(1),r=[],aj=e=>{if(!r.includes(e))r.push(e)};
+ L.filter(e=>e.s.toLowerCase()===q).forEach(aj);L.filter(e=>sansAcc(e.n)===q).forEach(aj);L.filter(e=>sansAcc(e.n).startsWith(q)).forEach(aj);
+ if(q.length>=3)L.filter(e=>sansAcc(e.n).includes(q)).forEach(aj);return r.slice(0,6)}
+/* Recherche reliée à un tableau : champ, puce des résultats, cases surlignées */
+function brancherRecherche(input,boite,tab,choisir){
+ input.addEventListener("input",()=>{const r=chercher(input.value);tab.trouve(r.map(e=>e.z));
+  boite.innerHTML=r.map(e=>`<button type="button" data-z="${e.z}" ${e.actif?"":"disabled title=\"Pas offert dans ce simulateur\""}>${e.n} (${e.s})</button>`).join("");
+  if(!r.length&&input.value.trim())boite.innerHTML='<span class="muted">Aucun élément trouvé. Vérifie l\'orthographe.</span>'});
+ input.addEventListener("keydown",ev=>{if(ev.key==="Enter"){const r=chercher(input.value).filter(e=>e.actif);if(r.length)choisir(r[0].z)}});
+ boite.addEventListener("click",ev=>{const b=ev.target.closest("button");if(b&&!b.disabled)choisir(+b.dataset.z)})}
+function viderRecherche(input,boite,tab){input.value="";boite.innerHTML="";tab.trouve([])}
+
+/* Fenêtre « Choisis un atome » (écrans 2 à 5) */
+let rappelFen=null,filtreFen=null;
+const tabFen=construireTableau($("#tabFen"),(z,off)=>{if(off){return}if(filtreFen&&!filtreFen(z)){return}const f=rappelFen;fermerFen();f&&f(z)});
+brancherRecherche($("#qFen"),$("#trouvesFen"),tabFen,z=>{if(filtreFen&&!filtreFen(z))return;const f=rappelFen;fermerFen();f&&f(z)});
+function ouvrirFen(titre,cb,filtre){rappelFen=cb;filtreFen=filtre||null;$("#fenTitre").textContent=titre;$("#voile").hidden=false;
+ document.querySelectorAll("#tabFen .el").forEach(g=>{const z=+g.dataset.z;const ok=E[z].actif&&(!filtre||filtre(z));g.classList.toggle("off",!ok);g.setAttribute("aria-disabled",!ok)});
+ setTimeout(()=>$("#qFen").focus(),50)}
+function fermerFen(){$("#voile").hidden=true;rappelFen=null;viderRecherche($("#qFen"),$("#trouvesFen"),tabFen)}
+$("#fermerFen").addEventListener("click",fermerFen);
+$("#voile").addEventListener("click",ev=>{if(ev.target.id==="voile")fermerFen()});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!$("#voile").hidden)fermerFen()});
+
+/* ================= Programme ST / STE ================= */
+let prog=localStorage.getItem("liaisons-prog")==="ST"?"ST":"STE";
+function majProg(){document.querySelectorAll("#outils button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.prog===prog));
+ document.querySelectorAll("#onglets .ste").forEach(b=>b.classList.toggle("cache",prog==="ST"));
+ $("#nom4").textContent=prog==="ST"?"Formules ioniques":"Liaison ionique";
+ if(prog==="ST"&&(ecran===3||ecran===5))allerA(1)}
+$("#outils").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;prog=b.dataset.prog;localStorage.setItem("liaisons-prog",prog);majProg()});
+
+/* ================= Écran 1 : L'atome ================= */
+const cv1=$("#cv1"),flash1=$("#flash1");
+const S1={z:11,t:0,pred:"aucune"};
+const tab1=construireTableau($("#tab1"),(z,off)=>{if(off){flash(flash1,`${Cap(art(E[z]))} n'est pas offert : la règle 2-8-8 ne s'applique pas simplement à cet élément.`);return}choisir1(z)});
+brancherRecherche($("#q1"),$("#trouves1"),tab1,z=>choisir1(z));
+function tempsBohr(z){return Math.min(.13,2.2/z)}
+function choisir1(z){S1.z=z;S1.t=0;S1.tL=null;viderRecherche($("#q1"),$("#trouves1"),tab1);tab1.sel(z);S1.pred=$("#predire1").checked&&z!==2?"attente":"aucune";majPred1();majFiche1()}
+function majPred1(){const p=$("#pred1"),e=E[S1.z];p.hidden=S1.pred!=="attente";if(p.hidden)return;
+ $("#pred1Q").textContent=`Combien d'électrons de valence a ${art(e)} ?`;
+ $("#pred1C").innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join("")}
+$("#pred1C").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const n=+b.dataset.n,e=E[S1.z],v=valence(S1.z);
+ if(n===v)flash(flash1,`Exact : ${v} électron${v>1?"s":""} de valence.`,true);
+ else flash(flash1,`Pas tout à fait : ${art(e)} en a ${v}. Regarde la dernière couche (ou la famille ${ROM[e.fam]}).`,false,4200);
+ S1.pred="faite";S1.tL=S1.t;majPred1();majFiche1()});
+AE.fermer($("#pred1"),()=>{S1.pred="faite";S1.tL=S1.t;majPred1();majFiche1()});
+$("#predire1").addEventListener("change",()=>{if(!$("#predire1").checked&&S1.pred==="attente"){S1.pred="aucune";majPred1();majFiche1()}});
+function majFiche1(){const e=E[S1.z],sh=couches(S1.z),v=sh[sh.length-1],cache=S1.pred==="attente";
+ $("#titre1").innerHTML=`<div class="case" style="background:${caseFond(e)}"><small>${e.z}</small>${e.s}</div><div><b>${e.n}</b><span>${CAT[e.cat]}</span></div>`;
+ const q=charges(S1.z),ionT=e.fam===8?"aucun : déjà stable":q.map(c=>ionHTML(e.s,c)).join(" ou ");
+ const L=[["Numéro atomique",e.z],["Protons",e.z],["Électrons",`${e.z} (atome neutre)`],["Période",`${e.r+1} → ${sh.length} couche${sh.length>1?"s":""}`],["Répartition",sh.join(", ")],
+  ["Famille",ROM[e.fam]+(NOMFAM[e.fam]&&e.z!==1?" ("+NOMFAM[e.fam]+")":"")],["Électrons de valence",cache?"?":v],["Ion probable",cache?"?":ionT]];
+ $("#fiche1").innerHTML=L.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}
+$("#tab1").addEventListener("pointerdown",()=>{},{passive:true});
+function dessin1(dt){S1.t+=dt;const{ctx,w,h}=preparerCanevas(cv1),c=C(),z=S1.z,e=E[z],sh=couches(z),tot=z,v=sh[sh.length-1];
+ const R=Math.min(h*.47,w*.22),bx=w*.23,by=h*.53,lx=w*.77;
+ const nB=Math.min(tot,Math.floor(S1.t/tempsBohr(z))+1);
+ etiquette(ctx,"Rutherford-Bohr",bx,16,{maj:true,fs:12});etiquette(ctx,"Notation de Lewis",lx,16,{maj:true,fs:12});
+ dessinerBohr(ctx,z,sh,bx,by,R,{n:nB,valence:nB>=tot});
+ if(nB<tot)return;
+ const t0=(tot*tempsBohr(z))+.5;if(S1.pred==="attente"){return}
+ const tl=S1.tL!=null?S1.tL+.2:t0;const nL=Math.max(0,Math.min(v,Math.floor((S1.t-tl)/.38)+1));
+ const g=geoBohr(sh,bx,by,R),rv=g.rad[g.rad.length-1];
+ if(S1.t>tl-.3){const ax0=bx+rv+g.er+16,ax1=lx-Math.min(h*.3,w*.11)*.9-40;if(ax1>ax0+30){fleche(ctx,ax0,by,ax1,by,c.val);
+  etiquette(ctx,`${v} électron${v>1?"s":""} de valence`,(ax0+ax1)/2,by-16,{col:c.val,fs:13.5,poids:800});etiquette(ctx,"(dernière couche)",(ax0+ax1)/2,by+16,{fs:12.5})}}
+ const fs=Math.min(h*.3,w*.11);const cols=Array(nL).fill(ecoul(e.s));
+ dessinerLewis(ctx,lx,by,e.s,sidesDe(cols,z===2),fs);
+ if(nL>=v){const ct=cotes(v,z===2),dbl=ct.filter(x=>x===2).length,cel=ct.filter(x=>x===1).length;
+  etiquette(ctx,[dbl?`${dbl} doublet${dbl>1?"s":""}`:"",cel?`${cel} électron${cel>1?"s":""} célibataire${cel>1?"s":""}`:""].filter(Boolean).join(" · "),lx,Math.min(h-18,by+fs*1.25),{fs:13.5,poids:700})}}
+
+/* ================= Écran 2 : Devenir un ion ================= */
+const cv2=$("#cv2"),flash2=$("#flash2");
+const S2={z:11,sh:[],res:8,pred:null,vol:[],drag:null,montre:false,ajoutes:0,fini:false};
+function init2(z){S2.z=z;S2.sh=couches(z).slice();S2.res=6;S2.vol=[];S2.drag=null;S2.montre=false;S2.ajoutes=0;S2.fini=false;S2.pred=E[z].fam===8&&false?null:"attente";S2.predChoix=null;majPred2();maj2();majChoisi2()}
+function majChoisi2(){const e=E[S2.z];$("#choisi2").innerHTML=`<div class="case" style="background:${caseFond(e)}">${e.s}</div><div><b>${e.n}</b><span>${CAT[e.cat]} · famille ${ROM[e.fam]}</span></div><button type="button" class="btn" id="changer2">Changer</button>`;
+ $("#changer2").onclick=()=>ouvrirFen("Quel atome veux-tu transformer en ion ?",z=>init2(z))}
+const CH2=[["p1","Perdre 1"],["p2","Perdre 2"],["p3","Perdre 3"],["g1","Gagner 1"],["g2","Gagner 2"],["g3","Gagner 3"],["p4","Perdre 4"],["g4","Gagner 4"],["0","Rien (stable)"]];
+function majPred2(){const p=$("#pred2"),e=E[S2.z];p.hidden=S2.pred!=="attente";if(p.hidden)return;
+ $("#pred2Q").textContent=`Que va faire ${art(e)} avec ses électrons ?`;$("#pred2C").innerHTML=CH2.map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join("")}
+$("#pred2C").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const k=b.dataset.k;S2.predChoix=k==="0"?0:(k[0]==="p"?+k[1]:-k[1]);S2.pred="faite";majPred2();
+ if(E[S2.z].fam===8)verdict2(true);else flash(flash2,"À toi : déplace les électrons pour vérifier.",false,2400);maj2()});
+AE.fermer($("#pred2"),()=>{S2.pred="faite";S2.predChoix=null;majPred2();maj2()});
+const nbE=()=>S2.sh.reduce((a,b)=>a+b,0);
+const stable2=sh=>!sh.length||sh[sh.length-1]===(sh.length===1?2:8);
+function geo2(w,h){const R=Math.min(h*.46,w*.3),cx=w*.34,cy=h*.52;const rx=w*.68,rw=Math.min(w*.28,240),rh=Math.min(h*.34,190),ry=h*.6;return{R,cx,cy,res:{x:rx,y:ry,w:rw,h:rh},lewis:{x:rx+rw/2,y:h*.24}}}
+function posRes(G,i){const col=4,dx=G.res.w/(col+1),dy=(G.res.h-30)/3;return{x:G.res.x+dx*((i%col)+1),y:G.res.y+30+dy*(Math.floor(i/col)+.5)}}
+function peutRetirer(){if(S2.pred==="attente")return"Réponds d'abord à la question.";if(!S2.sh.length)return"Il n'y a plus d'électron.";
+ if(S2.sh.length<couches(S2.z).length&&S2.z!==1)return"Cette couche est pleine : arracher un électron d'une couche pleine demande beaucoup trop d'énergie.";return""}
+function peutAjouter(){if(S2.pred==="attente")return"Réponds d'abord à la question.";if(S2.res<=0)return"La réserve est vide.";const sh=S2.sh,der=sh[sh.length-1],cap=sh.length===1?2:8;
+ if(!sh.length)return"";if(der>=cap&&sh.length>=couches(S2.z).length)return`La dernière couche est déjà pleine (${cap} électrons).`;return""}
+function ajouterSh(){const sh=S2.sh,cap=sh.length===1?2:8;if(!sh.length||sh[sh.length-1]>=cap)sh.push(1);else sh[sh.length-1]++}
+function retirerSh(){const sh=S2.sh;sh[sh.length-1]--;if(!sh[sh.length-1])sh.pop()}
+function cible2(G,type){ // où va l'électron
+ if(type==="sortir")return posRes(G,S2.res);
+ const sh=S2.sh.slice(),cap=sh.length===1?2:8;if(!sh.length||sh[sh.length-1]>=cap)sh.push(1);else sh[sh.length-1]++;
+ const g=geoBohr(sh,G.cx,G.cy,G.R),der=sh.length-1,L=g.pts.filter(p=>p.k===der);return L[L.length-1]}
+function agir2(type,x,y,w,h){const G=geo2(w,h);const err=type==="sortir"?peutRetirer():peutAjouter();if(err){flash(flash2,err,false,3400);return false}
+ const to=cible2(G,type);
+ if(type==="sortir"){retirerSh();S2.vol.push({x0:x,y0:y,x1:to.x,y1:to.y,t:0,col:ecoul(E[S2.z].s),fin:()=>{S2.res++;maj2()}})}
+ else{S2.res--;S2.vol.push({x0:x,y0:y,x1:to.x,y1:to.y,t:0,col:C().sub,fin:()=>{ajouterSh();S2.ajoutes++;maj2()}})}
+ maj2();return true}
+function maj2(){const e=E[S2.z],qq=S2.z-nbE();
+ $("#ion2").innerHTML=qq?ionHTML(e.s,qq):e.s+' <span class="muted" style="font-size:15px;font-weight:650">atome neutre</span>';
+ $("#bilan2").innerHTML=`<span>Protons (+)</span><span class="v">+${e.z}</span><span>Électrons (−)</span><span class="v">−${nbE()}</span><span class="tot">Charge</span><span class="v tot">${qq>0?"+":qq<0?"−":""}${Math.abs(qq)}</span>`;
+ if(!S2.vol.length)verdict2(false)}
+function verdict2(force){const e=E[S2.z],el=$("#etat2"),sh=S2.sh,q=S2.z-nbE(),gz=gazPareil(sh),att=charges(S2.z);el.className="etat";
+ const predTxt=()=>S2.predChoix==null?"":S2.predChoix===q||(S2.predChoix!=null&&att.includes(S2.predChoix)&&att.includes(q))?" Ta prédiction était juste !":" Ta prédiction était différente : compare avec ta réponse.";
+ if(e.fam===8&&q===0&&(force||S2.pred==="faite")){el.className="etat ok";el.innerHTML=`<b>${Cap(art(e))} est déjà stable</b> : sa dernière couche est pleine. Les gaz inertes ne forment pas d'ions.${S2.predChoix===0?" Ta prédiction était juste !":S2.predChoix!=null?" Ta prédiction était différente.":""}`;return}
+ if(S2.pred==="attente"){el.textContent="Fais ta prédiction pour commencer.";return}
+ if(!sh.length){el.className="etat ok";el.innerHTML=`<b>H<sup>+</sup></b> : l'hydrogène a perdu son seul électron. Il ne reste qu'un proton ! (L'hydrogène peut aussi gagner 1 électron : H<sup>−</sup>, règle du duet.)${predTxt()}`;fin2(true);return}
+ if(!stable2(sh)||q===0){const der=sh[sh.length-1],cap=sh.length===1?2:8;el.innerHTML=q===0?`Dernière couche : <b>${der}</b> électron${der>1?"s":""}. Il en faudrait ${cap} (couche pleine), ou 0.`:`Dernière couche : <b>${der}</b> électron${der>1?"s":""} sur ${cap}. Continue !`;return}
+ if(att.includes(q)){el.className="etat ok";el.innerHTML=`<b>Bravo : ${ionHTML(e.s,q)}</b>, configuration ${de(gz)} (${sh.join(", ")}). ${sh.length===1?"Règle du duet":"Règle de l'octet"} respectée. ${q>0?"C'est un <b>cation</b> : "+art(e)+" a perdu "+q+" électron"+(q>1?"s":"")+".":"C'est un <b>anion</b> : "+art(e)+" a gagné "+(-q)+" électron"+(q<-1?"s":"")+"."}${predTxt()}`;
+  if(S2.z===6||S2.z===14)el.innerHTML+=` À savoir : ${art(e)} forme rarement des ions; il fait plutôt des liaisons covalentes.`;fin2(true);return}
+ el.className="etat non";const a0=att[0];el.innerHTML=`La dernière couche est pleine, mais c'est beaucoup d'électrons ! Il est plus facile de ${a0>0?"perdre "+a0:"gagner "+(-a0)} électron${Math.abs(a0)>1?"s":""} pour imiter le gaz inerte le plus proche : ${ionHTML(e.s,a0)}.`}
+function fin2(ok){if(!S2.fini&&ok&&!S2.montre){S2.fini=true;flash(flash2,"Stable !",true,1800)}}
+$("#montre2").addEventListener("click",()=>{const z=S2.z;init2(z);S2.pred="faite";S2.montre=true;majPred2();const q=charges(z)[0];if(!q){verdict2(true);return}
+ let k=0;const pas=()=>{const r=cv2.getBoundingClientRect(),G=geo2(r.width,r.height);
+  if(q>0){const g=geoBohr(S2.sh,G.cx,G.cy,G.R),der=S2.sh.length-1,L=g.pts.filter(p=>p.k===der),p=L[L.length-1];agir2("sortir",p.x,p.y,r.width,r.height)}
+  else{const p=posRes(G,S2.res-1);agir2("entrer",p.x,p.y,r.width,r.height)}
+  if(++k<Math.abs(q))setTimeout(pas,520)};setTimeout(pas,250)});
+/* Pointeur */
+function pos(cv,ev){const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]}
+cv2.addEventListener("pointerdown",ev=>{if(S2.vol.length)return;const[x,y]=pos(cv2,ev),r=cv2.getBoundingClientRect(),G=geo2(r.width,r.height);
+ const g=geoBohr(S2.sh,G.cx,G.cy,G.R),der=S2.sh.length-1;const V=g.pts.filter(p=>p.k===der);
+ const pv=V.find(p=>Math.hypot(p.x-x,p.y-y)<Math.max(18,g.er*2.6));
+ if(pv){S2.drag={type:"sortir",x,y,x0:x,y0:y,bouge:false,p:pv};cv2.setPointerCapture(ev.pointerId);return}
+ for(let i=S2.res-1;i>=0;i--){const p=posRes(G,i);if(Math.hypot(p.x-x,p.y-y)<18){S2.drag={type:"entrer",x,y,x0:x,y0:y,bouge:false,i};cv2.setPointerCapture(ev.pointerId);return}}
+ if(Math.hypot(x-G.cx,y-G.cy)<G.R&&S2.sh.length&&S2.pred!=="attente")flash(flash2,"Touche un électron de la dernière couche (en couleur).")});
+cv2.addEventListener("pointermove",ev=>{if(!S2.drag)return;const[x,y]=pos(cv2,ev);S2.drag.x=x;S2.drag.y=y;if(Math.hypot(x-S2.drag.x0,y-S2.drag.y0)>6)S2.drag.bouge=true});
+cv2.addEventListener("pointerup",ev=>{const d=S2.drag;S2.drag=null;if(!d)return;const r=cv2.getBoundingClientRect(),G=geo2(r.width,r.height);
+ if(!d.bouge){agir2(d.type,d.x0,d.y0,r.width,r.height);return}
+ if(d.type==="sortir"){const dans=d.x>G.res.x-20&&d.y>G.res.y-20&&d.x<G.res.x+G.res.w+20&&d.y<G.res.y+G.res.h+20;if(dans||Math.hypot(d.x-G.cx,d.y-G.cy)>G.R*1.05)agir2("sortir",d.x,d.y,r.width,r.height)}
+ else{if(Math.hypot(d.x-G.cx,d.y-G.cy)<G.R*1.1)agir2("entrer",d.x,d.y,r.width,r.height)}});
+cv2.addEventListener("pointercancel",()=>{S2.drag=null});
+function dessin2(dt){const{ctx,w,h}=preparerCanevas(cv2),c=C(),G=geo2(w,h),e=E[S2.z];
+ // vols
+ for(const v of S2.vol){v.t+=dt/.42}const finis=S2.vol.filter(v=>v.t>=1);S2.vol=S2.vol.filter(v=>v.t<1);finis.forEach(v=>v.fin());
+ const d=S2.drag&&S2.drag.bouge?S2.drag:null;
+ const ajout=S2.sh.length>couches(S2.z).length-1?0:0;void ajout;
+ const orig=couches(S2.z),nOrig=orig[orig.length-1],der=S2.sh.length-1;
+ // couleur : les électrons ajoutés (de la réserve) sont gris
+ const cols=[];const nDer=S2.sh[der]||0;const gagnes=S2.sh.length===orig.length?Math.max(0,nDer-nOrig):0;for(let i=0;i<nDer;i++)cols.push(i>=nDer-gagnes?c.sub:ecoul(e.s));
+ const fant=S2.sh.length<orig.length?geoBohr(orig,G.cx,G.cy,G.R).rad[orig.length-1]:0;
+ dessinerBohr(ctx,S2.z,S2.sh,G.cx,G.cy,G.R,{couleurs:cols,fantomeR:fant,cache:p=>d&&d.type==="sortir"&&p===d.p||(d&&d.type==="sortir"&&p.k===d.p.k&&p.i===d.p.i)});
+ if(fant)etiquette(ctx,"couche vidée",G.cx,G.cy-fant-12,{fs:12});
+ // réserve
+ ctx.fillStyle=c.fond;ctx.strokeStyle=c.bord;ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(G.res.x,G.res.y,G.res.w,G.res.h,18);ctx.fill();ctx.stroke();
+ etiquette(ctx,"Réserve d'électrons",G.res.x+G.res.w/2,G.res.y+16,{maj:true,fs:11.5});
+ const er=clamp(G.R*.032,3.6,7.5)*1.15;
+ for(let i=0;i<S2.res;i++){if(d&&d.type==="entrer"&&d.i===i)continue;const p=posRes(G,i);ctx.fillStyle=c.sub;ctx.beginPath();ctx.arc(p.x,p.y,er,0,7);ctx.fill()}
+ // Lewis
+ etiquette(ctx,"Notation de Lewis",G.lewis.x,18,{maj:true,fs:12});
+ const q=S2.z-nbE(),fs=Math.min(h*.15,w*.08);
+ const ion=q!==0&&stable2(S2.sh);
+ if(!S2.sh.length||(q>0&&S2.sh.length<orig.length))dessinerLewis(ctx,G.lewis.x,G.lewis.y,e.s,[[],[],[],[]],fs,{crochets:true,charge:q});
+ else dessinerLewis(ctx,G.lewis.x,G.lewis.y,e.s,sidesDe(cols,S2.z===2&&nDer===2),fs,{crochets:ion,charge:q});
+ // électrons en vol ou glissés
+ for(const v of S2.vol){const t=v.t<.5?2*v.t*v.t:1-Math.pow(-2*v.t+2,2)/2;ctx.fillStyle=v.col;ctx.beginPath();ctx.arc(v.x0+(v.x1-v.x0)*t,v.y0+(v.y1-v.y0)*t,er,0,7);ctx.fill()}
+ if(d){ctx.fillStyle=d.type==="sortir"?ecoul(e.s):c.sub;ctx.beginPath();ctx.arc(d.x,d.y,er*1.3,0,7);ctx.fill()}}
+
+/* ================= Navigation ================= */
+let ecran=1;
+function allerA(n){ecran=n;for(let i=1;i<=6;i++)$("#e"+i).hidden=i!==n;document.querySelectorAll("#onglets button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n))}
+$("#onglets").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)allerA(+b.dataset.e)});
+$("#recommencer").addEventListener("click",()=>{if(ecran===1)choisir1(S1.z);else if(ecran===2)init2(S2.z)});
+let tPrec=performance.now();
+function boucle(t){const dt=Math.min(.05,(t-tPrec)/1000);tPrec=t;
+ if(ecran===1)dessin1(dt);else if(ecran===2)dessin2(dt);
+ requestAnimationFrame(boucle)}
+majProg();choisir1(11);init2(11);requestAnimationFrame(boucle);
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  .retour-selecteur:focus-visible { outline: 3px solid #93aaff; outline-offset: 2px; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<!-- Bouton « Partager » et mode « lien seul » (voir partage.js) -->
+<script src="../partage.js" defer></script>
+</body>
+</html>
