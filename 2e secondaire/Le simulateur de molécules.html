@@ -42,6 +42,8 @@ ul.ret li{margin:4px 0}
 sub{font-size:.68em;line-height:0}
 .ic{width:20px;height:20px;flex:none}
 #outils1[hidden]{display:none}
+/* Recommencer (tout effacer) en rouge, pour que ce soit clair */
+#recommencer{color:#fff;background:radial-gradient(120% 90% at 50% 0%,#ff9a9a,#ef5350 45%,#c62828);border-color:rgba(255,255,255,.6)}
 /* Boutons ordinaires */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;padding:0 18px;font-weight:700;font-size:15.5px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);box-shadow:0 4px 14px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s,opacity .2s}
 .btn:hover:not(:disabled){transform:translateY(-1px)}
@@ -160,7 +162,7 @@ sub{font-size:.68em;line-height:0}
     </div>
     <div class="ae-seg ae-outils" id="outils1" role="group" aria-label="Outils">
       <button type="button" id="annuler" title="Annuler la dernière action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Annuler</button>
-      <button type="button" id="retirer" title="Retirer l'atome choisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Retirer l'atome</button>
+      <button type="button" id="retirer" title="Retirer l'atome choisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>Retirer l'atome</button>
     </div>
     <div class="ae-temps" role="group" aria-label="Contrôles">
       <button type="button" class="ae-rond" id="recommencer" data-ae-icone="recommencer" title="Tout effacer" aria-label="Tout effacer"></button>
@@ -565,7 +567,7 @@ function dessin1(){const{ctx,w,h}=preparerCanevas(cv1);const S=echelle1();
     const C=couleurs();
     ctx.globalAlpha=P.poub?1:.55;ctx.fillStyle=P.poub?C.rouge:"rgba(128,128,128,.25)";ctx.beginPath();ctx.arc(w-44,h-44,30,0,7);ctx.fill();ctx.globalAlpha=1;
     ctx.save();ctx.translate(w-56,h-56);ctx.scale(1,1);ctx.strokeStyle=P.poub?"#fff":C.txt;ctx.lineWidth=2.2;ctx.lineCap="round";ctx.lineJoin="round";
-    ctx.stroke(new Path2D("M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"));ctx.restore();
+    ctx.stroke(new Path2D("M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0M8 12h8"));ctx.restore();
     if(P.cible){const ok=libre(B,P.a)>0&&libre(B,P.cible)>0;const t=ok?"Lâche pour lier":"Plus de liaison libre";
       ctx.font="700 14px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif";const tw=ctx.measureText(t).width+22;const bx=P.cible.x-tw/2,by=P.cible.y-EL[P.cible.el].r*S-40;
       ctx.fillStyle=ok?"#4b55d8":C.rouge;ctx.beginPath();ctx.roundRect(bx,by,tw,28,14);ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(t,P.cible.x,by+14.5)}}}
