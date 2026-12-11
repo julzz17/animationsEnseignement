@@ -241,14 +241,14 @@ table.rep tr:nth-child(odd){background:rgba(128,128,128,.09)}
   <section class="notes" aria-label="À retenir">
     <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12z"/></svg>Les nutriments qui donnent de l'énergie</h3>
       <table class="rep"><tr><td><span class="pt" style="background:var(--glu)"></span>Glucides</td><td>17 kJ/g</td><td>4 Cal/g</td></tr><tr><td><span class="pt" style="background:var(--pro)"></span>Protéines</td><td>17 kJ/g</td><td>4 Cal/g</td></tr><tr><td><span class="pt" style="background:var(--lip)"></span>Lipides</td><td>37 kJ/g</td><td>9 Cal/g</td></tr></table>
-      <p>Valeur énergétique d'un aliment = masse de chaque nutriment × son énergie par gramme, puis on additionne. Un gramme de lipides donne plus de deux fois plus d'énergie qu'un gramme de glucides.</p></div>
+      <p>Valeur énergétique d'un aliment = masse de chaque nutriment × son énergie par gramme, puis on additionne. Les <b>fibres</b> sont des glucides qu'on ne digère pas : on les <b>retire</b> de la masse de glucides avant de calculer (elles ne donnent pas d'énergie). Un gramme de lipides donne plus de deux fois plus d'énergie qu'un gramme de glucides.</p></div>
     <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>Un repas équilibré</h3>
       <p>Environ <b>50 %</b> de l'énergie vient des <b>glucides</b> (surtout complexes), <b>20 %</b> des <b>protéines</b> et <b>30 %</b> des <b>lipides</b> (surtout insaturés).</p>
       <p>Les glucides sont le « carburant » principal; les protéines servent surtout à construire et réparer les tissus; les lipides donnent de l'énergie en réserve et servent à fabriquer les membranes des cellules.</p></div>
     <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10 3-1.8 3 1.8v3.5L7 15.3 4 13.5z"/><path d="M10 11.7h4"/><path d="m14 10 3-1.8 3 1.8v3.5l-3 1.8-3-1.8z"/></svg>Glucides simples ou complexes</h3>
       <ul><li><b>Simples</b> (sucres) : une ou deux unités. Ils passent vite dans le sang : énergie rapide mais courte. Ex. : bonbons, boissons sucrées, miel.</li>
       <li><b>Complexes</b> (amidon) : longues chaînes de glucose que la digestion coupe peu à peu : énergie qui dure. Ex. : grains entiers, légumineuses, pommes de terre.</li>
-      <li>Les <b>fibres</b> ne sont pas digérées : elles ralentissent l'absorption et aident l'intestin.</li></ul></div>
+      <li>Les <b>fibres</b> ne sont pas digérées, donc elles ne donnent pas d'énergie : elles ralentissent l'absorption et aident l'intestin.</li></ul></div>
     <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4.2 6 7.4 6 11a6 6 0 0 1-12 0c0-3.6 3-6.8 6-11z"/></svg>Les gras</h3>
       <ul><li><b>Saturés</b> : chaînes droites, solides à la température de la pièce (beurre, gras de la viande, fromage). En trop grande quantité, ils font monter le « mauvais » cholestérol (LDL).</li>
       <li><b>Insaturés</b> : chaînes pliées par une liaison double, liquides (huiles, noix, poissons gras). Bons pour le cœur.</li>
@@ -329,7 +329,9 @@ const FOODS=[
  {id:'boisson',n:'Boisson gazeuse',por:'355 mL',gr:'au',G:39,P:0,L:0,sat:0,suc:39,fib:0,boire:1}
 ];
 const F=Object.fromEntries(FOODS.map(f=>[f.id,f]));
-const kJ=f=>17*f.G+17*f.P+37*f.L;
+// Les fibres sont des glucides qu'on ne digère pas : on les retire avant de calculer l'énergie (Julien, 2026-12-11)
+const Gd=f=>Math.max(0,f.G-(f.fib||0));
+const kJ=f=>17*Gd(f)+17*f.P+37*f.L;
 const GROUPES=[['lf','Légumes et fruits'],['gr','Féculents'],['pr','Aliments protéinés'],['au','Gras et boissons']];
 
 /* ---------- Dessins des aliments (boîte d'environ 100 × 100, centrée) ---------- */
@@ -388,7 +390,7 @@ function dessinAliment(c,id,x,y,s){c.save();c.translate(x,y);c.scale(s,s);D[id](
 function vignette(cnv,id){const d=devicePixelRatio||1,w=cnv.clientWidth||52,h=cnv.clientHeight||44;cnv.width=w*d;cnv.height=h*d;const c=cnv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);dessinAliment(c,id,w/2,h/2,Math.min(w,h)/100*.95)}
 
 /* ---------- Assiette ---------- */
-function partsE(f){const e=kJ(f)||1;return{G:17*f.G/e,P:17*f.P/e,L:37*f.L/e}}
+function partsE(f){const e=kJ(f)||1;return{G:17*Gd(f)/e,P:17*f.P/e,L:37*f.L/e}}
 function miniDonut(c,x,y,r,p,ep){let a=-Math.PI/2;for(const k of['G','P','L']){if(p[k]<=0)continue;const b=a+p[k]*Math.PI*2;c.beginPath();c.arc(x,y,r,a,b);c.strokeStyle=COUL[k];c.lineWidth=ep||r*.55;c.lineCap='butt';c.stroke();a=b}}
 function placer(items,cx,cy,R){ // positions des aliments (assiette) et des boissons (à côté)
  const plat=items.filter(it=>!F[it.id]?.boire),boi=items.filter(it=>F[it.id]?.boire),P=[];
@@ -409,7 +411,7 @@ function dessinerAssiette(c,cx,cy,R,items,o={}){
  return P}
 function pastilleC(c,t,x,y,coul,ts){c.font=`800 ${ts}px ${POL}`;const w=c.measureText(t).width+ts*1,h=ts+8;c.fillStyle=coul;c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,h/2);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y+.5)}
 function totaux(items){const t={G:0,P:0,L:0,sat:0,fib:0,suc:0,e:0};for(const it of items){const f=F[it.id];for(const k of['G','P','L','sat','fib','suc'])t[k]+=f[k]*it.n}
- t.eG=17*t.G;t.eP=17*t.P;t.eL=37*t.L;t.e=t.eG+t.eP+t.eL;const e=t.e||1;t.pG=t.eG/e*100;t.pP=t.eP/e*100;t.pL=t.eL/e*100;t.pS=37*t.sat/e*100;return t}
+ t.eG=17*(t.G-t.fib);t.eP=17*t.P;t.eL=37*t.L;t.e=t.eG+t.eP+t.eL;const e=t.e||1;t.pG=t.eG/e*100;t.pP=t.eP/e*100;t.pL=t.eL/e*100;t.pS=37*t.sat/e*100;return t}
 const CIBLE={G:50,P:20,L:30},TOL=5;
 
 /* ---------- Écran 1 : état ---------- */
@@ -438,9 +440,9 @@ function majFiche(){
   if(!assiette.length&&pred1)h+=`<p class="pourquoi">Les glucides sont le carburant principal du corps, surtout du cerveau et des muscles. Les protéines servent surtout à construire et à réparer les tissus.</p>`;
   el.innerHTML=h;return}
  const f=F[selAl],it=assiette.find(x=>x.id===selAl),e=kJ(f),[k,p]=principal(f);
- const lg=(K,nom,fac)=>`<tr><td><span class="pt" style="background:${COUL[K]}"></span>${nom}</td><td>${fmt(f[K],1)} g</td><td>× ${fac}</td><td>${fmt(f[K]*fac)} kJ</td></tr>`;
+ const lg=(K,nom,fac,m=f[K])=>`<tr><td><span class="pt" style="background:${COUL[K]}"></span>${nom}</td><td>${fmt(m,1)} g</td><td>× ${fac}</td><td>${fmt(m*fac)} kJ</td></tr>`;
  el.innerHTML=`<h2><canvas id="fv"></canvas><span>${f.n}<br><span class="muted" style="font-weight:600">${f.por}</span></span></h2>
- <table class="nut">${lg('G','Glucides',17)}${lg('P','Protéines',17)}${lg('L','Lipides',37)}<tr class="tot"><td>Énergie</td><td></td><td></td><td>${fmt(e)} kJ</td></tr></table>
+ <table class="nut">${lg('G','Glucides sans les fibres',17,Gd(f))}${f.fib>0?`<tr><td style="padding-left:24px">Fibres (non digérées)</td><td>${fmt(f.fib,1)} g</td><td>× 0</td><td>0 kJ</td></tr>`:''}${lg('P','Protéines',17)}${lg('L','Lipides',37)}<tr class="tot"><td>Énergie</td><td></td><td></td><td>${fmt(e)} kJ</td></tr></table>
  <p class="expl">Surtout des <b class="${k.toLowerCase()==='g'?'g':k==='P'?'p':'l'}">${NOMN[k]}</b> : ${fmt(p*100)} % de son énergie (≈ ${fmt(e/4.184)} Cal).${f.sat>=2?` Dont <b>${fmt(f.sat,1)} g de gras saturés</b>.`:''}${f.fib>=3?` Riche en fibres (${fmt(f.fib,1)} g).`:''}${f.suc>=10?` Contient ${fmt(f.suc)} g de sucres.`:''}</p>
  <div class="nav"><button type="button" class="btn petit" id="fMoins">${I.moins}Retirer</button><button type="button" class="btn petit" id="fPlus">${I.plus}Ajouter</button></div>`;
  vignette($('#fv'),f.id);$('#fMoins').onclick=()=>retirer(f.id);$('#fPlus').onclick=()=>ajouter(f.id);
@@ -713,7 +715,7 @@ function majExplique(){
   if(G2.fin&&pred2&&pred2!=='passe')h+=`<p class="verdict ${pred2==='riz'?'ok':'bad'}">${pred2==='riz'?'Bonne prédiction!':'Pas tout à fait : c\'est le riz brun.'}</p>`;
   h+=`<h2>${G2.fin?'Pourquoi prioriser les glucides complexes?':'Que se passe-t-il?'}</h2>`;
   if(!G2.actif&&!G2.fin)h+=`<p class="expl" style="margin-top:0">La boisson gazeuse contient des <b class="g">sucres</b> : de petites molécules d'une ou deux unités. Le riz brun contient de l'<b class="g">amidon</b> : de longues chaînes de glucose, et des <b>fibres</b>.</p>`;
-  else h+=`<p class="expl" style="margin-top:0">Pour passer dans le sang, les glucides doivent être en <b>unités simples</b> (glucose, fructose). Les <b>enzymes</b> coupent les liens entre les unités.</p><ul class="expl" style="padding-left:18px;margin:6px 0 0"><li><b>Sucres</b> : presque rien à couper. Ils entrent d'un coup : pic de glycémie, puis la glycémie redescend vite (coup de fatigue).</li><li><b>Amidon</b> : les enzymes coupent la chaîne une unité à la fois. Le glucose entre peu à peu : énergie stable pendant des heures.</li><li><b>Fibres</b> : nos enzymes ne peuvent pas les couper. Elles ralentissent la digestion et aident l'intestin.</li></ul>`;
+  else h+=`<p class="expl" style="margin-top:0">Pour passer dans le sang, les glucides doivent être en <b>unités simples</b> (glucose, fructose). Les <b>enzymes</b> coupent les liens entre les unités.</p><ul class="expl" style="padding-left:18px;margin:6px 0 0"><li><b>Sucres</b> : presque rien à couper. Ils entrent d'un coup : pic de glycémie, puis la glycémie redescend vite (coup de fatigue).</li><li><b>Amidon</b> : les enzymes coupent la chaîne une unité à la fois. Le glucose entre peu à peu : énergie stable pendant des heures.</li><li><b>Fibres</b> : nos enzymes ne peuvent pas les couper. Elles ne passent pas dans le sang et ne donnent donc pas d'énergie. Elles ralentissent la digestion et aident l'intestin.</li></ul>`;
   if(G2.fin)h+=`<p class="pourquoi">Les fruits contiennent aussi des sucres, mais avec des fibres, de l'eau et des vitamines : ils restent de bons choix. Ce sont les <b>sucres ajoutés</b> (boissons sucrées, bonbons) qu'il faut limiter.</p>`;
   el.innerHTML=h;
  }else if(loupe==='lip'){
@@ -765,7 +767,7 @@ AE.fermer($('#banner'),()=>repondreQ('passe'));
 
 /* ---------- Exercices ---------- */
 const VQ={L:75,ST:20,fib:28,suc:100,sod:2300};
-function etiquette(e,vedette=[]){const cal=Math.round((4*e.G+4*e.P+9*e.L)/5)*5,p=(v,b)=>Math.round(v/b*100)+' %',ve=k=>vedette.includes(k)?' vedette':'';
+function etiquette(e,vedette=[]){const cal=Math.round((4*(e.G-(e.fib||0))+4*e.P+9*e.L)/5)*5,p=(v,b)=>Math.round(v/b*100)+' %',ve=k=>vedette.includes(k)?' vedette':'';
  return`<div class="etiq">${e.nom?`<div class="nom">${e.nom}</div>`:''}<h4>Valeur nutritive</h4><div class="por">pour ${e.por}</div>
  <div class="cal"><b>Calories ${cal}</b><span>% valeur<br>quotidienne*</span></div>
  <div class="l${ve('L')}"><span><b>Lipides</b> ${fmt(e.L,1)} g</span><span class="v">${p(e.L,VQ.L)}</span></div>
@@ -788,8 +790,8 @@ const ETQ={
  burger:{nom:'Burger double et frites',por:'1 repas',G:110,P:45,L:58,sat:20,trans:1.5,fib:7,suc:12,chol:150,sod:1900}
 };
 const QX=[
- {situ:"Lis le tableau de la valeur nutritive de cette barre tendre.",etq:['barre'],q:"Quelle est la valeur énergétique d'une barre? (glucides et protéines : 17 kJ/g; lipides : 37 kJ/g)",ch:['795 kJ','595 kJ','1 295 kJ','35 kJ'],bon:0,ved:['G','P','L'],ex:'Glucides : 20 × 17 = 340 kJ. Protéines : 5 × 17 = 85 kJ. Lipides : 10 × 37 = 370 kJ. Total : 795 kJ (environ 190 Calories).'},
- {situ:"On classe souvent le beurre d'arachide avec les aliments protéinés.",etq:['arachide'],q:"Quel nutriment fournit le plus d'énergie dans le beurre d'arachide?",ch:['Les protéines','Les lipides','Les glucides'],bon:1,ved:['L','P','G'],ex:"Lipides : 16 × 37 = 592 kJ, protéines : 8 × 17 = 136 kJ, glucides : 7 × 17 = 119 kJ. Ce sont surtout des gras insaturés (3 g de saturés sur 16 g) : un bon choix, en petite quantité."},
+ {situ:"Lis le tableau de la valeur nutritive de cette barre tendre.",etq:['barre'],q:"Quelle est la valeur énergétique d'une barre? (glucides et protéines : 17 kJ/g; lipides : 37 kJ/g)",ch:['778 kJ','795 kJ','595 kJ','1 295 kJ'],bon:0,ved:['G','fib','P','L'],ex:"On retire d'abord les fibres : on ne les digère pas, elles ne donnent pas d'énergie. Glucides : (20 − 1) × 17 = 323 kJ. Protéines : 5 × 17 = 85 kJ. Lipides : 10 × 37 = 370 kJ. Total : 778 kJ (environ 185 Calories). 795 kJ, c'est la réponse si on oublie de retirer les fibres."},
+ {situ:"On classe souvent le beurre d'arachide avec les aliments protéinés.",etq:['arachide'],q:"Quel nutriment fournit le plus d'énergie dans le beurre d'arachide?",ch:['Les protéines','Les lipides','Les glucides'],bon:1,ved:['L','P','G','fib'],ex:"Lipides : 16 × 37 = 592 kJ, protéines : 8 × 17 = 136 kJ, glucides sans les fibres : (7 − 2) × 17 = 85 kJ. Ce sont surtout des gras insaturés (3 g de saturés sur 16 g) : un bon choix, en petite quantité."},
  {situ:"Arielle compare des yogourts à l'épicerie.",etq:['yogourt'],q:"Pour les gras saturés et trans, ce yogourt en contient…",ch:['Peu (5 % ou moins de la VQ)','Beaucoup (15 % ou plus de la VQ)','On ne peut pas savoir'],bon:0,ved:['ST'],ex:"2 % de la valeur quotidienne : c'est peu. Et avec 17 g de protéines, c'est une excellente collation."},
  {situ:"Léo vient de jouer 90 minutes de hockey intense. Il a beaucoup transpiré et il a un autre match dans une heure.",etq:['sport'],q:'Pour Léo, maintenant, cette boisson est…',ch:['Un choix acceptable : ses muscles ont brûlé beaucoup de glucides et il a perdu de l\'eau et du sodium','Un mauvais choix : les sucres sont toujours à éviter','Un mauvais choix : elle contient trop de lipides'],bon:0,ved:['suc','sod'],ex:"Après un effort long et intense, des glucides simples rechargent vite les muscles et le sodium remplace celui perdu en sueur. Le contexte change tout!"},
  {situ:"Émile joue à des jeux vidéo, assis, depuis 3 heures. Il a soif.",etq:['sport'],q:'Pour Émile, cette même boisson est…',ch:['Un bon choix : elle donne de l\'énergie','Un moins bon choix : il n\'a presque pas dépensé d\'énergie, et ces 34 g de sucres feront monter puis chuter sa glycémie. L\'eau suffit.','Un bon choix : le sodium est bon pour le cerveau'],bon:1,ved:['suc'],ex:"Même aliment, autre contexte : sans effort physique, Émile n'a pas besoin de ces sucres ni de ce sodium. Pour la soif, l'eau est le meilleur choix."},
@@ -797,8 +799,8 @@ const QX=[
  {situ:"Zoé a un examen de 3 heures ce matin. Elle veut rester concentrée jusqu'à la fin.",repas:[{n:'Gruau, banane, amandes et lait',it:[['gruau',1],['banane',1],['amandes',1],['lait',1]]},{n:'Pain blanc et boisson gazeuse',it:[['painblanc',1],['boisson',1]]},{n:'Rien : elle n\'a pas faim',it:[]}],q:'Quel déjeuner l\'aide le plus?',ch:['A','B','C'],bon:0,ex:"Le gruau (glucides complexes et fibres), la banane, les amandes et le lait (protéines et gras insaturés) donnent une énergie qui dure. Le pain blanc et la boisson gazeuse font monter la glycémie vite, puis elle chute pendant l'examen. Sans déjeuner, le cerveau manque de glucose."},
  {situ:"Sophie fait de la musculation après l'école. Au déjeuner et au dîner, elle a surtout mangé des pâtes, du pain et des fruits.",q:'Que devrait-elle surtout ajouter à son souper?',ch:['Des aliments riches en protéines : poulet, poisson, tofu, lentilles ou yogourt grec','Encore plus de pâtes','Une boisson gazeuse','Du beurre'],bon:0,ex:"Ses glucides sont bien couverts. Les protéines servent à construire et réparer les muscles : c'est ce qui manque à sa journée."},
  {situ:"Ton ami dit : « L'huile d'olive, c'est mauvais, regarde : 19 % de la valeur quotidienne en lipides! »",etq:['huile'],q:'A-t-il raison?',ch:['Oui, tous les lipides sont mauvais','Non : ce sont surtout des gras insaturés, bons pour le cœur, si on en prend en petite quantité','Oui, parce qu\'elle est liquide'],bon:1,ved:['L','ST'],ex:"Sur 14 g de lipides, seulement 2 g sont saturés (10 % de la VQ). Le reste est insaturé : ces gras aident à baisser le « mauvais » cholestérol. On a besoin de lipides chaque jour."},
- {situ:'Félix veut un déjeuner qui lui donne de l\'énergie toute la matinée.',etq:['cerA','cerB'],q:'Quelles céréales devrait-il choisir?',ch:['Céréales A','Céréales B','Les deux pareil : elles ont presque autant de glucides'],bon:1,ved:['fib','suc'],ex:"Même quantité de glucides, mais B a 8 g de fibres (29 % de la VQ) et moins de sucres. Les fibres et les glucides complexes ralentissent l'arrivée du glucose dans le sang : énergie plus stable."},
- {situ:'Le dîner de Karim contient 60 g de glucides, 25 g de protéines et 25 g de lipides.',q:'Que faudrait-il ajuster pour qu\'il soit plus équilibré (glucides 50 %, protéines 20 %, lipides 30 %)?',ch:['Moins de lipides et plus de glucides complexes','Plus de lipides','Moins de glucides','Rien : il est parfait'],bon:0,ex:"Glucides : 60 × 17 = 1 020 kJ (43 %). Protéines : 25 × 17 = 425 kJ (18 %). Lipides : 25 × 37 = 925 kJ (39 %). Total : 2 370 kJ. Trop de lipides, pas assez de glucides."},
+ {situ:'Félix veut un déjeuner qui lui donne de l\'énergie toute la matinée.',etq:['cerA','cerB'],q:'Quelles céréales devrait-il choisir?',ch:['Céréales A','Céréales B','Les deux pareil : elles ont presque autant de glucides'],bon:1,ved:['fib','suc'],ex:"Presque la même quantité de glucides, mais B a 8 g de fibres (29 % de la VQ) et moins de sucres. Les fibres ne sont pas digérées : B fournit 16 g de glucides digestibles (24 − 8), A en fournit 25 (26 − 1). Les fibres et les glucides complexes ralentissent l'arrivée du glucose dans le sang : énergie plus stable."},
+ {situ:'Le dîner de Karim contient 60 g de glucides (dont 5 g de fibres), 25 g de protéines et 25 g de lipides.',q:'Que faudrait-il ajuster pour qu\'il soit plus équilibré (glucides 50 %, protéines 20 %, lipides 30 %)?',ch:['Moins de lipides et plus de glucides complexes','Plus de lipides','Moins de glucides','Rien : il est parfait'],bon:0,ex:"On retire les fibres : glucides (60 − 5) × 17 = 935 kJ (41 %). Protéines : 25 × 17 = 425 kJ (19 %). Lipides : 25 × 37 = 925 kJ (40 %). Total : 2 285 kJ. Trop de lipides, pas assez de glucides."},
  {situ:'Noah est végétarien : il ne mange pas de viande ni de poisson.',q:'Quel aliment remplace le mieux la viande pour lui fournir des protéines?',ch:['Les lentilles','Le riz blanc','La pomme','L\'huile d\'olive'],bon:0,ex:"175 mL de lentilles donnent 13,5 g de protéines, en plus de glucides complexes et de 11 g de fibres. Le tofu, les œufs, les noix et le yogourt grec sont aussi d'excellentes sources."},
  {situ:'Depuis 2018, le Canada interdit d\'ajouter des huiles partiellement hydrogénées aux aliments.',q:'Pourquoi?',ch:['Elles sont la principale source de gras trans, qui font monter le « mauvais » cholestérol (LDL) et baisser le « bon » (HDL)','Elles goûtent mauvais','Elles contiennent trop de protéines'],bon:0,ex:"Les gras trans ont une liaison double, mais une chaîne droite : solides comme les gras saturés, et encore plus mauvais pour les artères."}
 ];
