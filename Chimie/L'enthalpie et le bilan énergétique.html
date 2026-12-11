@@ -264,8 +264,8 @@ let W=0,H=0,DPR=1,ecran=1,pause=false,vit=1,serie='lire';
 const FONT='-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';
 const f=(px,w=600)=>`${w} ${px}px ${FONT}`;
 const mq=matchMedia('(prefers-color-scheme: dark)');let sombre=mq.matches,P={};
-function palette(){P=sombre?{ink:'#f1eef6',sub:'#b4aec4',grid:'rgba(255,255,255,.12)',axe:'rgba(255,255,255,.6)',exo:'#ff8a4c',endo:'#62a8ff',ea:'#f5c04a',hca:'#b79cff',courbe:'#c4b5fd',pan:'rgba(255,255,255,.05)',sys:'rgba(255,255,255,.07)',envP:'rgba(225,220,240,.5)',ok:'#4ade80',liaison:'#d8d4e2',pill:'rgba(40,34,52,.88)',reac:'#a78bfa',prod:'#2dd4bf',quanta:'#f5a524',ext:'rgba(255,255,255,.35)'}
-:{ink:'#1d1b26',sub:'#5e5a6e',grid:'rgba(0,0,0,.08)',axe:'rgba(0,0,0,.6)',exo:'#d9480f',endo:'#1c6fd1',ea:'#b7791f',hca:'#7c3aed',courbe:'#6d28d9',pan:'rgba(0,0,0,.035)',sys:'rgba(255,255,255,.6)',envP:'rgba(80,75,100,.42)',ok:'#2f9e5b',liaison:'#4a4656',pill:'rgba(255,255,255,.92)',reac:'#8b5cf6',prod:'#0d9488',quanta:'#e8930c',ext:'rgba(0,0,0,.3)'}}
+function palette(){P=sombre?{ink:'#f1eef6',sub:'#b4aec4',grid:'rgba(255,255,255,.12)',axe:'rgba(255,255,255,.6)',exo:'#ff8a4c',endo:'#62a8ff',ea:'#f5c04a',hca:'#b79cff',courbe:'#c4b5fd',pan:'rgba(255,255,255,.05)',sys:'rgba(255,255,255,.07)',envP:'rgba(225,220,240,.5)',ok:'#4ade80',eff:'#ff4fa3',liaison:'#d8d4e2',pill:'rgba(40,34,52,.88)',reac:'#a78bfa',prod:'#2dd4bf',quanta:'#f5a524',ext:'rgba(255,255,255,.35)'}
+:{ink:'#1d1b26',sub:'#5e5a6e',grid:'rgba(0,0,0,.08)',axe:'rgba(0,0,0,.6)',exo:'#d9480f',endo:'#1c6fd1',ea:'#b7791f',hca:'#7c3aed',courbe:'#6d28d9',pan:'rgba(0,0,0,.035)',sys:'rgba(255,255,255,.6)',envP:'rgba(80,75,100,.42)',ok:'#2f9e5b',eff:'#d6127a',liaison:'#4a4656',pill:'rgba(255,255,255,.92)',reac:'#8b5cf6',prod:'#0d9488',quanta:'#e8930c',ext:'rgba(0,0,0,.3)'}}
 const fmt=(v,d=0)=>{const s=(Math.round(Math.abs(v)*10**d)/10**d).toFixed(d).replace('.',',');const [e,dd]=s.split(',');return e.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(dd?','+dd:'')};
 const sg=(v,d=0)=>(v>0?'+':v<0?'−':'')+fmt(v,d);
 const sgn=(v,d=0)=>(v<0?'−':'')+fmt(v,d);
@@ -562,33 +562,33 @@ function maj4(d){if(!S4.box)return;const B=S4.box,R=S4.R;S4.t+=d;let n=Math.ceil
  for(let s=0;s<n;s++){for(const m of S4.mol){m.x+=m.vx*h;m.y+=m.vy*h;m.th+=m.w*h;if(m.x<B.x+R){m.x=B.x+R;m.vx=Math.abs(m.vx)}if(m.x>B.x+B.w-R){m.x=B.x+B.w-R;m.vx=-Math.abs(m.vx)}if(m.y<B.y+R){m.y=B.y+R;m.vy=Math.abs(m.vy)}if(m.y>B.y+B.h-R){m.y=B.y+B.h-R;m.vy=-Math.abs(m.vy)}}
   const M=S4.mol;for(let i=0;i<M.length;i++)for(let j=i+1;j<M.length;j++){const a=M[i],b=M[j];const dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;if(d2>4*R*R||d2<1e-6)continue;const dist=Math.sqrt(d2),nx=dx/dist,ny=dy/dist;const vn=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
    const ov=(2*R-dist)/2;a.x+=nx*ov;a.y+=ny*ov;b.x-=nx*ov;b.y-=ny*ov;if(vn>=0)continue;a.vx-=vn*nx;a.vy-=vn*ny;b.vx+=vn*nx;b.vy+=vn*ny;
-   if((a.k==='A'&&b.k==='B')||(a.k==='B'&&b.k==='A')){const E=K4*Math.pow(vn/S4.s,2);S4.col++;const ok=E>=eaEff();if(ok){a.k=b.k='AB';S4.eff++}S4.balls.push({E:Math.min(E,140),ok,t:0});if(S4.balls.length>9)S4.balls.shift();S4.eclats.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,ok,t:0})}}}
+   if((a.k==='A'&&b.k==='B')||(a.k==='B'&&b.k==='A')){const E=K4*Math.pow(vn/S4.s,2);S4.col++;const ok=E>=eaEff();if(ok){a.k=b.k='AB';a.fl=b.fl=1;S4.eff++}S4.balls.push({E:Math.min(E,140),ok,t:0});if(S4.balls.length>9)S4.balls.shift();S4.eclats.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,ok,t:0})}}}
  // thermostat : la température reste constante
  let ke=0;for(const m of S4.mol)ke+=m.vx*m.vx+m.vy*m.vy;const cible=2*sig4()**2*S4.mol.length;if(ke>0){const fct=Math.sqrt(1+Math.min(1,d/.4)*(cible/ke-1));for(const m of S4.mol){m.vx*=fct;m.vy*=fct}}
- for(const b of S4.balls)b.t+=d/1.5;S4.balls=S4.balls.filter(b=>b.t<1);for(const e of S4.eclats)e.t+=d/.5;S4.eclats=S4.eclats.filter(e=>e.t<1);
+ for(const b of S4.balls)b.t+=d/1.5;S4.balls=S4.balls.filter(b=>b.t<1);for(const e of S4.eclats)e.t+=d/(e.ok?1.1:.4);S4.eclats=S4.eclats.filter(e=>e.t<1);
  S4.tStat+=d;if(S4.tStat>.25){S4.tStat=0;const nAB=S4.mol.filter(m=>m.k==='AB').length;if(S4.t<120)S4.hist.push([S4.t,nAB/S4.mol.length]);stat4();courbe4()}
  if(S4.nouveau>0){S4.nouveau-=d/Math.max(vit,1);if(S4.nouveau<=0)init4(true)}}
 const COUL4={A:'#5b8cf0',B:'#f2b632'};
 function dessiner4(){const B=S4.box;if(!B)return;const R=S4.R,r=7.2*S4.s;
  rr(B.x,B.y,B.w,B.h,18);ctx.fillStyle=P.pan;ctx.fill();T('A₂ + B₂ → 2 AB',B.x+4,24,{px:16,w:800});
- for(const m of S4.mol){const c=Math.cos(m.th)*r*.78,s=Math.sin(m.th)*r*.78;const cols=m.k==='A'?[COUL4.A,COUL4.A]:m.k==='B'?[COUL4.B,COUL4.B]:[COUL4.A,COUL4.B];
+ for(const m of S4.mol){if(m.fl>0)m.fl=Math.max(0,m.fl-.016);const r=7.2*S4.s*(1+.45*(m.fl||0));const c=Math.cos(m.th)*r*.78,s=Math.sin(m.th)*r*.78;const cols=m.k==='A'?[COUL4.A,COUL4.A]:m.k==='B'?[COUL4.B,COUL4.B]:[COUL4.A,COUL4.B];
   [[m.x-c,m.y-s,cols[0]],[m.x+c,m.y+s,cols[1]]].forEach(([x,y,col])=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(x-2,y-2,r*.35,0,7);ctx.fill()})}
- for(const e of S4.eclats){ctx.strokeStyle=e.ok?P.ok:P.sub;ctx.globalAlpha=1-e.t;ctx.lineWidth=2.4;for(let i=0;i<8;i++){const a=i*Math.PI/4,r1=8+e.t*10,r2=r1+7;ctx.beginPath();ctx.moveTo(e.x+Math.cos(a)*r1,e.y+Math.sin(a)*r1);ctx.lineTo(e.x+Math.cos(a)*r2,e.y+Math.sin(a)*r2);ctx.stroke()}ctx.globalAlpha=1}
+ for(const e of S4.eclats){if(e.ok){const k=1-e.t;ctx.globalAlpha=.3*k;ctx.fillStyle=P.eff;ctx.beginPath();ctx.arc(e.x,e.y,12+e.t*30,0,7);ctx.fill();ctx.globalAlpha=k;ctx.strokeStyle=P.eff;ctx.lineWidth=3.6;for(let i=0;i<12;i++){const a=i*Math.PI/6,r1=12+e.t*24,r2=r1+12;ctx.beginPath();ctx.moveTo(e.x+Math.cos(a)*r1,e.y+Math.sin(a)*r1);ctx.lineTo(e.x+Math.cos(a)*r2,e.y+Math.sin(a)*r2);ctx.stroke()}ctx.globalAlpha=1;continue}ctx.strokeStyle=P.sub;ctx.globalAlpha=(1-e.t)*.7;ctx.lineWidth=1.8;for(let i=0;i<6;i++){const a=i*Math.PI/3,r1=7+e.t*6,r2=r1+5;ctx.beginPath();ctx.moveTo(e.x+Math.cos(a)*r1,e.y+Math.sin(a)*r1);ctx.lineTo(e.x+Math.cos(a)*r2,e.y+Math.sin(a)*r2);ctx.stroke()}ctx.globalAlpha=1}
  // diagramme
  const x0=W*.5+58,y0=66,x1=W-20,y1=H-46,Ea=eaEff();
  const g=diagramme({x0,y0,x1,y1,Hr:0,Hp:-30,Hca:Ea,lr:'A₂ + B₂',lp:'2 AB',fl:true,ymin:-55,ymax:150,fantome:S4.cat?S4.Ea:null});
  for(const b of S4.balls){let t;const p=b.t;if(b.ok)t=.12+ease(p)*.76;else{const u=Math.acos(clamp(1-2*b.E/Ea,-1,1))/Math.PI;const tm=.28+.22*u;t=p<.5?lerp(.12,tm,ease(p*2)):lerp(tm,.12,ease((p-.5)*2))}
-  const v=hval(t,0,Ea,-30);ctx.globalAlpha=Math.min(1,(1-p)*4);ctx.fillStyle=b.ok?P.ok:(sombre?'#8f88a3':'#9a94ab');ctx.beginPath();ctx.arc(g.X(t),g.Y(v)-8,7,0,7);ctx.fill();ctx.globalAlpha=1}
- const L=[['Collision efficace',P.ok],['Collision inefficace',sombre?'#8f88a3':'#9a94ab']];let lx=x0+10;for(const[s,c]of L){ctx.fillStyle=c;ctx.beginPath();ctx.arc(lx,24,6,0,7);ctx.fill();T(s,lx+10,24,{px:12,w:700,c:P.sub});lx+=larg(s,12,700)+32}}
+  const v=hval(t,0,Ea,-30);ctx.globalAlpha=Math.min(1,(1-p)*4);ctx.fillStyle=b.ok?P.eff:(sombre?'#8f88a3':'#9a94ab');ctx.beginPath();ctx.arc(g.X(t),g.Y(v)-(b.ok?10:8),b.ok?10:6,0,7);ctx.fill();ctx.globalAlpha=1}
+ const L=[['Collision efficace',P.eff],['Collision inefficace',sombre?'#8f88a3':'#9a94ab']];let lx=x0+10;for(const[s,c]of L){ctx.fillStyle=c;ctx.beginPath();ctx.arc(lx,24,6,0,7);ctx.fill();T(s,lx+10,24,{px:12,w:700,c:P.sub});lx+=larg(s,12,700)+32}}
 function stat4(){const pc=S4.col?Math.round(100*S4.eff/S4.col):0,nAB=S4.mol.filter(m=>m.k==='AB').length;
- $('#stat4').innerHTML=`<div class="lig"><span>Collisions A₂ – B₂</span><b>${S4.col}</b></div><div class="lig"><span>Collisions efficaces</span><b style="color:var(--ok)">${S4.eff} (${pc} %)</b></div><div class="lig"><span>Produit formé</span><b>${Math.round(100*nAB/S4.mol.length)} %</b></div>
+ $('#stat4').innerHTML=`<div class="lig"><span>Collisions A₂ – B₂</span><b>${S4.col}</b></div><div class="lig"><span>Collisions efficaces</span><b style="color:light-dark(#d6127a,#ff4fa3)">${S4.eff} (${pc} %)</b></div><div class="lig"><span>Produit formé</span><b>${Math.round(100*nAB/S4.mol.length)} %</b></div>
  <p class="expl muted" style="font-size:13px">Une collision est <b>efficace</b> seulement si son énergie atteint l'énergie d'activation. Plus il y a de collisions efficaces chaque seconde, plus la réaction est rapide. Modèle : énergies fictives; un thermostat garde la température constante.</p>`}
 function courbe4(){const c=$('#courbe');const r=c.getBoundingClientRect();if(!r.width)return;const dp=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(r.width*dp)){c.width=r.width*dp;c.height=r.height*dp}const g=c.getContext('2d');g.setTransform(dp,0,0,dp,0,0);const w=r.width,h=r.height;g.clearRect(0,0,w,h);
  const x0=42,y0=8,x1=w-6,y1=h-20;const tmax=Math.max(30,Math.ceil(Math.max(S4.t,S4.prev?S4.prev.h.at(-1)[0]:0)/10)*10);
  g.strokeStyle=P.axe;g.lineWidth=1.2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y1);g.lineTo(x1,y1);g.stroke();g.font=f(10.5,700);g.fillStyle=P.sub;g.textAlign='right';g.textBaseline='middle';g.fillText('100 %',x0-3,y0+2);g.fillText('0',x0-3,y1);g.textAlign='right';g.fillText('temps (s) '+tmax,x1,y1+12);g.textAlign='left';g.fillText('Produit formé',x0+5,y0+4);
  const tr=(pts,col,dash)=>{g.strokeStyle=col;g.lineWidth=2.4;g.setLineDash(dash||[]);g.beginPath();pts.forEach(([t,v],i)=>{const x=x0+t/tmax*(x1-x0),y=y1-v*(y1-y0);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.setLineDash([])};
  if(S4.prev){tr(S4.prev.h,P.sub,[4,4]);const l=S4.prev.h.at(-1);g.fillStyle=P.sub;g.textAlign='right';g.fillText('avant : '+S4.prev.lab,x1,y1-10)}
- tr(S4.hist,P.ok)}
+ tr(S4.hist,P.eff)}
 </script>
 <script>
 /* =========================================================
