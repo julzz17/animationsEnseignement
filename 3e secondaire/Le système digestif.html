@@ -71,6 +71,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .inter::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .2s}
 .inter[aria-pressed=true]{background:linear-gradient(180deg,#62b043,#2f7d27)}
 .inter[aria-pressed=true]::after{transform:translateX(22px)}
+.bas-page{max-width:1500px;margin:6px auto 18px;padding:0 24px;font-size:12px;line-height:1.5;color:light-dark(#6b7280,#9aa0ab);text-align:center}.bas-page p{margin:0}.bas-page a{color:inherit;text-underline-offset:2px}
 .tuiles{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .tuiles.t3{grid-template-columns:repeat(3,1fr)}
 .tuiles.t4{grid-template-columns:repeat(4,1fr)}
@@ -269,8 +270,9 @@ table.rep tr:nth-child(even) td{background:rgba(128,128,128,.09)}
       <p>C'est là que se fait la plus grande partie de l'absorption de l'<b>eau</b>, des <b>vitamines</b> et des <b>minéraux</b> (elle commence dans l'intestin grêle). Ses bactéries (la <b>flore bactérienne</b>) se nourrissent des <b>fibres</b>, que nous ne pouvons pas digérer, et fabriquent des vitamines (<b>B12</b>, <b>K</b>, etc.).</p>
       <p>Ce qui reste forme les <b>selles</b>, évacuées par l'<b>anus</b>. Un transit trop rapide donne des selles liquides (diarrhée); trop lent, des selles dures (constipation).</p>
       <p class="src">Sources : Programme de formation de l'école québécoise (ST, 3e sec.); Helander et Fändriks, <i>Scand. J. Gastroenterol.</i>, 2014 (surface de l'intestin).</p>
-      <p class="src">Dessins des organes : <a href="https://smart.servier.com" target="_blank" rel="noopener">Servier Medical Art</a>, licence <a href="https://creativecommons.org/licenses/by/3.0/deed.fr" target="_blank" rel="noopener">CC BY 3.0</a>, organes séparés et replacés pour l'animation (trouvés grâce à <a href="https://bioicons.com" target="_blank" rel="noopener">Bioicons</a>).</p></div>
+/div>
   </section>
+  <footer class="bas-page"><p class="credits">Dessins des organes : <a href="https://smart.servier.com" target="_blank" rel="noopener">Servier Medical Art</a>, licence <a href="https://creativecommons.org/licenses/by/3.0/deed.fr" target="_blank" rel="noopener">CC BY 3.0</a>, organes séparés et replacés pour l'animation (trouvés grâce à <a href="https://bioicons.com" target="_blank" rel="noopener">Bioicons</a>).</p></footer>
 </main>
 <script>
 "use strict";
@@ -380,7 +382,7 @@ const BX=18,BY=10; // décalage du corps dans le canevas
 const KC=1.3,OX=114,OY=0; // échelle et origine des unités U dans le corps
 const U=(u,v)=>[OX+u*KC,OY+v*KC];
 const IMG={}; // organe : [u, v, largeur en U] (ordre = ordre de dessin)
-const PLACE={oesophage:[78,132,13.3],tete:[13,1,128],foie:[2,172,123],vesicule:[17,216,38.5],pancreas:[41,248,97.7],duodenum:[24,266,78],estomac:[48,200,85.7],grele:[25,305,118.6],colon:[4,266,149.6],sublinguale:[40,124,17],sousmax:[57,133,21],parotide:[92,96,11]};
+const PLACE={oesophage:[75.8,136,13.3],tete:[13,1,128],foie:[2,172,123],vesicule:[17,216,38.5],pancreas:[41,248,97.7],duodenum:[24,266,78],estomac:[48,200,85.7],grele:[25,305,118.6],colon:[4,266,149.6],sublinguale:[40,124,17],sousmax:[57,133,21],parotide:[92,96,11]};
 let MASQ={};
 for(const[k,[w,h,s]]of Object.entries(SV)){const im=new Image();im.onload=()=>{IMG[k]=im;masque(k)};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}
 function rectOrg(k){const[u,v,w]=PLACE[k],h=w*SV[k][1]/SV[k][0],[x,y]=U(u,v);return[x,y,w*KC,h*KC]}
