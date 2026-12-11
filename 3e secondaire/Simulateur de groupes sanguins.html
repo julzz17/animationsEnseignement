@@ -61,11 +61,12 @@ h1{font:400 clamp(36px,5vw,52px)/1.05 "DM Serif Display",Georgia,serif}
   <div class="ae-titre">
     <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
     <h1>Groupes sanguins</h1>
-    <p class="ae-libelle">Choisis les antigènes des globules, transfuse et observe s’il y a agglutination. Fais les exercices de transfusion, ou joue au technicien de laboratoire et identifie des échantillons mystères.</p>
+    <p class="ae-libelle">Sépare le sang en ses constituants et observe-les au microscope. Choisis ensuite les antigènes des globules, transfuse et observe s’il y a agglutination. Fais les exercices de transfusion, ou joue au technicien de laboratoire et identifie des échantillons mystères.</p>
   </div>
   <div class="ae-actions">
     <div class="ae-seg ae-onglets" id="onglets" role="group" aria-label="Mode">
-      <button type="button" data-v="transfusion" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="13" rx="3"/><path d="M6 8h12M12 16v5M9 21h6"/></svg>Transfusion</button>
+      <button type="button" data-v="sang" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4 5.5 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6.5 6-12z"/><circle cx="10" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="13.5" cy="17.5" r="1" fill="currentColor" stroke="none"/></svg>Constituants</button>
+      <button type="button" data-v="transfusion" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="13" rx="3"/><path d="M6 8h12M12 16v5M9 21h6"/></svg>Transfusion</button>
       <button type="button" data-v="defi" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg>Exercices</button>
       <button type="button" data-v="devine" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>Quel est ce groupe ?</button>
     </div>
@@ -109,7 +110,76 @@ figcaption{font-size:14px;color:var(--mut);margin-top:10px}
 .verdict .idle{color:var(--mut)}
 @media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}.mid{max-width:none}.res{grid-template-columns:minmax(0,1fr)}}
 </style>
-<main class="wrap" id="v-transfusion" style="padding-top:0">
+<style>
+/* ---------- Écran « Constituants du sang » ---------- */
+.cs-grid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start}
+.cs-stage{position:relative;border-radius:30px;overflow:hidden;min-height:420px;background:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.07),transparent 60%),var(--glassD,rgba(40,56,80,.5));border:1px solid var(--gedge,rgba(255,255,255,.22));box-shadow:0 18px 40px rgba(0,0,0,.25),inset 0 1px 0 var(--ghi,rgba(255,255,255,.3))}
+.cs-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:default}
+.cs-ctl{text-align:left;padding:18px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.cs-ctl h2{font:800 16px/1.2 Archivo,system-ui,sans-serif;color:var(--mut)}
+.cs-ctl .go{width:100%;justify-content:center;min-height:52px}
+.cs-ctl .go svg{width:22px;height:22px}
+.cs-etiq{font-weight:700;font-size:14px;color:var(--mut);margin-top:4px}
+.cs-tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cs-tuiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:8px 4px;min-height:70px;background:rgba(0,0,0,.18);font-weight:700;font-size:13px;line-height:1.15;text-align:center;transition:background .2s}
+.cs-tuiles button:hover{background:rgba(255,255,255,.12)}
+.cs-tuiles button svg{width:30px;height:30px}
+.cs-tuiles button[aria-pressed=true]{background:linear-gradient(180deg,#fff,#e9eef5);color:#2f405a;border-color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.22),inset 0 1px 0 #fff}
+.cs-tuiles button:disabled,.cs-ctl .go:disabled{opacity:.4;cursor:not-allowed}
+.cs-aide{font-size:13px;color:var(--mut);line-height:1.4}
+.cs-banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92%);padding:26px 24px 22px;text-align:center;z-index:3}
+.cs-banner .qq{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.cs-banner h3{margin:6px 0 16px;font:800 20px/1.3 Archivo,system-ui,sans-serif}
+.cs-banner .cs-choix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cs-banner .cs-choix button{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);border-radius:16px;min-height:56px;font-weight:800;font-size:18px}
+.cs-banner .cs-choix button:hover{background:rgba(255,255,255,.18)}
+.cs-bas{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:start;background:linear-gradient(160deg,rgba(255,255,255,.08),transparent 55%),var(--glassD,rgba(40,56,80,.5));border:1px solid var(--gedge,rgba(255,255,255,.22));border-radius:30px;padding:22px 24px;box-shadow:0 18px 40px rgba(0,0,0,.25),inset 0 1px 0 var(--ghi,rgba(255,255,255,.3))}
+.cs-bas h3{font:400 clamp(26px,3.4vw,34px)/1.1 "DM Serif Display",Georgia,serif;margin-bottom:6px}
+.cs-bas p+p{margin-top:8px}
+.cs-verdict{grid-column:1/-1;font-weight:800;font-size:17px}
+.cs-chif{display:grid;gap:8px;margin-top:12px}
+.cs-chif div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07)}
+.cs-chif span{color:var(--mut);font-size:14px}
+.cs-chif b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cs-barre{display:flex;height:34px;border-radius:12px;overflow:hidden;margin:10px 0 6px;border:1px solid rgba(255,255,255,.25)}
+.cs-barre i{display:block;height:100%}
+.cs-leg{display:grid;gap:6px;font-size:14px}
+.cs-leg div{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center}
+.cs-leg s{display:block;width:16px;height:16px;border-radius:5px;text-decoration:none}
+.cs-leg em{font-style:normal;color:var(--mut);font-size:13px}
+.cs-leg b{font-variant-numeric:tabular-nums}
+.cs-note{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:860px){.cs-grid{grid-template-columns:minmax(0,1fr)}.cs-bas{grid-template-columns:minmax(0,1fr)}.cs-banner .cs-choix{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main class="wrap" id="v-sang" style="padding-top:0" hidden>
+  <div class="cs-grid">
+    <div class="cs-stage" id="cs-stage">
+      <canvas id="cs-can" role="img" aria-label="Tube de sang et vue au microscope"></canvas>
+      <div class="cs-banner side" id="cs-q">
+        <p class="qq">Prédis d’abord</p>
+        <h3>On fait tourner un tube de sang très vite dans une centrifugeuse : il se sépare en couches. Quelle part du volume sera du <span style="color:#f7df78">plasma</span>, le liquide jaune ?</h3>
+        <div class="cs-choix" id="cs-choix"><button type="button" data-p="10">≈ 10 %</button><button type="button" data-p="25">≈ 25 %</button><button type="button" data-p="55">≈ 55 %</button><button type="button" data-p="90">≈ 90 %</button></div>
+      </div>
+    </div>
+    <aside class="side cs-ctl" aria-label="Contrôle">
+      <h2>Contrôle</h2>
+      <button type="button" class="go" id="cs-spin"></button>
+      <p class="cs-etiq">À la loupe</p>
+      <div class="cs-tuiles" id="cs-vues" role="group" aria-label="Que regarder à la loupe">
+        <button type="button" data-cv="sang" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4c5 7 8 11.5 8 16a8 8 0 0 1-16 0c0-4.5 3-9 8-16z" fill="#c33a44"/><circle cx="13" cy="20" r="2.2" fill="#f2a0a0"/><circle cx="18.5" cy="23" r="1.6" fill="#f2a0a0"/></svg>Sang entier</button>
+        <button type="button" data-cv="plasma" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4c5 7 8 11.5 8 16a8 8 0 0 1-16 0c0-4.5 3-9 8-16z" fill="#efcf6a"/><circle cx="13" cy="19" r="1.5" fill="#4f9bd9"/><circle cx="18" cy="22" r="1.5" fill="#4f9bd9"/><circle cx="15" cy="25" r="1.5" fill="#4f9bd9"/><circle cx="19" cy="17" r="1.3" fill="#a46bd1"/></svg>Plasma</button>
+        <button type="button" data-cv="gr" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="#b02c3c"/><circle cx="16" cy="16" r="5.5" fill="#dc6a66"/></svg>Globules rouges</button>
+        <button type="button" data-cv="gb" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#e9e3f3"/><circle cx="12" cy="15" r="4" fill="#6b3fa0"/><circle cx="17" cy="12" r="3.6" fill="#6b3fa0"/><circle cx="19" cy="18" r="3.8" fill="#6b3fa0"/></svg>Globules blancs</button>
+        <button type="button" data-cv="plaq" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="10" cy="12" rx="4.5" ry="3" fill="#b79bd6"/><ellipse cx="21" cy="10" rx="3.5" ry="2.6" fill="#b79bd6"/><ellipse cx="15" cy="20" rx="4.2" ry="2.8" fill="#b79bd6"/><ellipse cx="23" cy="22" rx="3" ry="2.3" fill="#b79bd6"/></svg>Plaquettes</button>
+        <button type="button" data-cv="mille" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#c33a44"><circle cx="7" cy="7" r="2.6"/><circle cx="13" cy="7" r="2.6"/><circle cx="19" cy="7" r="2.6"/><circle cx="25" cy="7" r="2.6"/><circle cx="7" cy="13" r="2.6"/><circle cx="13" cy="13" r="2.6"/><circle cx="19" cy="13" r="2.6"/><circle cx="25" cy="13" r="2.6"/><circle cx="7" cy="19" r="2.6"/><circle cx="19" cy="19" r="2.6"/><circle cx="25" cy="19" r="2.6"/><circle cx="7" cy="25" r="2.6"/><circle cx="13" cy="25" r="2.6"/><circle cx="25" cy="25" r="2.6"/></g><circle cx="13" cy="19" r="1.4" fill="#b79bd6"/><circle cx="19" cy="25" r="3.2" fill="#f2eefa"/></svg>Compter 1000 éléments</button>
+      </div>
+      <p class="cs-aide">Tu peux aussi cliquer sur une couche du tube.</p>
+    </aside>
+  </div>
+  <section class="cs-bas" id="cs-fiche" aria-live="polite"></section>
+</main>
+
+<main class="wrap" id="v-transfusion" style="padding-top:0" hidden>
   <div class="duo">
     <article class="side" id="don"></article>
     <div class="mid">
@@ -410,9 +480,9 @@ function end(){$('#q-main').hidden=true;const e=$('#q-end');e.hidden=false;
   e.innerHTML=`<h2 class="big">${Q.score} / 8</h2><p style="margin-top:10px;font-size:18px">${m}</p><ol class="recap">${Q.res.map((r,i)=>`<li><span>Échantillon ${i+1}</span><b class="wide">${lab(GROUPS[r.k])}</b><span class="${r.ok?'ok':'bad'}">${r.ok?'✓ Réussi':'✗ Ta réponse : '+name(GROUPS[r.c])}</span></li>`).join('')}</ol><button class="go" id="q-new">Nouvelle série</button>`}
 
 /* ---------- Navigation et clics ---------- */
-function route(){const h=location.hash.slice(1),v=['devine','defi'].includes(h)?h:'transfusion';
-  ['transfusion','defi','devine'].forEach(k=>$('#v-'+k).hidden=k!==v);
-  document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+function route(){const h=location.hash.slice(1),v=['devine','defi','transfusion'].includes(h)?h:'sang';
+  ['sang','transfusion','defi','devine'].forEach(k=>$('#v-'+k).hidden=k!==v);
+  document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#legend').hidden=v==='sang';if(v==='sang'&&window.CS)CS.montrer()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.v){if(location.hash!=='#'+b.dataset.v)location.hash=b.dataset.v;route();return}
   if(b.dataset.w){const w=b.dataset.w;T[w][b.dataset.t]^=1;side(w);idle();return}
@@ -439,6 +509,254 @@ window.addEventListener('hashchange',route);
 side('don');side('rec');idle();dSeries();newSeries();route();
 }
 </script>
+<script>
+/* ---------- Écran « Constituants du sang » ---------- */
+(()=>{
+const $=s=>document.querySelector(s);
+const stage=$('#cs-stage'),can=$('#cs-can'),ctx=can.getContext('2d');
+const ICO={spin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4h-4"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>',
+  mix:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c3-3 6 3 9 0s5-2 7 0M4 16c3-3 6 3 9 0s5-2 7 0"/></svg>'};
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const S={vue:'sang',sep:0,but:0,spin:0,spinT:0,q:1,pred:null,t:0,W:0,H:0,dpr:1,mT:0};
+const PLASMA=.55,GRF=.448,BUFFY=.012;
+
+/* ---- Hauteur de la case (règle de Julien : laisser voir le haut du contenu dessous) ---- */
+const fit=AE.hauteur(stage,{reserve:90,min:430,actif:()=>!$('#v-sang').hidden&&innerWidth>860});
+function taille(){const r=stage.getBoundingClientRect();if(!r.width)return;
+  if(innerWidth<=860)stage.style.height=Math.round(Math.max(430,r.width*.75))+'px';
+  const r2=stage.getBoundingClientRect();S.dpr=Math.min(2,devicePixelRatio||1);S.W=r2.width;S.H=r2.height;
+  can.width=Math.round(S.W*S.dpr);can.height=Math.round(S.H*S.dpr);ctx.setTransform(S.dpr,0,0,S.dpr,0,0)}
+new ResizeObserver(taille).observe(stage);
+
+/* ---- Géométrie ---- */
+function geo(){const W=S.W,H=S.H,etroit=W<560;
+  const th=Math.min(H*.66,420),tw=Math.max(44,Math.min(W*.11,th*.26,84));
+  const tx=etroit?tw/2+74:Math.max(W*.2,tw/2+118),ty=H*.5-th/2+18;
+  const d0=tx+tw/2+(etroit?0:150),lx=(d0+W)/2+(etroit?6:0),ly=H*.5+6,lr=Math.min((W-d0)/2-14,W*.27,H*.39);
+  return{tw,th,tx,ty,lx,ly,lr,etroit}}
+/* Liquide : de y0 (haut) à y1 (fond) */
+function liq(g){const y1=g.ty+g.th-g.tw*.5,y0=g.ty+g.th*.13;return{y0,y1,h:y1-y0+g.tw*.5}}
+/* Couches selon le degré de séparation s */
+function couches(g,s){const L=liq(g),tot=L.h,bot=L.y1+g.tw*.5;
+  const hGR=tot*(1-(1-GRF)*s),hB=Math.max(s>.5?(s-.5)*2*5:0,tot*BUFFY*s);
+  const yGR=bot-hGR,yB=yGR-hB;return{L,bot,yGR,yB,top:L.y0}}
+
+/* ---- Dessins de base ---- */
+function gr(x,y,r,rot=0,tilt=1){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(1,Math.max(.3,tilt));
+  const gd=ctx.createRadialGradient(0,0,0,0,0,r);gd.addColorStop(0,'#e47672');gd.addColorStop(.42,'#cf4a4e');gd.addColorStop(.78,'#b12d3d');gd.addColorStop(1,'#8f1f33');
+  ctx.fillStyle=gd;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.restore()}
+function grCote(x,y,r){/* vue de côté : forme d'haltère (disque creusé des deux côtés) */
+  ctx.save();ctx.translate(x,y);ctx.fillStyle='#b8323f';ctx.beginPath();
+  const w=r,h=r*.42,c=r*.18;ctx.moveTo(-w,0);
+  ctx.bezierCurveTo(-w,-h*1.25,-w*.45,-h*1.1,-w*.3,-h*.7);ctx.quadraticCurveTo(0,-c,w*.3,-h*.7);ctx.bezierCurveTo(w*.45,-h*1.1,w,-h*1.25,w,0);
+  ctx.bezierCurveTo(w,h*1.25,w*.45,h*1.1,w*.3,h*.7);ctx.quadraticCurveTo(0,c,-w*.3,h*.7);ctx.bezierCurveTo(-w*.45,h*1.1,-w,h*1.25,-w,0);
+  ctx.fill();ctx.restore()}
+function gb(x,y,r,t,seed=1){ctx.save();ctx.translate(x,y);ctx.beginPath();
+  for(let i=0;i<=48;i++){const a=i/48*Math.PI*2,k=1+.06*Math.sin(a*3+t*1.3+seed)+.04*Math.sin(a*5-t*.9);ctx.lineTo(Math.cos(a)*r*k,Math.sin(a)*r*k)}
+  const gd=ctx.createRadialGradient(-r*.3,-r*.3,0,0,0,r*1.1);gd.addColorStop(0,'#fbf8ff');gd.addColorStop(1,'#d9cfea');ctx.fillStyle=gd;ctx.fill();
+  const R=rng(seed*13);ctx.fillStyle='rgba(150,110,200,.35)';for(let i=0;i<22;i++){const a=R()*6.28,d=Math.sqrt(R())*r*.85;ctx.beginPath();ctx.arc(Math.cos(a)*d,Math.sin(a)*d,r*.03,0,7);ctx.fill()}
+  ctx.fillStyle='#6b3fa0';[[-.32,.05,.3],[.05,-.28,.27],[.3,.12,.28],[-.02,.3,.2],[0,0,.2]].forEach(([a,b,c])=>{ctx.beginPath();ctx.arc(a*r,b*r,c*r,0,7);ctx.fill()});
+  ctx.restore()}
+function plaq(x,y,r,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.fillStyle='#b79bd6';ctx.beginPath();
+  for(let i=0;i<=10;i++){const a=i/10*Math.PI*2,k=i%2?.82:1;ctx.lineTo(Math.cos(a)*r*1.35*k,Math.sin(a)*r*.9*k)}ctx.fill();
+  ctx.fillStyle='#8a63b8';ctx.beginPath();ctx.arc(r*.15,0,r*.28,0,7);ctx.fill();ctx.restore()}
+function txt(s,x,y,o={}){ctx.save();ctx.font=`${o.w||700} ${o.s||13}px Archivo,system-ui,sans-serif`;ctx.fillStyle=o.c||'#fff';ctx.textAlign=o.a||'left';ctx.textBaseline=o.b||'middle';ctx.globalAlpha=o.al??1;ctx.fillText(s,x,y);ctx.restore()}
+function fond(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle='#f3e2ae';ctx.fill()}
+
+/* ---- Particules à la loupe (créées une fois, coordonnées dans [-1,1]) ---- */
+const R0=rng(42),P={sang:[],plasma:[],gb:[],plaq:[],gr:[]};
+for(let i=0;i<64;i++)P.sang.push({k:'gr',x:R0()*2-1,y:R0()*2-1,r:.085+R0()*.01,rot:R0()*6,tilt:.75+R0()*.25,v:.03+R0()*.02});
+for(let i=0;i<5;i++)P.sang.push({k:'pl',x:R0()*2-1,y:R0()*2-1,r:.03,rot:R0()*6,v:.04});
+P.sang.push({k:'gb',x:.15,y:.05,r:.15,v:.02});
+const MOLS=[['eau',150],['alb',5],['ac',3],['fib',2],['glu',6],['na',6],['cl',6],['o2',3],['co2',3],['uree',3]];
+MOLS.forEach(([k,n])=>{for(let i=0;i<n;i++)P.plasma.push({k,x:R0()*2-1,y:R0()*2-1,rot:R0()*6,vx:(R0()-.5)*.2,vy:(R0()-.5)*.2})});
+for(let i=0;i<7;i++)P.gb.push({x:R0()*2-1,y:R0()*2-1,rot:R0()*6,ph:R0()});
+for(let i=0;i<16;i++)P.plaq.push({a:R0()*6.28,d:.35+R0()*.55,rot:R0()*6,s:R0()});
+for(let i=0;i<10;i++)P.gr.push({a:R0()*6.28,d:R0(),ph:R0()});
+const MILLE=(()=>{const R=rng(7),a=Array(1000).fill('gr');let n=0;while(n<48){const i=Math.floor(R()*1000);if(a[i]==='gr'&&i!==613){a[i]='pl';n++}}a[613]='gb';return a})();
+
+/* ---- Molécules du plasma ---- */
+const MC={eau:'#4f9bd9',alb:'#e08a3c',ac:'#a46bd1',fib:'#c9894f',glu:'#e2b13c',na:'#8d99a8',cl:'#5bb070',o2:'#d94848',co2:'#59606b',uree:'#3fa3a0'};
+function mol(p,x,y,u){ctx.save();ctx.translate(x,y);ctx.rotate(p.rot);const c=MC[p.k];ctx.fillStyle=c;ctx.strokeStyle=c;
+  switch(p.k){
+  case'eau':ctx.beginPath();ctx.arc(0,0,u*.9,0,7);ctx.fill();ctx.fillStyle='#d7ecfb';ctx.beginPath();ctx.arc(-u*.8,-u*.55,u*.45,0,7);ctx.arc(u*.8,-u*.55,u*.45,0,7);ctx.fill();break;
+  case'alb':for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(Math.cos(i*.9)*u*2.2*(i%2?.6:1),Math.sin(i*.9)*u*1.6*(i%2?.6:1),u*1.5,0,7);ctx.fill()}break;
+  case'ac':ctx.lineWidth=u*1.1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,u*3.4);ctx.lineTo(0,0);ctx.lineTo(-u*2.4,-u*2.6);ctx.moveTo(0,0);ctx.lineTo(u*2.4,-u*2.6);ctx.stroke();break;
+  case'fib':ctx.lineWidth=u*1.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-u*6,0);ctx.lineTo(u*6,0);ctx.stroke();[-6,0,6].forEach(k=>{ctx.beginPath();ctx.arc(k*u,0,u*1.4,0,7);ctx.fill()});break;
+  case'glu':ctx.beginPath();for(let i=0;i<6;i++)ctx.lineTo(Math.cos(i*1.047)*u*1.9,Math.sin(i*1.047)*u*1.9);ctx.closePath();ctx.fill();break;
+  case'na':case'cl':ctx.beginPath();ctx.arc(0,0,u*(p.k==='na'?1.3:1.7),0,7);ctx.fill();ctx.rotate(-p.rot);ctx.fillStyle='#fff';ctx.fillRect(-u*.75,-u*.18,u*1.5,u*.36);if(p.k==='na')ctx.fillRect(-u*.18,-u*.75,u*.36,u*1.5);break;
+  case'o2':ctx.beginPath();ctx.arc(-u*.8,0,u*1.1,0,7);ctx.arc(u*.8,0,u*1.1,0,7);ctx.fill();break;
+  case'co2':ctx.beginPath();ctx.arc(0,0,u*1.1,0,7);ctx.fill();ctx.fillStyle='#d94848';ctx.beginPath();ctx.arc(-u*1.9,0,u*1,0,7);ctx.arc(u*1.9,0,u*1,0,7);ctx.fill();break;
+  case'uree':ctx.beginPath();ctx.arc(0,0,u*1.2,0,7);ctx.arc(-u*1.6,u*1,u*.9,0,7);ctx.arc(u*1.6,u*1,u*.9,0,7);ctx.arc(0,-u*1.7,u*.8,0,7);ctx.fill();break}
+  ctx.restore()}
+
+/* ---- Tube ---- */
+function tube(g,s,ang,rotor){const {tw,th,tx,ty}=g;ctx.save();
+  if(rotor){const cx=tx,cy=ty+th/2;ctx.translate(cx,cy);ctx.rotate(ang);ctx.scale(.5,.5);ctx.translate(-tx,-ty+th*.04)}
+  else if(ang){const cx=tx,cy=ty+th/2;ctx.translate(cx,cy);ctx.rotate(ang);ctx.translate(-cx,-cy)}
+  const x0=tx-tw/2,x1=tx+tw/2,yb=ty+th-tw/2;
+  const forme=()=>{ctx.beginPath();ctx.moveTo(x0,ty+th*.06);ctx.lineTo(x0,yb);ctx.arc(tx,yb,tw/2,Math.PI,0,true);ctx.lineTo(x1,ty+th*.06)};
+  forme();ctx.save();ctx.clip();
+  const c=couches(g,s);
+  /* plasma (jaune) au-dessus */
+  ctx.fillStyle='#efcf6a';ctx.fillRect(x0,c.top,tw,c.yB-c.top+1);
+  const gp=ctx.createLinearGradient(0,c.top,0,c.yB);gp.addColorStop(0,'rgba(255,255,255,.18)');gp.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gp;ctx.fillRect(x0,c.top,tw,c.yB-c.top);
+  /* couche leucocytaire (blanche) */
+  ctx.fillStyle='#f4efe6';ctx.fillRect(x0,c.yB,tw,c.yGR-c.yB+1);
+  /* globules rouges */
+  const gg=ctx.createLinearGradient(0,c.yGR,0,c.bot);gg.addColorStop(0,s>.98?'#a8202f':'#b3283a');gg.addColorStop(1,'#7c1426');ctx.fillStyle=gg;ctx.fillRect(x0,c.yGR,tw,c.bot-c.yGR+tw);
+  /* zone de transition pendant la séparation */
+  if(s>0&&s<1){const z=ctx.createLinearGradient(0,c.yB-30*(1-s),0,c.yB);z.addColorStop(0,'rgba(179,40,58,0)');z.addColorStop(1,'rgba(179,40,58,.85)');ctx.fillStyle=z;ctx.fillRect(x0,c.yB-30*(1-s),tw,30*(1-s))}
+  /* texture de globules */
+  const R=rng(3);ctx.fillStyle='rgba(90,10,25,.35)';for(let i=0;i<160;i++){const x=x0+R()*tw,f=R(),y=c.yGR+f*(c.bot-c.yGR+tw*.4);ctx.beginPath();ctx.arc(x,y,1.6,0,7);ctx.fill()}
+  /* reflet */
+  ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x0+tw*.14,ty,tw*.1,th);
+  ctx.restore();
+  forme();ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2.4;ctx.stroke();
+  /* bouchon */
+  ctx.fillStyle='#7d8aa0';ctx.beginPath();ctx.roundRect(x0-5,ty-4,tw+10,th*.09,6);ctx.fill();ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x0-1,ty,tw+2,3);
+  ctx.restore();return c}
+
+/* ---- Vues à la loupe ---- */
+function vueSang(x,y,r,t){fond(x,y,r);
+  P.sang.forEach(p=>{let px=((p.x+1+t*p.v)%2+2)%2-1;const X=x+px*r*1.1,Y=y+p.y*r*1.05;
+    if(p.k==='gr')gr(X,Y,p.r*r,p.rot,p.tilt);else if(p.k==='pl')plaq(X,Y,p.r*r,p.rot+t*.3);else gb(X,Y,p.r*r,t,3)});
+  echelle(x,y,r,r*.085*2/7.5*10,'10 µm')}
+function echelle(x,y,r,L,s){const yy=y+r*.78;ctx.fillStyle='rgba(243,226,174,.9)';ctx.beginPath();ctx.roundRect(x-L/2-8,yy-20,L+16,28,8);ctx.fill();ctx.fillStyle='#3b2a1a';ctx.fillRect(x-L/2,yy,L,3);txt(s,x,yy-9,{c:'#3b2a1a',a:'center',s:12})}
+function vuePlasma(x,y,r,t,dt){fond(x,y,r);const u=Math.max(2.2,r*.017);
+  P.plasma.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=dt*.5*(p.vx>0?1:-1);
+    if(p.x*p.x+p.y*p.y>.9){p.vx=-p.vx;p.vy=-p.vy;p.x*=.98;p.y*=.98}
+    if(Math.random()<.02){p.vx+=(Math.random()-.5)*.08;p.vy+=(Math.random()-.5)*.08;const v=Math.hypot(p.vx,p.vy);if(v>.16){p.vx*=.16/v;p.vy*=.16/v}}
+    mol(p,x+p.x*r,y+p.y*r,u)})}
+function vueGR(x,y,r,t){fond(x,y,r);
+  const a=r*.34;gr(x-r*.3,y-r*.2,a,0,1);grCote(x+r*.38,y-r*.1,a*.95);
+  gr(x-r*.25,y+r*.42,r*.2,.5,.8);gr(x+r*.28,y+r*.48,r*.2,1.2,.6);
+  /* O2 qui entrent dans les globules et ressortent */
+  P.gr.forEach((p,i)=>{const f=(t*.12+p.ph)%1,tgt=[[-.3,-.2],[.38,-.1]][i%2],ang=p.a,dd=.95-f*.8;
+    const X=x+(tgt[0]+Math.cos(ang)*dd*.6)*r,Y=y+(tgt[1]+Math.sin(ang)*dd*.6)*r;ctx.globalAlpha=f>.9?(1-f)*10:1;
+    mol({k:'o2',rot:ang},X,Y,r*.022);ctx.globalAlpha=1});
+  txt('vue de face',x-r*.3,y-r*.2+a+12,{c:'#3b2a1a',a:'center',s:12});txt('vue de côté',x+r*.38,y-r*.1+a*.62,{c:'#3b2a1a',a:'center',s:12});
+  txt('O₂',x+r*.02,y-r*.62,{c:'#b02c3c',a:'center',s:13,w:800})}
+function vueGB(x,y,r,t){fond(x,y,r);
+  gr(x-r*.55,y-r*.35,r*.17,.4,.9);gr(x+r*.5,y+r*.45,r*.17,1,.8);gr(x+r*.58,y-r*.4,r*.17,2,.7);
+  gb(x-r*.02,y+r*.02,r*.32,t,5);
+  /* bactéries qui s'approchent puis sont avalées (phagocytose) */
+  P.gb.forEach((p,i)=>{const f=(t*.07+i/7)%1,a=p.rot,d=.9-f*.75,X=x+Math.cos(a)*d*r,Y=y+Math.sin(a)*d*r;
+    ctx.save();ctx.globalAlpha=f>.8?Math.max(0,(1-f)*5):1;ctx.translate(X,Y);ctx.rotate(a+1.2);ctx.fillStyle='#4fa35a';ctx.beginPath();ctx.roundRect(-r*.06,-r*.022,r*.12,r*.044,r*.022);ctx.fill();ctx.restore()});
+  txt('noyau',x+r*.02,y-r*.44,{c:'#3b2a1a',a:'center',s:12});txt('bactérie',x+r*.0,y+r*.72,{c:'#2f7d3a',a:'center',s:12})}
+function vuePlaq(x,y,r,t){fond(x,y,r);const cyc=(t%10)/10,k=Math.min(1,Math.max(0,(cyc-.1)/.5)),f=Math.min(1,Math.max(0,(cyc-.45)/.3)),out=cyc>.9?(cyc-.9)*10:0;
+  /* paroi du vaisseau avec une brèche */
+  ctx.fillStyle='#d9a0a0';ctx.fillRect(x-r,y+r*.55,r*.85,r*.5);ctx.fillRect(x+r*.15,y+r*.55,r*.85,r*.5);
+  txt('brèche',x-r*.35,y+r*.72,{c:'#6a2a2a',a:'center',s:12});
+  gr(x-r*.55,y-r*.45,r*.17,.3,.9);gr(x+r*.5,y-r*.5,r*.17,1.1,.8);
+  /* fibres de fibrine */
+  ctx.save();ctx.strokeStyle='rgba(201,137,79,.9)';ctx.lineWidth=2;ctx.globalAlpha=f*(1-out);
+  for(let i=0;i<7;i++){const a=i*.9;ctx.beginPath();ctx.moveTo(x-r*.42+Math.cos(a)*r*.1,y+r*.25+Math.sin(a)*r*.25);ctx.lineTo(x+r*.1-Math.cos(a)*r*.12,y+r*.6-Math.sin(a*1.3)*r*.32);ctx.stroke()}ctx.restore();
+  if(f>0){ctx.globalAlpha=f*(1-out);gr(x-r*.2,y+r*.3,r*.13,.5,.8);ctx.globalAlpha=1}
+  P.plaq.forEach((p,i)=>{const hx=Math.cos(p.a)*p.d*.9,hy=Math.sin(p.a)*p.d*.6-.1,gx=-.15+(i%4-1.5)*.08,gy=.5-Math.floor(i/4)*.07;
+    const m=k*(1-out),X=x+(hx*(1-m)+gx*m)*r,Y=y+(hy*(1-m)+gy*m)*r;plaq(X,Y,r*.045,p.rot+t*.2)});
+  txt(f>.5&&out<.5?'caillot : plaquettes + fibrine':'',x-r*.15,y+r*.05,{c:'#3b2a1a',a:'center',s:12})}
+function vueMille(g,t){const W=S.W,H=S.H,ax=g.tx+g.tw/2+(g.etroit?16:165),aw=W-ax-24,ah=H-110,cols=40,rows=25,cs=Math.min(aw/cols,ah/rows),gx=ax+(aw-cs*cols)/2,gy=H*.5-cs*rows/2+8;
+  const n=Math.min(1000,Math.floor(S.mT*700));
+  for(let i=0;i<n;i++){const k=MILLE[i],cx=gx+(i%cols+.5)*cs,cy=gy+(Math.floor(i/cols)+.5)*cs;
+    if(k==='gr')gr(cx,cy,cs*.42);else if(k==='pl')plaq(cx,cy,cs*.24,i);else{}}
+  const comp=n>=1000,iG=613,gcx=gx+(iG%cols+.5)*cs,gcy=gy+(Math.floor(iG/cols)+.5)*cs;
+  if(n>iG){ctx.beginPath();ctx.arc(gcx,gcy,cs*.62,0,7);ctx.fillStyle='#f6f2fd';ctx.fill();ctx.fillStyle='#6b3fa0';ctx.beginPath();ctx.arc(gcx-cs*.14,gcy,cs*.24,0,7);ctx.arc(gcx+cs*.14,gcy-cs*.06,cs*.22,0,7);ctx.fill()}
+  if(comp){const ly=gy-24;txt('1000 éléments figurés pris au hasard dans une goutte',gx,ly,{s:14,w:800});
+    const by=gy+rows*cs+20;txt('≈ 951 globules rouges',gx,by,{s:13,c:'#ff9a9a'});txt('≈ 48 plaquettes',gx+cs*cols*.42,by,{s:13,c:'#cdb6ea'});txt('1 globule blanc',gx+cs*cols*.72,by,{s:13,c:'#fff'});
+    /* flèche vers le globule blanc */
+    const fx=gcx+cs*4,fy=gcy-cs*3.2;ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(gcx+cs*.7,gcy-cs*.6);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(gcx+cs*.7,gcy-cs*.6);ctx.lineTo(gcx+cs*1.5,gcy-cs*.7);ctx.moveTo(gcx+cs*.7,gcy-cs*.6);ctx.lineTo(gcx+cs*.9,gcy-cs*1.4);ctx.stroke();ctx.restore();
+    ctx.save();ctx.font='800 13px Archivo,system-ui,sans-serif';const tw2=ctx.measureText('le seul globule blanc !').width;ctx.fillStyle='rgba(20,27,40,.88)';ctx.beginPath();ctx.roundRect(fx-4,fy-20,tw2+16,24,12);ctx.fill();ctx.restore();txt('le seul globule blanc !',fx+4,fy-8,{s:13,w:800})}
+  return{x0:gx,y0:gy,x1:gx+cs*cols,y1:gy+rows*cs}}
+
+/* ---- Boucle ---- */
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;requestAnimationFrame(frame);
+  if($('#v-sang').hidden||!S.W)return;S.t+=dt;S.mT+=dt;
+  /* centrifugeuse */
+  if(S.spin){S.spinT+=dt;const T=3.2,p=Math.min(1,S.spinT/T);S.sep=S.but?Math.min(1,p*1.15):Math.max(0,1-p*1.5);
+    if(p>=1){S.spin=0;S.sep=S.but;fin()}}
+  const g=geo();ctx.clearRect(0,0,S.W,S.H);
+  let ang=0;if(S.spin&&S.but){const p=S.spinT/3.2,w=Math.sin(Math.PI*p);ang=(S.ang=(S.ang||0)+dt*w*28)}else if(S.spin){ang=Math.sin(S.spinT*22)*.12*(1-S.spinT/3.2)}else S.ang=0;
+  let c;
+  if(S.spin&&S.but){/* rotor vu de haut : le fond des tubes pointe vers l'extérieur; un 2e tube fait contrepoids */
+    const cx=g.tx,cy=g.ty+g.th/2;ctx.save();ctx.fillStyle='rgba(255,255,255,.07)';ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=2;ctx.setLineDash([6,8]);ctx.beginPath();ctx.arc(cx,cy,g.th*.53,0,7);ctx.fill();ctx.stroke();ctx.restore();
+    ctx.fillStyle='#7d8aa0';ctx.beginPath();ctx.arc(cx,cy,9,0,7);ctx.fill();
+    for(const d of[0,Math.PI]){for(let k=3;k>=1;k--){ctx.globalAlpha=.12;tube(g,S.sep,ang+d-k*.14,1)}ctx.globalAlpha=1;tube(g,S.sep,ang+d,1)}
+    c=couches(g,S.sep)}
+  else c=tube(g,S.sep,ang);
+  const x0=g.tx-g.tw/2;
+  /* étiquettes du tube */
+  if(!S.spin){
+    if(S.sep>.99){const lx=x0-12,o={a:'right',s:g.etroit?12:13};
+      acc(x0-6,c.top,c.yB);txt('Plasma',lx-6,(c.top+c.yB)/2-9,{...o,w:800,c:'#f7df78'});txt('≈ 55 %',lx-6,(c.top+c.yB)/2+9,{...o,s:15,w:800});
+      acc(x0-6,c.yGR,c.bot);txt('Globules',lx-6,(c.yGR+c.bot)/2-18,{...o,w:800,c:'#ff9a9a'});txt('rouges',lx-6,(c.yGR+c.bot)/2-2,{...o,w:800,c:'#ff9a9a'});txt('≈ 45 %',lx-6,(c.yGR+c.bot)/2+16,{...o,s:15,w:800});
+      const ym=(c.yB+c.yGR)/2;
+      if(g.etroit){txt('GB + plaq.',lx-6,ym-1,{...o,s:11,c:'#fff',w:600});txt('< 1 %',lx-6,ym+12,{...o,s:11,c:'#fff',w:600})}
+      else{ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0+g.tw+4,ym);ctx.lineTo(x0+g.tw+18,ym+22);ctx.stroke();
+      txt('Globules blancs',x0+g.tw+20,ym+30,{s:12,c:'#fff'});txt('et plaquettes : < 1 %',x0+g.tw+20,ym+45,{s:12,c:'#fff'})}
+      txt('Après centrifugation',g.tx,g.ty+g.th+24,{a:'center',s:13,c:'rgba(255,255,255,.8)'})}
+    else txt('Sang entier (bien mélangé)',g.tx,g.ty+g.th+24,{a:'center',s:13,c:'rgba(255,255,255,.8)'})}
+  else txt(S.but?'Centrifugation…':'On remélange…',g.tx,g.ty+g.th+24,{a:'center',s:13,c:'rgba(255,255,255,.8)'});
+  /* loupe */
+  if(S.vue==='mille'){vueMille(g,S.t);return}
+  if(!S.spin){/* lignes de zoom depuis la couche choisie */
+    const z=zone(g,c);if(z){ctx.save();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;ctx.setLineDash([5,6]);
+      const zb=Math.min(z[1],c.bot-g.tw/2);ctx.beginPath();ctx.moveTo(x0+g.tw,z[0]);ctx.lineTo(g.lx-g.lr*.2,g.ly-g.lr*.98);ctx.moveTo(x0+g.tw,zb);ctx.lineTo(g.lx-g.lr*.2,g.ly+g.lr*.98);ctx.stroke();ctx.restore();
+      ctx.save();ctx.beginPath();ctx.moveTo(x0,g.ty);ctx.lineTo(x0,c.bot-g.tw/2);ctx.arc(g.tx,c.bot-g.tw/2,g.tw/2,Math.PI,0,true);ctx.lineTo(x0+g.tw,g.ty);ctx.clip();ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(x0,z[0],g.tw,z[1]-z[0]);ctx.restore()}}
+  ctx.save();ctx.beginPath();ctx.arc(g.lx,g.ly,g.lr,0,7);ctx.clip();
+  ({sang:vueSang,plasma:vuePlasma,gr:vueGR,gb:vueGB,plaq:vuePlaq})[S.vue](g.lx,g.ly,g.lr,S.t,dt);
+  ctx.restore();
+  ctx.beginPath();ctx.arc(g.lx,g.ly,g.lr,0,7);ctx.lineWidth=10;ctx.strokeStyle='rgba(225,230,238,.85)';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='rgba(139,146,156,.9)';ctx.beginPath();ctx.arc(g.lx,g.ly,g.lr+6,0,7);ctx.stroke();
+  txt('Au microscope : '+NOMS[S.vue].toLowerCase(),g.lx,g.ly-g.lr-22,{a:'center',s:14,w:800})}
+function acc(x,y0,y1){ctx.save();ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y0+2);ctx.lineTo(x-5,y0+2);ctx.lineTo(x-5,y1-2);ctx.lineTo(x,y1-2);ctx.stroke();ctx.restore()}
+function zone(g,c){if(S.sep<.99)return[c.top,c.bot+g.tw*.3];
+  return{sang:[c.top,c.bot+g.tw*.3],plasma:[c.top,c.yB],gr:[c.yGR,c.bot+g.tw*.3],gb:[c.yB-3,c.yGR+3],plaq:[c.yB-3,c.yGR+3]}[S.vue]}
+const NOMS={sang:'Sang entier',plasma:'Plasma',gr:'Globules rouges',gb:'Globules blancs',plaq:'Plaquettes',mille:'Compter 1000 éléments'};
+
+/* ---- Fiche sous l'animation ---- */
+const FICHES={
+ sang:()=>`<div><h3>Le sang</h3><p>Le sang est un tissu liquide. Il contient deux grandes parties :</p><div class="cs-chif"><div><span>Plasma (liquide)</span><b>≈ 55 %</b></div><div><span>Éléments figurés (cellules et fragments)</span><b>≈ 45 %</b></div><div><span>Volume chez un adulte</span><b>≈ 5 L</b></div></div></div>
+  <div><p>Les <b>éléments figurés</b> sont les globules rouges, les globules blancs et les plaquettes. Ils flottent dans le plasma.</p><p>${S.sep>.99?'Dans la centrifugeuse, les éléments figurés, plus denses, descendent au fond du tube. Le plasma, moins dense, reste en haut.':'Clique sur <b>Centrifuger</b> pour séparer le sang en couches.'}</p><p class="cs-note">Les globules rouges occupent presque tout le volume des éléments figurés. Les globules blancs et les plaquettes forment une couche mince et blanchâtre, moins de 1 % du volume.</p></div>`,
+ plasma:()=>{const B=[['Eau','#4f9bd9',92,''],['Protéines','#a46bd1',7,'albumine, anticorps, fibrinogène (coagulation)'],['Autres substances dissoutes','#e2b13c',1,'nutriments (glucose…), sels minéraux, gaz (O₂, CO₂), déchets (urée), hormones']];
+  return `<div><h3>Le plasma</h3><p>Liquide jaune pâle qui forme ≈ 55 % du sang. Il transporte les cellules sanguines et les substances dissoutes partout dans le corps.</p><div class="cs-barre" role="img" aria-label="Composition du plasma : 92 % eau, 7 % protéines, 1 % autres">${B.map(b=>`<i style="width:${b[2]}%;background:${b[1]}"></i>`).join('')}</div>
+   <div class="cs-leg">${B.map(b=>`<div><s style="background:${b[1]}"></s><span>${b[0]}<br><em>${b[3]}</em></span><b>${b[2]} %</b></div>`).join('')}</div><p class="cs-note">Pourcentages en masse (approximatifs).</p></div>
+   <div><p><b>Dans la loupe :</b></p><div class="cs-leg">${[['eau','Eau'],['alb','Albumine (protéine)'],['ac','Anticorps (protéine)'],['fib','Fibrinogène (protéine)'],['glu','Glucose (nutriment)'],['na','Ion sodium Na⁺ (sel minéral)'],['cl','Ion chlorure Cl⁻ (sel minéral)'],['o2','Dioxygène O₂'],['co2','Dioxyde de carbone CO₂'],['uree','Urée (déchet)']].map(([k,n])=>`<div><s style="background:${MC[k]};border-radius:50%"></s><span>${n}</span><b></b></div>`).join('')}</div>
+   <p class="cs-note">C’est aussi dans le plasma que se trouvent les anticorps anti-A, anti-B et anti-Rh des autres onglets.</p></div>`},
+ gr:()=>`<div><h3>Les globules rouges</h3><p>Aussi appelés <b>hématies</b> ou érythrocytes.</p><div class="cs-chif"><div><span>Nombre</span><b>4,5 à 5,5 millions / mm³</b></div><div><span>Part du volume du sang</span><b>≈ 45 %</b></div><div><span>Taille</span><b>≈ 7,5 µm</b></div><div><span>Durée de vie</span><b>≈ 120 jours</b></div></div></div>
+  <div><p><b>Rôle :</b> transporter le dioxygène (O₂) des poumons vers les cellules, et une partie du CO₂. Ils contiennent de l’<b>hémoglobine</b>, la protéine rouge qui fixe l’O₂.</p><p><b>Forme :</b> disque creusé des deux côtés, <b>sans noyau</b>. Cette forme augmente la surface d’échange et leur permet de se plier dans les capillaires.</p><p class="cs-note">Fabriqués dans la moelle rouge des os. Ce sont les éléments figurés de loin les plus nombreux.</p></div>`,
+ gb:()=>`<div><h3>Les globules blancs</h3><p>Aussi appelés <b>leucocytes</b>.</p><div class="cs-chif"><div><span>Nombre</span><b>5 000 à 10 000 / mm³</b></div><div><span>Part du volume du sang</span><b>&lt; 1 %</b></div><div><span>Taille</span><b>≈ 10 à 20 µm</b></div></div></div>
+  <div><p><b>Rôle :</b> défendre l’organisme contre les microbes (bactéries, virus). Certains avalent les microbes (<b>phagocytose</b>), d’autres fabriquent les anticorps.</p><p><b>Forme :</b> plus gros que les globules rouges, ils ont un <b>noyau</b> et peuvent changer de forme pour sortir des vaisseaux.</p><p class="cs-note">Leur nombre augmente pendant une infection.</p></div>`,
+ plaq:()=>`<div><h3>Les plaquettes</h3><p>Aussi appelées <b>thrombocytes</b>.</p><div class="cs-chif"><div><span>Nombre</span><b>150 000 à 400 000 / mm³</b></div><div><span>Part du volume du sang</span><b>&lt; 1 %</b></div><div><span>Taille</span><b>≈ 2 à 3 µm</b></div></div></div>
+  <div><p><b>Rôle :</b> la <b>coagulation</b> du sang. Quand un vaisseau est blessé, elles s’accrochent à la brèche et s’agglomèrent. Avec le fibrinogène du plasma, qui forme des fibres de fibrine, elles forment un caillot qui arrête le saignement.</p><p><b>Forme :</b> ce ne sont pas des cellules complètes, mais des <b>fragments de cellules</b>, sans noyau.</p></div>`,
+ mille:()=>`<div><h3>Combien de chaque ?</h3><div class="cs-chif"><div><span>Globules rouges</span><b>≈ 5 000 000 / mm³</b></div><div><span>Plaquettes</span><b>≈ 250 000 / mm³</b></div><div><span>Globules blancs</span><b>≈ 7 000 / mm³</b></div></div></div>
+  <div><p>Sur 1000 éléments figurés pris au hasard, on trouve environ <b>951 globules rouges</b>, <b>48 plaquettes</b> et seulement <b>1 globule blanc</b>.</p><p>Il y a donc environ 700 globules rouges pour un seul globule blanc. C’est pourquoi le sang est rouge.</p><p class="cs-note">1 mm³ = 1 µL, une goutte grosse comme une tête d’épingle. Valeurs moyennes chez un adulte en santé.</p></div>`};
+function fiche(){const v=S.vue,h=FICHES[v]();$('#cs-fiche').innerHTML=(S.verd?`<p class="cs-verdict ${S.verd[0]}">${S.verd[1]}</p>`:'')+h}
+
+/* ---- Contrôles ---- */
+function bouton(){const b=$('#cs-spin');b.innerHTML=(S.but?ICO.mix+'Remélanger':ICO.spin+'Centrifuger');b.disabled=!!S.spin||S.q;
+  document.querySelectorAll('#cs-vues button').forEach(x=>{x.disabled=!!S.q;x.setAttribute('aria-pressed',x.dataset.cv===S.vue)})}
+function centrifuger(){if(S.spin)return;S.but^=1;S.spin=1;S.spinT=0;bouton()}
+function fin(){bouton();
+  if(S.pred!=null&&S.but&&!S.verd){const p=S.pred;S.verd=p===55?['ok','Bonne prédiction : le plasma occupe environ 55 % du volume.']:['bad',`Tu avais prédit ≈ ${p} %. En réalité, le plasma occupe environ 55 % du volume.`]}
+  fiche()}
+function choisirVue(v){S.vue=v;S.mT=0;bouton();fiche()}
+function fermerQ(){S.q=0;$('#cs-q').hidden=true;bouton()}
+AE.fermer($('#cs-q'),()=>{fermerQ();fiche()});
+$('#cs-choix').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.pred=+b.dataset.p;fermerQ();centrifuger()});
+$('#cs-spin').addEventListener('click',centrifuger);
+$('#cs-vues').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)choisirVue(b.dataset.cv)});
+can.addEventListener('click',e=>{if(S.q||S.spin)return;const r=can.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,g=geo(),c=couches(g,S.sep);
+  if(Math.abs(x-g.tx)>g.tw/2+8||y<c.top-6||y>c.bot+g.tw*.5)return;
+  if(S.sep<.99)return choisirVue('sang');
+  if(y<c.yB-4)choisirVue('plasma');else if(y<=c.yGR+4)choisirVue(S.vue==='gb'?'plaq':'gb');else choisirVue('gr')});
+can.addEventListener('mousemove',e=>{const r=can.getBoundingClientRect(),x=e.clientX-r.left,g=geo();can.style.cursor=!S.q&&!S.spin&&Math.abs(x-g.tx)<g.tw/2+8?'pointer':'default'});
+window.CS={montrer(){requestAnimationFrame(()=>{fit();taille()})}};
+bouton();fiche();requestAnimationFrame(frame);
+})();
+</script>
+
 <!-- Bouton de retour au sélectionneur d'animations (index.html) -->
 <style>
   .retour-selecteur {
