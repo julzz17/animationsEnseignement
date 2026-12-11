@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le système immunitaire</title>
+<meta name="claude:search" content="Animation interactive de science pour le secondaire sur le système immunitaire. On explore les trois lignes de défense (peau, mucus, inflammation, phagocytose, anticorps), l'immunité passive et active, les types de vaccins, leur préparation et le calendrier de vaccination, puis on répond à des exercices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Le système immunitaire : 3e secondaire, thème « Le système lymphatique ».
+   5 écrans : 1) Lignes de défense (peau, mucus, inflammation locale et générale, phagocytose)
+              2) Les anticorps (le corps trouve le bon lymphocyte, clonage, anticorps, mémoire)
+              3) Immunité passive et active (placenta, lait maternel, infection, vaccination)
+              4) Vaccins (types, préparation, calendrier québécois)
+              5) Exercices. Calendrier : Programme québécois d'immunisation (Québec.ca, mise à jour 12 novembre 2026). */
+:root{color-scheme:light dark;--ae-accent1:#9b6cf2;--ae-accent2:#6a3fd0;
+--ink:light-dark(#1b2230,#e9eef6);--sub:light-dark(#566176,#aab4c6);
+--glass:light-dark(rgba(255,255,255,.5),rgba(30,36,50,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,66,88,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(60,30,110,.14),rgba(0,0,0,.45));
+--ok:#2f9e5b;--bad:#d9434a;--acc:light-dark(#6a3fd0,#c3a6ff)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color:var(--ink);min-height:100vh;
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#e6dcfb,#2a1650) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#fbdcea,#4a1838) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 85%,light-dark(#d6f2ee,#0f3a3a) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#e3dcff,#20184a) 0,transparent 70%) fixed,light-dark(#f2f0f8,#12101b);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.ae-entete{padding:8px 22px 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 6px 16px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.prim{background:linear-gradient(180deg,#9b6cf2,#6a3fd0);color:#fff;border-color:rgba(255,255,255,.6)}
+.btn svg{width:20px;height:20px}
+button:focus-visible,input:focus-visible{outline:none}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:6px 22px 28px;align-items:start}
+.wrap>.stage{grid-column:1;grid-row:1;height:calc(100vh - 260px);min-height:420px}
+.wrap>aside{grid-column:2;grid-row:1}
+.wrap.long>aside{grid-row:1/span 2}
+.wrap>.notes{grid-column:1/-1;grid-row:2}
+.wrap.long>.notes{grid-column:1}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+aside .card{padding:13px 16px;flex:none}
+aside .pan{display:flex;flex-direction:column;gap:12px}
+[hidden]{display:none!important}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:14px;margin:0}
+.ctl{display:flex;flex-direction:column;gap:12px}
+.tuiles{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.tuiles.t3{grid-template-columns:repeat(3,1fr)}
+.tuiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:14px;padding:8px 4px;min-height:64px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28));color:var(--ink);font-weight:700;font-size:13.5px;line-height:1.15;cursor:pointer;text-align:center;transition:background .2s}
+.tuiles button svg{width:28px;height:28px}
+.tuiles button[aria-pressed=true]{background:linear-gradient(180deg,#9b6cf2,#6a3fd0);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.tuiles button.fait{background:light-dark(rgba(47,158,91,.18),rgba(47,158,91,.3))}
+.tuiles button:disabled{cursor:default}
+.ligne-t{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:0 0 -4px}
+.tg{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;border-radius:14px;background:rgba(128,128,128,.12);font-weight:700;font-size:14.5px;cursor:pointer}
+.tg svg{width:19px;height:19px;flex:none;color:var(--acc)}
+.tg input{appearance:none;-webkit-appearance:none;margin:0 0 0 auto;width:40px;height:24px;border-radius:12px;background:rgba(128,128,128,.45);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:#6a3fd0}
+.tg input:checked::after{transform:translateX(16px)}
+.ctl .btn.prim,.ctl .btn.large{width:100%;min-height:50px;font-size:16.5px}
+.cpt{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}
+.cpt div{padding:6px 10px;border-radius:12px;background:rgba(128,128,128,.1)}
+.cpt b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.cpt span{font-size:12.5px;color:var(--sub);font-weight:600;line-height:1.2;display:block}
+.signes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.signes li{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:rgba(128,128,128,.1);font-weight:700;font-size:14px;color:var(--sub);transition:background .4s,color .4s}
+.signes li svg{width:20px;height:20px;flex:none;opacity:.5}
+.signes li.on{background:light-dark(rgba(217,67,74,.16),rgba(255,120,110,.2));color:var(--ink)}
+.signes li.on svg{opacity:1;color:#e0413a}
+.signes.une{grid-template-columns:1fr}
+.etape{font-size:14.5px;margin:0;min-height:3.2em}
+.etapes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;counter-reset:e}
+.etapes li{counter-increment:e;display:flex;gap:9px;align-items:flex-start;padding:5px 8px;border-radius:10px;font-size:14px;color:var(--sub);transition:background .3s,color .3s}
+.etapes li::before{content:counter(e);flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;background:rgba(128,128,128,.18);color:var(--ink)}
+.etapes li b{color:var(--ink)}
+.etapes li.on{background:light-dark(rgba(106,63,208,.12),rgba(155,108,242,.2));color:var(--ink)}
+.etapes li.on::before{background:#6a3fd0;color:#fff}
+.etapes li.fini::before{background:light-dark(rgba(106,63,208,.3),rgba(155,108,242,.45))}
+#graphe{width:100%;height:150px;display:block}
+table.tab{width:100%;border-collapse:collapse;font-size:14px}
+table.tab td{padding:5px 6px;vertical-align:top}
+table.tab td:first-child{color:var(--sub);font-weight:600;width:46%}
+table.tab td:last-child{font-weight:700}
+table.tab tr:nth-child(odd){background:rgba(128,128,128,.09)}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:800}
+.pill.pa{background:light-dark(rgba(240,160,48,.2),rgba(240,160,48,.25));color:light-dark(#9a5a00,#ffc66e)}
+.pill.ac{background:light-dark(rgba(106,63,208,.14),rgba(155,108,242,.25));color:var(--acc)}
+.verdict{font-size:16.5px;font-weight:800;margin:0 0 4px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.fiche h3{margin:0 0 4px;font-size:15px}
+.fiche p,.fiche li{font-size:14px;margin:3px 0}
+.fiche ul{margin:2px 0 6px;padding-left:18px}
+.vacc{display:flex;flex-direction:column;gap:6px}
+.vacc div{padding:7px 10px;border-radius:12px;background:rgba(128,128,128,.1)}
+.vacc b{display:block;font-size:15px}
+.vacc span{font-size:13.5px;color:var(--sub)}
+.vacc i{font-style:normal;font-size:12.5px;font-weight:700;color:var(--acc)}
+.jauges{display:flex;flex-direction:column;gap:8px}
+/* Question de départ (bandeau sur l'animation) */
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,92%);padding:22px 24px;text-align:center;z-index:3}
+.banner.haut{top:14px;transform:translateX(-50%);padding:14px 20px}
+.banner .qq{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sub)}
+.banner h3{margin:6px 0 14px;font-size:19px;line-height:1.3;letter-spacing:-.02em}
+.banner.haut h3{margin:4px 0 0;font-size:17px}
+.banner .choix2{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.banner .choix2 .btn{font-size:16.5px;min-height:50px;min-width:120px}
+.modele{position:absolute;right:14px;bottom:12px;padding:5px 11px;border-radius:999px;background:light-dark(rgba(255,255,255,.75),rgba(40,46,62,.8));font-size:12px;font-weight:700;color:var(--sub);z-index:2;pointer-events:none}
+/* Exercices (sur l'animation) */
+.exo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;z-index:2;overflow:auto}
+.exo .boite{width:min(760px,100%);padding:24px 26px}
+.q{font-size:21px;font-weight:800;line-height:1.28;letter-spacing:-.01em;margin:4px 0 0}
+.qn{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--sub);font-weight:700}
+.qn b{font-size:15px;color:var(--ink);padding:2px 10px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge)}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.choix button{min-height:54px;border-radius:16px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;text-align:left;padding:9px 15px;line-height:1.25}
+.choix button.ok{background:rgba(47,158,91,.28)}
+.choix button.bad{background:rgba(217,67,74,.24)}
+.choix button:disabled{cursor:default}
+.expl{font-size:15px;margin:12px 0 0;padding:10px 14px;border-radius:14px;background:rgba(128,128,128,.1)}
+.nav{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}
+.pastilles{display:flex;flex-wrap:wrap;gap:5px}
+.pastilles span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:rgba(128,128,128,.15);color:var(--sub)}
+.pastilles span.ok{background:var(--ok);color:#fff}.pastilles span.bad{background:var(--bad);color:#fff}
+.pastilles span.cur{background:#6a3fd0;color:#fff}
+.score{font-size:34px;font-weight:900;letter-spacing:-.02em}
+/* Notes sous l'animation */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notes .card{padding:14px 18px}
+.notes h3{margin:0 0 6px;font-size:16.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.notes h3 svg{width:20px;height:20px;color:var(--acc)}
+.notes p,.notes li{font-size:14.5px;margin:4px 0}
+.notes ul{margin:4px 0 0;padding-left:18px}
+.notes a{color:var(--acc)}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.tuiles button{min-height:54px;padding:5px 4px}.tuiles button svg{width:24px;height:24px}#graphe{height:128px}.q{font-size:19px}.choix button{min-height:46px;font-size:15px}}
+@media (max-width:1200px) and (min-width:1001px){.wrap{grid-template-columns:minmax(0,1fr) 330px}}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}.wrap>.stage{height:62vh!important}.wrap>aside,.wrap.long>aside{grid-column:1;grid-row:2}.wrap>.notes,.wrap.long>.notes{grid-column:1;grid-row:3}}
+@media (max-width:640px){.wrap{padding:6px 10px 24px}.ae-entete{padding:8px 10px 4px}.choix{grid-template-columns:1fr}.q{font-size:17px}.exo{padding:10px;align-items:flex-start}.exo .boite{padding:16px}.wrap>.stage{height:auto!important;aspect-ratio:1000/640;min-height:0}.wrap>.stage.ex{aspect-ratio:auto;min-height:560px}.banner h3{font-size:16px}.banner{padding:14px}.banner.haut{padding:6px 12px 8px;top:6px;width:94%}.banner.haut h3{font-size:13.5px}.banner.haut .qq{font-size:11px}}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>Le système immunitaire</h1>
+    <p class="ae-libelle">Trois lignes de défense protègent le corps contre les microbes : les barrières (peau, mucus), l'inflammation avec la phagocytose, puis les anticorps. Les vaccins entraînent la 3e ligne sans qu'on soit malade.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écrans">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/><path d="M9 12h6M12 9v6"/></svg>Lignes de défense</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8M12 13 6.5 5.5M12 13l5.5-7.5M4 7.5l3.5-4M16.5 3.5l3.5 4"/></svg>Les anticorps</button>
+      <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M3 4v16"/><path d="M5 17c2.5 0 3-10 6-10s3 6 5 6 3-2 5-2"/></svg>Immunité</button>
+      <button type="button" data-e="4" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17.5 2.5 4 4M19.5 4.5l-3 3"/><path d="M16.5 7.5 7 17l-3.5.5.5-3.5 9.5-9.5z"/><path d="m11 8 5 5M9.5 11.5l1.5 1.5M7.5 13.5 9 15"/><path d="m4 20-1.5 1.5"/></svg>Vaccins</button>
+      <button type="button" data-e="5" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.7M8 15.5l1.6 1.6 2.9-2.9M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button>
+    </div>
+    <div class="ae-temps" role="group" aria-label="Contrôles du temps">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" data-v="1" aria-pressed="true" title="Vitesse normale">×1</button>
+      <button type="button" class="ae-rond" data-v="2" aria-pressed="false" title="Deux fois plus vite">×2</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" id="reset" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="wrap">
+  <section class="card stage" id="stage">
+    <canvas id="cv" role="img" aria-label="Animation du système immunitaire"></canvas>
+    <div class="modele" id="modele">Modèle : cellules et microbes grossis, pas à l'échelle</div>
+    <div class="card banner" id="banner" hidden>
+      <div class="qq" id="bqq">Prédiction</div>
+      <h3 id="bq"></h3>
+      <div class="choix2" id="bchoix"></div>
+    </div>
+    <div class="exo" id="exo" hidden><div class="card boite" id="exBoite"></div></div>
+  </section>
+
+  <aside>
+    <!-- Écran 1 : Lignes de défense -->
+    <div class="pan" id="pan1">
+      <div class="card ctl">
+        <p class="ligne-t">1re ligne : les barrières</p>
+        <div class="tuiles" id="t1a">
+          <button type="button" data-m="peau" aria-pressed="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h26M3 17h26"/><path d="M8 12v5M14 12v5M20 12v5M26 12v5"/><path d="M3 23c4-2 8 2 13 0s9 2 13 0"/><circle cx="10" cy="6" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg>La peau</button>
+          <button type="button" data-m="mucus" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 24h26"/><path d="M6 24c0-4 2-7 1-10M11 24c0-4 2-7 1-10M16 24c0-4 2-7 1-10M21 24c0-4 2-7 1-10M26 24c0-4 2-7 1-10"/><path d="M3 12c5 2 9-2 13 0s9 2 13 0"/></svg>Le mucus</button>
+        </div>
+        <p class="ligne-t">2e ligne : l'inflammation</p>
+        <div class="tuiles" id="t1b">
+          <button type="button" data-m="locale" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/><path d="M16 2v3M16 27v3M2 16h3M27 16h3"/></svg>Locale</button>
+          <button type="button" data-m="generale" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5a3 3 0 0 1 6 0v13a6 6 0 1 1-6 0z"/><path d="M16 11v10"/><circle cx="16" cy="23" r="2.4" fill="currentColor"/></svg>Générale</button>
+        </div>
+        <label class="tg" id="tgCoupure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h6l3 8 3-8h6"/></svg>Une coupure dans la peau<input type="checkbox" id="coupure"></label>
+        <label class="tg" id="tgFumee" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h14v3H3zM19 17v3M21 17v3"/><path d="M17 13c0-2 2-2 2-4s-2-2-2-4M20.5 13c0-2 1.5-2 1.5-4"/></svg>Fumée de cigarette<input type="checkbox" id="fumee"></label>
+      </div>
+      <div class="card" id="info1"></div>
+    </div>
+
+    <!-- Écran 2 : Les anticorps -->
+    <div class="pan" id="pan2" hidden>
+      <div class="card ctl">
+        <button type="button" class="btn prim" id="retour2" disabled></button>
+        <button type="button" class="btn large" id="autre2"></button>
+      </div>
+      <div class="card"><h2>La 3e ligne de défense</h2>
+        <ol class="etapes" id="etapes2">
+          <li><span><b>Reconnaissance</b> : un seul lymphocyte B a le récepteur qui a la forme de l'antigène.</span></li>
+          <li><span><b>Multiplication</b> : il se copie en plusieurs clones identiques.</span></li>
+          <li><span><b>Anticorps</b> : des clones fabriquent des milliers d'anticorps de la même forme.</span></li>
+          <li><span><b>Neutralisation</b> : les anticorps s'accrochent aux antigènes et collent les microbes ensemble.</span></li>
+          <li><span><b>Phagocytose</b> : un globule blanc englobe et digère les microbes collés.</span></li>
+          <li><span><b>Mémoire</b> : des cellules mémoire restent. La prochaine fois, la réponse est rapide.</span></li>
+        </ol>
+      </div>
+      <div class="card"><h2>Quantité d'anticorps dans le sang</h2><canvas id="graphe"></canvas></div>
+    </div>
+
+    <!-- Écran 3 : Immunité -->
+    <div class="pan" id="pan3" hidden>
+      <div class="card ctl">
+        <p class="ligne-t">Immunité passive : on reçoit les anticorps</p>
+        <div class="tuiles" id="t3a">
+          <button type="button" data-c="placenta" aria-pressed="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="17" r="11"/><circle cx="17" cy="15" r="2.6"/><path d="M15 18c-2 2-2 5 1 6s5-1 4-4"/><path d="M8 9c-2-2-3-3-3-5"/></svg>Par le placenta</button>
+          <button type="button" data-c="lait" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4s-8 9-8 15a8 8 0 0 0 16 0c0-6-8-15-8-15z"/><path d="M16 23v-5M16 18l-3-3M16 18l3-3"/></svg>Lait maternel</button>
+        </div>
+        <p class="ligne-t">Immunité active : le corps les fabrique</p>
+        <div class="tuiles" id="t3b">
+          <button type="button" data-c="infection" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="7"/><path d="M16 4v5M16 23v5M4 16h5M23 16h5M7.5 7.5l3.5 3.5M21 21l3.5 3.5M24.5 7.5 21 11M11 21l-3.5 3.5"/></svg>Infection</button>
+          <button type="button" data-c="vaccination" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m24 3 5 5M26.5 5.5l-4 4"/><path d="M22 10 10 22l-4.5.5.5-4.5L18 6z"/><path d="m14 10 6 6M11 14l2 2"/><path d="m5 27 2-2"/></svg>Vaccination</button>
+        </div>
+      </div>
+      <div class="card" id="info3"></div>
+    </div>
+
+    <!-- Écran 4 : Vaccins -->
+    <div class="pan" id="pan4" hidden>
+      <div class="card ctl">
+        <div class="tuiles t3" id="t4s">
+          <button type="button" data-s="types" aria-pressed="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="10" height="10" rx="3"/><rect x="18" y="4" width="10" height="10" rx="3"/><rect x="4" y="18" width="10" height="10" rx="3"/><rect x="18" y="18" width="10" height="10" rx="3"/></svg>Types</button>
+          <button type="button" data-s="prep" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3h8M13 3v6l-6 15a3 3 0 0 0 2.8 4h12.4a3 3 0 0 0 2.8-4l-6-15V3"/><path d="M9 20h14"/></svg>Préparation</button>
+          <button type="button" data-s="cal" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="24" height="22" rx="4"/><path d="M4 13h24M11 3v6M21 3v6"/><circle cx="16" cy="20.5" r="2.5" fill="currentColor"/></svg>Calendrier</button>
+        </div>
+        <div class="tuiles" id="t4t">
+          <button type="button" data-t="vivant" aria-pressed="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="7"/><path d="M16 4v5M16 23v5M4 16h5M23 16h5M7.5 7.5l3.5 3.5M21 21l3.5 3.5M24.5 7.5 21 11M11 21l-3.5 3.5"/></svg>Vivant atténué</button>
+          <button type="button" data-t="inactive" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 9a7 7 0 1 0 7 7"/><path d="M16 4v5M4 16h5M7.5 7.5l3.5 3.5M11 21l-3.5 3.5"/><path d="m21 7 6 6M27 7l-6 6"/></svg>Inactivé (tué)</button>
+          <button type="button" data-t="arn" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M8 18c2-5 4 3 6-2s4 3 6-2 3 2 4 0"/></svg>À ARN messager</button>
+          <button type="button" data-t="adn" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3c0 7 12 7 12 13s-12 6-12 13M22 3c0 7-12 7-12 13s12 6 12 13"/><path d="M12 8h8M12 24h8M11 16h10"/></svg>À ADN</button>
+        </div>
+        <div class="tuiles" id="t4p" hidden>
+          <button type="button" data-p="antigene"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="7"/><path d="M16 4v5M16 23v5M4 16h5M23 16h5"/></svg>Antigène</button>
+          <button type="button" data-p="stabilisant"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="22" height="21" rx="4"/><path d="M5 12h22M11 3v6M21 3v6"/><path d="M11 20l3.5 3.5L21 17"/></svg>Stabilisant</button>
+          <button type="button" data-p="diluant"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4s-8 9-8 15a8 8 0 0 0 16 0c0-6-8-15-8-15z"/><path d="M12 20h8"/></svg>Diluant</button>
+          <button type="button" data-p="adjuvant"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 25 13 15l5 5 9-12"/><path d="M21 8h6v6"/></svg>Adjuvant</button>
+        </div>
+        <label class="tg" id="tgSterile" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8v4M12 8v6M17 8v4"/></svg>Milieu stérile<input type="checkbox" id="sterile"></label>
+      </div>
+      <div class="card fiche" id="info4"></div>
+    </div>
+
+    <!-- Écran 5 : Exercices -->
+    <div class="pan" id="pan5" hidden>
+      <div class="card" id="exCard"></div>
+    </div>
+  </aside>
+
+  <section class="notes" aria-label="À retenir">
+  <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/></svg>Les trois lignes de défense</h3>
+    <ul><li><b>1re ligne : les barrières.</b> La peau bloque les microbes. Le mucus des voies respiratoires les colle et les cils les balaient vers la gorge.</li>
+    <li><b>2e ligne : l'inflammation et la phagocytose.</b> Locale : rougeur, chaleur, enflure, douleur à l'endroit de la blessure. Générale : fièvre, fatigue, dans tout le corps. Des globules blancs (phagocytes) englobent et digèrent les microbes.</li>
+    <li><b>3e ligne : la réponse immunitaire.</b> Les lymphocytes fabriquent des anticorps <b>précis</b> pour un antigène, et gardent des cellules mémoire.</li></ul></div>
+  <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8M12 13 6.5 5.5M12 13l5.5-7.5"/></svg>Antigène et anticorps</h3>
+    <p>Un <b>antigène</b> est une molécule à la surface d'un microbe que le corps reconnaît comme étrangère. Un <b>anticorps</b> est une protéine en forme de Y qui s'accroche à un seul type d'antigène, comme une clé dans sa serrure.</p>
+    <p>Le corps possède des millions de lymphocytes différents. Celui dont la forme correspond à l'antigène est choisi, puis copié : c'est ainsi que le corps « trouve » le bon anticorps.</p></div>
+  <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M3 4v16"/><path d="M5 17c2.5 0 3-10 6-10s3 6 5 6 3-2 5-2"/></svg>Immunité passive ou active</h3>
+    <ul><li><b>Passive</b> : on reçoit des anticorps tout faits (par le placenta, par le lait maternel). Protection immédiate mais courte, sans cellules mémoire.</li>
+    <li><b>Active</b> : le corps fabrique lui-même ses anticorps, après une infection ou une vaccination. Elle prend quelques jours à s'installer, mais dure longtemps grâce aux cellules mémoire.</li></ul></div>
+  <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 7.5 7 17l-3.5.5.5-3.5 9.5-9.5z"/><path d="m17.5 2.5 4 4"/></svg>Sources</h3>
+    <p>Calendrier : <a href="https://www.quebec.ca/sante/conseils-et-prevention/vaccination/programme-quebecois-d-immunisation" target="_blank" rel="noopener">Programme québécois d'immunisation</a> et <a href="https://www.quebec.ca/sante/conseils-et-prevention/vaccination/vaccination-en-milieu-scolaire" target="_blank" rel="noopener">Vaccination en milieu scolaire</a> (Québec.ca).</p>
+    <p>Dans l'animation, les cellules, les microbes et les anticorps sont grossis et simplifiés : c'est un modèle.</p></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,R=(a,b)=>a+Math.random()*(b-a);
+const TAU=Math.PI*2,ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=(x,d=1)=>x.toLocaleString('fr-CA',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* ---------- Icônes d'interface ---------- */
+const I={
+ suiv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+ retour:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4v4.6h4.6"/></svg>',
+ melanger:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4c4 0 6 10 10 10h4M3 17h4c1.5 0 2.7-1.4 3.7-3M14 9.5C15 8 16 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
+ microbe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.9 2.9M15.5 15.5l2.9 2.9M18.4 5.6l-2.9 2.9M8.5 15.5l-2.9 2.9"/></svg>',
+ rougeur:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>',
+ chaleur:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 20c-2-3 2-5 0-8s2-5 0-8M12 20c-2-3 2-5 0-8s2-5 0-8M17 20c-2-3 2-5 0-8s2-5 0-8"/></svg>',
+ enflure:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h3c1-7 11-7 12 0h3"/><path d="M12 5v5M9.5 7.5 12 10l2.5-2.5"/></svg>',
+ douleur:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 6 13h5l-1 8 7-10h-5z"/></svg>',
+ fievre:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></svg>',
+ frissons:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4 7l16 10M20 7 4 17"/></svg>',
+ fatigue:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="15" height="10" rx="2.5"/><path d="M21 10.5v3"/><path d="M6 10.5v3"/></svg>',
+ muscle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16c3-1 4-6 8-6s4 4 8 3"/><path d="M4 20c4 0 6-2 8-2s5 2 8 1"/></svg>',
+ globules:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="9" r="4"/><circle cx="16" cy="15" r="4"/><circle cx="8" cy="9" r="1.2" fill="currentColor"/><circle cx="16" cy="15" r="1.2" fill="currentColor"/></svg>',
+ vers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+};
+
+/* ---------- Canevas : monde de 1000 x 640, centré; les fonds débordent pour remplir la case ---------- */
+const W=1000,H=640;
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let S=1,OX=0,OY=0,DPR=1,VX0=0,VY0=0,VX1=W,VY1=H,CW=0,CH=0;
+function dimensionner(){const r=cv.getBoundingClientRect();if(!r.width)return;DPR=Math.min(2.5,devicePixelRatio||1);CW=r.width;CH=r.height;
+ cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);S=Math.min(CW/W,CH/H);OX=(CW-W*S)/2;OY=(CH-H*S)/2;
+ VX0=-OX/S;VY0=-OY/S;VX1=W+OX/S;VY1=H+OY/S;dimGraphe()}
+const mq=matchMedia('(prefers-color-scheme: dark)');let sombre=mq.matches,C={};
+const COL={tri:'#ff7a59',carre:'#2fc4bd',etoile:'#ffc531',lune:'#ff62b0',croix:'#6fd04e',rond:'#4f9bff'};
+const FORMES=Object.keys(COL);
+function palette(){const d=sombre;C={
+ fond:d?'#14121f':'#faf9ff',ink:d?'#e9eef6':'#1b2230',sub:d?'#aab4c6':'#566176',label:d?'rgba(32,30,48,.88)':'rgba(255,255,255,.9)',
+ air:d?'#18213a':'#e6f1fb',corne:d?'#8a7563':'#e5cca8',corneB:d?'#6a5848':'#c9ab84',epi:d?'#a5746a':'#f3c6b2',epiB:d?'#7f544b':'#dca28c',noyau:d?'#6a3c5e':'#b27b9c',
+ derme:d?'#4b2b37':'#f8ddd7',dermeB:d?'#5c3542':'#f0c9c1',sang:d?'#7c2230':'#f2a8a8',paroi:d?'#c4505c':'#c8444a',gr:d?'#e2474f':'#d6353c',grC:d?'#b8343c':'#f06a6a',
+ bact:d?'#5fd38f':'#2f9e5b',bactB:d?'#2b7a4e':'#1d6b3c',virus:d?'#c08af8':'#8a4ae0',virusB:d?'#7d4fc0':'#5f2fb0',
+ phago:d?'#efecf8':'#ffffff',phagoB:d?'#a29bc0':'#8f88b0',phagoN:d?'#8c70c8':'#a88bdc',lymB:d?'#6fb0ff':'#4a8fe8',lymBN:d?'#3d6fc0':'#2f68c0',
+ plasmo:d?'#a08fff':'#7a68e6',plasmoN:d?'#6a58d0':'#5040c0',mem:d?'#ffb44a':'#f09a20',memN:d?'#c07818':'#b86a00',ac:d?'#ffd45e':'#e19b00',
+ hist:d?'#ffe066':'#e6b800',plasma:d?'#6fd3f5':'#2ea3d6',mucus:d?'rgba(175,200,105,.45)':'rgba(170,200,80,.42)',mucusT:d?'#a9c46a':'#98b84a',
+ cil:d?'#e0d2a8':'#7d6c45',cilF:d?'#7a7466':'#a59c88',pouss:d?'#a2a2ae':'#7f7f8c',fumee:d?'rgba(170,170,180,.30)':'rgba(120,120,130,.28)',
+ peau:d?'#9c7b70':'#ecc6b0',chaud:'#ff4a30',os:d?'#ece4d2':'#fbf6ea',panneau:d?'rgba(255,255,255,.05)':'rgba(255,255,255,.7)',panneauB:d?'rgba(255,255,255,.12)':'rgba(120,100,180,.18)',
+ cellule:d?'#5a3d55':'#f6dbe6',celluleB:d?'#8a5f82':'#d6a3bb',noyauC:d?'#7a4f8a':'#c69ad8',adn:d?'#7fe0c8':'#16a085',arn:d?'#ff9d6e':'#e8602c',lip:d?'#ffd8a0':'#e8b060',vect:d?'#8fd0ff':'#3a8ad8',
+ ok:'#2f9e5b',bad:'#d9434a',acc:d?'#c3a6ff':'#6a3fd0',acc2:'#9b6cf2',grille:d?'rgba(255,255,255,.12)':'rgba(0,0,0,.1)'}}
+
+/* ---------- Petits outils de dessin ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();r=Math.min(r,w/2,h/2);ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+const POL='Inter,-apple-system,system-ui,sans-serif';
+function lab(t,x,y,o={}){ctx.save();const f=o.f||15;ctx.font=`${o.b?800:700} ${f}px ${POL}`;const w=ctx.measureText(t).width+(o.px??18),h=f+11;
+ const X=o.a==='c'?x-w/2:o.a==='r'?x-w:x;if(o.bg!==false){ctx.fillStyle=o.bg||C.label;rr(X,y-h/2,w,h,h/2);ctx.fill()}
+ ctx.fillStyle=o.c||C.ink;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(t,X+(o.px??18)/2,y+1);ctx.restore();return w}
+function texte(t,x,y,o={}){ctx.save();ctx.font=`${o.b?800:o.w||600} ${o.f||15}px ${POL}`;ctx.fillStyle=o.c||C.ink;ctx.textAlign=o.a||'left';ctx.textBaseline=o.bl||'middle';ctx.globalAlpha*=o.al??1;ctx.fillText(t,x,y);ctx.restore()}
+function fleche(x1,y1,x2,y2,c,l=3){ctx.save();ctx.strokeStyle=ctx.fillStyle=c;ctx.lineWidth=l;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2+Math.cos(a)*4,y2+Math.sin(a)*4);ctx.lineTo(x2-Math.cos(a-.5)*13,y2-Math.sin(a-.5)*13);ctx.lineTo(x2-Math.cos(a+.5)*13,y2-Math.sin(a+.5)*13);ctx.closePath();ctx.fill();ctx.restore()}
+function hex(c){c=c.replace('#','');return[0,2,4].map(i=>parseInt(c.substr(i,2),16))}
+function mix(a,b,t){const A=hex(a),B=hex(b);return`rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')})`}
+function panneau(x,y,w,h,titre){ctx.save();ctx.fillStyle=C.panneau;rr(x,y,w,h,22);ctx.fill();ctx.strokeStyle=C.panneauB;ctx.lineWidth=1.5;ctx.stroke();ctx.restore();if(titre)texte(titre,x+18,y+24,{b:1,f:16,c:C.sub})}
+
+/* Forme d'un antigène (ou de la pointe d'un récepteur / anticorps) : chemin seulement */
+function forme(k,x,y,s,a=0){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();
+ if(k==='tri'){ctx.moveTo(0,-s);ctx.lineTo(s*.95,s*.75);ctx.lineTo(-s*.95,s*.75);ctx.closePath()}
+ else if(k==='carre')ctx.rect(-s*.8,-s*.8,s*1.6,s*1.6);
+ else if(k==='rond')ctx.arc(0,0,s*.9,0,TAU);
+ else if(k==='etoile'){for(let i=0;i<10;i++){const r=i%2?s*.48:s*1.1,an=-Math.PI/2+i*Math.PI/5;ctx.lineTo(Math.cos(an)*r,Math.sin(an)*r)}ctx.closePath()}
+ else if(k==='lune'){ctx.arc(0,0,s,-Math.PI*.5+.5,Math.PI*1.5-.5);ctx.arc(0,-s*.55,s*.62,Math.PI*1.05,-Math.PI*.05,true);ctx.closePath()}
+ else{const q=s*.36;ctx.moveTo(-q,-s);ctx.lineTo(q,-s);ctx.lineTo(q,-q);ctx.lineTo(s,-q);ctx.lineTo(s,q);ctx.lineTo(q,q);ctx.lineTo(q,s);ctx.lineTo(-q,s);ctx.lineTo(-q,q);ctx.lineTo(-s,q);ctx.lineTo(-s,-q);ctx.lineTo(-q,-q);ctx.closePath()}
+ ctx.restore()}
+function bacterie(x,y,a,s=1,al=1){ctx.save();ctx.globalAlpha*=al;ctx.translate(x,y);ctx.rotate(a);ctx.scale(s,s);ctx.strokeStyle=C.bactB;ctx.lineWidth=1.6;
+ ctx.beginPath();ctx.moveTo(-12,0);ctx.bezierCurveTo(-17,-5,-21,5,-27,0);ctx.stroke();ctx.fillStyle=C.bact;rr(-13,-6.5,26,13,6.5);ctx.fill();ctx.stroke();
+ ctx.fillStyle=C.bactB;ctx.globalAlpha*=.5;ctx.beginPath();ctx.arc(-3,0,2,0,TAU);ctx.arc(4,1,1.6,0,TAU);ctx.fill();ctx.restore()}
+/* Virus avec antigènes : k = forme des antigènes */
+function virus(x,y,r,k,o={}){ctx.save();ctx.globalAlpha*=o.al??1;const n=o.n||8,rot=o.rot||0,col=o.col||C.virus;
+ ctx.strokeStyle=o.colB||C.virusB;ctx.lineWidth=Math.max(1.5,r*.08);
+ for(let i=0;i<n;i++){const a=rot+i*TAU/n,c=Math.cos(a),s=Math.sin(a);ctx.beginPath();ctx.moveTo(x+c*r,y+s*r);ctx.lineTo(x+c*(r*1.32),y+s*(r*1.32));ctx.stroke();
+  if(k&&!(o.libres&&o.libres[i]===false)){ctx.fillStyle=o.colA||COL[k];forme(k,x+c*r*1.42,y+s*r*1.42,r*.22,a+Math.PI/2);ctx.fill()}}
+ const g=ctx.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,mix(col.length===7?col:'#8a4ae0','#ffffff',.35));g.addColorStop(1,col);ctx.fillStyle=g;
+ ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.stroke();
+ if(o.casse){ctx.strokeStyle=C.fond;ctx.lineWidth=r*.12;ctx.beginPath();ctx.moveTo(x-r*.2,y-r);ctx.lineTo(x+r*.1,y-r*.2);ctx.lineTo(x-r*.15,y+r*.3);ctx.lineTo(x+r*.2,y+r);ctx.stroke()}
+ ctx.restore()}
+/* Anticorps en Y (tige vers +y, pointes vers −y) */
+function anticorps(x,y,a,k,s=1,al=1){ctx.save();ctx.globalAlpha*=al;ctx.translate(x,y);ctx.rotate(a);ctx.scale(s,s);ctx.strokeStyle=C.ac;ctx.lineWidth=4.2;ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.beginPath();ctx.moveTo(0,15);ctx.lineTo(0,0);ctx.lineTo(-9,-11);ctx.moveTo(0,0);ctx.lineTo(9,-11);ctx.stroke();
+ if(k){ctx.fillStyle=COL[k];forme(k,-10.5,-15,4.6);ctx.fill();forme(k,10.5,-15,4.6);ctx.fill()}ctx.restore()}
+/* Cellule ronde (lymphocyte, plasmocyte, cellule mémoire) avec récepteurs */
+function cellule(x,y,r,col,colN,k,o={}){ctx.save();ctx.globalAlpha*=o.al??1;
+ if(k&&o.rec!==false){const n=o.n||6;for(let i=0;i<n;i++){const a=(o.rot||0)+i*TAU/n;ctx.save();ctx.translate(x+Math.cos(a)*(r-2),y+Math.sin(a)*(r-2));ctx.rotate(a+Math.PI/2);
+  ctx.strokeStyle=col;ctx.lineWidth=3.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-8);ctx.lineTo(-6,-15);ctx.moveTo(0,-8);ctx.lineTo(6,-15);ctx.stroke();
+  ctx.fillStyle=COL[k];forme(k,-7.5,-18.5,4.2);ctx.fill();forme(k,7.5,-18.5,4.2);ctx.fill();ctx.restore()}}
+ const g=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,mix(col,'#ffffff',.45));g.addColorStop(1,col);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+ ctx.fillStyle=colN;ctx.globalAlpha*=.85;ctx.beginPath();ctx.arc(x+r*.08,y+r*.05,r*(o.noyau||.62),0,TAU);ctx.fill();
+ if(o.lettre){ctx.globalAlpha=o.al??1;texte(o.lettre,x+r*.08,y+r*.07,{b:1,f:Math.round(r*.8),c:'#fff',a:'center'})}
+ ctx.restore()}
+/* Phagocyte : globule blanc à contour mou */
+function phagocyte(x,y,r,t,o={}){ctx.save();ctx.globalAlpha*=o.al??1;const sx=o.sx||1,sy=o.sy||1;ctx.beginPath();
+ for(let i=0;i<=24;i++){const a=i/24*TAU,rr2=r*(1+.09*Math.sin(3*a+t*2.1)+.06*Math.sin(5*a-t*1.3));const X=x+Math.cos(a)*rr2*sx,Y=y+Math.sin(a)*rr2*sy;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}
+ ctx.closePath();ctx.fillStyle=C.phago;ctx.globalAlpha*=.93;ctx.fill();ctx.globalAlpha/=.93;ctx.strokeStyle=C.phagoB;ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle=C.phagoN;[[-.3,-.15,.28],[.05,.12,.3],[.32,-.1,.24]].forEach(([a,b,c])=>{ctx.beginPath();ctx.arc(x+a*r*sx,y+b*r*sy,c*r,0,TAU);ctx.fill()});ctx.restore()}
+function globuleRouge(x,y,s=1,al=1){ctx.save();ctx.globalAlpha*=al;ctx.fillStyle=C.gr;ctx.beginPath();ctx.ellipse(x,y,11*s,7*s,0,0,TAU);ctx.fill();ctx.fillStyle=C.grC;ctx.beginPath();ctx.ellipse(x,y,5*s,3*s,0,0,TAU);ctx.fill();ctx.restore()}
+function legende(items,x,y){let X=x;items.forEach(([dessin,t])=>{ctx.save();ctx.font=`700 14px ${POL}`;const w=ctx.measureText(t).width+48;ctx.fillStyle=C.label;rr(X,y-15,w,30,15);ctx.fill();ctx.restore();dessin(X+17,y);texte(t,X+34,y+1,{w:700,f:14});X+=w+8})}
+
+/* ====================================================================
+   ÉCRAN 1 : LIGNES DE DÉFENSE
+   ==================================================================== */
+const SURF=205,CUTD=205,CAPY=528;
+const S1={mode:'peau',t:0,m:[],hi:[],pl:[],ph:[],fum:[],gr:[],bloq:0,entres:0,pris:0,exp:0,att:0,coup:0,dil:0,swell:0,fini:false,T:37,cpt:{}};
+const masto=[{x:330,y:430},{x:690,y:445}];
+function ys(x){return SURF-S1.swell*36*Math.exp(-(((x-500)/190)**2))}
+function nouvAir(haut){return{x:R(VX0+20,VX1-20),y:haut?R(30,SURF-40):R(-40,-10),vx:R(-25,25),vy:R(15,40),a:R(0,TAU),k:Math.random()<.55?'b':'v',etat:'air',comp:false,va:R(-1,1)}}
+function init1(){const s=S1;Object.assign(s,{t:0,m:[],hi:[],pl:[],ph:[],fum:[],bloq:0,entres:0,pris:0,exp:0,att:0,dil:0,swell:0,fini:false,T:37,tFin:0,ws:[],mb:[],accH:0,accP:0,accF:0});
+ s.coup=s.mode==='locale'?1:($('#coupure').checked?1:0);
+ s.gr=Array.from({length:16},(_,i)=>({x:i*70+R(0,30),o:R(-.6,.6)}));
+ if(s.mode==='peau')for(let i=0;i<16;i++)s.m.push(nouvAir(true));
+ if(s.mode==='mucus')for(let i=0;i<20;i++)s.m.push(nouvMuc(true));
+ if(s.mode==='locale')for(let i=0;i<8;i++)s.m.push({x:R(480,520),y:R(SURF+120,SURF+170),vx:R(-20,20),vy:R(10,30),a:R(0,TAU),k:'b',etat:'libre',div:R(2.5,4.5),f:1,va:R(-1,1)});
+ if(s.mode==='generale'){s.mb=[];s.ws=[]}
+ $('#tgCoupure').hidden=s.mode!=='peau';$('#tgFumee').hidden=s.mode!=='mucus';
+ info1(true)}
+function nouvMuc(haut){return{x:R(VX0+40,VX1+60),y:haut?R(20,200):R(-40,-10),vx:R(-20,20),vy:R(18,40),a:R(0,TAU),k:Math.random()<.35?'p':Math.random()<.5?'b':'v',etat:'air',d:0,va:R(-1,1)}}
+
+function maj1(dt){const s=S1;s.t+=dt;const T=s.t;
+ s.gr.forEach(g=>{g.x+=dt*(70+s.dil*30);if(g.x>VX1+30)g.x=VX0-30});
+ if(s.mode==='peau'){const cible=$('#coupure').checked?1:0;s.coup+=(cible-s.coup)*Math.min(1,dt*3);
+  s.m.forEach(m=>{m.a+=m.va*dt;
+   if(m.etat==='air'){m.vx+=R(-60,60)*dt;m.vy+=(R(-60,60)+30)*dt;m.vx=clamp(m.vx,-45,45);m.vy=clamp(m.vy,-60,60);m.x+=m.vx*dt;m.y+=m.vy*dt;
+    if(m.x<VX0+10){m.x=VX0+10;m.vx=Math.abs(m.vx)}if(m.x>VX1-10){m.x=VX1-10;m.vx=-Math.abs(m.vx)}if(m.y<15){m.y=15;m.vy=Math.abs(m.vy)}
+    if(s.coup>.6&&m.y>SURF-90&&Math.abs(m.x-500)<200)m.vx+=(500-m.x)*dt*.8;
+    if(m.y>SURF-9){if(s.coup>.6&&Math.abs(m.x-500)<80*s.coup)m.etat='entre';else{m.y=SURF-9;m.vy=-Math.abs(m.vy)-25;if(!m.comp){m.comp=true;s.bloq++}}}}
+   else if(m.etat==='entre'){m.x+=(500-m.x)*Math.min(1,dt*1.6);m.y+=50*dt;if(m.y>SURF+CUTD*s.coup-6){m.etat='derme';s.entres++;if(s.m.length<44)s.m.push(nouvAir(false))}}
+   else{m.vx+=R(-40,40)*dt;m.vy+=R(-40,40)*dt;m.vx=clamp(m.vx,-18,18);m.vy=clamp(m.vy,-18,18);m.x+=m.vx*dt;m.y+=m.vy*dt;m.x=clamp(m.x,300,760);m.y=clamp(m.y,SURF+150,CAPY-40)}});}
+ else if(s.mode==='mucus'){const f=$('#fumee').checked,mt=f?185:250,v=f?3:40;
+  if(f){s.accF+=dt;if(s.accF>.25){s.accF=0;s.fum.push({x:VX1+40,y:R(20,160),r:R(25,50),v:R(30,60),l:0})}}
+  s.fum.forEach(p=>{p.x-=p.v*dt;p.y+=Math.sin(T+p.r)*.2;p.l+=dt;p.r+=dt*4});s.fum=s.fum.filter(p=>p.x>VX0-80);
+  s.m.forEach(m=>{m.a+=m.va*dt;
+   if(m.etat==='air'){m.vx+=R(-50,50)*dt;m.vy+=(R(-40,40)+20)*dt;m.vx=clamp(m.vx,-40,40);m.vy=clamp(m.vy,5,55);m.x+=m.vx*dt;m.y+=m.vy*dt;
+    if(m.y>mt-3){m.etat='pris';m.d=R(.08,.55);s.pris++}}
+   else if(m.etat==='pris'){m.x-=v*dt*(1-m.d*.4);m.y=mt+m.d*(330-mt-8)+3;if(f){m.d+=dt*.04;if(m.d>=1&&m.k!=='p'){m.etat='cellule';s.att++}else if(m.d>=1)m.d=1}
+    if(m.x<VX0-20){s.exp++;Object.assign(m,nouvMuc(false))}}});}
+ else if(s.mode==='locale'){
+  const bact=s.m;
+  bact.forEach(b=>{b.a+=b.va*dt;if(b.etat==='libre'){b.vx+=R(-50,50)*dt;b.vy+=R(-50,50)*dt;b.vx=clamp(b.vx,-22,22);b.vy=clamp(b.vy,-22,22);b.x+=b.vx*dt;b.y+=b.vy*dt;
+    b.x=clamp(b.x,360,640);b.y=clamp(b.y,ys(b.x)+125,CAPY-46-14*s.dil);
+    if(T<6.5&&bact.length<22){b.div-=dt;if(b.div<0){b.div=R(2.5,4);bact.push({x:b.x+R(-10,10),y:b.y+R(-10,10),vx:R(-20,20),vy:R(-20,20),a:R(0,TAU),k:'b',etat:'libre',div:R(2.5,4),f:1,va:R(-1,1)})}}}
+   else if(b.etat==='mange'){b.x+=(b.p.x+b.ox-b.x)*Math.min(1,dt*6);b.y+=(b.p.y+b.oy-b.y)*Math.min(1,dt*6);b.f-=dt*.4}});
+  s.m=bact.filter(b=>b.f>0);
+  if(T>1.5&&T<10&&!s.fini){s.accH+=dt;if(s.accH>.09){s.accH=0;const M=masto[Math.random()*2|0],a=R(0,TAU);s.hi.push({x:M.x,y:M.y,vx:Math.cos(a)*R(25,55),vy:Math.sin(a)*R(25,55),l:0})}}
+  s.hi.forEach(h=>{h.x+=h.vx*dt;h.y+=h.vy*dt;h.l+=dt});s.hi=s.hi.filter(h=>h.l<3);
+  const cd=s.fini?Math.max(0,s.dil-dt*.12):T>3?Math.min(1,(T-3)/3):0;s.dil=cd;
+  const rc=22+14*s.dil;
+  if(T>5&&!s.fini){s.accP+=dt;if(s.accP>.11){s.accP=0;s.pl.push({x:R(380,620),y:CAPY-rc,vx:R(-12,12),vy:R(-45,-22),l:0})}}
+  s.pl.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy*=1-dt*.4;p.l+=dt});s.pl=s.pl.filter(p=>p.l<3.6);
+  s.swell=s.fini?Math.max(0,s.swell-dt*.1):T>5?Math.min(1,(T-5)/4):0;
+  if(T>6&&!s.fini&&s.ph.length<9){s.accF+=dt;if(s.accF>1){s.accF=0;s.ph.push({x:VX0-30,y:CAPY,etat:'sang',tx:R(400,600),c:null,mange:0,w:R(0,9)})}}
+  s.ph.forEach(p=>{p.w+=dt;
+   if(p.etat==='sang'){p.x+=110*dt;p.y=CAPY;if(p.x>=p.tx)p.etat='sort'}
+   else if(p.etat==='sort'){p.y-=26*dt;if(p.y<CAPY-rc-26)p.etat='chasse'}
+   else{let best=null,bd=1e9;s.m.forEach(b=>{if(b.etat!=='libre')return;const d=Math.hypot(b.x-p.x,b.y-p.y);if(d<bd){bd=d;best=b}});
+    if(best){const a=Math.atan2(best.y-p.y,best.x-p.x);p.x+=Math.cos(a)*55*dt;p.y+=Math.sin(a)*55*dt;if(bd<24){best.etat='mange';best.p=p;best.ox=R(-6,6);best.oy=R(-6,6);p.mange++}}
+    else{p.x+=Math.sin(p.w*.7)*12*dt;p.y+=Math.cos(p.w*.5)*10*dt}
+    p.y=clamp(p.y,ys(p.x)+120,CAPY-rc-20)}});
+  if(T>7&&!s.fini&&s.m.length===0){s.fini=true;s.tFin=T}}
+ else if(s.mode==='generale'){
+  const pic=T<1.5?37:T<16?37+2.3*ease(clamp((T-1.5)/6,0,1)):39.3-1.8*ease(clamp((T-16)/6,0,1));s.T=pic;
+  const nM=T<9?Math.min(26,4+T*3):Math.max(0,26-(T-9)*3.2);
+  while(s.mb.length<nM)s.mb.push({p:Math.random()*VAIS.length|0,u:R(0,1),v:R(.12,.22)});while(s.mb.length>nM)s.mb.pop();
+  const nW=T<3?0:Math.min(18,(T-3)*2.5);while(s.ws.length<nW)s.ws.push({p:2+(Math.random()*2|0),u:.98,v:-R(.08,.14)});
+  [...s.mb,...s.ws].forEach(m=>{m.u+=m.v*dt;if(m.u>1){m.u=0;m.p=Math.random()*VAIS.length|0}if(m.u<0){m.u=1;m.p=Math.random()*VAIS.length|0;m.v=R(.1,.18)}});}
+ info1(false)}
+
+/* Vaisseaux sanguins dans la silhouette (inflammation générale) */
+const VAIS=[[[300,150],[300,250],[290,350],[268,460],[258,590]],[[300,150],[300,250],[310,350],[332,460],[342,590]],[[300,180],[255,200],[220,260],[190,330]],[[300,180],[345,200],[380,260],[410,330]],[[300,150],[300,120],[300,80]]];
+function surVais(p,u){const P=VAIS[p];const n=P.length-1,f=clamp(u,0,1)*n,i=Math.min(n-1,f|0),t=f-i;return[lerp(P[i][0],P[i+1][0],t),lerp(P[i][1],P[i+1][1],t)]}
+
+function dessinerPeau(o){const s=S1;
+ ctx.fillStyle=C.air;ctx.fillRect(VX0,VY0,VX1-VX0,SURF+40-VY0);
+ // derme
+ ctx.fillStyle=C.derme;ctx.beginPath();ctx.moveTo(VX0,ys(VX0));for(let x=VX0;x<=VX1+10;x+=10)ctx.lineTo(x,ys(x));ctx.lineTo(VX1,VY1);ctx.lineTo(VX0,VY1);ctx.closePath();ctx.fill();
+ // fibres du derme
+ ctx.save();ctx.strokeStyle=C.dermeB;ctx.lineWidth=3;ctx.globalAlpha=.7;for(let i=0;i<14;i++){const x=VX0+i*((VX1-VX0)/13);ctx.beginPath();ctx.moveTo(x,SURF+150);ctx.bezierCurveTo(x+40,SURF+190,x-30,SURF+230,x+30,SURF+290);ctx.stroke()}ctx.restore();
+ // épiderme : 3 rangées de cellules vivantes + couche cornée
+ const x0=Math.floor(VX0/44)*44-44;
+ for(let r=0;r<3;r++)for(let x=x0+(r%2?22:0);x<VX1+44;x+=44){const y=ys(x+21)+26+r*31;ctx.fillStyle=C.epi;rr(x+1.5,y,41,28,9);ctx.fill();ctx.strokeStyle=C.epiB;ctx.lineWidth=1.4;ctx.stroke();ctx.fillStyle=C.noyau;ctx.globalAlpha=.75;ctx.beginPath();ctx.ellipse(x+22,y+14,6,5,0,0,TAU);ctx.fill();ctx.globalAlpha=1}
+ for(let r=0;r<3;r++)for(let x=x0+(r%2?30:0);x<VX1+60;x+=60){const y=ys(x+28)+2+r*8;ctx.fillStyle=C.corne;rr(x+1,y,57,7,3.5);ctx.fill();ctx.strokeStyle=C.corneB;ctx.lineWidth=1;ctx.stroke()}
+ // coupure
+ if(o.coup>.02){const c=o.coup,yb=ys(500)+CUTD*c;ctx.fillStyle=C.air;ctx.beginPath();ctx.moveTo(500-54*c,ys(500-54*c)-2);ctx.lineTo(500+54*c,ys(500+54*c)-2);ctx.lineTo(500+8*c,yb);ctx.lineTo(500-8*c,yb);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=C.gr;ctx.lineWidth=3.5;ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(500-54*c,ys(500-54*c));ctx.lineTo(500-8*c,yb);ctx.lineTo(500+8*c,yb);ctx.lineTo(500+54*c,ys(500+54*c));ctx.stroke();ctx.globalAlpha=1}
+ // capillaire
+ const rc=o.rc||22;ctx.fillStyle=C.sang;ctx.fillRect(VX0,CAPY-rc,VX1-VX0,rc*2);ctx.strokeStyle=C.paroi;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(VX0,CAPY-rc);ctx.lineTo(VX1,CAPY-rc);ctx.moveTo(VX0,CAPY+rc);ctx.lineTo(VX1,CAPY+rc);ctx.stroke();
+ s.gr.forEach(g=>globuleRouge(g.x,CAPY+g.o*rc*.6,1+.15*s.dil));
+ // rougeur
+ if(o.red>.01){const g=ctx.createRadialGradient(500,SURF+90,20,500,SURF+90,360);g.addColorStop(0,`rgba(235,40,40,${.3*o.red})`);g.addColorStop(1,'rgba(235,40,40,0)');ctx.fillStyle=g;ctx.fillRect(VX0,ys(500)-50,VX1-VX0,VY1)}}
+
+function dessiner1(){const s=S1,T=s.t;
+ if(s.mode==='peau'){dessinerPeau({coup:s.coup,rc:22,red:0});
+  s.m.forEach(m=>m.k==='b'?bacterie(m.x,m.y,m.a):virus(m.x,m.y,8,null,{n:8,rot:m.a}));
+  legende([[(x,y)=>bacterie(x+2,y,0,.7),'Bactérie'],[(x,y)=>virus(x,y,6,null,{n:8}),'Virus']],VX1-290,26);
+  lab('Couche de cellules mortes',VX0+14,SURF+10,{f:13});lab('Épiderme',VX0+14,SURF+66,{f:13});lab('Derme',VX0+14,SURF+170,{f:13});lab('Capillaire sanguin',VX0+14,CAPY-36,{f:13});
+  if(s.coup>.5)lab('Coupure : une porte d\'entrée',560,SURF-26,{f:14,b:1,c:C.bad})}
+ else if(s.mode==='mucus')dessinerMucus();
+ else if(s.mode==='locale'){const rc=22+14*s.dil;dessinerPeau({coup:1,rc,red:s.dil});
+  // terminaison nerveuse
+  ctx.save();ctx.strokeStyle=C.hist;ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(VX1+20,CAPY+70);ctx.bezierCurveTo(820,CAPY+40,700,SURF+230,620,ys(620)+140);ctx.moveTo(620,ys(620)+140);ctx.lineTo(600,ys(600)+126);ctx.moveTo(620,ys(620)+140);ctx.lineTo(606,ys(606)+150);ctx.stroke();
+  if(s.swell>.55&&!s.fini){ctx.lineWidth=2.5;const k=Math.sin(T*18)>0?1:.4;ctx.globalAlpha=k;ctx.beginPath();ctx.moveTo(588,ys(588)+112);ctx.lineTo(578,ys(578)+100);ctx.lineTo(586,ys(586)+98);ctx.lineTo(574,ys(574)+84);ctx.stroke()}ctx.restore();
+  // mastocytes
+  masto.forEach(M=>{ctx.fillStyle=mix(C.derme.length===7?C.derme:'#f8ddd7','#c9a0ff',.55);ctx.beginPath();ctx.arc(M.x,M.y,20,0,TAU);ctx.fill();ctx.fillStyle=C.hist;for(let i=0;i<7;i++){const a=i*.9;ctx.beginPath();ctx.arc(M.x+Math.cos(a)*11,M.y+Math.sin(a)*11,3,0,TAU);ctx.fill()}});
+  s.hi.forEach(h=>{ctx.fillStyle=C.hist;ctx.globalAlpha=1-h.l/3;ctx.beginPath();ctx.arc(h.x,h.y,3.2,0,TAU);ctx.fill();ctx.globalAlpha=1});
+  s.pl.forEach(p=>{ctx.fillStyle=C.plasma;ctx.globalAlpha=.8*(1-p.l/3.6);ctx.beginPath();ctx.arc(p.x,p.y,4,0,TAU);ctx.fill();ctx.globalAlpha=1});
+  s.m.forEach(b=>bacterie(b.x,b.y,b.a,1,b.etat==='mange'?b.f:1));
+  s.ph.forEach(p=>{const sq=p.etat==='sort'?.62:1;phagocyte(p.x,p.y,21,p.w,{sx:sq,sy:p.etat==='sort'?1.25:1,al:.92})});
+  // chaleur
+  if(s.dil>.5){ctx.save();ctx.strokeStyle=C.chaud;ctx.lineWidth=2.5;ctx.globalAlpha=(s.dil-.5)*1.6;ctx.lineCap='round';for(let i=0;i<3;i++){const x=440+i*60,y0=ys(x)-30;ctx.beginPath();for(let k=0;k<=20;k++){const yy=y0-k*3;ctx.lineTo(x+Math.sin(k*.6+T*4)*5,yy)}ctx.stroke()}ctx.restore()}
+  legende([[(x,y)=>bacterie(x+2,y,0,.7),'Bactérie'],[(x,y)=>phagocyte(x,y,9,T),'Phagocyte'],[(x,y)=>{ctx.fillStyle=C.hist;ctx.beginPath();ctx.arc(x,y,4,0,TAU);ctx.fill()},'Histamine'],[(x,y)=>{ctx.fillStyle=C.plasma;ctx.beginPath();ctx.arc(x,y,4.5,0,TAU);ctx.fill()},'Plasma']],VX0+14,26);
+  lab('Mastocyte',masto[0].x-30,masto[0].y+36,{f:13,a:'c'});lab('Capillaire sanguin',VX0+14,CAPY-rc-18,{f:13});lab('Terminaison nerveuse',800,CAPY+8,{f:13,a:'c'})}
+ else dessinerGenerale()}
+
+function dessinerMucus(){const s=S1,T=s.t,f=$('#fumee').checked,mt=f?185:250,CT=330,CB=470;
+ ctx.fillStyle=C.air;ctx.fillRect(VX0,VY0,VX1-VX0,CT-VY0);
+ s.fum.forEach(p=>{ctx.fillStyle=C.fumee;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill()});
+ // tissu sous les cellules
+ ctx.fillStyle=C.derme;ctx.fillRect(VX0,CB,VX1-VX0,VY1-CB);ctx.fillStyle=C.sang;ctx.fillRect(VX0,560,VX1-VX0,36);ctx.strokeStyle=C.paroi;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(VX0,560);ctx.lineTo(VX1,560);ctx.moveTo(VX0,596);ctx.lineTo(VX1,596);ctx.stroke();
+ s.gr.forEach(g=>globuleRouge(g.x,578+g.o*8,.9));
+ // cellules
+ const x0=Math.floor(VX0/44)*44-44;
+ for(let x=x0;x<VX1+44;x+=44){const gob=((x/44)%4+4)%4===1;ctx.fillStyle=C.epi;rr(x+1.5,CT,41,CB-CT,8);ctx.fill();ctx.strokeStyle=C.epiB;ctx.lineWidth=1.4;ctx.stroke();
+  ctx.fillStyle=C.noyau;ctx.globalAlpha=.75;ctx.beginPath();ctx.ellipse(x+22,CB-34,8,13,0,0,TAU);ctx.fill();ctx.globalAlpha=1;
+  if(gob){ctx.fillStyle=C.mucusT;ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(x+22,CT+40,15,34,0,0,TAU);ctx.fill();ctx.globalAlpha=1;for(let k=0;k<6;k++){ctx.fillStyle=C.mucusT;ctx.beginPath();ctx.arc(x+15+(k%2)*13,CT+18+k*9,4,0,TAU);ctx.fill()}}
+  else{for(let j=0;j<5;j++){const bx=x+7+j*7.5;let th;if(f)th=-1.15+.05*Math.sin(T+j);else th=.55*Math.sin(T*5-x*.045)-.1;const L=f?30:50;
+    if(f&&(j+x/44)%2===0)continue;ctx.strokeStyle=f?C.cilF:C.cil;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(bx,CT);ctx.quadraticCurveTo(bx+Math.sin(th)*L*.4,CT-L*.6,bx+Math.sin(th)*L,CT-Math.cos(th)*L);ctx.stroke()}}}
+ // mucus
+ ctx.fillStyle=C.mucus;ctx.beginPath();ctx.moveTo(VX0,CT);for(let x=VX0;x<=VX1+10;x+=12)ctx.lineTo(x,mt+Math.sin(x*.03+T*(f?.1:1.4))*4);ctx.lineTo(VX1+10,CT);ctx.closePath();ctx.fill();
+ s.m.forEach(m=>{if(m.k==='p'){ctx.fillStyle=C.pouss;ctx.beginPath();ctx.arc(m.x,m.y,4.5,0,TAU);ctx.fill()}else if(m.k==='b')bacterie(m.x,m.y,m.a,.8);else virus(m.x,m.y,7,null,{n:8,rot:m.a})});
+ const ya=mt-30;fleche(560,ya,340,ya,C.acc,3.5);lab(f?'Le mucus avance à peine':'Le mucus remonte vers la gorge',575,ya,{f:14,b:1});
+ legende([[(x,y)=>bacterie(x+2,y,0,.7),'Bactérie'],[(x,y)=>virus(x,y,6,null,{n:8}),'Virus'],[(x,y)=>{ctx.fillStyle=C.pouss;ctx.beginPath();ctx.arc(x,y,5,0,TAU);ctx.fill()},'Poussière']],VX0+14,26);
+ lab('Mucus collant',VX0+14,(mt+CT)/2-8,{f:13});lab(f?'Cils paralysés':'Cils qui battent',VX0+14,CT+20,{f:13});lab('Cellule à mucus',VX0+14+(((Math.floor(VX0/44)*44-44)/44%4+4)%4===1?0:0),CB-12,{f:13});lab('Paroi de la trachée (coupe)',VX1-14,CB+40,{f:13,a:'r'})}
+
+function silhouette(col,ox=0,oy=0,sc=1,fr=0){ctx.save();ctx.translate(ox,oy);ctx.scale(sc,sc);ctx.fillStyle=ctx.strokeStyle=col;ctx.lineCap='round';
+ const j=fr?Math.sin(S1.t*40)*fr:0;ctx.translate(j,0);
+ ctx.beginPath();ctx.arc(300,92,44,0,TAU);ctx.fill();ctx.fillRect(284,128,32,30);rr(228,148,144,215,44);ctx.fill();
+ ctx.lineWidth=34;ctx.beginPath();ctx.moveTo(242,172);ctx.lineTo(185,335);ctx.moveTo(358,172);ctx.lineTo(415,335);ctx.stroke();
+ ctx.lineWidth=44;ctx.beginPath();ctx.moveTo(268,340);ctx.lineTo(258,590);ctx.moveTo(332,340);ctx.lineTo(342,590);ctx.stroke();ctx.restore()}
+function dessinerGenerale(){const s=S1,T=s.t,chaud=clamp((s.T-37)/2.3,0,1);
+ ctx.fillStyle=C.fond;ctx.fillRect(VX0,VY0,VX1-VX0,VY1-VY0);
+ panneau(70,18,500,604,'Inflammation générale : tout le corps');
+ ctx.save();ctx.translate(30,10);
+ silhouette(mix(C.peau,C.chaud,chaud*.6),0,0,1,(T>2&&T<7)?1.2:0);
+ // os de la cuisse (moelle osseuse)
+ ctx.strokeStyle=C.os;ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(268,372);ctx.lineTo(262,470);ctx.moveTo(332,372);ctx.lineTo(338,470);ctx.stroke();
+ ctx.strokeStyle=C.paroi;ctx.lineWidth=3;ctx.globalAlpha=.7;VAIS.forEach(P=>{ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()});ctx.globalAlpha=1;
+ s.mb.forEach(m=>{const[x,y]=surVais(m.p,m.u);ctx.fillStyle=C.virus;ctx.beginPath();ctx.arc(x,y,4.5,0,TAU);ctx.fill()});
+ s.ws.forEach(m=>{const[x,y]=surVais(m.p,m.u);ctx.fillStyle=C.phago;ctx.strokeStyle=C.phagoB;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,6,0,TAU);ctx.fill();ctx.stroke()});
+ ctx.restore();
+ lab('Moelle osseuse : fabrique plus de globules blancs',320,520,{f:13,a:'c'});
+ // thermomètre
+ const tx=500,top=110,bas=440,yT=v=>bas-(v-35.5)/(41.5-35.5)*(bas-top);
+ ctx.fillStyle=C.label;rr(tx-15,top-20,30,bas-top+40,15);ctx.fill();ctx.beginPath();ctx.arc(tx,bas+30,26,0,TAU);ctx.fill();
+ ctx.fillStyle='#e0413a';ctx.beginPath();ctx.arc(tx,bas+30,19,0,TAU);ctx.fill();rr(tx-7,yT(s.T),14,bas+30-yT(s.T),7);ctx.fill();
+ for(let v=36;v<=41;v++){const y=yT(v);ctx.strokeStyle=C.sub;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(tx+15,y);ctx.lineTo(tx+24,y);ctx.stroke();texte(v+' °C',tx+28,y,{f:12,c:C.sub,w:700})}
+ ctx.setLineDash([5,5]);ctx.strokeStyle=C.ok;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx-30,yT(37));ctx.lineTo(tx+15,yT(37));ctx.stroke();ctx.setLineDash([]);
+ texte(fmt(s.T)+' °C',tx,top-44,{b:1,f:26,a:'center',c:s.T>=38?C.bad:C.ink});
+ // comparaison locale / générale
+ panneau(600,18,330,604,'Locale ou générale?');
+ ctx.save();ctx.translate(0,0);silhouette(C.peau,555,60,.5);ctx.restore();
+ const g=ctx.createRadialGradient(555+410*.5,60+330*.5,2,555+410*.5,60+330*.5,26);g.addColorStop(0,'rgba(235,40,40,.9)');g.addColorStop(1,'rgba(235,40,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(555+410*.5,60+330*.5,26,0,TAU);ctx.fill();
+ texte('Locale',860,120,{b:1,f:17,c:C.ink,a:'center'});texte('seulement à',860,146,{f:14,c:C.sub,a:'center'});texte('l\'endroit blessé',860,166,{f:14,c:C.sub,a:'center'});
+ silhouette(mix(C.peau,C.chaud,.6),555,330,.5);
+ texte('Générale',860,400,{b:1,f:17,a:'center'});texte('dans tout',860,426,{f:14,c:C.sub,a:'center'});texte('le corps (fièvre)',860,446,{f:14,c:C.sub,a:'center'})}
+
+/* Fiche à droite (écran 1) */
+const SIGNES_L=[['rougeur','Rougeur'],['chaleur','Chaleur'],['enflure','Enflure'],['douleur','Douleur']];
+const SIGNES_G=[['fievre','Fièvre'],['frissons','Frissons'],['fatigue','Fatigue'],['muscle','Courbatures'],['globules','Plus de globules blancs']];
+let dernierInfo='';
+function info1(neuf){const s=S1,el=$('#info1');let h='';
+ if(s.mode==='peau'){h=`<h2>La peau : une barrière</h2><div class="cpt"><div><b>${s.bloq}</b><span>microbes bloqués</span></div><div><b>${s.entres}</b><span>microbes entrés</span></div></div>
+  <p class="etape" style="margin-top:8px">${$('#coupure').checked?'Par la coupure, les microbes franchissent la 1re ligne de défense et entrent dans le derme.':'Les cellules mortes de la surface sont collées et serrées : les microbes rebondissent sans pouvoir entrer. La sueur et le sébum, un peu acides, nuisent aussi aux microbes.'}</p>
+  ${s.entres>=3?`<button type="button" class="btn prim" style="width:100%" data-va="locale">${I.suiv}Voir la 2e ligne de défense</button>`:''}`}
+ else if(s.mode==='mucus'){const f=$('#fumee').checked;h=`<h2>Le mucus et les cils</h2><div class="cpt"><div><b>${s.pris}</b><span>pris dans le mucus</span></div><div><b>${s.exp}</b><span>remontés vers la gorge</span></div><div><b>${s.att}</b><span>microbes sur les cellules</span></div></div>
+  <p class="etape" style="margin-top:8px">${f?'La fumée paralyse les cils : le mucus s\'accumule (toux du fumeur) et les microbes ont le temps d\'atteindre les cellules. Les fumeurs ont plus d\'infections respiratoires.':'Le mucus est collant : les microbes et les poussières y restent pris. Les cils battent sans arrêt et font remonter le mucus vers la gorge, où on l\'avale ou on le crache en toussant.'}</p>`}
+ else if(s.mode==='locale'){const T=s.t,on={rougeur:s.dil>.3,chaleur:s.dil>.5,enflure:s.swell>.35,douleur:s.swell>.55&&!s.fini};
+  const et=T<1.5?'Des bactéries entrent par la coupure et commencent à se multiplier.':T<3?'Les cellules du tissu (mastocytes) libèrent des signaux chimiques, comme l\'histamine.':T<5?'Les capillaires se dilatent : plus de sang arrive. La région devient rouge et chaude.':T<6.5?'Du plasma sort des capillaires : le tissu enfle. L\'enflure appuie sur les terminaisons nerveuses : douleur.':!s.fini?'Les phagocytes (globules blancs) sortent des capillaires, vont vers les bactéries, les englobent et les digèrent : c\'est la phagocytose.':'Toutes les bactéries sont digérées. L\'enflure et la rougeur diminuent : la région guérit.';
+  h=`<h2>Inflammation locale</h2><p class="etape">${et}</p><ul class="signes" style="margin-top:8px">${SIGNES_L.map(([k,t])=>`<li class="${on[k]?'on':''}">${I[k]}${t}</li>`).join('')}</ul>
+  <div class="cpt" style="margin-top:8px"><div><b>${s.m.filter(b=>b.etat==='libre').length}</b><span>bactéries</span></div><div><b>${s.ph.filter(p=>p.etat!=='sang').length}</b><span>phagocytes sur place</span></div></div>`}
+ else{const T=s.t,on={fievre:s.T>=38,frissons:T>2&&T<7,fatigue:T>4&&T<20,muscle:T>5&&T<18,globules:T>3&&T<22};
+  const et=T<1.5?'Les microbes se sont répandus dans le sang : tout le corps réagit.':T<9?'Des substances libérées par les globules blancs atteignent le cerveau, qui monte la température du corps : c\'est la fièvre. On a des frissons, on est fatigué.':T<16?'La fièvre ralentit la multiplication des microbes et accélère le travail des globules blancs. La moelle osseuse en fabrique davantage.':'Les microbes sont éliminés : la fièvre baisse et on se sent mieux.';
+  h=`<h2>Inflammation générale</h2><p class="etape">${et}</p><ul class="signes" style="margin-top:8px">${SIGNES_G.map(([k,t])=>`<li class="${on[k]?'on':''}">${I[k]}${t}</li>`).join('')}</ul>`}
+ if(h!==dernierInfo){dernierInfo=h;el.innerHTML=h;const b=el.querySelector('[data-va]');if(b)b.onclick=()=>choisirMode1(b.dataset.va)}}
+function choisirMode1(m){S1.mode=m;$$('#t1a button,#t1b button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));init1()}
+$$('#t1a button,#t1b button').forEach(b=>b.onclick=()=>choisirMode1(b.dataset.m));
+$('#coupure').onchange=()=>{S1.entres=S1.entres;info1()};
+$('#fumee').onchange=()=>{if(!$('#fumee').checked){S1.m.forEach(m=>{if(m.etat==='cellule'){m.etat='pris';m.d=.9}})}info1()};
+
+/* ====================================================================
+   ÉCRAN 2 : LES ANTICORPS (3e ligne de défense)
+   ==================================================================== */
+const A2={cible:null};
+const POS_L=[[540,190],[710,165],[880,200],[560,440],[730,470],[895,425]];
+const CENTRE_V=[210,330];
+function init2(nouveau=true){const a=A2;if(nouveau||!a.cible)a.cible=FORMES[Math.random()*6|0];
+ const fs=shuffle([a.cible,...shuffle(FORMES.filter(f=>f!==a.cible)).slice(0,5)]);
+ Object.assign(a,{phase:'choix',t:0,jour:0,expo:1,L:POS_L.map((p,i)=>({x:p[0],y:p[1],k:fs[i],al:1,faux:0,rot:R(0,TAU)})),choisi:null,cl:[],ac:[],vi:[],ph:null,acc:0,essais:0});
+ $('#retour2').disabled=true;$('#retour2').innerHTML=I.microbe+'Le même microbe revient';$('#autre2').innerHTML=I.melanger+'Un autre microbe';
+ question({qq:'À toi',q:'Quel lymphocyte B peut reconnaître les antigènes de ce virus? Clique sur la bonne cellule.',haut:true,passer:()=>demarrer2()});majEtapes2()}
+function demarrer2(){const a=A2;fermerQ();a.choisi=a.L.find(l=>l.k===a.cible);a.phase='activation';a.t=0}
+function clic2(x,y){const a=A2;if(a.phase!=='choix')return;const l=a.L.find(l=>Math.hypot(l.x-x,l.y-y)<62);if(!l)return;
+ if(l.k===a.cible)demarrer2();else{l.faux=1.4;a.essais++}}
+function vEtat(v){return v.att.filter(Boolean).length}
+function nouveauxVirus(){const a=A2;a.vi=[];for(let i=0;i<9;i++)a.vi.push({x:R(60,360),y:R(110,560),vx:R(-15,15),vy:R(-15,15),r:22,att:Array(8).fill(false),cib:Array(8).fill(false),rot:R(0,TAU),al:1})}
+function cloner(n){const a=A2;while(a.cl.length<n){const p=a.cl[a.cl.length%Math.max(1,a.cl.length)]||{x:600,y:320};a.cl.push({x:p.x+R(-4,4),y:p.y+R(-4,4),tx:0,ty:0,type:'B',al:1})}
+ a.cl.forEach((c,i)=>{const r=n===1?0:n<=4?70:n<=8?105:135,an=i/n*TAU+.3;c.tx=650+Math.cos(an)*r;c.ty=330+Math.sin(an)*r*.95})}
+function maj2(dt){const a=A2;a.t+=dt;const t=a.t;
+ a.L.forEach(l=>{l.rot+=dt*.15;l.faux=Math.max(0,l.faux-dt)});
+ const cibleJ={choix:0,activation:3,clonage:7,production:13,phago:20,memoire:30,clonage2:32,production2:36,phago2:42,fin:60}[a.phase]??0;
+ a.jour=Math.min(cibleJ,a.jour+dt*(a.expo===2?6:5));
+ if(a.phase==='activation'){a.L.forEach(l=>{if(l!==a.choisi)l.al=Math.max(0,l.al-dt*.8)});const c=a.choisi;c.x+=(650-c.x)*Math.min(1,dt*2.5);c.y+=(330-c.y)*Math.min(1,dt*2.5);
+  if(t>1.8){a.phase='clonage';a.t=0;a.cl=[{x:c.x,y:c.y,tx:650,ty:330,type:'B',al:1}];c.al=0}}
+ else if(a.phase==='clonage'||a.phase==='clonage2'){const pas=a.phase==='clonage'?.9:.35,max=a.phase==='clonage'?8:16;const n=Math.min(max,2**Math.floor(t/pas)*(a.phase==='clonage2'?2:1));if(n>a.cl.length)cloner(n);
+  if(t>pas*(a.phase==='clonage'?3.6:3.4)){a.cl.forEach((c,i)=>c.type=a.phase==='clonage'?(i<6?'P':'M'):(i<12?'P':'M'));if(a.phase==='clonage')nouveauxVirus();a.phase=a.phase==='clonage'?'production':'production2';a.t=0}}
+ else if(a.phase==='production'||a.phase==='production2'){a.acc+=dt;const per=a.phase==='production'?.075:.025;
+  while(a.acc>per){a.acc-=per;const P=a.cl.filter(c=>c.type==='P');const libres=[];a.vi.forEach(v=>v.cib.forEach((b,s)=>{if(!b)libres.push([v,s])}));
+   if(P.length&&libres.length&&a.ac.length<260){const p=P[Math.random()*P.length|0],[v,s]=libres[Math.random()*libres.length|0];v.cib[s]=true;a.ac.push({x:p.x,y:p.y,v,s,etat:'vol',ang:0})}else if(P.length&&a.ac.length<260){const p=P[Math.random()*P.length|0],an=R(0,TAU);a.ac.push({x:p.x,y:p.y,vx:Math.cos(an)*R(40,90)-60,vy:Math.sin(an)*R(40,90),etat:'libre',ang:R(0,TAU),l:0})}}
+  if((a.vi.every(v=>vEtat(v)>=3)&&t>2)||t>9){a.phase=a.phase==='production'?'phago':'phago2';a.t=0;a.ph={x:VX0-60,y:600,r:40}}}
+ else if(a.phase==='phago'||a.phase==='phago2'){const p=a.ph,cx=CENTRE_V[0],cy=CENTRE_V[1];p.x+=(cx-p.x)*Math.min(1,dt*1.6);p.y+=(cy-p.y)*Math.min(1,dt*1.6);p.r=Math.min(125,p.r+dt*45);
+  if(t>2){a.vi.forEach(v=>v.al=Math.max(0,v.al-dt*.6))}
+  if(t>4.2){a.phase=a.phase==='phago'?'memoire':'fin';a.t=0;a.vi=[];a.ac=a.ac.filter(x=>x.etat==='libre')}}
+ else if(a.phase==='memoire'||a.phase==='fin'){a.cl.forEach(c=>{if(c.type==='P')c.al=Math.max(0,c.al-dt*.6)});const M=a.cl.filter(c=>c.type==='M');M.forEach((c,i)=>{c.tx=650+(i-(M.length-1)/2)*Math.min(70,300/M.length);c.ty=330});
+  if(a.ph)a.ph.r=Math.max(0,a.ph.r-dt*40);if(a.phase==='memoire'&&t>1.5)$('#retour2').disabled=false}
+ a.cl.forEach(c=>{c.x+=(c.tx-c.x)*Math.min(1,dt*3);c.y+=(c.ty-c.y)*Math.min(1,dt*3)});a.cl=a.cl.filter(c=>c.al>0);
+ // virus : agglutination
+ const vi=a.vi;vi.forEach(v=>{v.rot+=dt*.2;const n=vEtat(v);const k=n>=2?1.4:0;v.vx+=((CENTRE_V[0]-v.x)*k*.05+R(-30,30))*dt;v.vy+=((CENTRE_V[1]-v.y)*k*.05+R(-30,30))*dt;
+  vi.forEach(w=>{if(w===v)return;const dx=v.x-w.x,dy=v.y-w.y,d=Math.hypot(dx,dy)||1;if(d<64){v.vx+=dx/d*(64-d)*dt*4;v.vy+=dy/d*(64-d)*dt*4}});
+  v.vx*=1-dt*1.5;v.vy*=1-dt*1.5;v.x=clamp(v.x+v.vx*dt,40,420);v.y=clamp(v.y+v.vy*dt,90,580)});
+ a.ac.forEach(x=>{if(x.etat==='vol'){const v=x.v,an=v.rot+x.s*TAU/8,tx=v.x+Math.cos(an)*(v.r*1.42+15),ty=v.y+Math.sin(an)*(v.r*1.42+15);const dx=tx-x.x,dy=ty-x.y,d=Math.hypot(dx,dy);x.ang=Math.atan2(v.y-x.y,v.x-x.x)+Math.PI/2;
+   if(d<8){x.etat='fixe';v.att[x.s]=true}else{const sp=Math.min(d,330*dt);x.x+=dx/d*sp;x.y+=dy/d*sp}}
+  else if(x.etat==='fixe'){const v=x.v,an=v.rot+x.s*TAU/8;x.x=v.x+Math.cos(an)*(v.r*1.42+15);x.y=v.y+Math.sin(an)*(v.r*1.42+15);x.ang=an-Math.PI/2+Math.PI;x.al=v.al}
+  else{x.x+=x.vx*dt;x.y+=x.vy*dt;x.ang+=dt;x.l+=dt}});
+ a.ac=a.ac.filter(x=>x.etat!=='libre'||(x.l<6&&x.x>VX0-20));if(a.phase==='fin'||a.phase==='memoire')a.ac=a.ac.filter(x=>x.etat!=='fixe');
+ majEtapes2()}
+function revenir2(){const a=A2;a.expo=2;a.phase='clonage2';a.t=0;$('#retour2').disabled=true;nouveauxVirus();a.cl.forEach(c=>c.type='B');a.ph=null}
+let etapeAff=-1;
+function majEtapes2(){const a=A2;const e={choix:-1,activation:0,clonage:1,clonage2:1,production:a.t>1.2?3:2,production2:a.t>.6?3:2,phago:4,phago2:4,memoire:5,fin:5}[a.phase];
+ if(e===etapeAff)return;etapeAff=e;$$('#etapes2 li').forEach((li,i)=>{li.classList.toggle('on',i===e);li.classList.toggle('fini',i<e)})}
+function dessiner2(){const a=A2,T=a.t;ctx.fillStyle=C.fond;ctx.fillRect(VX0,VY0,VX1-VX0,VY1-VY0);
+ // fond : plasma / lymphe
+ const g=ctx.createRadialGradient(500,320,50,500,320,700);g.addColorStop(0,sombre?'#221b38':'#f3eefe');g.addColorStop(1,sombre?'#14121f':'#faf9ff');ctx.fillStyle=g;ctx.fillRect(VX0,VY0,VX1-VX0,VY1-VY0);
+ if(a.phase==='choix'||a.phase==='activation'){virus(CENTRE_V[0],CENTRE_V[1],62,a.cible,{n:9,rot:performance.now()/6000});
+  lab('Virus',CENTRE_V[0],CENTRE_V[1]+108,{a:'c',b:1});
+  ctx.fillStyle=COL[a.cible];forme(a.cible,CENTRE_V[0]-40,CENTRE_V[1]+150,13);ctx.fill();lab('= un antigène',CENTRE_V[0]-22,CENTRE_V[1]+150,{f:14})}
+ a.L.forEach(l=>{if(l.al<=0)return;const sh=l.faux>0?Math.sin(l.faux*40)*6*Math.min(1,l.faux):0;cellule(l.x+sh,l.y,40,C.lymB,C.lymBN,l.k,{al:l.al,rot:l.rot});
+  if(l.faux>0){ctx.save();ctx.globalAlpha=Math.min(1,l.faux);ctx.strokeStyle=C.bad;ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(l.x-24,l.y-24);ctx.lineTo(l.x+24,l.y+24);ctx.moveTo(l.x+24,l.y-24);ctx.lineTo(l.x-24,l.y+24);ctx.stroke();ctx.restore();lab('Forme différente',l.x,l.y+70,{a:'c',f:13,c:C.bad})}});
+ if(a.phase==='choix')lab('Lymphocytes B : chacun a des récepteurs d\'une seule forme',720,600,{a:'c',f:14});
+ if(a.phase==='activation')lab('Le bon lymphocyte est activé',650,600,{a:'c',f:15,b:1});
+ a.vi.forEach(v=>{const lib=v.att.map(x=>!x);virus(v.x,v.y,v.r,a.cible,{al:v.al,rot:v.rot,libres:lib.map(x=>x)})});
+ if(a.ph&&a.ph.r>0){phagocyte(a.ph.x,a.ph.y,a.ph.r,performance.now()/1000,{al:.55});if(a.phase.startsWith('phago'))lab('Phagocyte : il englobe les virus collés',a.ph.x,Math.min(610,a.ph.y+a.ph.r+24),{a:'c',f:14})}
+ a.ac.forEach(x=>anticorps(x.x,x.y,x.ang,a.cible,.9,x.al??1));
+ a.cl.forEach(c=>{const col=c.type==='P'?C.plasmo:c.type==='M'?C.mem:C.lymB,colN=c.type==='P'?C.plasmoN:c.type==='M'?C.memN:C.lymBN;cellule(c.x,c.y,c.type==='P'?34:30,col,colN,a.cible,{al:c.al,rec:c.type!=='P',n:5,lettre:c.type==='M'?'M':'',noyau:c.type==='P'?.45:.6})});
+ const ph=a.phase;
+ if(ph==='clonage'||ph==='clonage2')lab(ph==='clonage'?'Il se multiplie : des clones identiques':'Les cellules mémoire se multiplient tout de suite!',650,600,{a:'c',f:15,b:1});
+ if(ph.startsWith('production')){lab('Plasmocytes : ils fabriquent des anticorps',780,600,{a:'c',f:14});if(T>1.2)lab('Les anticorps collent les virus ensemble',CENTRE_V[0]+20,40,{a:'c',f:14})}
+ if(ph==='memoire'||ph==='fin'){lab(ph==='memoire'?'Cellules mémoire : elles restent dans le corps pendant des années':'Réponse rapide et forte : on n\'est même pas malade',650,430,{a:'c',f:15,b:1})}
+ legende([[(x,y)=>cellule(x,y,8,C.lymB,C.lymBN),'Lymphocyte B'],[(x,y)=>cellule(x,y,8,C.plasmo,C.plasmoN),'Plasmocyte'],[(x,y)=>cellule(x,y,8,C.mem,C.memN),'Mémoire'],[(x,y)=>anticorps(x,y+3,0,null,.5),'Anticorps']],VX1-560,26)}
+/* Graphique : anticorps selon les jours */
+const gcv=$('#graphe'),gx=gcv.getContext('2d');let GW=0,GH=0;
+function dimGraphe(){const r=gcv.getBoundingClientRect();if(!r.width)return;GW=r.width;GH=r.height;gcv.width=GW*DPR;gcv.height=GH*DPR}
+const gu=u=>u<=0?0:u*u*Math.exp(2*(1-u));
+const yAc=d=>.3*gu((d-5)/8)+(d>=30?.95*gu((d-31.5)/4.5):0);
+function dessinerGraphe(){if(!GW)dimGraphe();if(!GW)return;const g=gx;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,GW,GH);
+ const L=34,Rr=8,Tp=10,B=GH-24,X=d=>L+d/60*(GW-L-Rr),Y=v=>B-v/1.08*(B-Tp);g.font=`700 11.5px ${POL}`;
+ g.strokeStyle=C.grille;g.lineWidth=1;g.beginPath();g.moveTo(L,Tp);g.lineTo(L,B);g.lineTo(GW-Rr,B);g.stroke();
+ g.fillStyle=C.sub;g.textAlign='center';[0,10,20,30,40,50,60].forEach(d=>g.fillText(d,X(d),B+14));g.textAlign='left';g.fillText('jours',GW-Rr-34,B-6);
+ g.save();g.translate(12,(Tp+B)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('Anticorps',0,0);g.restore();
+ g.setLineDash([4,4]);[0,30].forEach(d=>{g.beginPath();g.moveTo(X(d),Tp);g.lineTo(X(d),B);g.stroke()});g.setLineDash([]);
+ g.fillStyle=C.sub;g.fillText('1er contact',X(0)+4,Tp+8);g.fillText('2e contact',X(30)+4,Tp+8);
+ const j=A2.jour;g.strokeStyle=C.acc2;g.lineWidth=3;g.lineJoin='round';g.beginPath();for(let d=0;d<=j;d+=.25){const x=X(d),y=Y(yAc(d));d?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+ if(j>=40){g.fillStyle=C.acc;g.font=`800 12px ${POL}`;g.fillText('plus rapide, plus fort',X(37),Tp+24)}}
+$('#retour2').onclick=revenir2;$('#autre2').onclick=()=>init2(true);
+
+/* ====================================================================
+   ÉCRAN 3 : IMMUNITÉ PASSIVE OU ACTIVE
+   ==================================================================== */
+const I3={cas:'placenta',t:0,pred:null};
+const rep=(m,t0,pic,amp,tau,plat)=>m<t0?0:m<pic?amp*ease((m-t0)/(pic-t0)):plat+(amp-plat)*Math.exp(-(m-pic)/tau);
+const CAS={
+ placenta:{type:'passive',titre:'Par le placenta',ac:m=>.85*Math.exp(-m/2.2),mem:()=>0,malade:()=>false,microbe:()=>false,ev:[[0,'Naissance']],
+  tab:['La mère','Non','Non','Immédiate, mais disparaît en quelques mois']},
+ lait:{type:'passive',titre:'Par le lait maternel',ac:m=>m<12?.32+.04*Math.sin(m*4):.32*Math.exp(-(m-12)/.6),mem:()=>0,malade:()=>false,microbe:()=>false,ev:[[0,'Naissance'],[12,'Fin de l\'allaitement']],
+  tab:['La mère','Non','Non','Seulement pendant l\'allaitement']},
+ infection:{type:'active',titre:'Après une infection',ac:m=>Math.max(rep(m,.25,1.1,.8,2.5,.2),rep(m,12,12.4,1,3,.35)),mem:m=>m<.6?0:m<12?3:5,malade:m=>m<1,microbe:m=>m<.9||(m>=12&&m<12.3),ev:[[0,'Infection'],[12,'Le même microbe revient']],
+  tab:['Le corps de la personne','Oui, la 1re fois','Oui','Longue, souvent toute la vie']},
+ vaccination:{type:'active',titre:'Après une vaccination',ac:m=>Math.max(rep(m,.35,1.1,.45,2,.12),rep(m,6,6.5,.8,3,.3),rep(m,12,12.35,1,3,.35)),mem:m=>m<.7?0:m<6.4?2:m<12?4:5,malade:()=>false,microbe:m=>m>=12&&m<12.25,ev:[[0,'1re dose'],[6,'Rappel'],[12,'Contact avec le microbe']],
+  tab:['Le corps de la personne','Non','Oui','Longue; les rappels la renforcent']}};
+const SEUIL=.25,DUREE3=18;
+const POSY=Array.from({length:40},()=>({x:R(-1,1),y:R(-1,1),a:R(0,TAU),v:R(-1,1)})).filter(p=>p.x*p.x+p.y*p.y<.72);
+function init3(){I3.t=0;
+ if(I3.pred===null&&I3.cas==='placenta')question({q:'Ce bébé a reçu les anticorps de sa mère par le placenta. À 1 an, ces anticorps le protégeront-ils encore?',choix:[{t:'Oui',fn:()=>{I3.pred='oui'}},{t:'Non',fn:()=>{I3.pred='non'}}],passer:()=>{I3.pred='passe'}});
+ info3(true)}
+function maj3(dt){if(!$('#banner').hidden)return;I3.t=Math.min(DUREE3,I3.t+dt*1.25);info3()}
+function dessiner3(){const c=CAS[I3.cas],m=I3.t,T=performance.now()/1000;ctx.fillStyle=C.fond;ctx.fillRect(VX0,VY0,VX1-VX0,VY1-VY0);
+ panneau(16,12,604,300,c.titre);panneau(636,12,348,300,'Dans le sang');
+ // illustration
+ if(I3.cas==='placenta'){ctx.fillStyle=mix(C.derme,'#ff9ab0',.35);ctx.beginPath();ctx.ellipse(220,180,120,105,0,0,TAU);ctx.fill();
+  ctx.fillStyle=sombre?'#b0506a':'#d97a92';ctx.beginPath();ctx.ellipse(300,100,48,22,.5,0,TAU);ctx.fill();
+  ctx.strokeStyle=sombre?'#d98aa0':'#c46480';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(290,110);ctx.bezierCurveTo(290,170,240,150,225,190);ctx.stroke();
+  ctx.fillStyle=C.peau;ctx.beginPath();ctx.arc(175,150,30,0,TAU);ctx.fill();ctx.beginPath();ctx.ellipse(205,215,48,36,.4,0,TAU);ctx.fill();
+  for(let i=0;i<4;i++){const u=((T*.35+i/4)%1),x=lerp(290,225,u),y=lerp(105,195,u)+Math.sin(u*6)*10;anticorps(x,y,u*4,null,.55)}
+  texte('Avant la naissance, les anticorps',395,150,{f:14,w:700});texte('de la mère traversent le placenta.',395,170,{f:14,w:700});texte('Le bébé naît déjà protégé.',395,200,{f:14,c:C.sub})}
+ else if(I3.cas==='lait'){silhouette(C.peau,40,40,.42);const fin=m>=12;ctx.save();ctx.globalAlpha=fin?.35:1;ctx.fillStyle=sombre?'#f4f1ea':'#ffffff';ctx.strokeStyle=C.sub;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(420,70);ctx.bezierCurveTo(460,130,490,170,490,205);ctx.arc(420,205,70,0,Math.PI);ctx.bezierCurveTo(350,170,380,130,420,70);ctx.fill();ctx.stroke();
+  for(let i=0;i<5;i++)anticorps(395+(i%3)*25,180+(i>2?30:0),Math.sin(T+i)*.4,null,.7);ctx.restore();
+  if(!fin){fleche(345,200,280,200,C.acc,3)}texte(fin?'Fin de l\'allaitement':'Le lait maternel contient des anticorps',420,295-10,{f:14,w:700,a:'center'})}
+ else{const mal=c.malade(m);silhouette(mix(C.peau,C.chaud,mal?.5:0),0,30,.43);
+  if(c.microbe(m))for(let i=0;i<6;i++){const a=T*.6+i;virus(150+Math.cos(a)*90,150+Math.sin(a*1.3)*70,9,'etoile',{n:7})}
+  if(I3.cas==='vaccination'){const inj=m<.5||(m>=6&&m<6.5);ctx.save();ctx.translate(250,140);ctx.rotate(-.6);ctx.globalAlpha=inj?1:.35;ctx.fillStyle=C.label;rr(0,-9,90,18,5);ctx.fill();ctx.strokeStyle=C.sub;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=C.plasma;rr(30,-6,56,12,3);ctx.fill();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-32,0);ctx.stroke();ctx.fillRect(88,-14,6,28);ctx.restore()}
+  lab(mal?'Malade':'En santé',400,90,{f:16,b:1,c:mal?C.bad:C.ok});
+  texte(I3.cas==='infection'?'Le corps fabrique lui-même':'Le vaccin montre l\'antigène',400,150,{f:14,w:700});texte(I3.cas==='infection'?'ses anticorps et des cellules mémoire.':'sans causer la maladie : le corps fabrique',400,170,{f:14,w:700});
+  if(I3.cas==='vaccination')texte('ses anticorps et des cellules mémoire.',400,190,{f:14,w:700})}
+ // dans le sang
+ const cx=810,cy=170,cr=118,ac=c.ac(m);ctx.save();ctx.beginPath();ctx.arc(cx,cy,cr,0,TAU);ctx.fillStyle=sombre?'#3a1d28':'#fbe3e3';ctx.fill();ctx.clip();
+ const n=Math.round(ac*POSY.length);POSY.slice(0,n).forEach((p,i)=>anticorps(cx+p.x*cr+Math.sin(T*.8+i)*4,cy+p.y*cr+Math.cos(T*.7+i)*4,p.a+T*p.v*.3,'etoile',.85));
+ const nm=c.mem(m);for(let i=0;i<nm;i++)cellule(cx-60+i*30,cy+70,13,C.mem,C.memN,null,{lettre:'M'});
+ if(c.microbe(m))for(let i=0;i<4;i++)virus(cx-50+i*35,cy-60+Math.sin(T+i)*8,10,'etoile',{n:7});
+ ctx.restore();texte(n+' anticorps',cx,296,{f:13,c:C.sub,a:'center',w:700});
+ // graphique
+ const gx0=78,gx1=962,gy0=350,gy1=560,X=v=>gx0+v/DUREE3*(gx1-gx0),Y=v=>gy1-v/1.1*(gy1-gy0);
+ panneau(16,324,968,306,'');
+ ctx.strokeStyle=C.grille;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx0,gy0-10);ctx.lineTo(gx0,gy1);ctx.lineTo(gx1,gy1);ctx.stroke();
+ for(let k=0;k<=DUREE3;k+=3)texte(k+(k===DUREE3?' mois':''),X(k),gy1+16,{f:13,c:C.sub,a:'center',w:700});
+ ctx.save();ctx.translate(40,(gy0+gy1)/2);ctx.rotate(-Math.PI/2);texte('Quantité d\'anticorps',0,0,{f:13,c:C.sub,a:'center',w:700});ctx.restore();
+ if(I3.cas==='infection'){ctx.fillStyle='rgba(217,67,74,.15)';ctx.fillRect(X(0),gy0-10,X(1)-X(0),gy1-gy0+10);texte('Malade',X(1)+6,gy0+4,{f:12,c:C.bad,w:800})}
+ ctx.setLineDash([6,5]);ctx.strokeStyle=C.ok;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(gx0,Y(SEUIL));ctx.lineTo(gx1,Y(SEUIL));ctx.stroke();ctx.setLineDash([]);texte('Seuil de protection',gx1-4,Y(SEUIL)-10,{f:12,c:C.ok,a:'right',w:800});
+ c.ev.forEach(([v,t])=>{ctx.setLineDash([3,4]);ctx.strokeStyle=C.sub;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(v),gy0-10);ctx.lineTo(X(v),gy1);ctx.stroke();ctx.setLineDash([]);texte(t,X(v)+5,gy0+(v?4:20),{f:12.5,c:C.sub,w:800})});
+ ctx.strokeStyle=c.type==='passive'?'#f0a030':C.acc2;ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();for(let v=0;v<=m;v+=.05){const x=X(v),y=Y(c.ac(v));v?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+ ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(X(m),Y(ac),6,0,TAU);ctx.fill();
+ // bande des cellules mémoire
+ const by=gy1+34;texte('Cellules mémoire',gx0-60,by+8,{f:12.5,c:C.sub,w:800});ctx.fillStyle=C.grille;rr(gx0+60,by,gx1-gx0-60,14,7);ctx.fill();
+ ctx.fillStyle=C.mem;for(let v=0;v<m;v+=.1)if(c.mem(v)>0){ctx.fillRect(X(v),by,X(v+.1)-X(v)+.5,14)}
+ if(c.type==='passive')texte('aucune : rien n\'est fabriqué',gx0+70,by+8,{f:12,c:C.sub,w:700})}
+let dernier3='';
+function info3(neuf){const c=CAS[I3.cas],m=I3.t;let v='';
+ if(I3.cas==='placenta'&&I3.pred&&I3.pred!=='passe'&&m>=12){const ok=I3.pred==='non';v=`<p class="verdict ${ok?'ok':'bad'}">${ok?'Bonne prédiction!':'Pas tout à fait.'}</p><p class="muted" style="margin-bottom:8px">Les anticorps reçus de la mère ne sont pas fabriqués par le bébé : ils disparaissent en quelques mois. C'est pourquoi on vaccine les bébés dès 2 mois.</p>`}
+ const h=`${v}<h2>${c.titre} <span class="pill ${c.type==='passive'?'pa':'ac'}">Immunité ${c.type}</span></h2><table class="tab"><tr><td>Qui fabrique les anticorps?</td><td>${c.tab[0]}</td></tr><tr><td>Est-on malade?</td><td>${c.tab[1]}</td></tr><tr><td>Cellules mémoire?</td><td>${c.tab[2]}</td></tr><tr><td>Protection</td><td>${c.tab[3]}</td></tr></table>`;
+ if(h!==dernier3){dernier3=h;$('#info3').innerHTML=h}}
+$$('#t3a button,#t3b button').forEach(b=>b.onclick=()=>{I3.cas=b.dataset.c;$$('#t3a button,#t3b button').forEach(x=>x.setAttribute('aria-pressed',x===b));fermerQ();init3()});
+
+/* ====================================================================
+   ÉCRAN 4 : VACCINS (types, préparation, calendrier)
+   ==================================================================== */
+const V4={s:'types',t:'vivant',tm:0,sel:6,p:null};
+const TYPES={
+ vivant:{nom:'Vaccin vivant atténué',flacon:'Virus vivant, mais affaibli',corps:'Il se multiplie un peu, sans causer la maladie chez une personne en santé.',
+  ex:'RRO-Var (rougeole, rubéole, oreillons, varicelle), rotavirus',plus:'Réponse forte et durable, souvent avec peu de doses.',moins:'Déconseillé aux personnes dont le système immunitaire est affaibli et pendant la grossesse.'},
+ inactive:{nom:'Vaccin inactivé (tué)',flacon:'Virus tué ou morceaux du microbe',corps:'Il ne peut pas se multiplier : les phagocytes montrent ses antigènes aux lymphocytes.',
+  ex:'Poliomyélite (VPI), hépatite A, grippe (injection)',plus:'Il ne peut pas causer la maladie.',moins:'Réponse plus faible : il faut plusieurs doses, des rappels et souvent un adjuvant.'},
+ arn:{nom:'Vaccin à ARN messager (génie génétique)',flacon:'ARN messager dans une petite bulle de lipides',corps:'La cellule lit l\'ARN et fabrique elle-même l\'antigène du virus.',
+  ex:'COVID-19 (Pfizer-BioNTech, Moderna)',plus:'Fabrication rapide : pas besoin de cultiver le virus.',moins:'Fragile : il doit être conservé très froid. L\'ARN est détruit en quelques jours; il n\'entre pas dans le noyau et ne change pas notre ADN.'},
+ adn:{nom:'Vaccin à ADN (génie génétique)',flacon:'Virus inoffensif (vecteur) qui transporte un gène en ADN',corps:'L\'ADN va dans le noyau, qui en fait de l\'ARN; la cellule fabrique l\'antigène.',
+  ex:'COVID-19 (AstraZeneca, Johnson & Johnson), Ebola',plus:'Réponse forte; se conserve au réfrigérateur.',moins:'Le corps peut aussi réagir contre le vecteur. L\'ADN du vecteur ne s\'ajoute pas à nos chromosomes.'}};
+const CAL=[
+ {age:'2 mois',v:[['DCaT-HB-VPI-Hib','diphtérie, coqueluche, tétanos, hépatite B, poliomyélite, Haemophilus influenzae de type b'],['Pneumocoque','pneumonies, otites, méningites'],['Rotavirus','gastroentérite','vivant atténué, par la bouche']]},
+ {age:'4 mois',v:[['DCaT-HB-VPI-Hib','les mêmes 6 maladies (2e dose)'],['Pneumocoque','2e dose'],['Rotavirus','2e dose','vivant atténué']]},
+ {age:'12 mois',v:[['DCaT-VPI-Hib','diphtérie, coqueluche, tétanos, poliomyélite, Hib'],['Pneumocoque','dose de rappel'],['RRO-Var','rougeole, rubéole, oreillons, varicelle','vivant atténué']]},
+ {age:'18 mois',v:[['Méningocoque','méningites et infections graves du sang'],['RRO-Var','2e dose','vivant atténué'],['Hépatites A et B','infections du foie']]},
+ {age:'4 à 6 ans',v:[['DCaT-VPI','rappel : diphtérie, coqueluche, tétanos, poliomyélite']]},
+ {age:'4e année',v:[['Hépatite A','infection du foie','inactivé'],['VPH','virus du papillome humain (cancers, condylomes)','génie génétique']]},
+ {age:'3e secondaire',v:[['dT','rappel contre la diphtérie et le tétanos','toxines inactivées'],['Méningocoque','sérogroupes A, C, W et Y (vaccin conjugué quadrivalent)','morceaux de la bactérie'],['Hépatite B','infection du foie','génie génétique : protéine fabriquée par des levures']],moi:true}];
+const ING=[['antigene','Antigène','La partie qui « entraîne » le système immunitaire : microbe affaibli ou inactivé, ARN, ADN ou protéine du microbe.'],['stabilisant','Stabilisant','Il protège les ingrédients et augmente la durée de conservation du vaccin.'],['diluant','Diluant','Il permet d\'obtenir une concentration adéquate (souvent de l\'eau stérile salée).'],['adjuvant','Adjuvant','Il améliore la capacité du vaccin à stimuler la production des anticorps (ex. : sels d\'aluminium).']];
+function init4(){V4.tm=0;V4.p={ster:$('#sterile').checked,a:{},cont:false,goutte:null,parts:[],bact:[],dernier:null,niv:0};
+ $('#t4t').hidden=V4.s!=='types';$('#t4p').hidden=V4.s!=='prep';$('#tgSterile').hidden=V4.s!=='prep';$('#modele').hidden=V4.s==='cal';
+ $$('#t4p button').forEach(b=>{b.classList.remove('fait');b.disabled=false});info4()}
+function ajouter4(k){const p=V4.p;if(p.a[k]||p.goutte)return;p.goutte={k,t:0};}
+function maj4(dt){V4.tm+=dt;const p=V4.p;if(V4.s!=='prep'||!p)return;
+ if(p.goutte){p.goutte.t+=dt;if(p.goutte.t>=.9){const k=p.goutte.k;p.goutte=null;p.a[k]=true;p.dernier=k;if(!p.ster)p.cont=true;
+   const n={antigene:14,stabilisant:10,diluant:0,adjuvant:12}[k];for(let i=0;i<n;i++)p.parts.push({k,x:R(-60,60),y:R(0,1),a:R(0,TAU),v:R(-1,1)});
+   if(p.cont&&!p.bact.length)for(let i=0;i<3;i++)p.bact.push({x:R(-50,50),y:R(.2,1),a:R(0,TAU)});
+   const b=$(`#t4p [data-p="${k}"]`);b.classList.add('fait');b.disabled=true;info4()}}
+ const cible=(p.a.antigene?.18:0)+(p.a.stabilisant?.12:0)+(p.a.diluant?.45:0)+(p.a.adjuvant?.1:0);p.niv+=(cible-p.niv)*Math.min(1,dt*2.5);
+ if(p.cont&&p.bact.length<40){p.accB=(p.accB||0)+dt;if(p.accB>.5){p.accB=0;const s=p.bact[Math.random()*p.bact.length|0];p.bact.push({x:clamp(s.x+R(-15,15),-60,60),y:clamp(s.y+R(-.1,.1),0,1),a:R(0,TAU)})}}
+ p.parts.forEach(q=>{q.a+=q.v*dt;q.x=clamp(q.x+Math.sin(V4.tm+q.a)*6*dt,-62,62)})}
+function wrap(t,x,y,mw,lh,o={}){ctx.save();ctx.font=`${o.b?800:o.w||600} ${o.f||14}px ${POL}`;const mots=t.split(' ');let l='',yy=y;const lignes=[];mots.forEach(w=>{const e=l?l+' '+w:w;if(ctx.measureText(e).width>mw&&l){lignes.push(l);l=w}else l=e});lignes.push(l);ctx.restore();
+ lignes.forEach((li,i)=>texte(li,x,y+i*lh,o));return lignes.length}
+function hexagone(x,y,r,col){ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<6;i++){const a=i*TAU/6;ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}ctx.closePath();ctx.fill()}
+function brinARN(x,y,l,col,ph=0){ctx.strokeStyle=col;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();for(let i=0;i<=20;i++){const u=i/20;ctx.lineTo(x-l/2+u*l,y+Math.sin(u*10+ph)*5)}ctx.stroke()}
+function helice(x,y,l,col,ph=0){ctx.strokeStyle=col;ctx.lineWidth=2.4;for(const d of[0,Math.PI]){ctx.beginPath();for(let i=0;i<=24;i++){const u=i/24;ctx.lineTo(x-l/2+u*l,y+Math.sin(u*9+ph+d)*6)}ctx.stroke()}
+ ctx.lineWidth=1.5;for(let i=1;i<8;i++){const u=i/8,xx=x-l/2+u*l;ctx.beginPath();ctx.moveTo(xx,y+Math.sin(u*9+ph)*6);ctx.lineTo(xx,y+Math.sin(u*9+ph+Math.PI)*6);ctx.stroke()}}
+function nanoparticule(x,y,r,ph){ctx.fillStyle=C.lip;for(let i=0;i<16;i++){const a=i*TAU/16;ctx.beginPath();ctx.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,3.4,0,TAU);ctx.fill()}brinARN(x,y,r*1.3,C.arn,ph)}
+function vecteur(x,y,r,ph){hexagone(x,y,r,C.vect);ctx.strokeStyle=C.vect;ctx.lineWidth=2;for(let i=0;i<6;i++){const a=i*TAU/6;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);ctx.lineTo(x+Math.cos(a)*(r+8),y+Math.sin(a)*(r+8));ctx.stroke();ctx.fillStyle=C.vect;ctx.beginPath();ctx.arc(x+Math.cos(a)*(r+9),y+Math.sin(a)*(r+9),3,0,TAU);ctx.fill()}helice(x,y,r*1.2,sombre?'#10302a':'#ffffff',ph)}
+function celluleMuscle(cx,cy){ctx.fillStyle=C.cellule;ctx.strokeStyle=C.celluleB;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy,125,100,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle=C.noyauC;ctx.beginPath();ctx.arc(cx+40,cy+18,36,0,TAU);ctx.fill();texte('noyau',cx+40,cy+18,{f:12,c:'#fff',a:'center',w:800})}
+function dessinerTypes(){const k=V4.t,d=TYPES[k],T=V4.tm,p=(T%7)/7,ph=T*2;
+ const F=[[16,'1. Dans le vaccin'],[343,'2. Dans le corps'],[670,'3. La réponse']];
+ F.forEach(([x,t])=>panneau(x,12,314,470,t));fleche(330,240,341,240,C.acc,3);fleche(657,240,668,240,C.acc,3);
+ // 1. flacon
+ const c1=173,cy=230;ctx.save();ctx.beginPath();ctx.arc(c1,cy,120,0,TAU);ctx.fillStyle=sombre?'#1c2438':'#eaf4fb';ctx.fill();ctx.clip();
+ const pos=[[-50,-45],[45,-55],[-10,10],[55,45],[-55,60]];
+ pos.forEach(([x,y],i)=>{const X=c1+x+Math.sin(T*.7+i)*(k==='inactive'?1:6),Y=cy+y+Math.cos(T*.6+i)*(k==='inactive'?1:6);
+  if(k==='vivant')virus(X,Y,17,'etoile',{n:7,rot:T*.3+i,al:.8});
+  else if(k==='inactive')virus(X,Y,17,'etoile',{n:7,rot:i,col:'#8f8aa0',colB:'#6a667a',casse:true});
+  else if(k==='arn'){if(i<4)nanoparticule(X,Y,22,ph+i)}
+  else if(i<4)vecteur(X,Y,19,ph+i)});
+ ctx.restore();ctx.strokeStyle=C.panneauB;ctx.lineWidth=2;ctx.beginPath();ctx.arc(c1,cy,120,0,TAU);ctx.stroke();
+ wrap(d.flacon,c1,388,280,19,{f:14.5,w:700,a:'center'});
+ // 2. dans le corps
+ const c2=500;
+ if(k==='vivant'){celluleMuscle(c2,cy);const u=clamp(p/.35,0,1);virus(lerp(c2-190,c2-60,u),lerp(cy-120,cy-10,u),15,'etoile',{n:7,al:u<1?1:.35});
+  if(p>.4)for(let i=0;i<3;i++){const v=clamp((p-.4-i*.1)/.4,0,1);if(v>0)virus(c2-40+v*(i*60-20),cy+30-v*(140+i*10),12,'etoile',{n:7})}}
+ else if(k==='inactive'){const u=clamp(p/.45,0,1);virus(c2-30,cy-20,17,'etoile',{n:7,col:'#8f8aa0',colB:'#6a667a',casse:true,al:1-clamp((p-.45)/.1,0,1)});phagocyte(lerp(c2+130,c2-20,u),lerp(cy+90,cy-10,u),48,T);
+  if(p>.55){const n=Math.floor((p-.55)/.45*6)+1;for(let i=0;i<n;i++){const a=i*TAU/6-.5;ctx.fillStyle=COL.etoile;forme('etoile',c2-20+Math.cos(a)*56,cy-10+Math.sin(a)*56,8,a);ctx.fill()}}}
+ else{celluleMuscle(c2,cy);
+  if(k==='arn'){const u=clamp(p/.25,0,1);if(p<.3)nanoparticule(lerp(c2-200,c2-100,u),lerp(cy-110,cy-40,u),20,ph);else{brinARN(c2-50,cy-30,70,C.arn,ph);for(let i=0;i<3;i++){ctx.fillStyle=C.sub;ctx.beginPath();ctx.arc(c2-85+((T*30+i*25)%70),cy-38,5,0,TAU);ctx.fill()}}}
+  else{const u=clamp(p/.22,0,1);if(p<.25)vecteur(lerp(c2-200,c2-100,u),lerp(cy-110,cy-40,u),18,ph);else if(p<.5){const v=clamp((p-.25)/.25,0,1);helice(lerp(c2-80,c2+40,v),lerp(cy-40,cy+18,v),46,C.adn,ph)}else{helice(c2+40,cy+18,46,C.adn,ph);const v=clamp((p-.5)/.2,0,1);brinARN(lerp(c2+30,c2-50,v),lerp(cy+18,cy-30,v),50,C.arn,ph)}}
+  const deb=k==='arn'?.45:.7;if(p>deb){const n=Math.floor((p-deb)/(1-deb)*8)+1;for(let i=0;i<n;i++){const a=i*TAU/8+.2;ctx.fillStyle=COL.etoile;forme('etoile',c2+Math.cos(a)*134,cy+Math.sin(a)*108,9,a+Math.PI/2);ctx.fill()}}}
+ wrap(d.corps,c2,388,280,19,{f:14.5,w:700,a:'center'});
+ // 3. réponse
+ const c3=827;cellule(c3-50,cy+10,34,C.lymB,C.lymBN,'etoile',{n:6,rot:T*.2});ctx.fillStyle=COL.etoile;forme('etoile',c3-50-70,cy-60,10);ctx.fill();
+ if(p>.25)for(let i=0;i<7;i++){const v=((p-.25)*2+i/7)%1;anticorps(c3-10+v*110,cy-80+i*22+Math.sin(v*6)*6,v*2,'etoile',.8,1-v*.4)}
+ if(p>.55){cellule(c3+60,cy+110,22,C.mem,C.memN,'etoile',{lettre:'M',n:5,al:clamp((p-.55)*4,0,1)})}
+ wrap('Des anticorps et des cellules mémoire, sans avoir la maladie.',c3,388,280,19,{f:14.5,w:700,a:'center'});
+ texte(d.nom,500,520,{b:1,f:22,a:'center'});wrap('Exemples : '+d.ex,500,556,880,20,{f:15,c:C.sub,a:'center',w:600})}
+function dessinerPrep(){const p=V4.p,T=V4.tm;panneau(16,12,604,616,p.ster?'Hotte stérile (air filtré)':'Table de laboratoire ordinaire');
+ if(p.ster){ctx.save();ctx.strokeStyle=C.acc2;ctx.globalAlpha=.35;ctx.lineWidth=2;ctx.setLineDash([10,14]);ctx.lineDashOffset=-T*40;for(let x=70;x<600;x+=60){ctx.beginPath();ctx.moveTo(x,52);ctx.lineTo(x,600);ctx.stroke()}ctx.restore()}
+ else{for(let i=0;i<6;i++){const x=80+((T*25+i*95)%500),y=90+Math.sin(T+i)*40+i*12;bacterie(x,y,T+i,.7,.6)}}
+ // flacon
+ const cx=318,bas=560,larg=150,haut=330,top=bas-haut;
+ ctx.fillStyle=sombre?'rgba(200,220,255,.08)':'rgba(255,255,255,.75)';ctx.strokeStyle=C.sub;ctx.lineWidth=3;rr(cx-larg/2,top,larg,haut,26);ctx.fill();ctx.stroke();
+ rr(cx-34,top-44,68,48,8);ctx.fill();ctx.stroke();
+ const niv=p.niv,yl=bas-8-niv*(haut-30);
+ if(niv>.01){ctx.save();rr(cx-larg/2+5,top+5,larg-10,haut-10,22);ctx.clip();ctx.fillStyle=p.cont?(sombre?'rgba(150,170,90,.5)':'rgba(170,190,90,.45)'):(sombre?'rgba(120,180,255,.3)':'rgba(120,180,255,.28)');ctx.fillRect(cx-larg/2,yl,larg,bas-yl);
+  const conc=p.a.diluant?.6:1;p.parts.forEach((q,i)=>{const y=lerp(yl+12,bas-16,q.y),x=cx+q.x*conc*(larg/140);if(q.k==='antigene')virus(x,y,7,'etoile',{n:6,rot:q.a});else if(q.k==='stabilisant'){ctx.fillStyle=sombre?'#ffffff':'#7a8aa8';ctx.fillRect(x-3.5,y-3.5,7,7)}else{ctx.fillStyle=C.pouss;ctx.beginPath();ctx.arc(x,y,4,0,TAU);ctx.fill()}});
+  p.bact.forEach(b=>bacterie(cx+b.x,lerp(yl+12,bas-14,b.y),b.a,.6));ctx.restore()}
+ if(Object.keys(p.a).length===4&&!p.cont){ctx.fillStyle=C.acc2;rr(cx-40,top-56,80,22,7);ctx.fill();lab('Vaccin prêt!',cx,top-90,{a:'c',f:17,b:1,c:C.ok})}
+ if(p.cont)lab('Contaminé! Il faut recommencer dans un milieu stérile.',cx,top-90,{a:'c',f:15,b:1,c:C.bad});
+ // pipette et goutte
+ if(p.goutte){const u=p.goutte.t/.9;ctx.fillStyle=C.label;rr(cx-12,40,24,90,10);ctx.fill();ctx.strokeStyle=C.sub;ctx.lineWidth=2;ctx.stroke();const col={antigene:C.virus,stabilisant:'#9aa8c4',diluant:C.plasma,adjuvant:C.pouss}[p.goutte.k];ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx,lerp(140,yl,ease(u)),9,0,TAU);ctx.fill()}
+ // jauges
+ panneau(636,12,348,616,'Le vaccin');
+ const J=[['Durée de conservation',p.a.stabilisant?.88:.2,p.a.stabilisant?'plusieurs mois':'quelques jours',null],['Concentration',p.a.antigene?(p.a.diluant?.5:.95):0,!p.a.antigene?'pas d\'antigène':p.a.diluant?'adéquate':'trop concentré',[.35,.65]],['Stimulation des anticorps',(p.a.antigene?.45:0)+(p.a.adjuvant?.45:0),p.a.adjuvant?'forte':p.a.antigene?'faible':'aucune',null],['Stérilité',p.cont?.08:p.ster?1:.5,p.cont?'contaminé':p.ster?'stérile':'à risque',null]];
+ J.forEach(([t,v,s,z],i)=>{const y=80+i*120;texte(t,656,y,{b:1,f:16});ctx.fillStyle=C.grille;rr(656,y+18,308,20,10);ctx.fill();
+  if(z){ctx.fillStyle='rgba(47,158,91,.3)';ctx.fillRect(656+z[0]*308,y+18,(z[1]-z[0])*308,20)}
+  const bon=i===3?!p.cont&&p.ster:i===1?(z&&v>=z[0]&&v<=z[1]):v>.6;ctx.fillStyle=i===3&&p.cont?C.bad:bon?C.ok:C.acc2;rr(656,y+18,Math.max(20,v*308),20,10);ctx.fill();texte(s,656,y+56,{f:14,c:C.sub,w:700})});
+ wrap('Les ingrédients ne sont pas à l\'échelle : un vrai flacon contient environ 0,5 mL par dose.',656,570,300,17,{f:12.5,c:C.sub})}
+const CALX=i=>90+i*(820/6);
+function dessinerCal(){const T=V4.tm;texte('Calendrier régulier de vaccination au Québec',500,38,{b:1,f:22,a:'center'});
+ ctx.strokeStyle=C.grille;ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(CALX(0),130);ctx.lineTo(CALX(6),130);ctx.stroke();
+ texte('Enfance',(CALX(0)+CALX(4))/2,74,{f:13,c:C.sub,a:'center',w:800});texte('École',(CALX(5)+CALX(6))/2,74,{f:13,c:C.sub,a:'center',w:800});
+ CAL.forEach((s,i)=>{const x=CALX(i),sel=i===V4.sel;ctx.fillStyle=s.moi?C.acc2:sel?C.acc:C.label;ctx.beginPath();ctx.arc(x,130,sel?17:13,0,TAU);ctx.fill();if(!s.moi&&!sel){ctx.strokeStyle=C.sub;ctx.lineWidth=2;ctx.stroke()}
+  texte(s.age,x,104,{b:sel||s.moi,f:14.5,a:'center',c:s.moi?C.acc:C.ink});
+  s.v.forEach((v,j)=>{ctx.save();ctx.globalAlpha=sel?1:.75;ctx.font=`700 13px ${POL}`;const w=Math.min(122,ctx.measureText(v[0]).width+18);ctx.fillStyle=s.moi?(sombre?'rgba(155,108,242,.35)':'rgba(155,108,242,.18)'):C.label;rr(x-w/2,166+j*36,w,28,14);ctx.fill();ctx.restore();
+   ctx.save();ctx.beginPath();ctx.rect(x-61,160+j*36,122,40);ctx.clip();texte(v[0],x,181+j*36,{f:13,a:'center',w:700,al:sel?1:.8});ctx.restore()})});
+ lab('Ton année!',CALX(6),300,{a:'c',f:14,b:1,c:'#fff',bg:C.acc2});
+ const s=CAL[V4.sel];panneau(60,340,880,250,'');texte(s.age+' : '+s.v.map(v=>v[0]).join(', '),500,376,{b:1,f:19,a:'center'});
+ s.v.forEach((v,j)=>{const y=420+j*50;texte(v[0],120,y,{b:1,f:15.5});wrap(v[1]+(v[2]?' ('+v[2]+')':''),330,y,580,18,{f:14.5,c:C.sub})});
+ texte('Source : Programme québécois d\'immunisation, Québec.ca (mise à jour : 12 novembre 2026)',500,615,{f:12.5,c:C.sub,a:'center'})}
+function dessiner4(){ctx.fillStyle=C.fond;ctx.fillRect(VX0,VY0,VX1-VX0,VY1-VY0);if(V4.s==='types')dessinerTypes();else if(V4.s==='prep')dessinerPrep();else dessinerCal()}
+function clic4(x,y){if(V4.s!=='cal')return;for(let i=0;i<7;i++)if(Math.abs(x-CALX(i))<64&&y>80&&y<300){V4.sel=i;info4();return}}
+let dernier4='';
+function info4(){let h='';
+ if(V4.s==='types'){const d=TYPES[V4.t];h=`<h3>${d.nom}</h3><p><b>Exemples :</b> ${d.ex}</p><p><b>Point fort :</b> ${d.plus}</p><p><b>Limite :</b> ${d.moins}</p>${V4.t==='arn'||V4.t==='adn'?'<p class="muted" style="margin-top:6px">Le vaccin contre l\'hépatite B (3e secondaire) vient aussi du génie génétique : des levures fabriquent la protéine du virus.</p>':''}`}
+ else if(V4.s==='prep'){const p=V4.p;const der=p.dernier?ING.find(i=>i[0]===p.dernier):null;
+  h=`<h3>Préparer un vaccin</h3><ol class="etapes"><li class="${p.ster?'fini':''}"><span><b>Milieu stérile</b> : aucun microbe ne doit entrer dans le vaccin.</span></li>${ING.map(([k,t,e])=>`<li class="${p.a[k]?'fini':''}${p.dernier===k?' on':''}"><span><b>${t}</b> : ${e}</span></li>`).join('')}</ol>`+(p.cont?'<p class="verdict bad" style="margin-top:8px">Vaccin contaminé</p><p class="muted">Un ingrédient a été ajouté hors du milieu stérile. Appuie sur Recommencer.</p>':Object.keys(p.a).length===4?'<p class="verdict ok" style="margin-top:8px">Vaccin prêt</p>':'')}
+ else{const s=CAL[V4.sel];h=`<h3>${s.age}</h3><div class="vacc">${s.v.map(v=>`<div><b>${v[0]}</b><span>${v[1]}</span>${v[2]?`<br><i>${v[2]}</i>`:''}</div>`).join('')}</div>${s.moi?'<p class="muted" style="margin-top:8px">L\'infirmière de l\'école vérifie aussi le carnet de vaccination et peut offrir les vaccins manqués.</p>':''}<p class="muted" style="margin-top:6px">Clique sur un âge pour voir ses vaccins. D'autres vaccins (grippe, COVID-19…) sont offerts selon l'âge ou l'état de santé.</p>`}
+ if(h!==dernier4){dernier4=h;$('#info4').innerHTML=h}}
+$$('#t4s button').forEach(b=>b.onclick=()=>{V4.s=b.dataset.s;AE.choisir($('#t4s'),b);init4()});
+$$('#t4t button').forEach(b=>b.onclick=()=>{V4.t=b.dataset.t;AE.choisir($('#t4t'),b);V4.tm=0;info4()});
+$$('#t4p button').forEach(b=>b.onclick=()=>ajouter4(b.dataset.p));
+$('#sterile').onchange=()=>{V4.p.ster=$('#sterile').checked;info4()};
+
+/* ====================================================================
+   ÉCRAN 5 : EXERCICES
+   ==================================================================== */
+const QS=[
+ {q:'La peau et le mucus font partie de quelle ligne de défense?',c:['La 1re ligne','La 2e ligne','La 3e ligne','Aucune'],e:'Ce sont des barrières qui empêchent les microbes d\'entrer : c\'est la 1re ligne de défense.'},
+ {q:'Quel est le rôle des cils de la trachée?',c:['Faire remonter le mucus et les microbes vers la gorge','Fabriquer des anticorps','Tuer les microbes avec de l\'acide','Réchauffer l\'air'],e:'Les cils battent sans arrêt et font remonter le mucus, avec les microbes collés, vers la gorge.'},
+ {q:'Lequel n\'est PAS un signe de l\'inflammation locale?',c:['La fièvre','La rougeur','L\'enflure','La douleur'],e:'La fièvre touche tout le corps : c\'est un signe de l\'inflammation générale.'},
+ {q:'Pourquoi une région enflammée devient-elle rouge et chaude?',c:['Les capillaires se dilatent : plus de sang arrive','Les microbes sont rouges et chauds','La peau devient plus mince','Les nerfs chauffent la peau'],e:'Des signaux chimiques (histamine) dilatent les capillaires : plus de sang chaud arrive dans la région.'},
+ {q:'Qu\'est-ce que la phagocytose?',c:['Un globule blanc englobe et digère un microbe','Un anticorps se fixe sur un antigène','La peau bloque un microbe','Le corps monte sa température'],e:'Le phagocyte entoure le microbe, l\'avale et le digère.'},
+ {q:'Comment le corps « trouve-t-il » le bon anticorps?',c:['Seul le lymphocyte dont le récepteur a la forme de l\'antigène est activé, puis il se multiplie','Les anticorps changent de forme jusqu\'à ce que ça marche','Il fabrique tous les anticorps possibles en même temps','Le microbe choisit son anticorps'],e:'Il existe des millions de lymphocytes différents. Celui qui reconnaît l\'antigène est choisi, puis copié en clones.'},
+ {q:'Un anticorps peut se fixer…',c:['…sur un seul type d\'antigène','…sur tous les microbes','…seulement sur les bactéries','…sur les globules rouges'],e:'Chaque anticorps a une forme qui correspond à un antigène précis, comme une clé et sa serrure.'},
+ {q:'Pourquoi est-on moins malade (ou pas du tout) la 2e fois qu\'on rencontre un microbe?',c:['Les cellules mémoire produisent vite beaucoup d\'anticorps','Le microbe est plus faible la 2e fois','On a encore la fièvre de la 1re fois','La peau devient plus épaisse'],e:'Les cellules mémoire reconnaissent tout de suite l\'antigène : la réponse est plus rapide et plus forte.'},
+ {q:'Un bébé reçoit des anticorps par le lait de sa mère. C\'est une immunité…',c:['…passive','…active','…générale','…locale'],e:'Les anticorps sont reçus tout faits : c\'est une immunité passive. Elle ne dure pas, car aucune cellule mémoire n\'est fabriquée.'},
+ {q:'Julie a eu la varicelle à 5 ans et ne l\'a jamais attrapée de nouveau. C\'est une immunité…',c:['…active, obtenue par une infection','…passive, obtenue par le placenta','…active, obtenue par un vaccin','…passive, obtenue par le lait maternel'],e:'Son corps a fabriqué lui-même ses anticorps et des cellules mémoire après l\'infection.'},
+ {q:'Quelle est la différence entre un vaccin vivant atténué et un vaccin inactivé?',c:['Le microbe atténué peut encore se multiplier un peu; le microbe inactivé ne le peut pas','Le vaccin inactivé contient de l\'ARN','Le vaccin vivant donne la maladie au complet','Il n\'y a aucune différence'],e:'Le microbe atténué est affaibli mais vivant. Le microbe inactivé est tué : il faut souvent plusieurs doses.'},
+ {q:'Dans un vaccin à ARN messager, qu\'est-ce qui fabrique l\'antigène?',c:['Nos propres cellules, en lisant l\'ARN','Le virus vivant du vaccin','Le stabilisant','Les globules rouges'],e:'La cellule lit l\'ARN messager et fabrique une protéine du virus; l\'ARN est ensuite détruit.'},
+ {q:'À quoi sert le stabilisant dans un vaccin?',c:['À augmenter la durée de conservation','À tuer le virus','À rendre le vaccin plus concentré','À stimuler la fièvre'],e:'Le stabilisant protège les ingrédients : le vaccin se conserve plus longtemps.'},
+ {q:'À quoi sert l\'adjuvant?',c:['À améliorer la capacité du vaccin à stimuler la production d\'anticorps','À obtenir la bonne concentration','À garder le vaccin stérile','À donner un goût au vaccin'],e:'L\'adjuvant renforce la réponse immunitaire, donc la production d\'anticorps.'},
+ {q:'À quoi sert le diluant?',c:['À obtenir une concentration adéquate','À augmenter la durée de conservation','À fabriquer les anticorps','À tuer les bactéries'],e:'Le diluant (souvent de l\'eau stérile salée) ajuste la concentration du vaccin.'},
+ {q:'Quels vaccins sont offerts en 3e secondaire au Québec?',c:['Diphtérie-tétanos, méningocoque et hépatite B','Rougeole, rubéole et oreillons','Rotavirus et pneumocoque','VPH et hépatite A'],e:'En 3e secondaire : dT (rappel), méningocoque (A, C, W, Y) et hépatite B. Le VPH et l\'hépatite A sont offerts en 4e année du primaire.'}];
+const E5={o:[],i:0,r:[]};
+function init5(){E5.o=shuffle(QS.map((q,i)=>i));E5.i=0;E5.r=[];rendre5()}
+function rendre5(){const n=E5.o.length,pts=E5.r.filter(Boolean).length,b=$('#exBoite');
+ $('#exCard').innerHTML=`<h2>Exercices</h2><p class="muted">${n} questions. Aucun indice avant ta réponse.</p><div class="score" style="margin-top:6px">${pts} / ${n}</div><div class="pastilles" style="margin-top:8px">${E5.o.map((q,i)=>`<span class="${E5.r[i]===true?'ok':E5.r[i]===false?'bad':i===E5.i?'cur':''}">${i+1}</span>`).join('')}</div>`;
+ if(E5.i>=n){const p=pts/n;b.innerHTML=`<div class="qn"><span>Résultat</span></div><div class="score">${pts} / ${n}</div><p class="q">${p>=.9?'Excellent! Ton système immunitaire de connaissances est au top.':p>=.7?'Très bien! Revois les questions manquées.':p>=.5?'C\'est un début. Retourne voir les écrans, puis réessaie.':'Explore les écrans de l\'animation, puis réessaie.'}</p><div class="nav"><button type="button" class="btn prim" id="exRe">${I.retour}Recommencer</button></div>`;$('#exRe').onclick=init5;return}
+ const Q=QS[E5.o[E5.i]],ch=shuffle(Q.c.map((t,i)=>({t,ok:i===0})));
+ b.innerHTML=`<div class="qn"><span>Question ${E5.i+1} sur ${n}</span><b>${pts} pt${pts>1?'s':''}</b></div><p class="q">${Q.q}</p><div class="choix">${ch.map((c,i)=>`<button type="button" data-i="${i}">${c.t}</button>`).join('')}</div><div id="exSuite"></div>`;
+ b.querySelectorAll('.choix button').forEach(bt=>bt.onclick=()=>{const c=ch[+bt.dataset.i];E5.r[E5.i]=c.ok;b.querySelectorAll('.choix button').forEach((x,i)=>{x.disabled=true;if(ch[i].ok)x.classList.add('ok');else if(x===bt)x.classList.add('bad')});
+  $('#exSuite').innerHTML=`<p class="expl"><b class="${c.ok?'':''}" style="color:${c.ok?'var(--ok)':'var(--bad)'}">${c.ok?'Bonne réponse.':'Pas tout à fait.'}</b> ${Q.e}</p><div class="nav"><button type="button" class="btn prim" id="exSuiv">${I.suiv}${E5.i+1<n?'Question suivante':'Voir mon résultat'}</button></div>`;
+  $('#exSuiv').onclick=()=>{E5.i++;rendre5()};const pts2=E5.r.filter(Boolean).length;$('#exCard .score').textContent=`${pts2} / ${n}`;
+  $$('#exCard .pastilles span')[E5.i].className=c.ok?'ok':'bad'})}
+const DECOR=Array.from({length:14},(_,i)=>({x:R(0,1000),y:R(0,640),k:i%3,a:R(0,TAU),v:R(-.3,.3)}));
+function dessiner5(){ctx.fillStyle=C.fond;ctx.fillRect(VX0,VY0,VX1-VX0,VY1-VY0);const T=performance.now()/1000;ctx.save();ctx.globalAlpha=.25;
+ DECOR.forEach((d,i)=>{const x=d.x+Math.sin(T*.2+i)*20,y=d.y+Math.cos(T*.17+i)*20;if(d.k===0)virus(x,y,16,'etoile',{n:7,rot:T*d.v});else if(d.k===1)anticorps(x,y,d.a+T*d.v,'etoile',1.2);else cellule(x,y,22,C.lymB,C.lymBN,'etoile',{n:5})});ctx.restore()}
+
+/* ====================================================================
+   INFRASTRUCTURE
+   ==================================================================== */
+function question(o){const b=$('#banner');b.hidden=false;b.classList.toggle('haut',!!o.haut);$('#bqq').textContent=o.qq||'Prédiction';$('#bq').textContent=o.q;const c=$('#bchoix');c.innerHTML='';c.hidden=!(o.choix&&o.choix.length);
+ (o.choix||[]).forEach(x=>{const bt=document.createElement('button');bt.type='button';bt.className='btn';bt.textContent=x.t;bt.onclick=()=>{fermerQ();x.fn();if(ecran===3)info3()};c.appendChild(bt)});
+ b.querySelector('.ae-fermer')?.remove();AE.fermer(b,()=>{fermerQ();o.passer&&o.passer()})}
+function fermerQ(){$('#banner').hidden=true}
+let ecran=1,enMarche=true,vit=1,last=0;
+function choisirEcran(n){ecran=n;$$('.ae-onglets [data-e]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.e===n));for(let i=1;i<=5;i++)$('#pan'+i).hidden=i!==n;fermerQ();
+ $('#exo').hidden=n!==5;$('#modele').hidden=n===5||(n===4&&V4.s==='cal');$('#stage').classList.toggle('ex',n===5);
+ [init1,init2,init3,init4,init5][n-1]();requestAnimationFrame(()=>{dimensionner();majLong()})}
+function boucle(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;const d=enMarche?dt*vit:0;
+ if(ecran===1)maj1(d);else if(ecran===2)maj2(d);else if(ecran===3)maj3(d);else if(ecran===4)maj4(d);
+ if(CW){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,CW,CH);ctx.setTransform(DPR*S,0,0,DPR*S,DPR*OX,DPR*OY);
+  ctx.save();[null,dessiner1,dessiner2,dessiner3,dessiner4,dessiner5][ecran]();ctx.restore();if(ecran===2)dessinerGraphe()}
+ requestAnimationFrame(boucle)}
+function versMonde(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left-OX)/S,(e.clientY-r.top-OY)/S]}
+cv.addEventListener('pointerdown',e=>{const[x,y]=versMonde(e);if(ecran===2)clic2(x,y);else if(ecran===4)clic4(x,y)});
+cv.addEventListener('pointermove',e=>{const[x,y]=versMonde(e);let p=false;if(ecran===2&&A2.phase==='choix')p=A2.L.some(l=>Math.hypot(l.x-x,l.y-y)<62);if(ecran===4&&V4.s==='cal')p=y>80&&y<300&&[0,1,2,3,4,5,6].some(i=>Math.abs(x-CALX(i))<64);cv.style.cursor=p?'pointer':''});
+$$('.ae-onglets [data-e]').forEach(b=>b.onclick=()=>choisirEcran(+b.dataset.e));
+const play=$('#play');AE.pause(play,true);const basculer=()=>{enMarche=!enMarche;AE.pause(play,enMarche)};play.onclick=basculer;AE.espace(basculer);
+$$('.ae-temps [data-v]').forEach(b=>b.onclick=()=>{vit=+b.dataset.v;$$('.ae-temps [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#reset').onclick=()=>{if(ecran===2)init2(false);else if(ecran===3){fermerQ();I3.t=0;if(I3.cas==='placenta')I3.pred=null;init3()}else if(ecran===4){if(V4.s==='prep'){$('#sterile').checked=false}init4()}else if(ecran===5)init5();else init1()};
+mq.addEventListener('change',e=>{sombre=e.matches;palette()});
+palette();
+AE.hauteur($('#stage'),{reserve:90,min:420,actif:()=>innerWidth>1000});
+const majLong=()=>$('#wrap').classList.toggle('long',innerWidth>1000&&$('aside').offsetHeight>$('#stage').offsetHeight+1);
+new ResizeObserver(majLong).observe($('aside'));new ResizeObserver(majLong).observe($('#stage'));
+new ResizeObserver(()=>dimensionner()).observe($('#stage'));new ResizeObserver(()=>dimGraphe()).observe(gcv);
+dimensionner();choisirEcran(1);requestAnimationFrame(boucle);
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<script src="../partage.js" defer></script>
+</body>
+</html>
