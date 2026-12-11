@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le simulateur de liaisons chimiques</title>
+<meta name="claude:search" content="Simulateur interactif de chimie pour la 4e secondaire : modèle de Rutherford-Bohr, notation de Lewis, ions et règle de l'octet. L'élève choisit des atomes dans un tableau périodique, déplace des électrons pour former des ions, des liaisons covalentes ou ioniques, et fait des exercices, dont un quiz des ions polyatomiques.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="../commun/entete.css">
@@ -146,9 +147,31 @@ sub,sup{font-size:.68em;line-height:0}
 .tuile.ion .sym{width:auto;min-width:44px;padding:0 6px;font-size:14px;font-weight:800}
 .tuile.ion .sym.metal{background:var(--metal)}.tuile.ion .sym.nonmetal{background:var(--nonmetal)}.tuile.ion .sym.poly{background:light-dark(#f7d2a6,#6b4416)}
 .predire{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.predire .btn{border-radius:14px}
+.quiz{overflow:auto;padding:18px 22px 22px}
+.qnum{font-size:13.5px;font-weight:800;color:var(--accentTxt);text-transform:uppercase;letter-spacing:.06em}
+.qtxt{font-size:clamp(19px,1.9vw,25px);font-weight:750;letter-spacing:-.015em;margin:6px 0 16px;line-height:1.3}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{position:relative;border:1px solid var(--gedge);border-radius:18px;background:var(--glass2);color:var(--ink);cursor:pointer;padding:12px 10px;display:flex;align-items:center;justify-content:center;min-height:72px;font-weight:800;font-size:clamp(18px,1.8vw,24px);box-shadow:0 4px 14px var(--gshadow);transition:transform .15s,opacity .25s,background .25s;text-align:center}
+.opt:hover:not(:disabled){transform:translateY(-2px)}
+.opt:disabled{cursor:default}
+.opt canvas{width:100%;height:clamp(110px,20vh,170px);display:block}
+.opt .lettre{position:absolute;left:12px;top:9px;font-size:13px;font-weight:800;color:var(--sub)}
+.opt.bon{background:var(--bonFond)}.opt.mal{background:var(--malFond)}.opt.pale{opacity:.42}
+.retro{margin-top:14px;padding:12px 15px;border-radius:16px;font-size:15.5px;line-height:1.4}
+.retro.ok{background:var(--bonFond)}.retro.non{background:var(--malFond)}
+.suite{display:flex;justify-content:flex-end;margin-top:14px}
+.points{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.points i{width:20px;height:20px;border-radius:50%;background:rgba(128,128,128,.25)}
+.points i.ok{background:var(--bon)}.points i.non{background:var(--mal)}.points i.ici{background:var(--accent)}
+.score{font-size:30px;font-weight:850;letter-spacing:-.02em}
+.fin{text-align:center;padding:30px 10px}.fin .score{font-size:56px}
+.fin .btn svg{width:19px;height:19px}
 .bientot{display:grid;place-items:center;text-align:center;padding:30px;color:var(--sub);font-size:17px;font-weight:650}
+@media (max-width:1150px){.ae-onglets button{padding:0 10px;font-size:14px;gap:5px}}
+@media (max-width:1100px) and (min-width:941px){.ae-onglets button svg{display:none}}
+@media (max-width:940px){.ae-onglets{width:100%;flex-wrap:nowrap}.ae-onglets button{flex:1 1 0;flex-direction:column;justify-content:center;font-size:12px;gap:2px;padding:4px 3px;white-space:normal;line-height:1.1;text-align:center;min-height:54px}}
 @media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}}
-@media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:70vh}#e1 .stage{height:84vh}aside{overflow:visible}.pred{width:min(380px,90%)}}
+@media (max-width:1000px){body{overflow:auto;height:auto}.quiz{height:auto!important;min-height:60vh}.wrap{grid-template-columns:1fr}.stage{height:70vh}#e1 .stage{height:84vh}aside{overflow:visible}.pred{width:min(380px,90%)}}
 </style>
 </head>
 <body>
@@ -379,7 +402,30 @@ sub,sup{font-size:.68em;line-height:0}
     </div>
   </aside>
 </main>
-<main class="wrap" id="e6" hidden><section class="card stage bientot">Les exercices arrivent bientôt.</section><aside></aside></main>
+<!-- Écran 6 : Exercices -->
+<main class="wrap" id="e6" hidden>
+  <section class="card stage quiz" id="quiz" aria-live="polite"></section>
+  <aside>
+    <div class="card">
+      <h2>Choisis une série</h2>
+      <div class="chips" id="series"></div>
+    </div>
+    <div class="card">
+      <h2>Ta progression</h2>
+      <div class="score" id="score6">0 / 0</div>
+      <div class="points" id="points6"></div>
+    </div>
+    <div class="card">
+      <h2>Aide-mémoire</h2>
+      <ul class="ret">
+        <li>Électrons de valence = numéro de la famille (IA = 1… VIIA = 7).</li>
+        <li>Métaux → cations (+); non-métaux → anions (−). IA +1, IIA +2, IIIA +3, VA −3, VIA −2, VIIA −1.</li>
+        <li>Formule ionique : charges qui s'annulent, métal en premier.</li>
+        <li class="ste">Métal + non-métal = ionique; non-métal + non-métal = covalente.</li>
+      </ul>
+    </div>
+  </aside>
+</main>
 
 <!-- Sélecteur d'atome (tableau périodique + recherche) -->
 <div class="voile" id="voile" hidden>
@@ -464,7 +510,7 @@ function dessinerBohr(ctx,z,sh,cx,cy,R,o={}){const c=C(),g=geoBohr(sh,cx,cy,R),d
 function dessinerLewis(ctx,x,y,sym,sides,fs,o={}){const c=C();ctx.font=`800 ${fs}px ${FONTE}`;ctx.textAlign="center";ctx.textBaseline="middle";
  const w=ctx.measureText(sym).width,hh=fs*.36,g=fs*.15,d=Math.max(2.5,fs*.07),s=fs*.24;
  ctx.fillStyle=o.ink||c.ink;ctx.fillText(sym,x,y+fs*.04);
- const pos=[(j,n)=>[x+(n===2?(j?s/2:-s/2):0),y-hh-g-d],(j,n)=>[x+w/2+g+d*.6,y+(n===2?(j?s/2:-s/2):0)],(j,n)=>[x+(n===2?(j?s/2:-s/2):0),y+hh+g+d],(j,n)=>[x-w/2-g-d*.6,y+(n===2?(j?s/2:-s/2):0)]];
+ const pos=[(j,n)=>[x+(n===2?(j?s/2:-s/2):0),y-hh-g-d],(j,n)=>[x+w/2+g+d*.6,y+fs*.03+(n===2?(j?s/2:-s/2):0)],(j,n)=>[x+(n===2?(j?s/2:-s/2):0),y+hh+g+d],(j,n)=>[x-w/2-g-d*.6,y+fs*.03+(n===2?(j?s/2:-s/2):0)]];
  const pts=[];sides.forEach((L,si)=>L.forEach((col,j)=>{if(!col)return;const[px,py]=pos[si](j,L.length);pts.push({x:px,y:py,si,j,n:L.length});if(o.cacher&&o.cacher(si,j))return;ctx.fillStyle=col;ctx.beginPath();ctx.arc(px,py,d,0,7);ctx.fill()}));
  const ex=w/2+g+d*4.2,ey=hh+g+d*3.4;
  if(o.crochets){ctx.strokeStyle=o.ink||c.ink;ctx.lineWidth=Math.max(1.6,fs*.05);ctx.lineCap="round";ctx.lineJoin="round";const t=fs*.14;
@@ -534,7 +580,7 @@ let prog=localStorage.getItem("liaisons-prog")==="ST"?"ST":"STE";
 function majProg(){document.querySelectorAll("#outils button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.prog===prog));
  document.querySelectorAll("#onglets .ste").forEach(b=>b.classList.toggle("cache",prog==="ST"));
  $("#nom4").textContent=prog==="ST"?"Formules ioniques":"Liaison ionique";
- if(prog==="ST"&&(ecran===3||ecran===5))allerA(1);majMode4()}
+ if(prog==="ST"&&(ecran===3||ecran===5))allerA(1);majMode4();majSeries();document.querySelectorAll("li.ste").forEach(x=>x.classList.toggle("cache",prog==="ST"))}
 $("#outils").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;prog=b.dataset.prog;localStorage.setItem("liaisons-prog",prog);majProg()});
 
 /* ================= Écran 1 : L'atome ================= */
@@ -1091,11 +1137,87 @@ function maj5(){const d=decrire(B5);$("#f5").innerHTML=d.f?fHTML(d.f):"";$("#f5"
  const el=$("#etat5");el.className="etat"+(d.etat?" "+d.etat:"");el.innerHTML=d.html;$("#annuler5").disabled=!B5.B.histo.length;
  if(d.etat==="ok"&&d.f&&dernier5!==d.f){dernier5=d.f;flash(fl5,"Bravo ! "+indices(d.f),true)}if(d.etat!=="ok")dernier5="";
  majPred5();$("#lier5").disabled=pred5===null&&["ionique","covalente"].includes(typeAttendu())}
+
+/* ================= Écran 6 : Exercices ================= */
+const melange=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const pick=(a,n)=>melange(a).slice(0,n);
+const SYMB_EX=["H","Li","Be","B","C","N","O","F","Na","Mg","Al","Si","P","S","Cl","K","Ca","Br","I"];
+/* Options : {h:html} ou {lewis:[n haut,droite,bas,gauche], s} ; q = {txt, opts, bon, expl} */
+function qOpts(bonne,autres){const L=melange([bonne,...autres]);return{opts:L,bon:L.indexOf(bonne)}}
+const remplissagePaires=n=>{const o=[0,0,0,0];let r=n;for(let s=0;s<4&&r>0;s++){o[s]=Math.min(2,r);r-=o[s]}return o};
+function serieLewis(){const out=[];
+ for(const s of pick(SYMB_EX,4)){const e=BY[s],v=valence(e.z);const autres=pick([1,2,3,4,5,6,7,8].filter(x=>x!==v),3);
+  out.push({txt:`Combien d'électrons de valence a ${art(e)} (${s}) ?`,...qOpts({h:String(v)},autres.map(x=>({h:String(x)}))),expl:`${Cap(art(e))} est dans la famille ${ROM[e.fam]} : ${v} électron${v>1?"s":""} de valence (${couches(e.z).join(", ")}).`})}
+ for(const s of pick(["N","O","C","S","P","Cl","Mg","Al","B","F","Si","Ca"],4)){const e=BY[s],v=valence(e.z),bon=cotes(v);const tri=[];
+  const ajout=c=>{if(c.reduce((a,b)=>a+b,0)<1)return;if(c.join()===bon.join())return;if(tri.some(t=>t.join()===c.join()))return;tri.push(c)};
+  ajout(remplissagePaires(v));ajout(cotes(Math.max(1,v-1)));ajout(cotes(Math.min(8,v+1)));ajout(cotes(Math.max(1,v-2)));ajout([v>=2?2:1,0,0,0]);
+  out.push({txt:`Quelle est la bonne notation de Lewis ${de(e)} ?`,lewisQ:true,...qOpts({lewis:bon,s},tri.slice(0,3).map(c=>({lewis:c,s}))),
+   expl:`${v} électron${v>1?"s":""} de valence, placés un à la fois sur chaque côté, puis en doublets.`})}
+ return out}
+function serieIons(){const out=[];
+ for(const s of pick(["Li","Na","K","Mg","Ca","Al","O","S","F","Cl","N","Br"],5)){const e=BY[s],q=charges(e.z)[0];
+  const faux=[-q,q>0?q+1:q-1,0].filter((x,i,a)=>x!==q&&a.indexOf(x)===i).slice(0,3);
+  out.push({txt:`Quel ion forme ${art(e)} ?`,...qOpts({h:ionHTML(s,q)},faux.map(x=>({h:x?ionHTML(s,x):s+" (aucun)"}))),expl:`${Cap(art(e))} (famille ${ROM[e.fam]}) ${q>0?"perd "+q:"gagne "+(-q)} électron${Math.abs(q)>1?"s":""} pour imiter ${art(gazProche(e.z,q))} : ${ionHTML(s,q)}.`})}
+ for(const[s,q]of pick([["Mg",2],["Na",1],["O",-2],["Cl",-1],["Al",3],["S",-2],["Ca",2],["F",-1]],3)){const e=BY[s],n=e.z-q;
+  out.push({txt:`Combien d'électrons possède l'ion ${ionHTML(s,q)} ?`,...qOpts({h:String(n)},[e.z,e.z+q,n+(q>0?-1:1)].filter((x,i,a)=>x!==n&&x>=0&&a.indexOf(x)===i).map(x=>({h:String(x)}))),expl:`${e.z} protons; charge ${q>0?"+":"−"}${Math.abs(q)} → ${e.z} ${q>0?"−":"+"} ${Math.abs(q)} = ${n} électrons.`})}
+ return out}
+function gazProche(z,q){const n=z-q;return E[[2,10,18,36,54].find(g=>g===n)||2]}
+function serieFormules(){const out=[];
+ const paires=pick([["Na+","Cl-"],["Ca2+","Cl-"],["Mg2+","O2-"],["Al3+","O2-"],["K+","S2-"],["Li+","N3-"],["Al3+","F-"],["Ca2+","Br-"],["Na+","O2-"],["Mg2+","N3-"]],4);
+ const pp=(x,y)=>y?pp(y,x%y):x,cnt=(c,a)=>{const qc=IONS[c].q,qa=-IONS[a].q,m=qc*qa/pp(qc,qa);return[m/qc,m/qa]};
+ for(const[c,a]of paires){const[nc,na]=cnt(c,a),f=formuleIons(c,nc,a,na);const fa=[formuleIons(c,na,a,nc),formuleIons(c,1,a,1),IONS[a].f+(na>1?na:"")+IONS[c].f+(nc>1?nc:""),formuleIons(c,nc+1,a,na),formuleIons(c,nc,a,na+1),formuleIons(c,nc*2,a,na)].filter((x,i,A)=>x!==f&&A.indexOf(x)===i);
+  out.push({txt:`Quelle est la formule du composé formé des ions ${ionHTMLk(c)} et ${ionHTMLk(a)} ?`,...qOpts({h:fHTML(f)},fa.slice(0,3).map(x=>({h:fHTML(x)}))),expl:`Les charges doivent s'annuler : ${nc} × (${IONS[c].q>0?"+":""}${IONS[c].q}) + ${na} × (${IONS[a].q}) = 0. Le métal s'écrit en premier.`})}
+ for(const[c,a]of pick([["K+","Br-"],["Mg2+","Cl-"],["Ca2+","O2-"],["Na+","S2-"],["Li+","F-"],["Al3+","Cl-"]],2)){const[nc,na]=cnt(c,a),f=formuleIons(c,nc,a,na),n=nomIons(c,nc,a,na);
+  const ca=IONS[c],an=IONS[a];const faux=[Cap(ca.nom)+" "+(/^[aeéiouy]/.test(an.nom)?"d'":"de ")+an.nom.replace(/ure$/,"e").replace("oxyde","oxygène"),Cap(an.nom.replace(/ure$/,"ate"))+" de "+ca.nom,Cap(E[BY[an.f].z].n.toLowerCase())+" de "+ca.nom];
+  const bonne=n.courant||n.nom,fx=faux.filter((x,i,A)=>x!==bonne&&A.indexOf(x)===i);if(fx.length<3)fx.push(Cap(ca.nom.replace(/[aeiou]m?$/,""))+"ure "+(/^[aeéiouy]/i.test(E[BY[an.f].z].n)?"d'":"de ")+E[BY[an.f].z].n.toLowerCase());
+  out.push({txt:`Quel est le nom de ${fHTML(f)} ?`,...qOpts({h:bonne},fx.slice(0,3).map(x=>({h:x}))),expl:`On nomme l'anion d'abord (${an.nom}), puis « de » et le métal. ${n.courant?"Avec les préfixes d'Allô Prof : "+n.nom.toLowerCase()+".":""}`})}
+ for(const[c,a]of pick([["Ca2+","OH-"],["NH4+","Cl-"],["Na+","SO4 2-"],["Mg2+","NO3-"],["K+","CO3 2-"],["Al3+","OH-"],["NH4+","PO4 3-"]],2)){const[nc,na]=cnt(c,a),f=formuleIons(c,nc,a,na);
+  const sansPar=f.replace(/[()]/g,""),faux=[sansPar===f?formuleIons(c,na,a,nc):sansPar,formuleIons(c,1,a,1),formuleIons(c,nc+1,a,na)].filter((x,i,A)=>x!==f&&A.indexOf(x)===i);
+  out.push({txt:`Quelle est la formule ${/^[aeéiouy]/.test(IONS[a].nom)?"de l'":"du "}${IONS[a].nom} ${/^[aeéiouy]/.test(IONS[c].nom)?"d'":"de "}${IONS[c].nom} ?`,...qOpts({h:fHTML(f)},faux.slice(0,3).map(x=>({h:fHTML(x)}))),expl:`${ionHTMLk(c)} et ${ionHTMLk(a)} : il en faut ${nc} et ${na} pour que la somme des charges soit 0. Un ion polyatomique répété va entre parenthèses.`})}
+ return out}
+function serieType(){const L=pick([["NaCl","i"],["H2O","c"],["CO2","c"],["MgO","i"],["NH3","c"],["KBr","i"],["CH4","c"],["CaF2","i"],["HCl","c"],["Li2O","i"],["N2","c"],["AlCl3","i"],["SO2","c"],["K2S","i"]],9);
+ return L.map(([f,t])=>{const c=lireF(f),m=Object.keys(c).filter(s=>E[BY[s].z].cat==="metal");
+  return{txt:`Quel type de liaison trouve-t-on dans ${fHTML(f)} ?`,...qOpts({h:t==="i"?"Ionique":"Covalente"},[{h:t==="i"?"Covalente":"Ionique"}]),expl:m.length?`${m.join(", ")} est un métal et ${Object.keys(c).filter(s=>!m.includes(s)).join(", ")} un non-métal : transfert d'électrons, liaison ionique.`:`Que des non-métaux (${Object.keys(c).join(", ")}) : partage d'électrons, liaison covalente.`}})}
+function serieMol(){const D=[["H2O","Combien de doublets liants y a-t-il dans",2,"2 liaisons simples O–H."],["NH3","Combien de doublets liants y a-t-il dans",3,"3 liaisons simples N–H."],["CH4","Combien de doublets liants y a-t-il dans",4,"4 liaisons simples C–H."],["CO2","Combien de doublets liants y a-t-il dans",4,"2 liaisons doubles C=O : 2 + 2 = 4 doublets."],["N2","Combien de doublets liants y a-t-il dans",3,"Une liaison triple N≡N."],["H2O","Combien de doublets non liants l'oxygène a-t-il dans",2,"O a 6 électrons de valence : 2 servent aux liaisons, il reste 2 doublets."],["NH3","Combien de doublets non liants l'azote a-t-il dans",1,"N a 5 électrons de valence : 3 servent aux liaisons, il reste 1 doublet."],["HCl","Combien de doublets non liants le chlore a-t-il dans",3,"Cl a 7 électrons de valence : 1 sert à la liaison, il reste 3 doublets."]];
+ const out=pick(D,6).map(([f,t,n,e])=>({txt:`${t} ${fHTML(f)} ?`,...qOpts({h:String(n)},[1,2,3,4,5,0].filter(x=>x!==n).slice(0,3).map(x=>({h:String(x)}))),expl:e}));
+ out.push({txt:`Combien de liaisons covalentes l'azote (N) peut-il former ?`,...qOpts({h:"3"},[{h:"5"},{h:"1"},{h:"8"}]),expl:"5 électrons de valence : il lui manque 3 électrons pour son octet, il partage donc 3 doublets."});
+ out.push({txt:`Pourquoi l'hydrogène ne fait-il qu'une seule liaison ?`,...qOpts({h:"Il lui faut 2 électrons (duet)"},[{h:"Il est un métal"},{h:"Il a 8 électrons"},{h:"Il est un gaz inerte"}]),expl:"Avec un seul électron, il imite l'hélium dès qu'il partage un doublet : règle du duet."});return out}
+/* Ions polyatomiques : quiz « par cœur » (les erreurs reviennent plus tard) */
+const POLY_Q=["NH4+","OH-","NO3-","NO2-","HCO3-","ClO3-","CH3COO-","SO4 2-","SO3 2-","CO3 2-","CrO4 2-","PO4 3-","H3O+"];
+IONS["H3O+"]={f:"H3O",q:1,nom:"hydronium",poly:true};
+function questionPoly(k,sens){const autres=pick(POLY_Q.filter(x=>x!==k),3);
+ if(sens===0)return{k,txt:`Quel est le nom de l'ion ${ionHTMLk(k)} ?`,...qOpts({h:Cap(IONS[k].nom)},autres.map(x=>({h:Cap(IONS[x].nom)}))),expl:`${ionHTMLk(k)} : ion ${IONS[k].nom}.`};
+ const proches=POLY_Q.filter(x=>x!==k&&IONS[x].nom.slice(0,3)===IONS[k].nom.slice(0,3)),aut=[...proches,...autres].filter((x,i,a)=>a.indexOf(x)===i).slice(0,3);
+ return{k,txt:`Quelle est la formule de l'ion ${IONS[k].nom} ?`,...qOpts({h:ionHTMLk(k)},aut.map(x=>({h:ionHTMLk(x)}))),expl:`Ion ${IONS[k].nom} : ${ionHTMLk(k)}.`}}
+const SERIES={lewis:{nom:"Électrons de valence et Lewis",f:serieLewis},ions:{nom:"Les ions",f:serieIons},formules:{nom:"Formules et noms",f:serieFormules},
+ poly:{nom:"Ions polyatomiques par cœur",poly:true},type:{nom:"Ionique ou covalente ?",f:serieType,ste:true},mol:{nom:"Lewis des molécules",f:serieMol,ste:true}};
+let ser="lewis",EX=null;
+function majSeries(){$("#series").innerHTML=Object.entries(SERIES).filter(([,s])=>!s.ste||prog==="STE").map(([k,s])=>`<button type="button" data-s="${k}" aria-pressed="${k===ser}"><span>${s.nom}</span></button>`).join("");
+ if(SERIES[ser].ste&&prog==="ST"){ser="lewis";demarrer()}}
+$("#series").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;ser=b.dataset.s;majSeries();demarrer()});
+function demarrer(){const S=SERIES[ser];
+ if(S.poly){const L=melange(POLY_Q).map((k,i)=>questionPoly(k,i%2));EX={L,i:0,score:0,essais:0,rep:null,poly:true,rates:new Set(),total:L.length}}
+ else{const L=S.f();EX={L,i:0,score:0,rep:null,total:L.length}}
+ afficherEx()}
+function afficherEx(){const Q=$("#quiz"),X=EX;
+ $("#score6").textContent=`${X.score} / ${X.total}`;
+ $("#points6").innerHTML=X.poly?`<span class="muted">${X.L.length-X.i} question${X.L.length-X.i>1?"s":""} restante${X.L.length-X.i>1?"s":""}. Une erreur revient plus loin.</span>`:X.L.map((q,i)=>`<i class="${q.res===true?"ok":q.res===false?"non":i===X.i?"ici":""}"></i>`).join("");
+ if(X.i>=X.L.length){const pc=Math.round(100*X.score/X.total);Q.innerHTML=`<div class="fin"><div class="qnum">${SERIES[ser].nom}</div><div class="score">${X.score} / ${X.total}</div><p class="muted" style="font-size:16px;margin:8px 0 18px">${X.poly?"Bonnes réponses du premier coup. ":""}${pc>=90?"Excellent !":pc>=70?"Très bien !":pc>=50?"C'est un bon début : reprends la série.":"Reprends la série pour t'exercer."}</p><button type="button" class="btn plein" id="rejouer6">${AE.icones.recommencer}Recommencer la série</button></div>`;
+  $("#rejouer6").onclick=demarrer;return}
+ const q=X.L[X.i];
+ Q.innerHTML=`<div class="qnum">${SERIES[ser].nom} · Question ${X.poly?X.i+1:X.i+1+" sur "+X.total}</div><div class="qtxt">${q.txt}</div><div class="opts${q.opts.length===2?" deux":""}${q.lewisQ?" lewis":""}">${q.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}"><span class="lettre">${"ABCD"[i]}</span>${o.lewis?`<canvas data-l="${o.lewis.join("")}" data-s="${o.s}"></canvas>`:`<span>${o.h}</span>`}</button>`).join("")}</div><div id="retro6"></div>`;
+ Q.querySelectorAll("canvas[data-l]").forEach(cv=>{const{ctx,w,h}=preparerCanevas(cv);const n=cv.dataset.l.split("").map(Number),col=ecoul(cv.dataset.s);dessinerLewis(ctx,w/2,h/2,cv.dataset.s,n.map(k=>Array(k).fill(col)),Math.min(h*.42,58))});
+ Q.querySelectorAll(".opt").forEach(b=>b.onclick=()=>repondre(+b.dataset.i))}
+function repondre(i){const X=EX,q=X.L[X.i];if(q.res!=null)return;const ok=i===q.bon;q.res=ok;
+ if(X.poly){if(ok&&!X.rates.has(q.k))X.score++;if(!ok){X.rates.add(q.k);X.L.splice(Math.min(X.L.length,X.i+4),0,questionPoly(q.k,Math.random()<.5?0:1))}}else if(ok)X.score++;
+ document.querySelectorAll("#quiz .opt").forEach((b,j)=>{b.disabled=true;if(j===q.bon)b.classList.add("bon");else if(j===i)b.classList.add("mal");else b.classList.add("pale")});
+ $("#retro6").innerHTML=`<div class="retro ${ok?"ok":"non"}"><b>${ok?"Bonne réponse !":"Pas tout à fait."}</b> ${q.expl}</div><div class="suite"><button type="button" class="btn plein" id="suite6">Suivant<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
+ $("#score6").textContent=`${X.score} / ${X.total}`;$("#suite6").onclick=()=>{X.i++;afficherEx()};$("#suite6").focus()}
 /* ================= Navigation ================= */
 let ecran=1;
-function allerA(n){ecran=n;for(let i=1;i<=6;i++)$("#e"+i).hidden=i!==n;document.querySelectorAll("#onglets button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n))}
+function allerA(n){ecran=n;for(let i=1;i<=6;i++)$("#e"+i).hidden=i!==n;if(n===6&&!EX)demarrer();document.querySelectorAll("#onglets button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n))}
 $("#onglets").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)allerA(+b.dataset.e)});
-$("#recommencer").addEventListener("click",()=>{if(ecran===1)choisir1(S1.z);else if(ecran===2)init2(S2.z);else if(ecran===3){B3.vider();cible3=null;majIdees3()}else if(ecran===4){B4.vider();cible4=null;majIdees4();S4.ions=[];majIons()}else if(ecran===5){B5.vider()}});
+$("#recommencer").addEventListener("click",()=>{if(ecran===1)choisir1(S1.z);else if(ecran===2)init2(S2.z);else if(ecran===3){B3.vider();cible3=null;majIdees3()}else if(ecran===4){B4.vider();cible4=null;majIdees4();S4.ions=[];majIons()}else if(ecran===5){B5.vider()}else if(ecran===6)demarrer()});
 let tPrec=performance.now();
 function boucle(t){const dt=Math.min(.05,(t-tPrec)/1000);tPrec=t;
  if(ecran===1)dessin1(dt);else if(ecran===2)dessin2(dt);else if(ecran===3)B3.dessiner(dt);else if(ecran===4){if(mode4==="transfert")B4.dessiner(dt);else dessin4b(dt)}else if(ecran===5)B5.dessiner(dt);
