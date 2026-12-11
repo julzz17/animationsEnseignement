@@ -629,7 +629,7 @@ function draw3(){const cv=$("#cv3");const {c,W,H}=setupCanvas(cv);c.clearRect(0,
   const sub=SUBST[s3.si];
   /* bassin du bas */
   const bx1=W*.33,byS=H*.7,A={x:W*.1,y:H-34};
-  const Ls=Math.min((W*.78-A.x)/ux,(A.y-H*.13)/-uy);
+  const Ls=Math.min((W*.78-A.x)/ux,(A.y-H*.13-60*Math.cos(al))/-uy);
   const r=clamp(Ls*.1,18,58),p=r*2.6,r0=r*.28;A.y-=r*.75;
   s3.geo={p,Ls,sub:p*.9};
   const B={x:A.x+ux*Ls,y:A.y+uy*Ls};
@@ -638,7 +638,7 @@ function draw3(){const cv=$("#cv3");const {c,W,H}=setupCanvas(cv);c.clearRect(0,
   c.fillStyle=P.sol;c.fillRect(0,H-22,W,22);
   c.fillStyle=P.sol2;c.fillRect(0,byS-6,8,H-byS);c.fillRect(bx1,byS-6,8,H-byS);c.fillRect(0,H-26,bx1+8,6);
   /* bassin du haut */
-  const ux1=Math.min(W-24,B.x+r*1.3+170),ub={x0:B.x+r*.6,x1:ux1,y0:B.y+r*1.6,y1:B.y+r*1.6+Math.min(110,H*.22)};
+  const lev=Pt(Ls,-r),sxV=lev.x-6;const ux1=Math.min(W-24,sxV+170),ub={x0:sxV-12,x1:ux1,y0:lev.y+28,y1:lev.y+28+Math.min(110,H*.22)};
   /* tube : arrière */
   const tA1=Pt(0,-r-4),tA2=Pt(Ls,-r-4),tB1=Pt(0,r+4),tB2=Pt(Ls,r+4);
   c.fillStyle=P.tube;c.beginPath();c.moveTo(tA1.x,tA1.y);c.lineTo(tA2.x,tA2.y);c.lineTo(tB2.x,tB2.y);c.lineTo(tB1.x,tB1.y);c.closePath();c.fill();
@@ -687,7 +687,7 @@ function draw3(){const cv=$("#cv3");const {c,W,H}=setupCanvas(cv);c.clearRect(0,
   c.fillStyle=P.sol2;c.fillRect(ub.x0,ub.y1,ub.x1-ub.x0,6);c.fillRect(ub.x0,ub.y0,6,ub.y1-ub.y0);c.fillRect(ub.x1-6,ub.y0,6,ub.y1-ub.y0);
   const cap=sub.par*60,niv=clamp(s3.vol/cap,0,1);
   if(niv>0){c.fillStyle=sub.col();c.globalAlpha=.8;const hh=(ub.y1-ub.y0-4)*niv;c.fillRect(ub.x0+6,ub.y1-hh,ub.x1-ub.x0-12,hh);c.globalAlpha=1}
-  if(s3.verse>0&&!s3.inv){c.fillStyle=sub.col();const sx=B.x+ux*4+r*.2;c.fillRect(sx,B.y+4,7,ub.y1-B.y-4-(ub.y1-ub.y0-4)*niv)}
+  if(s3.verse>0&&!s3.inv){c.fillStyle=sub.col();c.fillRect(sxV-3,lev.y-2,7,ub.y1-lev.y-(ub.y1-ub.y0-4)*niv)}
   /* moteur en haut */
   const M=Pt(Ls+r*.6,0);c.fillStyle=P.d?"#4a4f58":"#6f7782";c.beginPath();c.arc(M.x,M.y,r*.62,0,7);c.fill();
   c.strokeStyle="#f0a23a";c.lineWidth=3;for(let k=0;k<3;k++){const a=-phi0+k*2*Math.PI/3;c.beginPath();c.moveTo(M.x,M.y);c.lineTo(M.x+Math.cos(a)*r*.5,M.y+Math.sin(a)*r*.5);c.stroke()}
