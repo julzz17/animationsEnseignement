@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La pression artérielle</title>
+<meta name="claude:search" content="Animation interactive sur la pression artérielle pour le secondaire. On règle le sel, les gras saturés, le tabac, l’alcool et l’activité physique et on voit en direct l’artère, le tensiomètre et le tracé de pression comparés à une pression normale. Un écran montre les risques pour le cerveau (AVC), le cœur et les reins, suivi d’exercices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* La pression artérielle : 3e secondaire, thème « Le système circulatoire ».
+   3 écrans : 1) En direct (artère, tensiomètre et tracé comparé à une pression normale; sel, gras saturés, tabac, alcool, activité physique)
+              2) Les risques (AVC, maladie cardiaque, insuffisance rénale selon la pression)
+              3) Exercices (12 questions, aucun indice avant la réponse).
+   Repères : normale < 120/80, élevée 120-139 ou 80-89, hypertension ≥ 140 ou ≥ 90 (repères simplifiés, Agence de la santé publique du Canada).
+   Sodium : Santé Canada recommande moins de 2 300 mg par jour. Les effets sont exagérés pour être visibles : c'est un modèle. */
+:root{color-scheme:light dark;--ae-accent1:#e0525a;--ae-accent2:#a3243a;
+--ink:light-dark(#1b2230,#eef0f6);--sub:light-dark(#5c6274,#b4b9c8);
+--glass:light-dark(rgba(255,255,255,.5),rgba(36,30,44,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(70,58,78,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(110,30,50,.14),rgba(0,0,0,.45));
+--ok:#2f9e5b;--bad:#d9434a;--warn:#d98a1c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color:var(--ink);min-height:100vh;
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#f8d3d6,#43121f) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#ffe1cf,#4a1f12) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 85%,light-dark(#f3d6ea,#3a1238) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#ffe4e0,#2a1424) 0,transparent 70%) fixed,light-dark(#f8f0f1,#150f15);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.ae-entete{padding:8px 22px 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 6px 16px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.prim{background:linear-gradient(180deg,#e0525a,#a3243a);color:#fff;border-color:rgba(255,255,255,.6)}
+.btn svg{width:20px;height:20px}
+button:focus-visible,input:focus-visible{outline:none}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:6px 22px 28px;align-items:start}
+.wrap>.stage{grid-column:1;grid-row:1;height:calc(100vh - 260px);min-height:420px}
+.wrap>aside{grid-column:2;grid-row:1}
+.wrap.long>aside{grid-row:1/span 2}
+.wrap>.notes{grid-column:1/-1;grid-row:2}
+.wrap.long>.notes{grid-column:1}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+aside .card{padding:13px 16px;flex:none}
+aside .pan{display:flex;flex-direction:column;gap:12px}
+[hidden]{display:none!important}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:14px;margin:0}
+/* Carte de contrôles */
+.ctl{display:flex;flex-direction:column;gap:11px}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(163,36,58,.12),rgba(224,82,90,.2));color:light-dark(#a3243a,#ff9aa0);flex:none}
+.ico svg{width:20px;height:20px}
+.rg label,.bas label{font-weight:700;font-size:14.5px;line-height:1.2}
+.rg output{font-weight:800;font-size:15px;padding:3px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;grid-column:1/-1;width:100%;height:14px;border-radius:7px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.r-sel{background:linear-gradient(90deg,light-dark(#eef1f6,#3a3f4c),#9aa6bb)}
+.r-gras{background:linear-gradient(90deg,light-dark(#fbf1d2,#4a4024),#e0b236)}
+.r-alc{background:linear-gradient(90deg,light-dark(#f3e1ea,#46283a),#a8487a)}
+.r-act{background:linear-gradient(90deg,light-dark(#dcf3e4,#213f2d),#2f9e5b)}
+.r-pa{background:linear-gradient(90deg,#2f9e5b 0%,#2f9e5b 20%,#d98a1c 40%,#d9434a 60%,#8e1f2c 100%)}
+.bas{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+.inter{position:relative;width:52px;height:30px;border-radius:999px;border:0;background:light-dark(rgba(0,0,0,.14),rgba(255,255,255,.18));cursor:pointer;transition:background .2s;padding:0}
+.inter::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .2s}
+.inter[aria-pressed=true]{background:linear-gradient(180deg,#e0525a,#a3243a)}
+.inter[aria-pressed=true]::after{transform:translateX(22px)}
+.tuiles{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.tuiles.t3{grid-template-columns:repeat(3,1fr)}
+.tuiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:14px;padding:8px 4px;min-height:62px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28));color:var(--ink);font-weight:700;font-size:13.5px;line-height:1.15;cursor:pointer;text-align:center;transition:background .2s}
+.tuiles button svg{width:28px;height:28px}
+.tuiles button[aria-pressed=true]{background:linear-gradient(180deg,#e0525a,#a3243a);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+/* Contributions */
+.contrib{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.contrib .l{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px;font-size:14px}
+.contrib .l svg{width:20px;height:20px;color:var(--sub)}
+.contrib .l b{font-variant-numeric:tabular-nums;font-weight:800;padding:1px 9px;border-radius:999px;font-size:13.5px}
+.contrib .l b.p{background:rgba(217,67,74,.16);color:light-dark(#b52a35,#ff8c92)}
+.contrib .l b.m{background:rgba(47,158,91,.16);color:light-dark(#1f7a44,#6fd79a)}
+.contrib .l b.z{background:rgba(128,128,128,.13);color:var(--sub)}
+.pourquoi{font-size:14px;margin:8px 0 0;padding:8px 11px;border-radius:12px;background:rgba(128,128,128,.1)}
+.verdict{font-size:17px;font-weight:800;margin:0 0 4px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.expl{font-size:14px;margin:6px 0 0}
+.niv{display:inline-block;font-weight:800;padding:2px 10px;border-radius:999px;color:#fff;font-size:14px}
+/* Bandeau de prédiction */
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,92%);padding:22px 24px;text-align:center;z-index:3}
+.banner .qq{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sub)}
+.banner h3{margin:6px 0 16px;font-size:20px;line-height:1.3;letter-spacing:-.02em}
+.banner .choix2{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.banner .choix2 .btn{font-size:16.5px;min-height:52px}
+.modele{position:absolute;left:14px;top:10px;max-width:calc(100% - 28px);padding:5px 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px;background:light-dark(rgba(255,255,255,.82),rgba(44,36,50,.85));box-shadow:0 4px 14px var(--gshadow);font-size:12.5px;line-height:1.3;z-index:2;font-weight:600}
+/* Exercices */
+.q{font-size:17.5px;font-weight:800;line-height:1.28;letter-spacing:-.01em}
+.qn{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--sub);font-weight:700;margin-bottom:6px}
+.qn b{font-size:15px;color:var(--ink);padding:2px 10px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge)}
+.choix{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.choix button{min-height:44px;border-radius:14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;text-align:left;padding:8px 14px;line-height:1.25}
+.choix button.ok{background:rgba(47,158,91,.25)}
+.choix button.bad{background:rgba(217,67,74,.22)}
+.choix button:disabled{cursor:default}
+.nav{display:flex;gap:8px;margin-top:12px}.nav .btn{flex:1}
+/* Notes sous l'animation */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notes .card{padding:14px 18px}
+.notes h3{margin:0 0 6px;font-size:16.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.notes h3 svg{width:20px;height:20px;color:light-dark(#a3243a,#ff9aa0)}
+.notes p,.notes li{font-size:14.5px;margin:4px 0}
+.notes ul{margin:4px 0 0;padding-left:18px}
+table.rep{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px;font-variant-numeric:tabular-nums}
+table.rep td{padding:5px 6px}
+table.rep tr:nth-child(odd){background:rgba(128,128,128,.09)}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.ctl{gap:8px}.tuiles button{min-height:52px;padding:5px 4px}.tuiles button svg{width:24px;height:24px}.q{font-size:16.5px}.choix button{min-height:40px;font-size:14px;padding:6px 12px}}
+@media (max-width:1200px) and (min-width:1001px){.wrap{grid-template-columns:minmax(0,1fr) 330px}}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}.wrap>.stage{height:auto!important;aspect-ratio:1000/680;min-height:0}.wrap>aside,.wrap.long>aside{grid-column:1;grid-row:2}.wrap>.notes,.wrap.long>.notes{grid-column:1;grid-row:3}}
+@media(max-width:560px){.ae-entete .ae-onglets{flex-wrap:wrap;border-radius:24px}.ae-entete .ae-onglets>button{flex:1 1 40%;font-size:13px;border-radius:18px}.wrap{padding:6px 10px 24px}.ae-entete{padding:8px 10px 4px}.wrap>.stage{min-height:0}}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>La pression artérielle</h1>
+    <p class="ae-libelle">La pression du sang sur la paroi des artères monte à chaque battement du cœur. Le sel, les gras saturés, le tabac, l'alcool et l'inactivité la font augmenter : regarde-la changer en direct et compare-la à une pression normale.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écrans">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 3.5 10 2.5-7 1.5 2H21"/></svg>En direct</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.01"/></svg>Les risques</button>
+      <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button>
+    </div>
+    <div class="ae-temps" role="group" aria-label="Contrôles du temps">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" data-v="0.4" aria-pressed="false" title="Ralenti">×½</button>
+      <button type="button" class="ae-rond" data-v="1" aria-pressed="true" title="Vitesse normale">×1</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" id="reset" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="wrap">
+  <section class="card stage" id="stage">
+    <canvas id="cv" role="img" aria-label="Artère, tensiomètre et tracé de la pression artérielle"></canvas>
+    <div class="modele" id="modele" title="Les effets sont exagérés et beaucoup plus rapides que dans la vraie vie.">Ceci est un modèle : effets exagérés et accélérés</div>
+    <div class="card banner" id="banner" hidden>
+      <div class="qq">Prédiction</div>
+      <h3 id="bq">Une personne se met à manger deux fois plus salé. Selon toi, que fait sa pression artérielle?</h3>
+      <div class="choix2" id="bchoix">
+        <button type="button" class="btn" data-r="monte">Elle augmente</button>
+        <button type="button" class="btn" data-r="baisse">Elle diminue</button>
+        <button type="button" class="btn" data-r="pareil">Elle ne change pas</button>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <!-- Écran 1 : En direct -->
+    <div class="pan" id="pan1">
+      <div class="card ctl">
+        <div class="tuiles" role="group" aria-label="Habitudes de vie" id="presets">
+          <button type="button" data-p="saines" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 27S5 20.5 5 12.5A5.5 5.5 0 0 1 16 9a5.5 5.5 0 0 1 11 3.5C27 20.5 16 27 16 27z"/><path d="m11.5 16 3 3 6-6.5"/></svg>Saines habitudes</button>
+          <button type="button" data-p="risque" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 27S5 20.5 5 12.5A5.5 5.5 0 0 1 16 9a5.5 5.5 0 0 1 11 3.5C27 20.5 16 27 16 27z"/><path d="M16 12.5v6M16 22v.01"/></svg>Habitudes à risque</button>
+        </div>
+        <div class="rg"><span class="ico" id="icoSel"></span><label for="sel">Sel (sodium) par jour</label><output id="selo"></output><input type="range" class="r-sel" id="sel" min="1000" max="6000" step="100" value="2300"></div>
+        <div class="rg"><span class="ico" id="icoGras"></span><label for="gras">Gras saturés et trans</label><output id="graso"></output><input type="range" class="r-gras" id="gras" min="0" max="4" step="1" value="1"></div>
+        <div class="rg"><span class="ico" id="icoAct"></span><label for="act">Activité physique par jour</label><output id="acto"></output><input type="range" class="r-act" id="act" min="0" max="90" step="10" value="30"></div>
+        <div class="rg"><span class="ico" id="icoAlc"></span><label for="alc">Alcool par semaine</label><output id="alco"></output><input type="range" class="r-alc" id="alc" min="0" max="20" step="1" value="0"></div>
+        <div class="bas"><span class="ico" id="icoTab"></span><label for="tab">Fume la cigarette</label><button type="button" class="inter" id="tab" aria-pressed="false" aria-label="Fume la cigarette"></button></div>
+      </div>
+      <div class="card">
+        <h2>Ce qui change la pression systolique</h2>
+        <div class="contrib" id="contrib"></div>
+        <p class="pourquoi" id="pourquoi"></p>
+      </div>
+    </div>
+
+    <!-- Écran 2 : Les risques -->
+    <div class="pan" id="pan2" hidden>
+      <div class="card ctl">
+        <div class="tuiles t3" role="group" aria-label="Organe" id="organes">
+          <button type="button" data-o="cerveau" aria-pressed="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7.5c-1.6-2.6-6.4-2.4-7.6.6-3 .2-4.6 3.5-3 6-1.8 2.2-.8 5.6 2 6.2.4 3 3.8 4.4 6.2 2.8.9 1 1.6 1.4 2.4 1.4s1.5-.4 2.4-1.4c2.4 1.6 5.8.2 6.2-2.8 2.8-.6 3.8-4 2-6.2 1.6-2.5 0-5.8-3-6-1.2-3-6-3.2-7.6-.6z"/><path d="M16 7.5V24"/></svg>Cerveau</button>
+          <button type="button" data-o="coeur" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 27S5 20.5 5 12.5A5.5 5.5 0 0 1 16 9a5.5 5.5 0 0 1 11 3.5C27 20.5 16 27 16 27z"/></svg>Cœur</button>
+          <button type="button" data-o="reins" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6c-4.5 0-7 4.5-7 10s2.5 10 7 10c2.6 0 3.6-2.2 2.6-4.4-.8-1.8-.8-3.4 0-5.2s.8-3.6 0-5.4C17 8.2 15.6 6 13 6z"/><path d="M19 6c4.5 0 7 4.5 7 10s-2.5 10-7 10" opacity=".55"/></svg>Reins</button>
+        </div>
+        <div class="rg"><span class="ico" id="icoPa"></span><label for="pa">Pression artérielle</label><output id="pao"></output><input type="range" class="r-pa" id="pa" min="100" max="200" step="5" value="120"></div>
+      </div>
+      <div class="card" id="risque"></div>
+    </div>
+
+    <!-- Écran 3 : Exercices -->
+    <div class="pan" id="pan3" hidden>
+      <div class="card" id="exCard"></div>
+    </div>
+  </aside>
+
+  <section class="notes" aria-label="À retenir">
+    <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 3.5 10 2.5-7 1.5 2H21"/></svg>La pression artérielle</h3>
+      <p>C'est la force que le sang exerce sur la paroi des artères. On la mesure avec un <b>tensiomètre</b>, en millimètres de mercure (<b>mm Hg</b>).</p>
+      <ul><li><b>Pression systolique</b> (le grand nombre) : quand le cœur se contracte et pousse le sang.</li><li><b>Pression diastolique</b> (le petit nombre) : quand le cœur se relâche entre deux battements.</li></ul>
+      <p>On l'écrit « 120/80 » et on dit « 120 sur 80 ».</p></div>
+    <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Valeurs repères (adultes)</h3>
+      <table class="rep"><tr><td><span class="niv" style="background:#2f9e5b">Normale</span></td><td>moins de 120/80</td></tr><tr><td><span class="niv" style="background:#d98a1c">Élevée</span></td><td>120 à 139 ou 80 à 89</td></tr><tr><td><span class="niv" style="background:#d9434a">Hypertension</span></td><td>140/90 ou plus</td></tr></table>
+      <p>L'hypertension ne donne souvent <b>aucun symptôme</b> : la seule façon de la détecter, c'est de mesurer sa pression.</p></div>
+    <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.01"/></svg>Pourquoi c'est dangereux</h3>
+      <p>Une pression artérielle trop élevée est un des principaux facteurs de risque :</p>
+      <ul><li>d'<b>accident vasculaire cérébral (AVC)</b> : un vaisseau du cerveau se bouche ou se rompt;</li><li>de <b>maladie cardiaque</b> : le cœur force plus, sa paroi s'épaissit et ses artères se bouchent;</li><li>d'<b>insuffisance rénale</b> : les petits vaisseaux qui filtrent le sang dans les reins sont abîmés.</li></ul></div>
+    <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-4.8-8-10.6A4 4 0 0 1 12 8a4 4 0 0 1 8 2.4C20 16.2 12 21 12 21z"/><path d="m8.8 12.5 2.2 2.2 4.4-4.6"/></svg>Prévenir l'hypertension</h3>
+      <p>Adopter de saines habitudes de vie :</p>
+      <ul><li>une alimentation <b>faible en gras saturés, en gras trans et en sodium</b> (Santé Canada : moins de 2 300 mg de sodium par jour);</li><li><b>ne pas fumer</b> et <b>limiter sa consommation d'alcool</b>;</li><li><b>faire de l'activité physique</b> (au moins 60 minutes par jour pour les jeunes).</li></ul>
+      <p><b>Le sel</b> fait retenir de l'eau dans le sang : plus de volume, plus de pression. <b>Les gras saturés</b> font monter le cholestérol, qui forme des plaques dans les artères : elles deviennent plus étroites et plus rigides.</p></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const fmt=(x,d=0)=>(Math.round(x*10**d)/10**d).toLocaleString('fr-CA',{maximumFractionDigits:d});
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const sv=(d,vb=24,sw=2)=>`<svg viewBox="0 0 ${vb} ${vb}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+
+/* ---------- Icônes ---------- */
+const I={
+ sel:sv('<path d="M8 9h8l-1 11.5a1 1 0 0 1-1 .9h-4a1 1 0 0 1-1-.9z"/><path d="M8.5 9 9.5 4h5l1 5"/><path d="M11 6.5h.01M13 6.5h.01"/>'),
+ gras:sv('<path d="M12 3c3 4.2 6 7.4 6 11a6 6 0 0 1-12 0c0-3.6 3-6.8 6-11z"/><path d="M9.5 15a2.6 2.6 0 0 0 2.5 2.4"/>'),
+ act:sv('<circle cx="14.5" cy="4.5" r="2"/><path d="m6 20 3.5-5 3 2.5L14 13l3 3h3"/><path d="M9.5 15 11 9.5l3.5 3.5M11 9.5 7 11"/>'),
+ alc:sv('<path d="M7 3h10l-1.2 7.5a3.8 3.8 0 0 1-7.6 0z"/><path d="M12 14.3V20M8.5 20.5h7"/><path d="M7.6 7h8.8"/>'),
+ tab:sv('<rect x="2.5" y="13" width="15" height="4" rx="1"/><path d="M14 13v4"/><path d="M20 17v-4M21.5 10c0-2-2-2-2-4"/>'),
+ pa:sv('<path d="M3 12h4l2-5 3.5 10 2.5-7 1.5 2H21"/>'),
+ suiv:sv('<path d="M5 12h14M13 6l6 6-6 6"/>',24,2.4)
+};
+$('#icoSel').innerHTML=I.sel;$('#icoGras').innerHTML=I.gras;$('#icoAct').innerHTML=I.act;$('#icoAlc').innerHTML=I.alc;$('#icoTab').innerHTML=I.tab;$('#icoPa').innerHTML=I.pa;
+
+/* ---------- Modèle de la pression ----------
+   Valeurs de base (adolescent en santé) 110/70. Chaque habitude ajoute (ou retire) quelques mm Hg.
+   Effets volontairement exagérés pour être visibles (c'est un modèle). */
+const GRAS=['Très peu','Peu','Moyen','Beaucoup','Énormément'];
+const DEF={sel:2300,gras:1,act:30,alc:0,tab:false};
+const SAIN={sel:1500,gras:0,act:60,alc:0,tab:false};
+const RISQ={sel:4800,gras:4,act:0,alc:14,tab:true};
+let R={...DEF};
+function effets(r){
+ return{
+  sel:(r.sel-1500)/1000*4.5,                         // le sodium retient l'eau : + volume de sang
+  gras:[0,2,8,17,28][r.gras],                        // plaques : artères plus étroites et plus rigides
+  act:(30-Math.min(r.act,60))*.25,                   // l'activité garde les artères souples, le cœur efficace
+  alc:Math.max(0,r.alc-2)*.9,
+  tab:r.tab?12:0                                     // la nicotine contracte les vaisseaux et accélère le cœur
+ };
+}
+function cibles(r){
+ const e=effets(r),s=110+e.sel+e.gras+e.act+e.alc+e.tab;
+ const d=70+e.sel*.55+e.gras*.6+e.act*.6+e.alc*.55+e.tab*.6;
+ return{sys:s,dia:d,fc:72+(r.tab?10:0)+(30-Math.min(r.act,60))*.18+Math.max(0,r.alc-7)*.3,
+  plaque:[0,.06,.2,.38,.55][r.gras],constr:r.tab?.14:0,vol:clamp((r.sel-1500)/4500,0,1),rigide:clamp(e.gras/28+(r.act<20?.2:0),0,1)};
+}
+function niveau(s,d){return s>=140||d>=90?{t:'Hypertension',c:'#d9434a',k:2}:s>=120||d>=80?{t:'Élevée',c:'#d98a1c',k:1}:{t:'Normale',c:'#2f9e5b',k:0}}
+/* État courant (suit les cibles en douceur) */
+const Z={sys:117,dia:74,fc:72,plaque:.06,constr:0,vol:.18,rigide:.1};
+function suivre(dt,snap){const c=cibles(R);for(const k in Z)Z[k]=snap?c[k]:lerp(Z[k],c[k],1-Math.exp(-dt*(k==='plaque'?.8:1.4)))}
+/* Forme d'une pulsation (0 = diastolique, 1 = systolique) selon la phase 0..1 */
+function forme(ph){if(ph<.14)return Math.sin(ph/.14*Math.PI/2)**1.6;const u=(ph-.14)/.86;let v=Math.exp(-u*2.6);if(u>.16&&u<.34)v+=.09*Math.sin((u-.16)/.18*Math.PI);return clamp((v-Math.exp(-2.6))/(1-Math.exp(-2.6)),0,1)}
+
+/* ---------- Canevas ---------- */
+const cv=$('#cv'),ctx=cv.getContext('2d');
+const W=1000,H=640;let echelle=1,dx=0,dy=0;
+const mq=matchMedia('(prefers-color-scheme: dark)');let sombre=mq.matches,PAL;
+function palette(){
+ PAL=sombre?{txt:'#eef0f6',sub:'#b4b9c8',paroi:'#c45a6a',paroiF:'#8e3446',lumen:'#5a0f1e',plasma:'rgba(255,200,120,.10)',gr:'#ff4d5e',grF:'#b81f33',eau:'rgba(150,200,255,.55)',plaque:'#e9c35a',plaqueF:'#b8902a',grille:'rgba(255,255,255,.09)',fond:'rgba(30,24,34,.82)',ghost:'rgba(255,255,255,.35)',coeur:'#d8364a',coeurF:'#8f1a2c',peau:'rgba(255,220,200,.13)',peauB:'rgba(255,220,200,.35)',tissu:'#5a3846',tissu2:'#3c2430'}
+       :{txt:'#1b2230',sub:'#5c6274',paroi:'#e59aa5',paroiF:'#b85366',lumen:'#f3c9cd',plasma:'rgba(250,215,120,.18)',gr:'#d8243a',grF:'#9c1426',eau:'rgba(60,130,220,.55)',plaque:'#efc552',plaqueF:'#b98d1f',grille:'rgba(0,0,0,.08)',fond:'rgba(255,255,255,.88)',ghost:'rgba(40,50,70,.35)',coeur:'#d42c42',coeurF:'#8c1526',peau:'rgba(220,170,150,.22)',peauB:'rgba(170,110,95,.45)',tissu:'#f2c6cf',tissu2:'#e6a9b6'};
+}
+function dimensionner(){
+ const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+ echelle=Math.min(r.width/W,r.height/H);dx=(r.width-W*echelle)/2;dy=(r.height-H*echelle)/2;
+}
+const POL='-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif';
+function texte(t,x,y,o={}){ctx.font=`${o.w||700} ${o.t||16}px ${POL}`;ctx.fillStyle=o.c||PAL.txt;ctx.textAlign=o.a||'center';ctx.textBaseline=o.b||'alphabetic';ctx.fillText(t,x,y)}
+function pastille(t,x,y,coul,o={}){ctx.font=`800 ${o.t||13}px ${POL}`;const w=ctx.measureText(t).width+(o.t||13)*1.2,h=(o.t||13)+10;const X=o.a==='left'?x:o.a==='right'?x-w:x-w/2;
+ ctx.fillStyle=coul;ctx.beginPath();ctx.roundRect(X,y-h/2,w,h,h/2);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,X+w/2,y+.5)}
+function boite(x,y,w,h,r=18){ctx.fillStyle=PAL.fond;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+
+/* ---------- Battements ---------- */
+let tt=0,phase=0,battu=0;  // phase du cycle cardiaque (0..1)
+let pression=80,pGhost=80;const AFF={sys:117,dia:74,neutre:false}; // pression instantanée
+const HIST=[];             // historique {t,p,g}
+let ondes=[];              // ondes de pouls dans l'artère
+
+/* ---------- Écran 1 : artère ---------- */
+const AX0=150,AX1=985,AY=150,R0=62,EP=17; // artère : centre, rayon intérieur normal, épaisseur de paroi
+const PLAQ=[{x:300,h:1,s:1},{x:470,h:-1,s:.8},{x:610,h:1,s:1.1},{x:760,h:-1,s:1},{x:900,h:1,s:.75}];
+function bosse(x){let b=0;for(const p of PLAQ)b=Math.max(b,p.s*Math.exp(-(((x-p.x)/42)**2)));return b}
+function plaqueEn(x,cote){let b=0;for(const p of PLAQ)if(p.h===cote)b=Math.max(b,p.s*Math.exp(-(((x-p.x)/42)**2)));return b*Z.plaque*R0*1.25}
+function rayonInt(x){ // paroi interne (avant plaques)
+ let r=R0*(1-Z.constr)+Z.vol*7;
+ for(const o of ondes){const u=(x-o.x)/55;r+=o.a*Math.exp(-u*u)}
+ return r;
+}
+let cellules=[],gouttes=[];
+function initCellules(){
+ cellules=[];for(let i=0;i<46;i++)cellules.push({x:AX0+Math.random()*(AX1-AX0),f:-.8+1.6*Math.random(),r:Math.random()*6.28,v:.85+Math.random()*.3});
+ gouttes=[];for(let i=0;i<110;i++)gouttes.push({x:AX0+Math.random()*(AX1-AX0),f:-.9+1.8*Math.random(),v:.85+Math.random()*.3,k:i/110});
+}
+function lumen(x){const ri=rayonInt(x);return{haut:AY-ri+plaqueEn(x,1),bas:AY+ri-plaqueEn(x,-1),ri}}
+function majArtere(dt,debit){
+ const avance=(p,base)=>{const l=lumen(p.x),larg=(l.bas-l.haut)/2,lr=(R0*(1-Z.constr))*1;p.x+=dt*base*p.v*debit*clamp((lr/Math.max(larg,8))**1.2,0,3);if(p.x>AX1+10){p.x=AX0-5;p.f=-.8+1.6*Math.random()}};
+ cellules.forEach(c=>{avance(c,140);c.r+=dt*1.5});gouttes.forEach(g=>avance(g,140));
+ const vitesse=900*(1-.4*Z.rigide)+Z.rigide*700; // onde de pouls plus rapide dans une artère rigide
+ ondes.forEach(o=>{o.x+=dt*vitesse;o.a*=Math.exp(-dt*.5)});ondes=ondes.filter(o=>o.x<AX1+120);
+}
+function dessinerCoeur(cx,cy,s,contr){
+ const k=s*(1-.13*contr);ctx.save();ctx.translate(cx,cy);ctx.scale(k,k);
+ const g=ctx.createLinearGradient(0,-60,0,60);g.addColorStop(0,PAL.coeur);g.addColorStop(1,PAL.coeurF);ctx.fillStyle=g;
+ ctx.beginPath();ctx.moveTo(0,-26);ctx.bezierCurveTo(-12,-58,-66,-50,-60,-8);ctx.bezierCurveTo(-56,22,-20,40,0,62);ctx.bezierCurveTo(20,40,56,22,60,-8);ctx.bezierCurveTo(66,-50,12,-58,0,-26);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-8,-22);ctx.quadraticCurveTo(-14,14,6,46);ctx.stroke();
+ ctx.restore();
+}
+function dessinerArtere(){
+ const N=140,xs=[];for(let i=0;i<=N;i++)xs.push(AX0+(AX1-AX0)*i/N);
+ const ri=xs.map(rayonInt);
+ // paroi (tunique) : extérieure puis intérieure
+ ctx.fillStyle=PAL.paroi;ctx.beginPath();xs.forEach((x,i)=>ctx.lineTo(x,AY-ri[i]-EP-6*Z.rigide));for(let i=N;i>=0;i--)ctx.lineTo(xs[i],AY+ri[i]+EP+6*Z.rigide);ctx.closePath();ctx.fill();
+ ctx.fillStyle=PAL.paroiF;ctx.globalAlpha=.35+.4*Z.rigide;ctx.beginPath();xs.forEach((x,i)=>ctx.lineTo(x,AY-ri[i]-EP*.45));for(let i=N;i>=0;i--)ctx.lineTo(xs[i],AY-ri[i]);ctx.closePath();ctx.fill();
+ ctx.beginPath();xs.forEach((x,i)=>ctx.lineTo(x,AY+ri[i]));for(let i=N;i>=0;i--)ctx.lineTo(xs[i],AY+ri[i]+EP*.45);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+ // lumière (sang)
+ ctx.fillStyle=PAL.lumen;ctx.beginPath();xs.forEach((x,i)=>ctx.lineTo(x,AY-ri[i]));for(let i=N;i>=0;i--)ctx.lineTo(xs[i],AY+ri[i]);ctx.closePath();ctx.fill();
+ ctx.save();ctx.clip();
+ // eau du plasma (plus de gouttes = plus de volume)
+ const nG=Math.round(25+85*Z.vol);
+ ctx.fillStyle=PAL.eau;for(const g of gouttes){if(g.k*110>=nG)continue;const l=lumen(g.x),y=lerp(l.haut+5,l.bas-5,(g.f+1)/2);ctx.beginPath();ctx.arc(g.x,y,3.2,0,7);ctx.fill()}
+ for(const c of cellules){const l=lumen(c.x),y=lerp(l.haut+9,l.bas-9,(c.f+1)/2);ctx.save();ctx.translate(c.x,y);ctx.rotate(c.r);ctx.fillStyle=PAL.gr;ctx.beginPath();ctx.ellipse(0,0,9,5.5,0,0,7);ctx.fill();ctx.fillStyle=PAL.grF;ctx.beginPath();ctx.ellipse(0,0,4,2.2,0,0,7);ctx.fill();ctx.restore()}
+ ctx.restore();
+ // plaques
+ if(Z.plaque>.01)for(const cote of[1,-1]){
+  ctx.fillStyle=PAL.plaque;ctx.beginPath();xs.forEach((x,i)=>ctx.lineTo(x,AY-cote*ri[i]));for(let i=N;i>=0;i--){const x=xs[i];ctx.lineTo(x,AY-cote*(ri[i]-plaqueEn(x,cote)))}ctx.closePath();ctx.fill();
+  ctx.fillStyle=PAL.plaqueF;for(const p of PLAQ)if(p.h===cote&&p.s*Z.plaque>.08){for(let j=0;j<5;j++){const x=p.x-16+j*8,h=plaqueEn(x,cote);if(h>6){ctx.beginPath();ctx.arc(x,AY-cote*(ri[Math.round((x-AX0)/(AX1-AX0)*N)]-h*.45),2.2,0,7);ctx.fill()}}}
+ }
+ // flèches de pression sur la paroi
+ const coul=AFF.neutre?PAL.sub:niveau(AFF.sys,AFF.dia).c,lg=clamp((pression-50)/150,0,1)*26+4;
+ ctx.strokeStyle=coul;ctx.fillStyle=coul;ctx.lineWidth=3;
+ for(const x of[380,540,690,840]){for(const cote of[1,-1]){const ri0=rayonInt(x)-plaqueEn(x,cote)-2,y0=AY-cote*(ri0-lg-4),y1=AY-cote*(ri0-2);
+  ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,y1);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y1+cote*0);ctx.lineTo(x-6,y1+cote*8);ctx.lineTo(x+6,y1+cote*8);ctx.closePath();ctx.fill()}}
+ // embout de l'aorte et cœur
+ dessinerCoeur(80,AY+8,1.05,forme(phase));
+ // étiquettes
+ texte('Cœur',80,AY+100,{t:15,c:PAL.sub});
+ texte('Artère',AX0+50,AY+R0+EP+30,{t:15,c:PAL.sub,a:'left'});
+ if(Z.plaque>.1)texte('Plaques (cholestérol)',610,AY-R0-EP-14,{t:15,c:light(PAL.plaqueF)});
+ if(Z.constr>.05)texte('Paroi contractée (tabac)',AX1,AY-R0-EP-14,{t:15,c:PAL.sub,a:'right'});
+ if(Z.vol>.35)texte('Plus d\'eau dans le sang (sel)',AX1,AY+R0+EP+30,{t:15,c:PAL.sub,a:'right'});
+}
+const light=c=>sombre?'#f0cf6a':c;
+/* Tracé de pression (comparé à une personne au repos en santé, 110/70) */
+const GX=40,GY=290,GW=640,GH=330,PMIN=40,PMAX=200;
+const py=p=>GY+GH-28-(p-PMIN)/(PMAX-PMIN)*(GH-48);
+function dessinerTrace(neutre){
+ boite(GX-20,GY-10,GW+40,GH+20);
+ texte('Pression dans l\'artère (mm Hg)',GX,GY+14,{t:14,a:'left',c:PAL.sub});
+ ctx.lineWidth=1;ctx.font=`600 12px ${POL}`;
+ for(let p=60;p<=200;p+=20){const y=py(p);ctx.strokeStyle=PAL.grille;ctx.beginPath();ctx.moveTo(GX+34,y);ctx.lineTo(GX+GW,y);ctx.stroke();texte(p,GX+26,y+4,{t:12,w:600,c:PAL.sub,a:'right'})}
+ // zone normale (80 à 120) et seuils d'hypertension (140 et 90) : cachés pendant une question de lecture
+ if(!neutre){ctx.fillStyle='rgba(47,158,91,.12)';ctx.fillRect(GX+34,py(120),GW-34,py(80)-py(120));
+ ctx.setLineDash([7,6]);ctx.lineWidth=2;
+ ctx.strokeStyle='rgba(47,158,91,.8)';for(const p of[120,80]){ctx.beginPath();ctx.moveTo(GX+34,py(p));ctx.lineTo(GX+GW,py(p));ctx.stroke()}
+ ctx.strokeStyle='rgba(217,67,74,.8)';for(const p of[140,90]){ctx.beginPath();ctx.moveTo(GX+34,py(p));ctx.lineTo(GX+GW,py(p));ctx.stroke()}
+ ctx.setLineDash([]);
+ texte('Normale',GX+GW-6,py(120)+16,{t:12,c:'#2f9e5b',a:'right'});
+ texte('Hypertension : 140 et plus',GX+GW-6,py(140)-6,{t:12,c:'#d9434a',a:'right'});
+ texte('90',GX+GW+4,py(90)+4,{t:11,c:'#d9434a',a:'left'});}
+ // courbes
+ const T=6,t1=tt,x=t=>GX+34+(GW-34)*(1-(t1-t)/T);
+ ctx.save();ctx.beginPath();ctx.rect(GX+34,GY,GW-34,GH);ctx.clip();
+ ctx.lineWidth=2.5;ctx.strokeStyle=PAL.ghost;ctx.setLineDash([3,5]);ctx.beginPath();HIST.forEach((h,i)=>{const X=x(h.t),Y=py(h.g);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke();ctx.setLineDash([]);
+ {ctx.lineWidth=3.5;ctx.strokeStyle=neutre?PAL.sub:niveau(AFF.sys,AFF.dia).c;ctx.beginPath();HIST.forEach((h,i)=>{const X=x(h.t),Y=py(h.p);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke()}
+ ctx.restore();
+ // légende
+ const ly=GY+GH-6;ctx.lineWidth=3;ctx.strokeStyle=PAL.ghost;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(GX+40,ly-4);ctx.lineTo(GX+70,ly-4);ctx.stroke();ctx.setLineDash([]);
+ texte('Personne en santé (110/70)',GX+76,ly,{t:12.5,a:'left',c:PAL.sub});
+ {ctx.strokeStyle=neutre?PAL.sub:niveau(AFF.sys,AFF.dia).c;ctx.beginPath();ctx.moveTo(GX+260,ly-4);ctx.lineTo(GX+290,ly-4);ctx.stroke();texte('Cette personne',GX+296,ly,{t:12.5,a:'left',c:PAL.sub})}
+}
+/* Tensiomètre */
+function dessinerTensio(sys,dia,fc,cacherNiv){
+ const x=720,y=280,w=262,h=350;boite(x,y,w,h,22);
+ texte('Tensiomètre',x+w/2,y+28,{t:14,c:PAL.sub});
+ ctx.fillStyle=sombre?'#0f1a16':'#dfe9df';ctx.beginPath();ctx.roundRect(x+18,y+42,w-36,216,14);ctx.fill();
+ const ec=sombre?'#9ff0c0':'#1f3a2a';
+ texte('SYS',x+34,y+80,{t:13,c:ec,a:'left',w:800});texte('mm Hg',x+34,y+97,{t:11,c:ec,a:'left',w:600});
+ texte(fmt(sys),x+w-30,y+120,{t:62,w:800,c:ec,a:'right'});
+ texte('DIA',x+34,y+160,{t:13,c:ec,a:'left',w:800});texte('mm Hg',x+34,y+177,{t:11,c:ec,a:'left',w:600});
+ texte(fmt(dia),x+w-30,y+200,{t:62,w:800,c:ec,a:'right'});
+ texte('Pouls',x+34,y+238,{t:13,c:ec,a:'left',w:800});
+ ctx.fillStyle=ec;const bat=forme(phase);ctx.save();ctx.translate(x+92,y+233);ctx.scale(.12+.03*bat,.12+.03*bat);ctx.beginPath();ctx.moveTo(0,-26);ctx.bezierCurveTo(-12,-58,-66,-50,-60,-8);ctx.bezierCurveTo(-56,22,-20,40,0,62);ctx.bezierCurveTo(20,40,56,22,60,-8);ctx.bezierCurveTo(66,-50,12,-58,0,-26);ctx.fill();ctx.restore();
+ texte(fmt(fc)+' /min',x+w-30,y+240,{t:22,w:800,c:ec,a:'right'});
+ if(cacherNiv){texte('Catégorie : ?',x+w/2,y+292,{t:17,c:PAL.sub})}
+ else{const nv=niveau(sys,dia);pastille(nv.t,x+w/2,y+292,nv.c,{t:17})}
+ if(!cacherNiv)texte('Normale : moins de 120/80',x+w/2,y+332,{t:13,c:PAL.sub,w:600});
+}
+
+/* ---------- Écran 2 : les risques ---------- */
+let organe='cerveau',PA=120,rupture=0,lesion=0,dechets=.2;
+const ORG={cerveau:{x:170,y:92},coeur:{x:186,y:272},reins:{x:170,y:392}};
+function risqueNiv(p){return p<120?{t:'Faible',c:'#2f9e5b'}:p<140?{t:'Augmenté',c:'#d98a1c'}:p<160?{t:'Élevé',c:'#d9434a'}:{t:'Très élevé',c:'#8e1f2c'}}
+function dessinerCorps(){
+ boite(20,20,300,600,24);
+ ctx.fillStyle=PAL.peau;ctx.strokeStyle=PAL.peauB;ctx.lineWidth=2;
+ ctx.beginPath();ctx.ellipse(170,100,56,66,0,0,7);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.roundRect(150,160,40,30,6);ctx.fill();
+ ctx.beginPath();ctx.moveTo(80,205);ctx.quadraticCurveTo(170,180,260,205);ctx.lineTo(250,470);ctx.quadraticCurveTo(170,500,90,470);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(82,210);ctx.lineTo(48,420);ctx.lineTo(66,424);ctx.lineTo(100,260);ctx.fill();
+ ctx.beginPath();ctx.moveTo(258,210);ctx.lineTo(292,420);ctx.lineTo(274,424);ctx.lineTo(240,260);ctx.fill();
+ ctx.beginPath();ctx.roundRect(102,470,58,130,14);ctx.roundRect(180,470,58,130,14);ctx.fill();
+ const al=k=>organe===k?1:.4;
+ // cerveau
+ ctx.globalAlpha=al('cerveau');ctx.fillStyle='#e8a0b4';ctx.beginPath();ctx.ellipse(170,84,44,34,0,0,7);ctx.fill();ctx.strokeStyle='#b86a84';ctx.lineWidth=2;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(146+i*16,80+(i%2)*8,10,3.4,6);ctx.stroke()}
+ // cœur
+ ctx.globalAlpha=al('coeur');dessinerCoeur(186,272,.62,0);
+ // reins
+ ctx.globalAlpha=al('reins');ctx.fillStyle='#b04a52';for(const s of[-1,1]){ctx.save();ctx.translate(170+s*36,392);ctx.scale(s,1);ctx.beginPath();ctx.ellipse(0,0,18,28,0,0,7);ctx.fill();ctx.fillStyle=PAL.peau;ctx.beginPath();ctx.ellipse(-13,0,6,8,0,0,7);ctx.fill();ctx.fillStyle='#b04a52';ctx.restore()}
+ ctx.globalAlpha=1;
+ // vaisseaux (aorte)
+ ctx.strokeStyle='#c53a4a';ctx.lineWidth=5;ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(186,250);ctx.quadraticCurveTo(170,215,170,175);ctx.lineTo(170,125);ctx.moveTo(186,295);ctx.lineTo(176,460);ctx.moveTo(176,392);ctx.lineTo(150,392);ctx.moveTo(176,392);ctx.lineTo(196,392);ctx.stroke();ctx.globalAlpha=1;
+ // lien vers la loupe
+ const o=ORG[organe];ctx.strokeStyle=PAL.sub;ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(o.x+40,o.y);ctx.lineTo(350,o.y<200?120:o.y>350?520:320);ctx.stroke();ctx.setLineDash([]);
+ texte('Clique sur un organe',170,600,{t:13,c:PAL.sub,w:600});
+}
+/* Loupe de l'organe : x 350..985, y 20..620 */
+const LX=350,LY=20,LW=635,LH=600;
+let flux=[];
+function initFlux(){flux=[];for(let i=0;i<60;i++)flux.push({u:Math.random(),f:-.7+1.4*Math.random(),v:.8+.4*Math.random(),b:Math.random()<.5?0:1,k:Math.random()})}
+function scene2(dt){
+ const ex=clamp((PA-120)/80,0,1),bat=forme(phase);
+ boite(LX,LY,LW,LH,24);
+ ctx.save();ctx.beginPath();ctx.roundRect(LX,LY,LW,LH,24);ctx.clip();
+ const nv=risqueNiv(PA);
+ if(organe==='cerveau'){
+  ctx.fillStyle=PAL.tissu;ctx.fillRect(LX,LY,LW,LH);
+  ctx.strokeStyle=PAL.tissu2;ctx.lineWidth=10;for(let i=0;i<7;i++){ctx.beginPath();ctx.moveTo(LX,LY+60+i*85);for(let x=0;x<=LW;x+=40)ctx.lineTo(LX+x,LY+60+i*85+Math.sin(x/60+i)*18);ctx.stroke()}
+  // vaisseau du cerveau : une branche horizontale avec une zone affaiblie (anévrisme) qui gonfle
+  const y=LY+330,ep=13,r=30+bat*2*(1+ex);
+  const bul=ex*ex*70*(1+.06*bat),bx=LX+400;
+  if(PA>=175&&rupture===0)rupture=.001;
+  if(PA<175)rupture=0;
+  if(rupture>0)rupture=Math.min(1,rupture+dt*.25);
+  if(rupture>0){const g=ctx.createRadialGradient(bx,y-r-bul,10,bx,y-r-bul,40+rupture*240);g.addColorStop(0,'rgba(170,10,30,.9)');g.addColorStop(1,'rgba(170,10,30,0)');ctx.fillStyle=g;ctx.fillRect(LX,LY,LW,LH)}
+  const tube=(ri,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(LX,y-ri);ctx.lineTo(bx-70,y-ri);ctx.bezierCurveTo(bx-40,y-ri,bx-55,y-ri-bul*(ri/r),bx,y-ri-bul*(ri/r));ctx.bezierCurveTo(bx+55,y-ri-bul*(ri/r),bx+40,y-ri,bx+70,y-ri);ctx.lineTo(LX+LW,y-ri);ctx.lineTo(LX+LW,y+ri);ctx.lineTo(LX,y+ri);ctx.closePath();ctx.fill()};
+  tube(r+ep*(1-.6*ex*ex),PAL.paroi);tube(r,PAL.lumen);
+  // petite branche qui monte
+  ctx.strokeStyle=PAL.paroi;ctx.lineWidth=26;ctx.beginPath();ctx.moveTo(LX+170,y);ctx.quadraticCurveTo(LX+190,y-150,LX+260,LY+60);ctx.stroke();ctx.strokeStyle=PAL.lumen;ctx.lineWidth=14;ctx.stroke();
+  for(const p of flux){p.u+=dt*.25*p.v*(.6+bat*(.6+ex));if(p.u>1)p.u-=1;const X=LX+p.u*LW,Y=y+p.f*(r-8);ctx.fillStyle=PAL.gr;ctx.beginPath();ctx.ellipse(X,Y,8,5,0,0,7);ctx.fill()}
+  if(rupture>0){ctx.fillStyle=PAL.gr;for(let i=0;i<24;i++){const a=-Math.PI/2+(i/24-.5)*2.4,d=rupture*(30+((i*37)%90))*2;ctx.beginPath();ctx.ellipse(bx+Math.cos(a)*d,y-r-bul+Math.sin(a)*d*.8,7,4.5,a,0,7);ctx.fill()}}
+  texte('Vaisseau sanguin du cerveau',LX+24,LY+36,{t:17,a:'left'});
+  texte(rupture>0?'Le vaisseau s\'est rompu : AVC hémorragique':ex>.15?'La paroi s\'amincit et se gonfle sous la pression':'La paroi résiste bien',LX+24,LY+60,{t:15,a:'left',c:rupture>0?'#d9434a':PAL.sub,w:700});
+ }else if(organe==='coeur'){
+  ctx.fillStyle=sombre?'#241a22':'#fbeef0';ctx.fillRect(LX,LY,LW,LH);
+  const cx=LX+300,cy=LY+330,s=1-.08*bat,mur=22+ex*44;
+  ctx.save();ctx.translate(cx,cy);ctx.scale(s,s);
+  // ventricule gauche (coupe) : la paroi s'épaissit avec la pression
+  ctx.fillStyle=PAL.coeur;ctx.beginPath();ctx.ellipse(0,20,150+ex*12,200+ex*10,0,0,7);ctx.fill();
+  ctx.fillStyle=PAL.lumen;ctx.beginPath();ctx.ellipse(0,30,150+ex*12-mur,200+ex*10-mur*1.15,0,0,7);ctx.fill();
+  ctx.fillStyle=PAL.gr;for(let i=0;i<14;i++){const a=i*2.4+tt*.3,d=40+(i*13)%60;ctx.beginPath();ctx.ellipse(Math.cos(a)*d*.8,30+Math.sin(a)*d*1.3,8,5,a,0,7);ctx.fill()}
+  ctx.restore();
+  // artère coronaire (nourrit le muscle du cœur)
+  const ay=LY+150,pl=ex*24;
+  ctx.fillStyle=PAL.paroi;ctx.beginPath();ctx.roundRect(LX+420,ay-24,190,48,24);ctx.fill();ctx.fillStyle=PAL.lumen;ctx.beginPath();ctx.roundRect(LX+420,ay-15,190,30,15);ctx.fill();
+  if(pl>1){ctx.fillStyle=PAL.plaque;ctx.beginPath();ctx.ellipse(LX+515,ay-15,40,pl*.62,0,0,Math.PI);ctx.fill();ctx.beginPath();ctx.ellipse(LX+530,ay+15,36,pl*.55,0,Math.PI,7);ctx.fill()}
+  texte('Artère coronaire',LX+515,ay-36,{t:14,c:PAL.sub});
+  texte(ex>.55?'Rétrécie : moins d\'oxygène':ex>.2?'Des plaques se forment':'Le sang passe bien',LX+515,ay+50,{t:14,c:ex>.55?'#d9434a':PAL.sub});
+  texte('Paroi du ventricule',cx-150,LY+590,{t:14,c:PAL.sub});
+  texte(`Épaisseur : ${fmt(10+ex*8)} mm`,cx+60,LY+590,{t:14,c:ex>.3?'#d9434a':PAL.sub,a:'left'});
+  texte('Le cœur doit pousser plus fort',LX+24,LY+36,{t:17,a:'left'});
+  texte(ex>.15?'Le muscle grossit, devient rigide et se fatigue':'Le cœur pompe sans forcer',LX+24,LY+60,{t:15,a:'left',c:ex>.15?'#d9434a':PAL.sub,w:700});
+ }else{
+  ctx.fillStyle=sombre?'#221c26':'#f7eef2';ctx.fillRect(LX,LY,LW,LH);
+  // glomérule dans la capsule; filtration vers le tubule
+  const cx=LX+260,cy=LY+320;
+  if(PA>=140)lesion=Math.min(clamp((PA-130)/60,0,1),lesion+dt*.08);else lesion=Math.max(0,lesion-dt*.05);
+  ctx.strokeStyle=sombre?'#8a7f96':'#a99ab0';ctx.lineWidth=16;ctx.beginPath();ctx.arc(cx,cy,140,.55,-.55+Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx+140*Math.cos(.55),cy+140*Math.sin(.55));ctx.bezierCurveTo(cx+260,cy+140,cx+300,cy+40,LX+LW,cy+70);ctx.stroke();
+  ctx.strokeStyle=sombre?'#3b2f40':'#fff';ctx.lineWidth=10;ctx.stroke();
+  // vaisseaux
+  ctx.strokeStyle=PAL.paroi;ctx.lineWidth=22;ctx.beginPath();ctx.moveTo(LX,cy-40);ctx.lineTo(cx-40,cy-40);ctx.moveTo(LX,cy+40);ctx.lineTo(cx-40,cy+40);ctx.stroke();
+  for(let i=0;i<9;i++){const a=i/9*Math.PI*2,x=cx+Math.cos(a)*62,y=cy+Math.sin(a)*62;const abime=i/9<lesion;ctx.strokeStyle=abime?(sombre?'#6b6470':'#b7aeb4'):PAL.paroi;ctx.lineWidth=18;ctx.beginPath();ctx.arc(x,y,30,0,7);ctx.stroke()}
+  // filtrat : eau et déchets qui passent dans le tubule
+  const taux=(1-lesion*.85)*(.7+.3*(1-ex));
+  for(const p of flux){p.u+=dt*.18*p.v*taux;if(p.u>1)p.u-=1;const u=p.u,X=lerp(cx+130,LX+LW,u),Y=cy+40+Math.sin(u*3)*30+p.f*12;ctx.fillStyle=p.b?'#c8a43a':PAL.eau;ctx.beginPath();ctx.arc(X,Y,p.b?4.5:3.5,0,7);ctx.fill()}
+  // déchets qui restent dans le sang
+  dechets=lerp(dechets,.15+.85*lesion,1-Math.exp(-dt));
+  ctx.fillStyle='#c8a43a';for(let i=0;i<Math.round(4+dechets*40);i++){const x=LX+20+((i*53+tt*40)%(cx-60-LX-20)),y=cy+(i%2?40:-40)+((i*7)%13-6);ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fill()}
+  texte('Filtre du rein (glomérule)',LX+24,LY+36,{t:17,a:'left'});
+  texte(lesion>.2?'Des petits vaisseaux sont abîmés : le rein filtre moins bien':'Le rein filtre bien les déchets du sang',LX+24,LY+60,{t:15,a:'left',c:lesion>.2?'#d9434a':PAL.sub,w:700});
+  texte('Sang',LX+40,cy-64,{t:14,c:PAL.sub,a:'left'});texte('Urine (eau et déchets)',LX+LW-20,cy+130,{t:14,c:PAL.sub,a:'right'});
+  ctx.fillStyle='#c8a43a';ctx.beginPath();ctx.arc(LX+30,LY+LH-30,6,0,7);ctx.fill();texte('Déchets',LX+44,LY+LH-25,{t:13.5,a:'left',c:PAL.sub});
+ }
+ ctx.restore();
+ pastille(`Risque : ${nv.t}`,LX+LW-20,LY+30,nv.c,{t:15,a:'right'});
+}
+function majRisque(){
+ const nv=risqueNiv(PA),n=niveau(PA,Math.round(PA*.62));
+ const T={cerveau:['Accident vasculaire cérébral (AVC)','Une pression trop forte use la paroi des vaisseaux du cerveau. Un vaisseau peut se <b>rompre</b> (AVC hémorragique) ou se <b>boucher</b> par un caillot sur une plaque (AVC ischémique). Les neurones privés de sang meurent en quelques minutes.'],
+  coeur:['Maladie cardiaque','Le cœur doit pousser le sang contre une plus grande pression. Comme tout muscle qui force, sa paroi <b>s\'épaissit</b> et devient rigide. Les artères coronaires s\'abîment et se bouchent plus facilement : risque d\'<b>infarctus</b> (crise cardiaque).'],
+  reins:['Insuffisance rénale','Les reins filtrent le sang dans de tout petits vaisseaux. Une pression trop élevée les <b>abîme</b> peu à peu : les reins filtrent moins bien et les <b>déchets restent dans le sang</b>. À la fin, il faut la dialyse ou une greffe.']}[organe];
+ $('#risque').innerHTML=`<h2>${T[0]}</h2><p class="expl" style="margin-top:0">${T[1]}</p><p class="expl"><span class="niv" style="background:${n.c}">${n.t}</span> &nbsp;Risque pour cet organe : <span class="niv" style="background:${nv.c}">${nv.t.toLowerCase()}</span></p>`;
+ $('#pao').textContent=`${PA}/${Math.round(PA*.62)}`;
+}
+
+/* ---------- Écran 1 : interface ---------- */
+let ecran=1,pause=false,vit=1,pred=null,dernierFacteur='sel';
+const POURQUOI={
+ sel:'<b>Sel :</b> le sodium retient l\'eau dans le sang. Il y a plus de volume de sang dans les mêmes artères, donc la pression monte.',
+ gras:'<b>Gras saturés et trans :</b> ils font monter le cholestérol, qui forme des plaques sur la paroi. L\'artère devient plus étroite et plus rigide : le cœur doit pousser plus fort.',
+ act:'<b>Activité physique :</b> elle garde les artères souples et rend le cœur plus efficace (il bat moins vite au repos). L\'inactivité fait monter la pression.',
+ alc:'<b>Alcool :</b> en boire souvent fait monter la pression artérielle. Moins on en boit, mieux c\'est.',
+ tab:'<b>Tabac :</b> la nicotine contracte les vaisseaux et accélère le cœur. À long terme, la fumée abîme la paroi des artères.'};
+function majUI1(){
+ $('#selo').textContent=fmt(R.sel)+' mg';$('#graso').textContent=GRAS[R.gras];$('#acto').textContent=R.act+' min';$('#alco').textContent=R.alc+(R.alc>1?' verres':' verre');
+ $('#sel').value=R.sel;$('#gras').value=R.gras;$('#act').value=R.act;$('#alc').value=R.alc;$('#tab').setAttribute('aria-pressed',R.tab);
+ const e=effets(R),L=[['sel','Sel'],['gras','Gras saturés'],['act','Activité physique'],['alc','Alcool'],['tab','Tabac']];
+ $('#contrib').innerHTML=L.map(([k,n])=>{const v=Math.round(e[k]);return`<div class="l">${I[k]}<span>${n}</span><b class="${v>0?'p':v<0?'m':'z'}">${v>0?'+':v<0?'−':''}${Math.abs(v)} mm Hg</b></div>`}).join('');
+ $('#pourquoi').innerHTML=POURQUOI[dernierFacteur];
+ $$('#presets button').forEach(b=>{const p=b.dataset.p==='saines'?SAIN:RISQ;b.setAttribute('aria-pressed',Object.keys(p).every(k=>p[k]===R[k]))});
+}
+const regl=(k,v)=>{R[k]=v;dernierFacteur=k;majUI1()};
+$('#sel').oninput=e=>regl('sel',+e.target.value);
+$('#gras').oninput=e=>regl('gras',+e.target.value);
+$('#act').oninput=e=>regl('act',+e.target.value);
+$('#alc').oninput=e=>regl('alc',+e.target.value);
+$('#tab').onclick=()=>regl('tab',!R.tab);
+$$('#presets button').forEach(b=>b.onclick=()=>{R={...(b.dataset.p==='saines'?SAIN:RISQ)};dernierFacteur=b.dataset.p==='saines'?'act':'gras';majUI1()});
+// Prédiction de départ
+$$('#bchoix button').forEach(b=>b.onclick=()=>repondre(b.dataset.r));
+AE.fermer($('#banner'),()=>repondre('passe'));
+function repondre(r){pred=r;$('#banner').hidden=true;pause=false;AE.pause($('#play'),true);
+ R.sel=4600;dernierFacteur='sel';majUI1();
+ if(r!=='passe'){const ok=r==='monte';$('#pourquoi').innerHTML=`<span class="verdict ${ok?'ok':'bad'}" style="display:block">${ok?'Bonne prédiction!':'Pas tout à fait : elle augmente.'}</span>`+POURQUOI.sel}
+}
+
+/* ---------- Exercices ---------- */
+const QS=[
+ {q:'Le tensiomètre affiche 118/76. Dans quelle catégorie est cette pression?',ch:['Normale','Élevée','Hypertension'],bon:0,lect:[118,76],ex:'118 est sous 120 et 76 est sous 80 : la pression est normale.'},
+ {q:'Le tensiomètre affiche 146/94. Dans quelle catégorie est cette pression?',ch:['Normale','Élevée','Hypertension'],bon:2,lect:[146,94],ex:'146 dépasse 140 (et 94 dépasse 90) : c\'est de l\'hypertension.'},
+ {q:'Le tensiomètre affiche 128/78. Dans quelle catégorie est cette pression?',ch:['Normale','Élevée','Hypertension'],bon:1,lect:[128,78],ex:'Le nombre du bas est normal, mais 128 est entre 120 et 139 : la pression est élevée. Il suffit qu\'un des deux nombres dépasse.'},
+ {q:'Dans « 120/80 », que représente le nombre 120?',ch:['La pression quand le cœur se contracte (systolique)','La pression quand le cœur se relâche (diastolique)','Le nombre de battements du cœur par minute'],bon:0,ex:'Le grand nombre est la pression systolique : le cœur se contracte et pousse le sang dans les artères.'},
+ {q:'Pourquoi manger trop salé fait-il monter la pression artérielle?',ch:['Le sel forme des cristaux qui bouchent les artères','Le sodium retient l\'eau : il y a plus de volume de sang dans les artères','Le sel ralentit le cœur'],bon:1,sc:{sel:5500},ex:'Le sodium retient l\'eau dans le sang. Plus de liquide dans les mêmes artères, c\'est plus de pression sur la paroi.'},
+ {q:'Que font les gras saturés et trans aux artères, avec les années?',ch:['Ils forment des plaques qui rétrécissent les artères et les rendent rigides','Ils rendent le sang plus liquide','Ils élargissent les artères'],bon:0,sc:{gras:4},ex:'Ils font monter le cholestérol, qui se dépose en plaques sur la paroi. Le passage est plus étroit et l\'artère moins souple : la pression monte.'},
+ {q:'Ce jeune a une pression normale. Il commence à fumer. Que se passe-t-il?',ch:['Ses vaisseaux se contractent et son cœur bat plus vite : la pression monte','Rien, la cigarette touche seulement les poumons','Sa pression baisse parce qu\'il est plus détendu'],bon:0,sc:{},apres:{tab:true},ex:'La nicotine contracte les vaisseaux sanguins et accélère le cœur. Regarde la pression monter.'},
+ {q:'Une pression artérielle trop élevée augmente le risque de quelle maladie?',ch:['Accident vasculaire cérébral (AVC)','Grippe','Fracture d\'un os'],bon:0,ex:'L\'hypertension est un des principaux facteurs de risque d\'AVC, d\'insuffisance rénale et de maladie cardiaque.'},
+ {q:'Pourquoi l\'hypertension abîme-t-elle les reins?',ch:['Elle abîme les petits vaisseaux qui filtrent le sang','Elle fait geler l\'urine','Elle donne trop d\'oxygène aux reins'],bon:0,ex:'Les reins filtrent le sang dans de très petits vaisseaux. Une pression trop forte les use : le rein filtre moins bien (insuffisance rénale).'},
+ {q:'Lequel de ces repas aide le plus à garder une pression normale?',ch:['Soupe en conserve et sandwich au jambon','Poulet grillé, légumes, riz et un verre d\'eau','Pizza congelée et boisson gazeuse','Hot-dog, frites et croustilles'],bon:1,ex:'Les aliments transformés (conserves, charcuteries, mets congelés, croustilles) sont très salés et souvent riches en gras saturés.'},
+ {q:'Selon Santé Canada, on devrait consommer au maximum combien de sodium par jour?',ch:['230 mg','2 300 mg','23 000 mg'],bon:1,ex:'Moins de 2 300 mg de sodium par jour (environ une cuillère à thé de sel). En moyenne, les Canadiens en mangent plus.'},
+ {q:'Cette personne a de l\'hypertension. Que devrait-elle changer en premier pour faire baisser sa pression?',ch:['Boire plus de boissons énergisantes','Arrêter de fumer, manger moins salé et faire de l\'activité physique','Manger plus de charcuteries','Dormir moins'],bon:1,sc:{sel:4500,gras:2,act:0,alc:4,tab:true},apres:{sel:1500,gras:1,act:60,alc:0,tab:false},ex:'Ne pas fumer, limiter l\'alcool, manger peu de sel et de gras saturés et bouger chaque jour : regarde la pression redescendre.'}
+];
+let EX={i:0,score:0,fait:false,ordre:[]},exLect=null;
+function exDemarrer(){EX={i:0,score:0,fait:false,ordre:QS.map((_,i)=>i)};exAfficher()}
+function exAfficher(){
+ const c=$('#exCard');
+ if(EX.i>=QS.length){exLect=null;R={...DEF};const pct=EX.score/QS.length;
+  c.innerHTML=`<h2>Résultat</h2><p class="q" style="font-size:34px">${EX.score} / ${QS.length}</p><p class="expl">${pct===1?'Parfait!':pct>=.7?'Très bien!':'Revois les écrans En direct et Les risques, puis réessaie.'}</p><div class="nav"><button class="btn prim" id="exRe">${AE.icones.recommencer.replace('<svg','<svg style="width:19px;height:19px"')}Recommencer</button></div>`;$('#exRe').onclick=exDemarrer;return}
+ const q=QS[EX.i];EX.fait=false;HIST.length=0;exLect=q.lect||null;R={...DEF,...(q.sc||{})};suivre(0,true);
+ c.innerHTML=`<div class="qn"><span>Question ${EX.i+1} sur ${QS.length}</span><b>${EX.score} pt${EX.score>1?'s':''}</b></div><p class="q">${q.q}</p><div class="choix" id="exCh">${q.ch.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join('')}</div><div id="exF"></div>`;
+ $$('#exCh button').forEach(b=>b.onclick=()=>{if(EX.fait)return;EX.fait=true;const i=+b.dataset.i,ok=i===q.bon;b.classList.add(ok?'ok':'bad');$$('#exCh button')[q.bon].classList.add('ok');$$('#exCh button').forEach(x=>x.disabled=true);
+  if(ok)EX.score++;if(q.apres)Object.assign(R,q.apres);
+  $('#exF').innerHTML=`<p class="verdict ${ok?'ok':'bad'}" style="margin-top:12px">${ok?'Bonne réponse!':'Pas tout à fait.'}</p><p class="expl">${q.ex}</p><div class="nav"><button class="btn prim" id="exS">${EX.i+1<QS.length?'Question suivante':'Voir le résultat'}${I.suiv}</button></div>`;
+  $('.qn b').textContent=EX.score+' pt'+(EX.score>1?'s':'');$('#exS').onclick=()=>{EX.i++;exAfficher()}});
+}
+
+/* ---------- Boucle ---------- */
+let dernier=performance.now();
+function boucle(now){
+ const dtr=Math.min(.05,(now-dernier)/1000);dernier=now;
+ const dt=pause?0:dtr*vit;
+ if(dt>0){
+  tt+=dt;
+  let sys,dia,fc;
+  if(ecran===2){sys=PA;dia=PA*.62;fc=72}
+  else{suivre(dt);if(ecran===3&&exLect){sys=exLect[0];dia=exLect[1];fc=74}else{sys=Z.sys;dia=Z.dia;fc=Z.fc}}
+  AFF.sys=sys;AFF.dia=dia;
+  phase+=dt*fc/60;if(phase>=1){phase-=1;ondes.push({x:AX0-20,a:2+(sys-dia)/40*5*(1-.5*Z.rigide)+(sys-110)/30})}
+  pression=dia+(sys-dia)*forme(phase);pGhost=70+40*forme((phase*72/72)%1);
+  HIST.push({t:tt,p:pression,g:pGhost});while(HIST.length&&HIST[0].t<tt-6.2)HIST.shift();
+  majArtere(dt,.35+forme(phase)*1.1);
+ }
+ dessiner(dt);
+ requestAnimationFrame(boucle);
+}
+function dessiner(dt){
+ const d=devicePixelRatio||1;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+ ctx.setTransform(d*echelle,0,0,d*echelle,d*dx,d*dy);
+ if(ecran===2){dessinerCorps();scene2(dt);return}
+ const lect=ecran===3&&exLect,cacher=ecran===3&&!EX.fait;AFF.neutre=!!(lect&&cacher);
+ dessinerArtere();
+ dessinerTrace(AFF.neutre);
+ if(lect)dessinerTensio(exLect[0],exLect[1],74,cacher);
+ else dessinerTensio(Z.sys,Z.dia,Z.fc,false);
+}
+
+/* ---------- Interface ---------- */
+function choisirEcran(e){
+ ecran=e;HIST.length=0;AE.choisir($('.ae-onglets'),$(`.ae-onglets [data-e="${e}"]`));
+ for(const k of[1,2,3])$('#pan'+k).hidden=k!==e;
+ $('#banner').hidden=!(e===1&&pred===null);$('#modele').hidden=e===2;
+ if(e===1){R={...DEF};if(pred===null){pause=true;AE.pause($('#play'),false)}suivre(0,true);majUI1()}
+ else if(e===2){PA=Math.round(Z.sys/5)*5;PA=clamp(PA,100,200);$('#pa').value=PA;rupture=0;lesion=0;initFlux();majRisque()}
+ else{pause=false;AE.pause($('#play'),true);exDemarrer()}
+ requestAnimationFrame(dimensionner);
+}
+$$('.ae-onglets>button').forEach(b=>b.onclick=()=>choisirEcran(+b.dataset.e));
+$$('#organes button').forEach(b=>b.onclick=()=>{organe=b.dataset.o;AE.choisir($('#organes'),b);rupture=0;initFlux();majRisque()});
+$('#pa').oninput=e=>{PA=+e.target.value;majRisque()};
+cv.addEventListener('click',ev=>{if(ecran!==2)return;const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left-dx)/echelle,y=(ev.clientY-r.top-dy)/echelle;
+ for(const[k,o]of Object.entries(ORG))if(Math.hypot(x-o.x,y-o.y)<55){organe=k;AE.choisir($('#organes'),$(`#organes [data-o="${k}"]`));rupture=0;initFlux();majRisque()}});
+const play=$('#play');AE.pause(play,true);
+const basculer=()=>{if(!$('#banner').hidden)return;pause=!pause;AE.pause(play,!pause)};play.onclick=basculer;AE.espace(basculer);
+$$('.ae-temps [data-v]').forEach(b=>b.onclick=()=>{vit=+b.dataset.v;$$('.ae-temps [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#reset').onclick=()=>{if(ecran===1)pred=null;choisirEcran(ecran)};
+mq.addEventListener('change',e=>{sombre=e.matches;palette()});
+
+palette();initCellules();initFlux();
+AE.hauteur($('#stage'),{reserve:90,min:420,actif:()=>innerWidth>1000});
+const majLong=()=>$('#wrap').classList.toggle('long',innerWidth>1000&&$('aside').offsetHeight>$('#stage').offsetHeight+1);
+new ResizeObserver(majLong).observe($('aside'));new ResizeObserver(majLong).observe($('#stage'));
+new ResizeObserver(()=>dimensionner()).observe($('#stage'));
+choisirEcran(1);dimensionner();requestAnimationFrame(boucle);
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<script src="../partage.js" defer></script>
+</body>
+</html>

@@ -134,6 +134,49 @@ h1{font-weight:800;letter-spacing:-.03em}
 <style>:root{--ae-accent1:#5d6b7c;--ae-accent2:#2e3a48}.ae-entete,.ae-barre{max-width:1500px;margin:0 auto;padding-inline:max(3vw,16px);box-sizing:border-box}
 .ae-onglets button[data-m=pulm][aria-pressed=true]{background:linear-gradient(180deg,#4a8ad0,#2a619c)}.ae-onglets button[data-m=sys][aria-pressed=true]{background:linear-gradient(180deg,#e56676,#bd3a4d)}
 .ae-outils #trace[aria-pressed=true]{background:linear-gradient(180deg,#ffc24d,#eb9a10);color:#1d1400}</style>
+<style id="artere-veine">
+/* Écran « Artère et veine » (2026-12-11) */
+.ae-onglets button[data-m=av][aria-pressed=true]{background:linear-gradient(90deg,#d0495b,#7a5a9a 55%,#2f6fae)}
+#avSec,#avPanel{display:none}
+body.m-av #avSec,body.m-av #avPanel{display:block}
+body.m-av #modelSec,body.m-av #mPanel,body.m-av #dPanel,body.m-av .ae-outils{display:none!important}
+.avbox{position:relative;border-radius:28px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--gedge);box-shadow:0 14px 36px var(--gshadow),inset 0 1px 0 var(--gedge);padding:6px;margin-inline:auto}
+#avc{display:block;width:100%;aspect-ratio:1000/820;border-radius:22px}
+.avbox .pred{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(92%,560px);padding:18px 20px 16px 44px;border-radius:22px;background:var(--glass2);border:1px solid var(--gedge);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:0 14px 36px var(--gshadow)}
+.avbox .pred[hidden]{display:none}
+.pred .q{margin:0 0 12px;font-weight:700;font-size:18px;line-height:1.3}
+.pred .choix{display:flex;flex-wrap:wrap;gap:8px}
+.pred .choix .btn{min-height:46px}
+.pred .verd{margin:0 0 12px;font-size:16px;line-height:1.4}
+.pred .verd b{font-size:18px}
+#avPanel .card h2{font-size:18px;margin:0 0 8px}
+#avPanel .ctl{display:flex;flex-direction:column;gap:12px}
+#avPanel .rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+#avPanel .ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(208,73,91,.13),rgba(229,102,118,.2));color:light-dark(#b23447,#f09aa6);flex:none}
+#avPanel .ico svg{width:20px;height:20px}
+#avPanel .rg label{font-weight:700;font-size:14.5px;line-height:1.2}
+#avPanel .rg output{font-weight:800;font-size:15px;padding:3px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap}
+#avPanel input[type=range]{-webkit-appearance:none;appearance:none;grid-column:1/-1;width:100%;height:14px;border-radius:7px;cursor:pointer;background:linear-gradient(90deg,light-dark(#f6d6da,#4a2a30),#d0495b)}
+#avPanel input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#avPanel input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.tg{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;border-radius:14px;background:rgba(128,128,128,.12);font-weight:700;font-size:14.5px;cursor:pointer}
+.tg svg{width:19px;height:19px;flex:none;color:light-dark(#b23447,#f09aa6)}
+.tg input{appearance:none;-webkit-appearance:none;margin:0 0 0 auto;width:40px;height:24px;border-radius:12px;background:rgba(128,128,128,.45);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg input:checked{background:#d0495b}.tg input:checked::after{transform:translateX(16px)}
+.tg input:focus-visible{outline:none}
+.tg.sur{position:absolute;top:14px;right:14px;z-index:2;background:var(--glass2);border:1px solid var(--gedge);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 4px 14px var(--gshadow);border-radius:999px;padding:6px 8px 6px 12px;font-size:14px}
+.tg.sur[hidden]{display:none}
+@media (max-width:700px){.tg.sur{position:static;margin:8px auto 2px;width:fit-content}}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px;line-height:1.3}
+table.cmp th,table.cmp td{text-align:left;vertical-align:top;padding:6px 6px;border-top:1px solid light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1))}
+table.cmp thead th{border-top:0;font-size:15px}
+table.cmp thead th:nth-child(2){color:light-dark(#b23447,#f08a98)}
+table.cmp thead th:nth-child(3){color:light-dark(#245d96,#8fb8e6)}
+table.cmp tbody th{color:var(--sub);font-weight:700;width:26%}
+#avNote p{margin:0 0 8px;font-size:14.5px;line-height:1.45}#avNote p:last-child{margin:0}
+@media (max-height:800px){#avPanel .card{padding:10px 14px}table.cmp{font-size:13px}table.cmp th,table.cmp td{padding:4px 5px}#avNote p{font-size:13.5px}}
+</style>
 </head>
 <body>
 <header class="ae-entete">
@@ -147,6 +190,7 @@ h1{font-weight:800;letter-spacing:-.03em}
       <button type="button" data-m="both" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Les deux</button>
       <button type="button" data-m="pulm" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v7m0 0-3 2m3-2 3 2"/><path d="M9 8C6 8 4 13 4 17c0 2 1.5 3 3 2.6S9 18 9 16z"/><path d="M15 8c3 0 5 5 5 9 0 2-1.5 3-3 2.6S15 18 15 16z"/></svg>Pulmonaire</button>
       <button type="button" data-m="sys" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7m-5-5 5 1.5L17 9M9 21l3-7 3 7"/></svg>Systémique</button>
+      <button type="button" data-m="av" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="12" r="3.6" stroke-width="3"/><ellipse cx="17.2" cy="12" rx="4.6" ry="3.9" stroke-width="1.4"/></svg>Artère et veine</button>
     </div>
     <div class="ae-seg ae-outils" role="group" aria-label="Explorer">
       <button type="button" id="trace" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-3 4.2-6 7.3-6 10.6A6 6 0 0 0 18 13.6C18 10.3 15 7.2 12 3z"/></svg>Suivre une goutte</button>
@@ -161,7 +205,7 @@ h1{font-weight:800;letter-spacing:-.03em}
   </div>
 </header>
 <main class="wrap">
-  <section>
+  <section id="modelSec">
     <div class="scroll">
       <div class="fig" id="fig">
         <svg id="model" viewBox="0 0 1100 720" role="img" aria-label="Modèle de la circulation pulmonaire et de la circulation systémique"></svg>
@@ -169,6 +213,13 @@ h1{font-weight:800;letter-spacing:-.03em}
       </div>
     </div>
     <p class="hint">Clique sur les poumons ou sur une zone du corps pour zoomer et observer la diffusion des gaz.</p>
+  </section>
+  <section id="avSec">
+    <div class="avbox" id="avBox">
+      <canvas id="avc" role="img" aria-label="Comparaison d'une artère et d'une veine : coupe, paroi, écoulement du sang et pression en temps réel"></canvas>
+      <label class="tg sur" id="avNomsL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Noms des couches<input type="checkbox" id="avNoms" checked></label>
+      <div class="pred" id="avQ"></div>
+    </div>
   </section>
   <aside>
     <div id="mPanel">
@@ -197,6 +248,28 @@ h1{font-weight:800;letter-spacing:-.03em}
       </div>
       <div class="card def"><b>Diffusion</b> : déplacement des particules d’un milieu où elles sont plus concentrées vers un milieu où elles sont moins concentrées.</div>
       <button class="btn" id="back2">← Retour au modèle</button>
+    </div>
+    <div id="avPanel">
+      <div class="card ctl">
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M5 12h3l1.5-3 2.5 6 1.5-3H19"/></svg></span><label for="avBpm">Fréquence cardiaque</label><output id="avBpmV"></output><input type="range" id="avBpm" min="50" max="160" step="5" value="70"></div>
+        <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9c3-4 13-4 16 0M4 15c3 4 13 4 16 0"/><path d="M4 12h16"/></svg>Contraction des muscles<input type="checkbox" id="avPompe"></label>
+        <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-3 4.2-6 7.3-6 10.6A6 6 0 0 0 18 13.6C18 10.3 15 7.2 12 3z"/></svg>Percer la paroi<input type="checkbox" id="avPerce"></label>
+      </div>
+      <div class="card" id="avNote"></div>
+      <div class="card" id="avTab" hidden>
+        <h2>Artère ou veine ?</h2>
+        <table class="cmp">
+          <thead><tr><th></th><th>Artère</th><th>Veine</th></tr></thead>
+          <tbody>
+            <tr><th>Sens</th><td>Du cœur vers les organes</td><td>Des organes vers le cœur</td></tr>
+            <tr><th>Paroi</th><td>Épaisse, musclée et élastique</td><td>Mince, peu élastique</td></tr>
+            <tr><th>Intérieur</th><td>Étroit et rond</td><td>Large, souvent aplati</td></tr>
+            <tr><th>Pression</th><td>Élevée : environ 120/80 mm Hg</td><td>Faible : environ 5 à 15 mm Hg</td></tr>
+            <tr><th>Écoulement</th><td>Rapide, par saccades (le pouls)</td><td>Lent et continu</td></tr>
+            <tr><th>Valvules</th><td>Non</td><td>Oui : le sang ne peut pas reculer</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </aside>
 </main>
@@ -345,6 +418,9 @@ function applyFocus(){
 $('#lists').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;focusId=focusId===b.dataset.id?null:b.dataset.id;applyFocus();});
 function setMode(m){
   mode=m;focusId=null;
+  document.body.classList.toggle('m-av',m==='av');
+  if(m==='av'){document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));requestAnimationFrame(()=>avFit());return;}
+  dispatchEvent(new Event('resize'));
   document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   svg.classList.toggle('m-pulm',m==='pulm');svg.classList.toggle('m-sys',m==='sys');
   renderLists();applyFocus();
@@ -502,6 +578,161 @@ function draw(){
   $('#k1').textContent=s.cA;$('#k2').textContent=s.cB;
 }
 
+/* ---------- écran : artère et veine (2026-12-11) ---------- */
+/* Modèle : artère et veine de taille moyenne (Burton) : artère Ø 4 mm, paroi 1 mm; veine Ø 5 mm, paroi 0,5 mm. 28 px = 1 mm. */
+const AW=1000,AH=820,X0=250,X1=790,YA=200,YV=470,XV1=430,XV2=670,XM0=470,XM1=630,XH=780;
+const LA=[[2.8,'int'],[16.8,'mus'],[8.4,'ext']],LV=[[2,'int'],[4.6,'mus'],[7.4,'ext']]; /* couches, de la lumière vers l'extérieur */
+const avc=$('#avc'),ag=avc.getContext('2d');let avS=1,avPal=null,avPalT=0;
+new ResizeObserver(()=>{const d=devicePixelRatio||1;avc.width=Math.round(avc.clientWidth*d);avc.height=Math.round(avc.clientHeight*d);avS=avc.width/AW;}).observe(avc);
+function avPalette(){return isDark()?
+  {tx:'#eef2f6',sub:'#aab4c0',ext:'#8a7552',mus:'#99505b',fib:'#e0c26e',int:'#e2cdd2',lum:'#45392a',valv:'#b8737f',grid:'rgba(255,255,255,.13)',bandA:'rgba(229,102,118,.18)',bandV:'rgba(110,160,225,.22)',musS:'#a94a54',musL:'#d9868d',dropA:'#e0283c',dropV:'#8a1a2a',lead:'rgba(238,242,246,.55)',bar:'rgba(255,255,255,.14)'}:
+  {tx:'#18202a',sub:'#4f5b6a',ext:'#e3caa0',mus:'#e0a0a2',fib:'#f4d77e',int:'#fff4f5',lum:'#fdf1dc',valv:'#e3a9b2',grid:'rgba(0,0,0,.1)',bandA:'rgba(208,73,91,.14)',bandV:'rgba(47,111,174,.16)',musS:'#c85a63',musL:'#eba1a6',dropA:'#c8102e',dropV:'#6e1020',lead:'rgba(24,32,42,.45)',bar:'rgba(0,0,0,.09)'};}
+const av={t:0,bpm:70,pompe:false,perce:false,noms:true,pred:null,cA:0,cV:0,hist:[],drops:[],PA:80,PV:10,vA:0,vV:0,sq:0,rx:0,o1:1,o2:1,em:0};
+const mkP=n=>Array.from({length:n},()=>({x:X0+Math.random()*(X1-X0),f:(Math.random()*2-1)*.8}));
+av.pa=mkP(26);av.pv=mkP(41);  /* 41 ≈ 26 × 1,56 : même débit, sang plus lent dans la veine plus large */
+const XS=Array.from({length:9},(_,i)=>{const a=i*2.4+.5,r=.25+.6*((i*37)%9)/9;return [Math.cos(a)*r,Math.sin(a)*r];});
+function pArt(ph){if(ph<.13)return 80+40*Math.sin(ph/.13*Math.PI/2);const x=(ph-.13)/.87;return 80+40*Math.pow(1-x,1.7)+5*Math.exp(-(((x-.3)/.06)**2));}
+const rlA=()=>56*(1+.09*(av.PA-80)/40);
+function pinch(x){return (x>XM0&&x<XM1)?18*av.sq*Math.sin(Math.PI*(x-XM0)/(XM1-XM0)):0;}
+function vVein(x,vb){
+  if(!av.pompe)return vb;
+  if(av.sq>0)return x>XV2?vb*(1-.5*av.sq):vb*(1+2.4*av.sq);
+  if(av.rx>0)return x<XV1?-vb*.35*av.rx:(x<XV2?vb*(1-.6*av.rx):vb*(1+.7*av.rx));
+  return vb;
+}
+function avStep(dt){
+  if(av.pred===null)return;
+  av.t+=dt;const k=av.bpm/70,ph=(av.t*av.bpm/60)%1;
+  av.PA=pArt(ph);
+  const fA=ph<.35?Math.sin(Math.PI*ph/.35):0;av.vA=(70+359*fA)*k;
+  const mph=(av.t%2.4)/2.4;
+  av.sq=av.pompe&&mph<.3?Math.sin(Math.PI*mph/.3):0;
+  av.rx=av.pompe&&mph>.3&&mph<.55?Math.sin(Math.PI*(mph-.3)/.25):0;
+  av.PV=10+1.5*Math.sin(2*Math.PI*av.t/4)+22*av.sq-3*av.rx;
+  const vb=96*k*(av.pompe?.8:1);av.vV=vVein((XV1+XV2)/2,vb);
+  const e=1-Math.exp(-dt*14);
+  av.o1+=((av.pompe&&av.rx>.12?0:1)-av.o1)*e;av.o2+=((av.pompe&&av.sq>.12?0:1)-av.o2)*e;
+  for(const p of av.pa){p.x+=av.vA*(1.3-.9*p.f*p.f)*dt;if(p.x>X1){p.x-=X1-X0;av.cA++;}}
+  for(const p of av.pv){const o=p.x;let n=o-vVein(o,vb)*(1.3-.9*p.f*p.f)*dt;
+    for(const [xv,op] of [[XV1,av.o1],[XV2,av.o2]])if(op<.35&&o<=xv&&n>xv)n=xv-3;
+    if(n<X0){n+=X1-X0;av.cV++;}if(n>X1)n=X1;p.x=n;}
+  av.hist.push([av.t,av.PA,av.PV]);while(av.hist.length&&av.hist[0][0]<av.t-8)av.hist.shift();
+  if(av.perce){av.em+=dt;while(av.em>.03){av.em-=.03;
+    for(const [v,P,y0] of [['a',av.PA,YA-rlA()-28],['v',av.PV,YV-84]]){const h=.55*P*(.85+Math.random()*.3);
+      av.drops.push({v,x:XH+(Math.random()-.5)*4,y:y0,vx:(Math.random()-.5)*30,vy:-Math.sqrt(2*900*h),y0});}}}
+  for(const d of av.drops){d.vy+=900*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.vy>0&&d.y>d.y0)d.dead=1;}
+  av.drops=av.drops.filter(d=>!d.dead);
+}
+function aT(s,x,y,al='left',sz=19,wt=700,col){ag.font=wt+' '+sz+'px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';ag.textAlign=al;ag.fillStyle=col||avPal.tx;ag.fillText(s,x,y);}
+/* paroi longitudinale (haut : s=-1, bas : s=+1) */
+function wallL(yc,rl,L,s,off){const p=avPal;let r=rl;
+  for(const [th,c] of L){const r0=r,r1=r+th;ag.beginPath();
+    for(let x=X0;x<=X1;x+=6){const d=off?off(x):0;ag.lineTo(x,yc+s*(r0-(s<0?d:0)));}
+    for(let x=X1;x>=X0;x-=6){const d=off?off(x):0;ag.lineTo(x,yc+s*(r1-(s<0?d:0)));}
+    ag.closePath();ag.fillStyle=p[c];ag.fill();
+    if(c==='mus'){const n=th>10?3:1;ag.strokeStyle=p.fib;ag.lineWidth=1.6;
+      for(let i=1;i<=n;i++){const rr=r0+th*i/(n+1);ag.beginPath();for(let x=X0;x<=X1;x+=4){const d=off?off(x):0;ag.lineTo(x,yc+s*(rr-(s<0?d:0))+1.6*Math.sin(x/7+i));}ag.stroke();}}
+    r=r1;}
+}
+function xsec(cx,cy,rl,L,flat,wavy,col){const p=avPal;ag.save();ag.translate(cx,cy);ag.scale(1,flat);
+  const R=[rl];L.forEach(([th])=>R.push(R[R.length-1]+th));
+  for(let i=L.length-1;i>=0;i--){ag.beginPath();ag.arc(0,0,R[i+1],0,7);ag.fillStyle=p[L[i][1]];ag.fill();
+    if(L[i][1]==='mus'){const n=L[i][0]>10?3:1;ag.strokeStyle=p.fib;ag.lineWidth=1.6;for(let j=1;j<=n;j++){ag.beginPath();ag.arc(0,0,R[i]+L[i][0]*j/(n+1),0,7);ag.stroke();}}}
+  ag.beginPath();for(let a=0;a<=6.3;a+=.05){const r=rl-(wavy?2.2*(1+Math.sin(a*18)):0);ag.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ag.closePath();ag.fillStyle=p.lum;ag.fill();
+  ag.fillStyle=col;for(const [a,b] of XS){ag.beginPath();ag.ellipse(a*(rl-12),b*(rl-12),8,8/flat*.9,0,0,7);ag.fill();}
+  ag.restore();}
+function rbcL(x,y,col){ag.fillStyle=col;ag.beginPath();ag.ellipse(x,y,11,6.5,0,0,7);ag.fill();ag.fillStyle='rgba(0,0,0,.16)';ag.beginPath();ag.ellipse(x,y,5,2.6,0,0,7);ag.fill();}
+function valve(x,yc,rl,op){const p=avPal,g=rl*(.06+.6*op);ag.fillStyle=p.valv;
+  for(const s of [-1,1]){ag.beginPath();ag.moveTo(x+22,yc+s*rl);ag.quadraticCurveTo(x+4,yc+s*(rl*.45+g*.55),x-30,yc+s*g);ag.quadraticCurveTo(x-12,yc+s*(rl*.75+g*.25),x-8,yc+s*rl);ag.closePath();ag.fill();}}
+function lead(tx,ty,x,y){ag.strokeStyle=avPal.lead;ag.lineWidth=1.5;ag.beginPath();ag.moveTo(tx,ty);ag.lineTo(x,ty);ag.lineTo(x,y);ag.stroke();ag.fillStyle=avPal.lead;ag.beginPath();ag.arc(x,y,3,0,7);ag.fill();}
+function gauge(yT,P,lo,hi,col,v,vmax,cnt,mot){const p=avPal,x=815,w=170,ok=av.pred!==null;
+  aT('Pression',x,yT+4,'left',17,700,p.sub);
+  aT(ok?String(Math.round(P)):'?',x,yT+44,'left',38,800,col);ag.font='800 38px -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif';
+  aT('mm Hg',x+ag.measureText(ok?String(Math.round(P)):'?').width+8,yT+44,'left',17,700,p.sub);
+  const by=yT+58;ag.fillStyle=p.bar;ag.beginPath();ag.roundRect(x,by,w,12,6);ag.fill();
+  if(ok){ag.fillStyle=col;ag.globalAlpha=.25;ag.fillRect(x+w*lo/140,by,w*(hi-lo)/140,12);ag.globalAlpha=1;ag.beginPath();ag.roundRect(x,by,Math.max(6,w*Math.min(P,140)/140),12,6);ag.fill();}
+  aT('Écoulement',x,yT+98,'left',17,700,p.sub);aT(ok?mot:'?',x,yT+120,'left',18,800);
+  ag.fillStyle=p.bar;ag.beginPath();ag.roundRect(x,yT+128,w,8,4);ag.fill();
+  if(ok){ag.fillStyle=col;ag.beginPath();ag.roundRect(x,yT+128,Math.max(4,w*Math.min(1,Math.abs(v)/vmax)),8,4);ag.fill();}
+  aT('Globules passés',x,yT+162,'left',16,700,p.sub);aT(String(cnt),x+w,yT+162,'right',18,800);}
+function avDraw(rdt){
+  if(!avPal||(avPalT+=rdt)>1){avPalT=0;avPal=avPalette();}
+  const p=avPal,RC='#d0495b',BC='#2f6fae';ag.setTransform(avS,0,0,avS,0,0);ag.clearRect(0,0,AW,AH);
+  const ra=rlA();
+  /* --- artère --- */
+  aT('Artère',30,58,'left',30,800,RC);aT('Le sang s’éloigne du cœur →',30,84,'left',17,600,p.sub);
+  xsec(118,YA,ra,LA,1,true,RC);aT('Coupe · paroi ≈ 1 mm',118,YA+112,'center',16,700,p.sub);
+  ag.fillStyle=p.lum;ag.fillRect(X0,YA-ra,X1-X0,2*ra);
+  ag.save();ag.beginPath();ag.rect(X0,0,X1-X0,AH);ag.clip();for(const q of av.pa)rbcL(q.x,YA+q.f*(ra-9),RC);ag.restore();
+  wallL(YA,ra,LA,-1);wallL(YA,ra,LA,1);
+  /* --- veine --- */
+  aT('Veine',30,352,'left',30,800,BC);aT('← Le sang revient vers le cœur',30,378,'left',17,600,p.sub);
+  xsec(118,YV,70,LV,.8,false,BC);aT('Coupe · paroi ≈ 0,5 mm',118,YV+92,'center',16,700,p.sub);
+  ag.fillStyle=p.lum;ag.fillRect(X0,YV-70,X1-X0,140);
+  ag.save();ag.beginPath();ag.rect(X0,0,X1-X0,AH);ag.clip();for(const q of av.pv){let y=YV+q.f*61;const top=YV-70+pinch(q.x)+8;if(y<top)y=top;rbcL(q.x,y,BC);}ag.restore();
+  valve(XV1,YV,70,av.o1);valve(XV2,YV,70,av.o2);
+  wallL(YV,70,LV,-1,pinch);wallL(YV,70,LV,1);
+  if(av.pompe){const t=av.sq;for(let i=0;i<2;i++){const x0=XM0+10+i*75,y=YV-84-14-6*t;ag.fillStyle=i?p.musL:p.musS;ag.beginPath();ag.ellipse(x0+37,y+pinch(x0+37)*.6,40,14+6*t,0,0,7);ag.fill();
+      ag.strokeStyle='rgba(255,255,255,.35)';ag.lineWidth=1.2;for(let j=-30;j<=30;j+=8){ag.beginPath();ag.moveTo(x0+37+j,y-10);ag.lineTo(x0+37+j,y+10+pinch(x0+37)*.6);ag.stroke();}}
+    aT('Muscles de la jambe',(XM0+XM1)/2,YV-130,'center',16,700,p.sub);}
+  /* --- trous --- */
+  if(av.perce){for(const d of av.drops){ag.fillStyle=d.v==='a'?p.dropA:p.dropV;ag.beginPath();ag.arc(d.x,d.y,3.4,0,7);ag.fill();}
+    ag.fillStyle=p.dropA;ag.beginPath();ag.ellipse(XH,YA-ra-28,9,4,0,0,7);ag.fill();
+    ag.fillStyle=p.dropV;const bl=7+2*Math.sin(av.t*2);ag.beginPath();ag.ellipse(XH,YV-85,bl+4,bl*.7,0,Math.PI,0);ag.fill();}
+  /* --- noms --- */
+  if(av.noms){const nA=[['Couche externe : tissu conjonctif',ra+23.8,710],['Couche moyenne : muscle et fibres élastiques',ra+11.2,680],['Couche interne : endothélium',ra+1.4,650]];
+    nA.forEach(([s,r,x],i)=>{const ty=40+i*22;aT(s,290,ty,'left',17,700);ag.font='700 17px -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif';lead(290+ag.measureText(s).width+8,ty-6,x,YA-r);});
+    const nV=[['Couche interne : endothélium',71,650],['Couche moyenne : peu de muscle',74.3,680],['Couche externe : tissu conjonctif',80.3,710]];
+    nV.forEach(([s,r,x],i)=>{const ty=592+i*22;aT(s,290,ty,'left',17,700);ag.font='700 17px -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif';lead(290+ag.measureText(s).width+8,ty-6,x,YV+r);});
+    for(const xv of [XV1,XV2]){aT('Valvule',xv-2,YV-96,'center',16,800);ag.strokeStyle=p.lead;ag.lineWidth=1.5;ag.beginPath();ag.moveTo(xv-2,YV-90);ag.lineTo(xv-2,YV-62);ag.stroke();}}
+  /* --- jauges --- */
+  gauge(YA-96,av.PA,80,120,RC,av.vA,430,av.cA,'Par saccades');
+  gauge(YV-96,av.PV,5,15,BC,av.vV,430,av.cV,av.pompe?'Par poussées':'Lent, continu');
+  /* --- graphique --- */
+  const gx=80,gw=905,gy=800,gh=110,yP=P=>gy-gh*P/140;
+  aT('Pression en temps réel (mm Hg)',30,668,'left',19,800);
+  ag.fillStyle=RC;ag.fillRect(400,656,26,6);aT('Artère',434,668,'left',17,700);ag.fillStyle=BC;ag.fillRect(510,656,26,6);aT('Veine',544,668,'left',17,700);
+  aT('Zones colorées : valeurs normales',985,668,'right',15,600,p.sub);
+  if(av.pred!==null){ag.fillStyle=p.bandA;ag.fillRect(gx,yP(120),gw,yP(80)-yP(120));ag.fillStyle=p.bandV;ag.fillRect(gx,yP(15),gw,yP(5)-yP(15));}
+  ag.strokeStyle=p.grid;ag.lineWidth=1;for(const v of [0,40,80,120]){ag.beginPath();ag.moveTo(gx,yP(v));ag.lineTo(gx+gw,yP(v));ag.stroke();aT(String(v),gx-10,yP(v)+5,'right',15,600,p.sub);}
+  if(av.pred===null){aT('Fais ta prédiction pour voir les pressions.',gx+gw/2,gy-gh/2+6,'center',18,700,p.sub);return;}
+  for(const [i,c] of [[1,RC],[2,BC]]){ag.strokeStyle=c;ag.lineWidth=3;ag.lineJoin='round';ag.beginPath();
+    for(const h of av.hist){ag.lineTo(gx+gw*(1-(av.t-h[0])/8),yP(h[i]));}ag.stroke();}
+}
+/* panneau */
+const avQ=$('#avQ');
+const VERD={a:'<b>Bonne prédiction !</b> ',v:'<b>Pas tout à fait.</b> ',e:'<b>Pas tout à fait.</b> '};
+function avQuestion(){
+  avQ.hidden=false;$('#avNomsL').hidden=true;
+  avQ.innerHTML='<p class="q">Avant d’observer : dans quel vaisseau la pression du sang est-elle la plus forte ?</p><div class="choix"><button class="btn" data-r="a">Dans l’artère</button><button class="btn" data-r="v">Dans la veine</button><button class="btn" data-r="e">Pareille dans les deux</button></div>';
+  AE.fermer(avQ,()=>avRep('passe'));
+}
+function avRep(r){
+  av.pred=r;$('#avTab').hidden=false;avNote();
+  if(r==='passe'){avQ.hidden=true;$('#avNomsL').hidden=false;return;}
+  avQ.innerHTML='<p class="verd">'+VERD[r]+'La pression est bien plus forte dans l’artère : environ 120 mm Hg quand le cœur se contracte et 80 mm Hg entre deux battements. Dans la veine, elle reste sous 15 mm Hg.</p><button class="btn" id="avOk">Observer</button>';
+  $('#avOk').addEventListener('click',()=>{avQ.hidden=true;$('#avNomsL').hidden=false;});
+}
+avQ.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)avRep(b.dataset.r);});
+function avNote(){
+  const n=[];
+  if(av.pred===null)n.push('Réponds à la question pour démarrer l’animation.');
+  else{
+    n.push('À chaque battement, le cœur pousse le sang dans l’artère : sa paroi élastique se gonfle, puis reprend sa forme. C’est le <b>pouls</b>. Dans la veine, loin du cœur, le sang avance lentement et sans à-coups.');
+    if(av.pompe)n.push('<b>Muscles</b> : en se contractant, ils écrasent la veine et poussent le sang vers le cœur. Les <b>valvules</b> se ferment derrière : le sang ne peut pas reculer.');
+    else n.push('Active <b>Contraction des muscles</b> pour voir à quoi servent les valvules.');
+    if(av.perce)n.push('<b>Paroi percée</b> : le sang de l’artère jaillit par saccades, poussé par la forte pression. Celui de la veine s’écoule doucement. Le sang des veines est rouge foncé : le bleu est seulement une convention du modèle.');
+    n.push('<b>Compteurs</b> : à peu près autant de globules passent dans les deux vaisseaux. Le sang va moins vite dans la veine parce qu’elle est plus large.');
+  }
+  $('#avNote').innerHTML=n.map(s=>'<p>'+s+'</p>').join('');
+}
+const bpmI=$('#avBpm'),bpmO=$('#avBpmV');const majBpm=()=>{av.bpm=+bpmI.value;bpmO.textContent=av.bpm+' battements/min';};bpmI.addEventListener('input',majBpm);majBpm();
+$('#avPompe').addEventListener('change',e=>{av.pompe=e.target.checked;avNote();});
+$('#avPerce').addEventListener('change',e=>{av.perce=e.target.checked;av.drops=[];avNote();});
+$('#avNoms').addEventListener('change',e=>{av.noms=e.target.checked;});
+let avFit=()=>{};avQuestion();avNote();
+{const box=$('#avBox');const fit=()=>{if(mode!=='av')return;if(matchMedia('(max-width:980px)').matches){box.style.width='';return}const t=box.getBoundingClientRect().top+scrollY,avail=innerHeight-t-16-12;box.style.width=Math.min(box.parentElement.clientWidth,Math.max(380,avail)*AW/AH+12)+'px'};addEventListener('resize',()=>requestAnimationFrame(fit));avFit=fit;}
+
 /* ---------- boucle ---------- */
 let last=performance.now(),Tm=0,palT=0;
 const vent=$('#vent'),atr=$('#atr');
@@ -513,7 +744,8 @@ function frame(now){
     if(k>=1){const d=anim.done;anim=null;if(d)d();}}
   const ph=(Tm%1.1)/1.1,vs=bump(ph,.12,.45),as=bump(ph,0,.12),pf=.45+1.4*vs;
   const showDet=det.classList.contains('show');
-  if(!showDet||anim){
+  if(mode==='av'){avStep(dt);avDraw(rdt);}
+  else if(!showDet||anim){
     vent.setAttribute('transform','translate(550 470) scale('+(1-.045*vs).toFixed(4)+') translate(-550 -470)');
     atr.setAttribute('transform','translate(550 362) scale('+(1-.04*as).toFixed(4)+') translate(-550 -362)');
     for(const p of parts){
