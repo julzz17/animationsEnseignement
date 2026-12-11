@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'alimentation équilibrée</title>
+<meta name="claude:search" content="Animation interactive sur l'alimentation pour la 3e secondaire. On compose une assiette pour que les glucides fournissent 50 % de l'énergie, les protéines 20 % et les lipides 30 %. Un écran compare au niveau moléculaire les glucides simples et complexes, les gras saturés, insaturés et trans, et l'effet des gras saturés sur les artères. Exercices sur le tableau de la valeur nutritive et des mises en situation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* L'alimentation équilibrée : 3e secondaire.
+   3 écrans : 1) Mon assiette (énergie du repas : glucides 50 %, protéines 20 %, lipides 30 %)
+              2) Sous la loupe (glucides simples ou complexes; gras saturés, insaturés et trans; effets des gras saturés sur les artères)
+              3) Exercices (tableaux de la valeur nutritive et mises en situation; aucun indice avant la réponse).
+   Énergie : glucides et protéines 17 kJ/g (4 Cal/g), lipides 37 kJ/g (9 Cal/g) (Allô Prof).
+   Valeurs nutritives approximatives (Fichier canadien sur les éléments nutritifs, arrondies). Les modèles moléculaires et des artères sont simplifiés. */
+:root{color-scheme:light dark;--ae-accent1:#f08a3c;--ae-accent2:#c45a1c;
+--ink:light-dark(#1d2418,#eef2ea);--sub:light-dark(#5d6656,#b5bfae);
+--glass:light-dark(rgba(255,255,255,.5),rgba(34,40,30,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(66,76,58,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(80,70,20,.14),rgba(0,0,0,.45));
+--glu:#e9a227;--pro:#dc4c72;--lip:#3f8fd8;--ok:#2f9e5b;--bad:#d9434a;--warn:#d98a1c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color:var(--ink);min-height:100vh;
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#fde2c4,#3f2410) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#e2f2cf,#1f3514) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 85%,light-dark(#fff0c2,#3a2f0e) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#ffe0d2,#381a14) 0,transparent 70%) fixed,light-dark(#f8f5ee,#12140f);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.ae-entete{padding:8px 22px 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 6px 16px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.prim{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;border-color:rgba(255,255,255,.6)}
+.btn.petit{min-height:38px;padding:0 14px;font-size:14px}
+.btn svg{width:20px;height:20px}
+button:focus-visible,input:focus-visible{outline:none}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:6px 22px 28px;align-items:start}
+.wrap>.stage{grid-column:1;grid-row:1;height:calc(100vh - 260px);min-height:420px}
+.wrap>aside{grid-column:2;grid-row:1}
+.wrap.long>aside{grid-row:1/span 2}
+.wrap>.notes{grid-column:1/-1;grid-row:2}
+.wrap.long>.notes{grid-column:1}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+aside .card{padding:13px 16px;flex:none}
+aside .pan{display:flex;flex-direction:column;gap:12px}
+[hidden]{display:none!important}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:14px;margin:0}
+/* Carte de contrôles */
+.ctl{display:flex;flex-direction:column;gap:11px}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(196,90,28,.12),rgba(240,138,60,.2));color:light-dark(#b0501a,#ffb27a);flex:none}
+.ico svg{width:20px;height:20px}
+.rg label,.bas label{font-weight:700;font-size:14.5px;line-height:1.2}
+.rg output{font-weight:800;font-size:15px;padding:3px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;grid-column:1/-1;width:100%;height:14px;border-radius:7px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.r-temp{background:linear-gradient(90deg,#4f9be0,#9ccbe8 30%,#f2c46b 65%,#e0553a)}
+.r-sat{background:linear-gradient(90deg,#2f9e5b 0%,#2f9e5b 30%,#d98a1c 50%,#d9434a 100%)}
+.bas{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+.inter{position:relative;width:52px;height:30px;border-radius:999px;border:0;background:light-dark(rgba(0,0,0,.14),rgba(255,255,255,.18));cursor:pointer;transition:background .2s;padding:0;flex:none}
+.inter::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .2s}
+.inter[aria-pressed=true]{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2))}
+.inter[aria-pressed=true]::after{transform:translateX(22px)}
+.tuiles{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.tuiles.t3{grid-template-columns:repeat(3,1fr)}
+.tuiles.t4{grid-template-columns:repeat(4,1fr)}
+.tuiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:14px;padding:8px 4px;min-height:62px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28));color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;cursor:pointer;text-align:center;transition:background .2s}
+.tuiles button svg{width:26px;height:26px}
+.tuiles button[aria-pressed=true]{background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+/* Aliments */
+.aliments{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.aliments button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:14px;padding:6px 3px 7px;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.06));color:var(--ink);cursor:pointer;font-weight:700;font-size:12.5px;line-height:1.12;text-align:center;transition:background .15s,transform .15s}
+.aliments button:hover{transform:translateY(-1px);background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.12))}
+.aliments button canvas{width:52px;height:44px}
+.aliments button small{font-weight:600;font-size:11px;color:var(--sub)}
+.aliments button .nb{position:absolute;right:4px;top:4px;min-width:20px;height:20px;border-radius:10px;background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.lig{display:flex;gap:8px;align-items:center;justify-content:space-between}
+/* Fiche d'un aliment */
+.fiche h2{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.fiche h2 canvas{width:46px;height:40px;flex:none}
+table.nut{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px;font-variant-numeric:tabular-nums}
+table.nut td{padding:4px 6px}
+table.nut td:nth-child(n+2){text-align:right;white-space:nowrap}
+table.nut tr:nth-child(odd){background:rgba(128,128,128,.09)}
+table.nut tr.tot td{font-weight:800;border-top:1px solid rgba(128,128,128,.35)}
+.pt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.pourquoi{font-size:14px;margin:8px 0 0;padding:8px 11px;border-radius:12px;background:rgba(128,128,128,.1)}
+.verdict{font-size:17px;font-weight:800;margin:0 0 4px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.expl{font-size:14px;margin:6px 0 0}
+.expl b.g{color:light-dark(#a86a00,#f5c058)}.expl b.p{color:light-dark(#b32b55,#ff8db0)}.expl b.l{color:light-dark(#1f6db3,#7fbaf0)}
+/* Bascule posée sur l'animation */
+.surstage{position:absolute;left:12px;top:10px;z-index:2;display:flex;gap:8px;align-items:center;padding:5px 8px 5px 12px;border-radius:999px;background:light-dark(rgba(255,255,255,.78),rgba(40,46,34,.82));box-shadow:0 4px 14px var(--gshadow);font-size:13.5px;font-weight:700}
+.surstage .inter{width:44px;height:26px}.surstage .inter::after{width:20px;height:20px}.surstage .inter[aria-pressed=true]::after{transform:translateX(18px)}
+/* Bandeau de prédiction */
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,92%);padding:22px 24px;text-align:center;z-index:3}
+.banner .qq{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sub)}
+.banner h3{margin:6px 0 16px;font-size:20px;line-height:1.3;letter-spacing:-.02em}
+.banner .choix2{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.banner .choix2 .btn{font-size:16.5px;min-height:52px}
+.modele{position:absolute;right:14px;top:10px;max-width:calc(100% - 28px);padding:5px 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px;background:light-dark(rgba(255,255,255,.82),rgba(40,46,34,.85));box-shadow:0 4px 14px var(--gshadow);font-size:12.5px;line-height:1.3;z-index:2;font-weight:600}
+/* Exercices */
+.q{font-size:17.5px;font-weight:800;line-height:1.28;letter-spacing:-.01em}
+.qn{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--sub);font-weight:700;margin-bottom:6px}
+.qn b{font-size:15px;color:var(--ink);padding:2px 10px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge)}
+.choix{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.choix button{min-height:44px;border-radius:14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;text-align:left;padding:8px 14px;line-height:1.25}
+.choix button.ok{background:rgba(47,158,91,.25)}
+.choix button.bad{background:rgba(217,67,74,.22)}
+.choix button:disabled{cursor:default}
+.nav{display:flex;gap:8px;margin-top:12px}.nav .btn{flex:1}
+#exScene{position:absolute;inset:0;overflow:auto;padding:22px;display:flex}
+.ex-in{margin:auto;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start;max-width:100%}
+.situ{flex:1 1 280px;max-width:420px;padding:18px 20px;border-radius:20px;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.07));box-shadow:0 6px 18px var(--gshadow)}
+.situ .qq{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);display:flex;align-items:center;gap:8px}
+.situ .qq svg{width:20px;height:20px;color:var(--ae-accent1)}
+.situ p{font-size:18px;line-height:1.4;margin:8px 0 0;font-weight:600}
+.etiqs{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-start}
+.etiq{width:250px;background:#fff;color:#111;border:2px solid #111;padding:8px 10px 6px;font:13.5px/1.25 Helvetica,Arial,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.etiq .nom{font-weight:800;font-size:13px;margin-bottom:4px;color:#444;text-align:center}
+.etiq h4{margin:0;font-size:21px;font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.etiq .por{font-size:13px;padding-bottom:3px;border-bottom:1px solid #111}
+.etiq .cal{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:5px solid #111;padding:3px 0 2px}
+.etiq .cal b{font-size:19px;font-weight:900}
+.etiq .cal span{font-size:11px;font-weight:700;text-align:right;line-height:1.1}
+.etiq .l{display:flex;justify-content:space-between;border-bottom:1px solid #111;padding:2px 0}
+.etiq .l.ind{padding-left:12px}
+.etiq .l.vedette{background:#ffe9a8}
+.etiq .l .v{font-weight:700}
+.etiq .bas5{border-top:4px solid #111;font-size:11px;padding-top:4px;margin-top:-1px}
+.repas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;flex:1 1 100%}
+.repas figure{margin:0;width:176px;padding:8px 8px 10px;border-radius:18px;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.07));box-shadow:0 6px 18px var(--gshadow);text-align:center}
+.repas figure canvas{width:160px;height:150px;display:block;margin:0 auto}
+.repas figcaption{font-size:13.5px;font-weight:700;line-height:1.2;margin-top:4px}
+.repas figcaption .lettre{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,var(--ae-accent1),var(--ae-accent2));color:#fff;font-weight:800;margin-right:6px;font-size:13px}
+.barres3{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:7px}
+.mini{font-size:11.5px;color:var(--sub);margin-top:3px;font-weight:600}
+/* Notes */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notes .card{padding:14px 18px}
+.notes h3{margin:0 0 6px;font-size:16.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.notes h3 svg{width:20px;height:20px;color:light-dark(#b0501a,#ffb27a)}
+.notes p,.notes li{font-size:14.5px;margin:4px 0}
+.notes ul{margin:4px 0 0;padding-left:18px}
+table.rep{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px;font-variant-numeric:tabular-nums}
+table.rep td{padding:5px 6px}
+table.rep tr:nth-child(odd){background:rgba(128,128,128,.09)}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.ctl{gap:8px}.tuiles button{min-height:52px;padding:5px 4px}.tuiles button svg{width:22px;height:22px}.q{font-size:16.5px}.choix button{min-height:40px;font-size:14px;padding:6px 12px}.aliments button canvas{width:44px;height:36px}}
+@media (max-width:1200px) and (min-width:1001px){.wrap{grid-template-columns:minmax(0,1fr) 340px}}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}.wrap>.stage{height:auto!important;aspect-ratio:1000/680;min-height:0}.wrap>.stage.ex{aspect-ratio:auto;min-height:560px}.wrap>aside,.wrap.long>aside{grid-column:1;grid-row:2}.wrap>.notes,.wrap.long>.notes{grid-column:1;grid-row:3}.aliments{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:560px){.ae-entete .ae-onglets{flex-wrap:wrap;border-radius:24px}.ae-entete .ae-onglets>button{flex:1 1 40%;font-size:13px;border-radius:18px}.wrap{padding:6px 10px 24px}.ae-entete{padding:8px 10px 4px}.wrap>.stage{min-height:0}.aliments{grid-template-columns:repeat(3,1fr)}#exScene{padding:12px}.etiq{width:100%}.repas figure{width:46%}.repas figure canvas{width:100%;height:auto;aspect-ratio:16/15}.surstage{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>L'alimentation équilibrée</h1>
+    <p class="ae-libelle">Compose une assiette où les glucides fournissent 50 % de l'énergie, les protéines 20 % et les lipides 30 %. Regarde ensuite sous la loupe pourquoi on préfère les glucides complexes et les gras insaturés.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écrans">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12.5" r="7.5"/><circle cx="12" cy="12.5" r="3.8"/><path d="M2.5 4v5.5M1.8 4v3.3M3.2 4v3.3M2.5 9.5v11M21.5 4c-1.6 1-2.2 3-2.2 5.5h2.2v11"/></svg>Mon assiette</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/><path d="m8 9 2 -1.2 2 1.2v2.4l-2 1.2-2-1.2z"/></svg>Sous la loupe</button>
+      <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button>
+    </div>
+    <div class="ae-temps" role="group" aria-label="Contrôles du temps">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" data-v="0.5" aria-pressed="false" title="Ralenti">×½</button>
+      <button type="button" class="ae-rond" data-v="1" aria-pressed="true" title="Vitesse normale">×1</button>
+      <button type="button" class="ae-rond" data-v="2" aria-pressed="false" title="Rapide">×2</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" id="reset" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="wrap">
+  <section class="card stage" id="stage">
+    <canvas id="cv" role="img" aria-label="Animation sur l'alimentation"></canvas>
+    <div class="surstage" id="sur1"><span>Composition</span><button type="button" class="inter" id="compo" aria-pressed="false" aria-label="Montrer la composition de chaque aliment"></button></div>
+    <div class="surstage" id="sur2" hidden><span>Atomes d'hydrogène</span><button type="button" class="inter" id="atomesH" aria-pressed="false" aria-label="Montrer les atomes d'hydrogène"></button></div>
+    <div class="modele" id="modele" hidden>Ceci est un modèle</div>
+    <div id="exScene" hidden></div>
+    <div class="card banner" id="banner" hidden>
+      <div class="qq">Prédiction</div>
+      <h3 id="bq"></h3>
+      <div class="choix2" id="bchoix"></div>
+    </div>
+  </section>
+
+  <aside>
+    <!-- Écran 1 : Mon assiette -->
+    <div class="pan" id="pan1">
+      <div class="card ctl">
+        <div class="tuiles t4" role="group" aria-label="Groupes d'aliments" id="groupes"></div>
+        <div class="aliments" id="aliments"></div>
+        <div class="lig"><span class="muted" id="nbAl">Touche un aliment pour l'ajouter.</span><button type="button" class="btn petit" id="vider">Vider l'assiette</button></div>
+      </div>
+      <div class="card fiche" id="fiche"></div>
+    </div>
+
+    <!-- Écran 2 : Sous la loupe -->
+    <div class="pan" id="pan2" hidden>
+      <div class="card ctl">
+        <div class="tuiles t3" role="group" aria-label="Sous la loupe" id="loupes">
+          <button type="button" data-l="glu" aria-pressed="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 12 4-2.3 4 2.3v4.6l-4 2.3-4-2.3z"/><path d="M14 14.3h4"/><path d="m18 12 4-2.3 4 2.3v4.6l-4 2.3-4-2.3z"/><path d="M10 19v4M22 19v4"/></svg>Glucides</button>
+          <button type="button" data-l="lip" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v18"/><path d="M6 8l3 2 3-2 3 2 3-2 3 2 3-2 3 2"/><path d="M6 16l3 2 3-2 3 2 2 4 3 1 3-1"/><path d="M6 24l3 2 3-2 3 2 3-2 3 2 3-2 3 2"/></svg>Lipides</button>
+          <button type="button" data-l="art" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h26M3 23h26"/><path d="M10 9c0 3 3 4 6 4s5-2 6-4M12 23c1-3 3-4 5-4s3 1 4 4"/></svg>Artères</button>
+        </div>
+        <div id="ctlGlu" class="ctl">
+          <div class="lig"><span class="muted">Les deux collations contiennent environ 40 g de glucides.</span></div>
+          <button type="button" class="btn prim" id="manger"></button>
+        </div>
+        <div id="ctlLip" class="ctl" hidden>
+          <div class="rg"><span class="ico" id="icoTemp"></span><label for="temp">Température</label><output id="tempo"></output><input type="range" class="r-temp" id="temp" min="-10" max="60" step="1" value="20"></div>
+        </div>
+        <div id="ctlArt" class="ctl" hidden>
+          <div class="rg"><span class="ico" id="icoSat"></span><label for="sat">Gras saturés (part de l'énergie)</label><output id="sato"></output><input type="range" class="r-sat" id="sat" min="5" max="20" step="1" value="15"></div>
+          <div class="bas"><span class="ico" id="icoTrans"></span><label for="trans">Gras trans</label><button type="button" class="inter" id="trans" aria-pressed="false" aria-label="Gras trans"></button></div>
+          <div class="bas"><span class="ico" id="icoBouge"></span><label for="bouge">Activité physique chaque jour</label><button type="button" class="inter" id="bouge" aria-pressed="false" aria-label="Activité physique chaque jour"></button></div>
+        </div>
+      </div>
+      <div class="card" id="explique"></div>
+    </div>
+
+    <!-- Écran 3 : Exercices -->
+    <div class="pan" id="pan3" hidden>
+      <div class="card" id="exCard"></div>
+    </div>
+  </aside>
+
+  <section class="notes" aria-label="À retenir">
+    <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12z"/></svg>Les nutriments qui donnent de l'énergie</h3>
+      <table class="rep"><tr><td><span class="pt" style="background:var(--glu)"></span>Glucides</td><td>17 kJ/g</td><td>4 Cal/g</td></tr><tr><td><span class="pt" style="background:var(--pro)"></span>Protéines</td><td>17 kJ/g</td><td>4 Cal/g</td></tr><tr><td><span class="pt" style="background:var(--lip)"></span>Lipides</td><td>37 kJ/g</td><td>9 Cal/g</td></tr></table>
+      <p>Valeur énergétique d'un aliment = masse de chaque nutriment × son énergie par gramme, puis on additionne. Un gramme de lipides donne plus de deux fois plus d'énergie qu'un gramme de glucides.</p></div>
+    <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>Un repas équilibré</h3>
+      <p>Environ <b>50 %</b> de l'énergie vient des <b>glucides</b> (surtout complexes), <b>20 %</b> des <b>protéines</b> et <b>30 %</b> des <b>lipides</b> (surtout insaturés).</p>
+      <p>Les glucides sont le « carburant » principal; les protéines servent surtout à construire et réparer les tissus; les lipides donnent de l'énergie en réserve et servent à fabriquer les membranes des cellules.</p></div>
+    <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10 3-1.8 3 1.8v3.5L7 15.3 4 13.5z"/><path d="M10 11.7h4"/><path d="m14 10 3-1.8 3 1.8v3.5l-3 1.8-3-1.8z"/></svg>Glucides simples ou complexes</h3>
+      <ul><li><b>Simples</b> (sucres) : une ou deux unités. Ils passent vite dans le sang : énergie rapide mais courte. Ex. : bonbons, boissons sucrées, miel.</li>
+      <li><b>Complexes</b> (amidon) : longues chaînes de glucose que la digestion coupe peu à peu : énergie qui dure. Ex. : grains entiers, légumineuses, pommes de terre.</li>
+      <li>Les <b>fibres</b> ne sont pas digérées : elles ralentissent l'absorption et aident l'intestin.</li></ul></div>
+    <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4.2 6 7.4 6 11a6 6 0 0 1-12 0c0-3.6 3-6.8 6-11z"/></svg>Les gras</h3>
+      <ul><li><b>Saturés</b> : chaînes droites, solides à la température de la pièce (beurre, gras de la viande, fromage). En trop grande quantité, ils font monter le « mauvais » cholestérol (LDL).</li>
+      <li><b>Insaturés</b> : chaînes pliées par une liaison double, liquides (huiles, noix, poissons gras). Bons pour le cœur.</li>
+      <li><b>Trans</b> : liaison double, mais chaîne droite. Font monter le LDL et baisser le « bon » cholestérol (HDL). Interdits au Canada depuis 2018 (huiles partiellement hydrogénées).</li></ul></div>
+    <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7.5h8M8 11h8M8 14.5h5M8 18h3"/></svg>Lire le tableau de la valeur nutritive</h3>
+      <ul><li>Regarder d'abord la <b>portion</b> : toutes les valeurs sont pour cette quantité.</li>
+      <li>Le <b>% de la valeur quotidienne (% VQ)</b> : <b>5 % ou moins, c'est peu</b>; <b>15 % ou plus, c'est beaucoup</b>.</li>
+      <li>Viser <b>peu</b> de gras saturés et trans, de sodium et de sucres; <b>beaucoup</b> de fibres, de calcium et de fer.</li>
+      <li>Un aliment n'est pas « bon » ou « mauvais » à lui seul : ça dépend de la <b>quantité</b>, du <b>moment</b> et de <b>ce qu'on a mangé le reste de la journée</b>.</li></ul></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const fmt=(x,d=0)=>(Math.round(x*10**d)/10**d).toLocaleString('fr-CA',{maximumFractionDigits:d});
+const sv=(d,vb=24,sw=2)=>`<svg viewBox="0 0 ${vb} ${vb}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={
+ plus:sv('<path d="M12 5v14M5 12h14"/>',24,2.4),moins:sv('<path d="M5 12h14"/>',24,2.4),
+ suiv:sv('<path d="M5 12h14M13 6l6 6-6 6"/>',24,2.4),
+ lecture:sv('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',24,1.6),
+ temp:sv('<path d="M10 4.5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>'),
+ gras:sv('<path d="M12 3c3 4.2 6 7.4 6 11a6 6 0 0 1-12 0c0-3.6 3-6.8 6-11z"/><path d="M9.5 15a2.6 2.6 0 0 0 2.5 2.4"/>'),
+ trans:sv('<path d="M4 8h5l3 4 3-4h5M4 16h16"/>'),
+ bouge:sv('<circle cx="14.5" cy="4.5" r="2"/><path d="m6 20 3.5-5 3 2.5L14 13l3 3h3"/><path d="M9.5 15 11 9.5l3.5 3.5M11 9.5 7 11"/>'),
+ situ:sv('<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5c.8-4 3.6-6 7-6s6.2 2 7 6"/>'),
+ lf:sv('<path d="M16 9.5c3 .8 4.5 4 3.4 7.4-1 3.2-3.8 4.8-6 3.6-.6-.3-1.4-.3-2 0-2.2 1.2-5-.4-6-3.6C4.3 13.5 5.8 10.3 8.8 9.5c1.2-.3 2.3 0 3.2.6.9-.6 2-.9 3.2-.6z" transform="scale(1.1) translate(-1.2 -2.4)"/><path d="M12 8c0-2 1-3.5 3-4"/>',24,1.8),
+ gr:sv('<path d="M12 21V8"/><path d="M12 9c-2.6-.3-4-2-4-4.5 2.6.3 4 2 4 4.5zM12 9c2.6-.3 4-2 4-4.5-2.6.3-4 2-4 4.5zM12 14c-2.6-.3-4-2-4-4.5 2.6.3 4 2 4 4.5zM12 14c2.6-.3 4-2 4-4.5-2.6.3-4 2-4 4.5zM12 19c-2.6-.3-4-2-4-4.5 2.6.3 4 2 4 4.5zM12 19c2.6-.3 4-2 4-4.5-2.6.3-4 2-4 4.5z"/>',24,1.6),
+ pr:sv('<path d="M15.5 3.5a5 5 0 0 1 2 8.8l-6.3 4.4a3 3 0 1 1-4.3 2.9 3 3 0 1 1 1.4-5.6L12.7 7a5 5 0 0 1 2.8-3.5z"/>',24,1.8),
+ au:sv('<path d="M7 3h10l-1.4 17.2a1 1 0 0 1-1 .8H9.4a1 1 0 0 1-1-.8z"/><path d="M7.6 9h8.8"/>',24,1.8)
+};
+const cv=$('#cv'),ctx=cv.getContext('2d');
+const W=1000,H=680;let echelle=1,dx=0,dy=0;
+const mq=matchMedia('(prefers-color-scheme: dark)');let sombre=mq.matches;
+let PAL={};
+function palette(){PAL=sombre?{txt:'#eef2ea',sub:'#b5bfae',fond:'rgba(255,255,255,.06)',fond2:'rgba(255,255,255,.1)',trait:'rgba(255,255,255,.22)',table:'rgba(255,255,255,.04)',assiette:'#e9ece6',assiette2:'#f7f8f4',sang:'#5a1820',sang2:'#8e2532',paroi:'#c9897d',intestin:'rgba(240,190,150,.12)'}
+ :{txt:'#1d2418',sub:'#5d6656',fond:'rgba(255,255,255,.55)',fond2:'rgba(255,255,255,.8)',trait:'rgba(0,0,0,.16)',table:'rgba(0,0,0,.025)',assiette:'#e6e9e2',assiette2:'#fbfcf8',sang:'#f6d3d3',sang2:'#e9a8a8',paroi:'#d99a8c',intestin:'rgba(240,170,120,.12)'}}
+const POL='-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif';
+function texte(t,x,y,o={}){ctx.font=`${o.w||700} ${o.t||16}px ${POL}`;ctx.fillStyle=o.c||PAL.txt;ctx.textAlign=o.a||'center';ctx.textBaseline=o.b||'alphabetic';ctx.fillText(t,x,y)}
+function pastille(t,x,y,coul,o={}){ctx.font=`800 ${o.t||13}px ${POL}`;const w=ctx.measureText(t).width+(o.t||13)*1.2,h=(o.t||13)+10;const X=o.a==='left'?x:o.a==='right'?x-w:x-w/2;
+ ctx.fillStyle=coul;ctx.beginPath();ctx.roundRect(X,y-h/2,w,h,h/2);ctx.fill();ctx.fillStyle=o.ci||'#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,X+w/2,y+.5);return w}
+function boite(x,y,w,h,r=18,f){ctx.fillStyle=f||PAL.fond;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function dimensionner(){
+ const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+ echelle=Math.min(r.width/W,r.height/H);dx=(r.width-W*echelle)/2;dy=(r.height-H*echelle)/2;
+}
+
+/* ---------- Aliments (valeurs approximatives par portion; G, P, L en grammes) ---------- */
+const COUL={G:'#e9a227',P:'#dc4c72',L:'#3f8fd8'};
+const NOMN={G:'glucides',P:'protéines',L:'lipides'};
+const FOODS=[
+ {id:'brocoli',n:'Brocoli',por:'250 mL',gr:'lf',G:11,P:3.7,L:.6,sat:.1,suc:2,fib:5},
+ {id:'carottes',n:'Carottes',por:'250 mL',gr:'lf',G:12,P:1.2,L:.3,sat:0,suc:6,fib:3.6},
+ {id:'salade',n:'Salade et tomates',por:'500 mL',gr:'lf',G:6,P:2,L:.4,sat:0,suc:3,fib:2.5},
+ {id:'pomme',n:'Pomme',por:'1 moyenne',gr:'lf',G:25,P:.5,L:.3,sat:0,suc:19,fib:4.4},
+ {id:'banane',n:'Banane',por:'1 moyenne',gr:'lf',G:27,P:1.3,L:.4,sat:.1,suc:14,fib:3.1},
+ {id:'avocat',n:'Avocat',por:'½ avocat',gr:'lf',G:8.5,P:2,L:15,sat:2.1,suc:.7,fib:6.7},
+ {id:'rizbrun',n:'Riz brun',por:'250 mL',gr:'gr',G:45,P:5,L:1.8,sat:.4,suc:.7,fib:3.5,cx:1},
+ {id:'rizblanc',n:'Riz blanc',por:'250 mL',gr:'gr',G:45,P:4.2,L:.4,sat:.1,suc:.1,fib:.6,cx:1},
+ {id:'pates',n:'Pâtes de blé entier',por:'250 mL',gr:'gr',G:37,P:7.5,L:.8,sat:.1,suc:1,fib:6,cx:1},
+ {id:'pain',n:'Pain de blé entier',por:'2 tranches',gr:'gr',G:24,P:8,L:2.2,sat:.4,suc:3,fib:4,cx:1},
+ {id:'patate',n:'Pomme de terre',por:'1 moyenne, au four',gr:'gr',G:37,P:4.3,L:.2,sat:0,suc:2,fib:3.8,cx:1},
+ {id:'gruau',n:'Gruau',por:'250 mL',gr:'gr',G:27,P:6,L:3.5,sat:.6,suc:1,fib:4,cx:1},
+ {id:'frites',n:'Frites',por:'portion moyenne',gr:'gr',G:41,P:3.4,L:17,sat:2.6,suc:.3,fib:3.8},
+ {id:'poulet',n:'Poulet grillé',por:'100 g',gr:'pr',G:0,P:31,L:3.6,sat:1,suc:0,fib:0},
+ {id:'saumon',n:'Saumon',por:'100 g',gr:'pr',G:0,P:22,L:12,sat:2.5,suc:0,fib:0},
+ {id:'boeuf',n:'Bœuf haché',por:'100 g',gr:'pr',G:0,P:26,L:17,sat:6.7,suc:0,fib:0},
+ {id:'tofu',n:'Tofu',por:'100 g',gr:'pr',G:3,P:15,L:8,sat:1.2,suc:.6,fib:2},
+ {id:'oeufs',n:'Œufs',por:'2 œufs',gr:'pr',G:1,P:12.6,L:10,sat:3.3,suc:.4,fib:0},
+ {id:'lentilles',n:'Lentilles',por:'175 mL',gr:'pr',G:30,P:13.5,L:.6,sat:.1,suc:3,fib:11,cx:1},
+ {id:'amandes',n:'Amandes',por:'60 mL',gr:'pr',G:7,P:7.5,L:16,sat:1.2,suc:1.5,fib:4},
+ {id:'yogourt',n:'Yogourt grec',por:'175 g',gr:'pr',G:7,P:15,L:3.5,sat:2.2,suc:7,fib:0},
+ {id:'fromage',n:'Cheddar',por:'30 g',gr:'pr',G:.4,P:7,L:10,sat:6,suc:.2,fib:0},
+ {id:'huile',n:"Huile d'olive",por:'15 mL',gr:'au',G:0,P:0,L:14,sat:2,suc:0,fib:0},
+ {id:'beurre',n:'Beurre',por:'15 mL',gr:'au',G:0,P:.1,L:11.5,sat:7.3,suc:0,fib:0},
+ {id:'lait',n:'Lait 2 %',por:'250 mL',gr:'au',G:12,P:8.5,L:5,sat:3.2,suc:12,fib:0,boire:1},
+ {id:'boisson',n:'Boisson gazeuse',por:'355 mL',gr:'au',G:39,P:0,L:0,sat:0,suc:39,fib:0,boire:1}
+];
+const F=Object.fromEntries(FOODS.map(f=>[f.id,f]));
+const kJ=f=>17*f.G+17*f.P+37*f.L;
+const GROUPES=[['lf','Légumes et fruits'],['gr','Féculents'],['pr','Aliments protéinés'],['au','Gras et boissons']];
+
+/* ---------- Dessins des aliments (boîte d'environ 100 × 100, centrée) ---------- */
+const E_=(c,x,y,rx,ry,f,r=0)=>{c.beginPath();c.ellipse(x,y,rx,ry,r,0,7);c.fillStyle=f;c.fill()};
+const C_=(c,x,y,r,f)=>E_(c,x,y,r,r,f);
+const R_=(c,x,y,w,h,r,f)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=f;c.fill()};
+const L_=(c,pts,col,w=2)=>{c.beginPath();c.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.stroke()};
+function hasard(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+const ombre=(c,rx,ry,y=8)=>E_(c,2,y,rx,ry,'rgba(0,0,0,.13)');
+const D={
+ brocoli(c){ombre(c,40,30,10);for(const[a,x]of[[-.45,-12],[0,0],[.45,12]]){c.save();c.translate(x,26);c.rotate(a);R_(c,-6,-26,12,36,6,'#a8d672');c.restore()}
+  for(const[x,y,r]of[[-22,-8,17],[22,-6,17],[0,-18,20]]){C_(c,x,y,r,'#2e7d32');for(let i=0;i<6;i++){const a=i*1.05;C_(c,x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55,r*.42,'#3f9a45')}C_(c,x-r*.25,y-r*.3,r*.3,'#5cb860')}},
+ carottes(c){const P=[[-26,-18],[2,-26],[28,-14],[-30,12],[-2,4],[26,16],[0,30]];for(const[x,y]of P){C_(c,x+2,y+3,15,'rgba(0,0,0,.12)');C_(c,x,y,15,'#ef7f1a');C_(c,x,y,8,'#f7a54a');C_(c,x,y,3,'#ef7f1a')}},
+ salade(c){ombre(c,44,34);const V=['#7cc45a','#5aa83e','#94d36e','#4c9a35'];for(let i=0;i<9;i++){const a=i*.7;E_(c,Math.cos(a)*22,Math.sin(a)*18,24,14,V[i%4],a+.5)}
+  for(const[x,y]of[[18,-14],[-20,10],[10,18]]){C_(c,x,y,11,'#e53935');C_(c,x-3,y-3,3.5,'rgba(255,255,255,.5)')}},
+ pomme(c){ombre(c,34,24,12);C_(c,-10,4,30,'#d32f2f');C_(c,10,4,30,'#d32f2f');C_(c,0,6,32,'#d93a3a');E_(c,-14,-8,7,12,'rgba(255,255,255,.35)',-.4);L_(c,[0,-22,3,-36],'#6d4c2f',4);E_(c,13,-32,11,5,'#4caf50',-.4)},
+ banane(c){c.save();c.rotate(-.2);c.beginPath();c.moveTo(-44,-14);c.quadraticCurveTo(0,52,46,-16);c.quadraticCurveTo(2,26,-44,-14);c.fillStyle='#f6d046';c.fill();
+  c.beginPath();c.moveTo(-40,-10);c.quadraticCurveTo(0,40,42,-12);c.strokeStyle='#e0b52e';c.lineWidth=2;c.stroke();C_(c,-44,-14,4,'#6d4c2f');C_(c,46,-16,4,'#6d4c2f');c.restore()},
+ avocat(c){ombre(c,30,38,6);c.beginPath();c.moveTo(0,-42);c.bezierCurveTo(26,-42,34,10,30,22);c.bezierCurveTo(24,44,-24,44,-30,22);c.bezierCurveTo(-34,10,-26,-42,0,-42);c.fillStyle='#3e6b1f';c.fill();
+  c.save();c.translate(0,3);c.scale(.84,.86);c.fillStyle='#d4e48a';c.fill();c.restore();C_(c,0,14,14,'#8d5a2b');C_(c,-4,9,4,'rgba(255,255,255,.3)')},
+ rizbrun(c){ombre(c,44,30,10);E_(c,0,4,42,30,'#c39b5f');const r=hasard(7);for(let i=0;i<46;i++){const a=r()*6.28,d=Math.sqrt(r());E_(c,Math.cos(a)*36*d,4+Math.sin(a)*24*d,5,2.4,r()<.5?'#a37b42':'#d9b77e',r()*3)}},
+ rizblanc(c){ombre(c,44,30,10);E_(c,0,4,42,30,'#faf8f1');const r=hasard(9);for(let i=0;i<46;i++){const a=r()*6.28,d=Math.sqrt(r());E_(c,Math.cos(a)*36*d,4+Math.sin(a)*24*d,5,2.4,r()<.5?'#e2dccb':'#ffffff',r()*3)}},
+ pates(c){ombre(c,44,32,10);const r=hasard(3);for(let i=0;i<11;i++){const x=(r()-.5)*62,y=(r()-.5)*44,a=r()*3;c.save();c.translate(x,y);c.rotate(a);R_(c,-15,-6,30,12,3,'#c89148');for(let k=-10;k<=10;k+=5)L_(c,[k,-5,k+3,5],'#a8742f',1.2);E_(c,15,0,2.5,6,'#8f5f24');c.restore()}},
+ pain(c,blanc){const cr=blanc?'#d9a25a':'#9b5f2a',mi=blanc?'#f7ecd2':'#ddb27a';for(const[x,y,a]of[[-10,-4,-.15],[10,6,.12]]){c.save();c.translate(x,y);c.rotate(a);
+  c.beginPath();c.moveTo(-26,30);c.lineTo(-27,-4);c.bezierCurveTo(-40,-36,-8,-42,0,-28);c.bezierCurveTo(8,-42,40,-36,27,-4);c.lineTo(26,30);c.closePath();c.fillStyle=cr;c.fill();c.save();c.scale(.84,.86);c.fillStyle=mi;c.fill();c.restore();
+  if(!blanc){const r=hasard(5);for(let i=0;i<14;i++)C_(c,(r()-.5)*36,(r()-.4)*44,1.4,'#a8763c')}c.restore()}},
+ painblanc(c){D.pain(c,true)},
+ patate(c){ombre(c,42,28,8);E_(c,0,0,42,28,'#9c6a3d',-.2);E_(c,-14,-8,6,3,'#7d522c',-.2);E_(c,2,-2,25,13,'#f5e6a8',-.2);L_(c,[-12,-2,14,-4],'#e0c878',2);C_(c,2,-3,6,'#f7dc6f')},
+ gruau(c){C_(c,2,6,44,'rgba(0,0,0,.12)');C_(c,0,0,44,'#ffffff');C_(c,0,0,44,'rgba(0,0,0,.04)');C_(c,0,0,37,'#d6bd8a');const r=hasard(11);for(let i=0;i<26;i++){const a=r()*6.28,d=Math.sqrt(r())*31;E_(c,Math.cos(a)*d,Math.sin(a)*d,5,3,'#c3a26a',r()*3)}},
+ poulet(c,pane){ombre(c,42,28,8);E_(c,0,0,44,28,pane?'#c98a3a':'#e4b67c',.2);E_(c,-6,-6,30,15,pane?'#d99a48':'#edc58f',.2);
+  if(pane){const r=hasard(2);for(let i=0;i<30;i++)C_(c,(r()-.5)*70,(r()-.5)*36,1.8,'#a86a28')}else{c.save();c.beginPath();c.ellipse(0,0,44,28,.2,0,7);c.clip();for(let k=-50;k<=50;k+=16)L_(c,[k-14,-30,k+14,30],'#9b6631',5);c.restore()}},
+ pane(c){D.poulet(c,true)},
+ saumon(c){ombre(c,40,24,8);R_(c,-40,-22,80,44,14,'#9aa3ab');R_(c,-40,-24,80,40,14,'#f2865f');for(let k=-28;k<=28;k+=12){c.beginPath();c.moveTo(k,-22);c.quadraticCurveTo(k+9,-4,k,14);c.strokeStyle='#fcd3c0';c.lineWidth=2.5;c.stroke()}},
+ boeuf(c){ombre(c,38,34,6);C_(c,0,0,38,'#6d3f27');const r=hasard(4);for(let i=0;i<40;i++){const a=r()*6.28,d=Math.sqrt(r())*33;C_(c,Math.cos(a)*d,Math.sin(a)*d,2.4,r()<.5?'#8a5236':'#4e2c1b')}c.save();c.beginPath();c.arc(0,0,38,0,7);c.clip();for(let k=-40;k<=40;k+=17)L_(c,[k-20,-40,k+20,40],'#3a2013',4);c.restore()},
+ tofu(c){for(const[x,y]of[[-16,-16],[16,-14],[-14,16],[18,18]]){R_(c,x-13,y-11,30,28,4,'#d4caa6');R_(c,x-15,y-14,28,26,4,'#f5efd9')}},
+ oeufs(c){for(const[x,y]of[[-20,-8],[20,10]]){C_(c,x+2,y+4,25,'rgba(0,0,0,.1)');for(const[a,b,r]of[[0,0,22],[-9,6,15],[10,-6,15],[6,10,13]])C_(c,x+a,y+b,r,'#fffdf6');C_(c,x+2,y,10,'#f6b324');C_(c,x-1,y-3,3,'rgba(255,255,255,.6)')}},
+ lentilles(c){ombre(c,42,30,8);E_(c,0,2,40,28,'#a35626');const r=hasard(13),K=['#b45f2a','#c97a3c','#9c4f22','#d18a4a'];for(let i=0;i<70;i++){const a=r()*6.28,d=Math.sqrt(r());C_(c,Math.cos(a)*35*d,2+Math.sin(a)*23*d,4,K[i%4])}},
+ amandes(c){const P=[[-22,-14,.4],[0,-20,-.2],[22,-10,.8],[-18,14,-.6],[6,6,.2],[24,20,-.3],[-2,28,1.1]];for(const[x,y,a]of P){c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(0,-16);c.quadraticCurveTo(13,0,0,14);c.quadraticCurveTo(-13,0,0,-16);c.fillStyle='#b4733a';c.fill();L_(c,[0,-10,0,8],'#8e5528',1.4);c.restore()}},
+ yogourt(c){C_(c,2,6,42,'rgba(0,0,0,.12)');C_(c,0,0,42,'#9ccbe8');C_(c,0,0,36,'#fbf8f0');c.beginPath();c.arc(-4,-2,16,.5,4.2);c.strokeStyle='#e8e0cc';c.lineWidth=4;c.stroke()},
+ fromage(c){for(const[x,y,a]of[[-12,-10,-.3],[8,0,.1],[-4,16,.5]]){c.save();c.translate(x,y);c.rotate(a);R_(c,-18,-11,38,24,3,'#d98a1f');R_(c,-20,-13,38,22,3,'#f0a62e');c.restore()}},
+ huile(c){C_(c,2,5,32,'rgba(0,0,0,.12)');C_(c,0,0,32,'#ffffff');C_(c,0,0,32,'rgba(0,0,0,.05)');C_(c,0,0,26,'#c4ae26');E_(c,-8,-8,10,5,'rgba(255,255,220,.55)',-.5);E_(c,14,10,5,4,'#6b8e23')},
+ beurre(c){E_(c,2,10,38,24,'rgba(0,0,0,.12)');E_(c,0,6,38,24,'#ffffff');R_(c,-24,-14,48,30,6,'#e8c64e');R_(c,-24,-16,48,28,6,'#f6dd6e');R_(c,-20,-14,40,7,4,'#fbeaa0')},
+ frites(c){c.beginPath();c.moveTo(-30,0);c.lineTo(30,0);c.lineTo(24,42);c.lineTo(-24,42);c.closePath();c.fillStyle='#c62828';c.fill();
+  for(let i=0;i<10;i++){const x=-26+i*5.8,a=(i-4.5)*.07;c.save();c.translate(x,6);c.rotate(a);R_(c,-3.5,-44+(i%3)*6,7,46,2,i%2?'#f2c14e':'#e7b23c');c.restore()}c.beginPath();c.moveTo(-30,0);c.lineTo(30,0);c.lineTo(28,14);c.lineTo(-28,14);c.closePath();c.fillStyle='#d32f2f';c.fill()},
+ lait(c){verre(c,'#fbfbf7',.85)},
+ boisson(c){verre(c,'#5a2d14',.8);for(const[x,y]of[[-6,-6],[5,6],[-2,18],[8,-14],[-9,26]])C_(c,x,y,2,'rgba(255,255,255,.55)')},
+ pizza(c){c.beginPath();c.moveTo(-34,-30);c.lineTo(34,-30);c.lineTo(0,40);c.closePath();c.fillStyle='#d9a25a';c.fill();c.beginPath();c.moveTo(-28,-22);c.lineTo(28,-22);c.lineTo(0,32);c.closePath();c.fillStyle='#f7d36b';c.fill();
+  for(const[x,y]of[[-12,-12],[10,-12],[0,6],[-2,-20]])C_(c,x,y,7,'#c0392b')},
+ alfredo(c){D.pates(c);c.globalAlpha=.75;const r=hasard(8);for(let i=0;i<8;i++)E_(c,(r()-.5)*56,(r()-.5)*36,12,8,'#fbf3dc',r()*3);c.globalAlpha=1},
+ poutine(c){D.frites(c);for(const[x,y]of[[-8,-18],[10,-24],[0,-30]])C_(c,x,y,7,'#fff6dc');c.beginPath();c.moveTo(-24,-26);c.quadraticCurveTo(0,-8,22,-30);c.strokeStyle='#6b3a1d';c.lineWidth=6;c.stroke()}
+};
+function verre(c,liq,niv){c.beginPath();c.moveTo(-24,-42);c.lineTo(24,-42);c.lineTo(19,42);c.lineTo(-19,42);c.closePath();c.fillStyle='rgba(200,220,230,.35)';c.fill();
+ const t=-42+84*(1-niv);c.beginPath();c.moveTo(-24+5*(t+42)/84,t);c.lineTo(24-5*(t+42)/84,t);c.lineTo(19,42);c.lineTo(-19,42);c.closePath();c.fillStyle=liq;c.fill();
+ c.beginPath();c.moveTo(-24,-42);c.lineTo(-19,42);c.lineTo(19,42);c.lineTo(24,-42);c.strokeStyle='rgba(120,140,150,.7)';c.lineWidth=2;c.stroke();L_(c,[-16,-30,-13,30],'rgba(255,255,255,.5)',3)}
+function dessinAliment(c,id,x,y,s){c.save();c.translate(x,y);c.scale(s,s);D[id](c);c.restore()}
+function vignette(cnv,id){const d=devicePixelRatio||1,w=cnv.clientWidth||52,h=cnv.clientHeight||44;cnv.width=w*d;cnv.height=h*d;const c=cnv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);dessinAliment(c,id,w/2,h/2,Math.min(w,h)/100*.95)}
+
+/* ---------- Assiette ---------- */
+function partsE(f){const e=kJ(f)||1;return{G:17*f.G/e,P:17*f.P/e,L:37*f.L/e}}
+function miniDonut(c,x,y,r,p,ep){let a=-Math.PI/2;for(const k of['G','P','L']){if(p[k]<=0)continue;const b=a+p[k]*Math.PI*2;c.beginPath();c.arc(x,y,r,a,b);c.strokeStyle=COUL[k];c.lineWidth=ep||r*.55;c.lineCap='butt';c.stroke();a=b}}
+function placer(items,cx,cy,R){ // positions des aliments (assiette) et des boissons (à côté)
+ const plat=items.filter(it=>!F[it.id]?.boire),boi=items.filter(it=>F[it.id]?.boire),P=[];
+ const n=plat.length,rr=R*(n<=4?.46:.57);
+ plat.forEach((it,i)=>{let x,y;if(n===1){x=0;y=0}else if(n<=4){const a=-Math.PI/2+i*2*Math.PI/n+(n===2?Math.PI/2:0);x=Math.cos(a)*rr;y=Math.sin(a)*rr}else if(i===0){x=0;y=0}else{const a=-Math.PI/2+(i-1)*2*Math.PI/(n-1);x=Math.cos(a)*rr;y=Math.sin(a)*rr}P.push({it,x:cx+x,y:cy+y})});
+ boi.forEach((it,i)=>P.push({it,x:cx+R*1.15,y:cy-R*.62+i*R*.62}));return P}
+function dessinerAssiette(c,cx,cy,R,items,o={}){
+ C_(c,cx+4,cy+10,R,'rgba(0,0,0,.16)');C_(c,cx,cy,R,PAL.assiette||'#e6e9e2');C_(c,cx,cy,R*.97,'#ffffff');C_(c,cx,cy,R*.8,PAL.assiette2||'#fbfcf8');
+ c.beginPath();c.arc(cx,cy,R*.8,0,7);c.strokeStyle='rgba(0,0,0,.06)';c.lineWidth=R*.012+1;c.stroke();
+ const P=placer(items,cx,cy,R),s0=(o.s||1)*R/245*(items.filter(it=>!F[it.id]?.boire).length>4?1.05:1.32);
+ for(const p of P){const sc=s0*(p.it.a??1)*(F[p.it.id]?.boire?.9:1)*(o.sel===p.it.id?1.08:1);
+  if(o.sel&&o.sel!==p.it.id)c.globalAlpha=.55;
+  dessinAliment(c,p.it.id,p.x,p.y,sc);c.globalAlpha=1;
+  if(p.it.n>1)pastilleC(c,'×'+p.it.n,p.x-40*s0,p.y-38*s0,'#3a3f36',13*Math.max(.8,s0));
+  if(o.compo&&F[p.it.id]){const f=F[p.it.id];miniDonut(c,p.x+40*s0,p.y-38*s0,13*s0,partsE(f),9*s0);
+   c.font=`700 ${12.5*Math.max(.85,s0)}px ${POL}`;c.textAlign='center';c.textBaseline='top';const t=f.n,w=c.measureText(t).width+12;c.fillStyle='rgba(255,255,255,.88)';c.beginPath();c.roundRect(p.x-w/2,p.y+44*s0,w,19*Math.max(.85,s0),9);c.fill();c.fillStyle='#1d2418';c.fillText(t,p.x,p.y+44*s0+3)}
+  p.r=48*s0}
+ return P}
+function pastilleC(c,t,x,y,coul,ts){c.font=`800 ${ts}px ${POL}`;const w=c.measureText(t).width+ts*1,h=ts+8;c.fillStyle=coul;c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,h/2);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y+.5)}
+function totaux(items){const t={G:0,P:0,L:0,sat:0,fib:0,suc:0,e:0};for(const it of items){const f=F[it.id];for(const k of['G','P','L','sat','fib','suc'])t[k]+=f[k]*it.n}
+ t.eG=17*t.G;t.eP=17*t.P;t.eL=37*t.L;t.e=t.eG+t.eP+t.eL;const e=t.e||1;t.pG=t.eG/e*100;t.pP=t.eP/e*100;t.pL=t.eL/e*100;t.pS=37*t.sat/e*100;return t}
+const CIBLE={G:50,P:20,L:30},TOL=5;
+
+/* ---------- Écran 1 : état ---------- */
+let assiette=[],selAl=null,groupe='lf',compo=false,pred1=null,AFFI={G:0,P:0,L:0,S:0,e:0};
+let ecran=1,pause=false,vit=1,P1=[];
+function ajouter(id){const f=F[id];let it=assiette.find(x=>x.id===id);
+ if(!it){if(assiette.filter(x=>!F[x.id].boire).length>=8&&!f.boire){$('#nbAl').textContent="L'assiette est pleine : retire un aliment.";return}if(f.boire&&assiette.filter(x=>F[x.id].boire).length>=2){$('#nbAl').textContent='Deux boissons au maximum.';return}it={id,n:0,a:0};assiette.push(it)}
+ if(it.n>=3){$('#nbAl').textContent='Trois portions au maximum.';return}
+ it.n++;it.a=.6;selAl=id;majUI1()}
+function retirer(id){const it=assiette.find(x=>x.id===id);if(!it)return;it.n--;if(it.n<=0){assiette=assiette.filter(x=>x!==it);if(selAl===id)selAl=null}majUI1()}
+function majGroupes(){
+ $('#groupes').innerHTML=GROUPES.map(([k,n])=>`<button type="button" data-g="${k}" aria-pressed="${k===groupe}">${I[k]}${n}</button>`).join('');
+ $$('#groupes button').forEach(b=>b.onclick=()=>{groupe=b.dataset.g;majGroupes();majAliments()})}
+function majAliments(){
+ $('#aliments').innerHTML=FOODS.filter(f=>f.gr===groupe).map(f=>`<button type="button" data-id="${f.id}" title="Ajouter : ${f.n} (${f.por})"><canvas></canvas>${f.n}<small>${f.por}</small></button>`).join('');
+ $$('#aliments button').forEach(b=>{b.onclick=()=>ajouter(b.dataset.id);vignette(b.querySelector('canvas'),b.dataset.id)});majCompteurs()}
+function majCompteurs(){$$('#aliments button').forEach(b=>{const it=assiette.find(x=>x.id===b.dataset.id);let s=b.querySelector('.nb');if(it){if(!s){s=document.createElement('span');s.className='nb';b.appendChild(s)}s.textContent=it.n}else if(s)s.remove()})}
+function principal(f){const p=partsE(f);const k=['G','P','L'].sort((a,b)=>p[b]-p[a])[0];return[k,p[k]]}
+function majFiche(){
+ const el=$('#fiche');
+ if(!selAl){
+  const t=totaux(assiette);
+  let h='';
+  if(pred1&&pred1!=='passe')h+=`<p class="verdict ${pred1==='G'?'ok':'bad'}">${pred1==='G'?'Bonne prédiction!':'Pas tout à fait : ce sont les glucides.'}</p>`;
+  h+=`<h2>Ton défi</h2><p class="expl" style="margin-top:0">Compose un repas où les <b class="g">glucides</b> donnent environ <b>50 %</b> de l'énergie, les <b class="p">protéines</b> <b>20 %</b> et les <b class="l">lipides</b> <b>30 %</b>.</p><p class="expl">Touche un aliment dans l'assiette pour voir ce qu'il contient. La bascule « Composition » montre la part d'énergie de chaque nutriment dans chaque aliment.</p>`;
+  if(!assiette.length&&pred1)h+=`<p class="pourquoi">Les glucides sont le carburant principal du corps, surtout du cerveau et des muscles. Les protéines servent surtout à construire et à réparer les tissus.</p>`;
+  el.innerHTML=h;return}
+ const f=F[selAl],it=assiette.find(x=>x.id===selAl),e=kJ(f),[k,p]=principal(f);
+ const lg=(K,nom,fac)=>`<tr><td><span class="pt" style="background:${COUL[K]}"></span>${nom}</td><td>${fmt(f[K],1)} g</td><td>× ${fac}</td><td>${fmt(f[K]*fac)} kJ</td></tr>`;
+ el.innerHTML=`<h2><canvas id="fv"></canvas><span>${f.n}<br><span class="muted" style="font-weight:600">${f.por}</span></span></h2>
+ <table class="nut">${lg('G','Glucides',17)}${lg('P','Protéines',17)}${lg('L','Lipides',37)}<tr class="tot"><td>Énergie</td><td></td><td></td><td>${fmt(e)} kJ</td></tr></table>
+ <p class="expl">Surtout des <b class="${k.toLowerCase()==='g'?'g':k==='P'?'p':'l'}">${NOMN[k]}</b> : ${fmt(p*100)} % de son énergie (≈ ${fmt(e/4.184)} Cal).${f.sat>=2?` Dont <b>${fmt(f.sat,1)} g de gras saturés</b>.`:''}${f.fib>=3?` Riche en fibres (${fmt(f.fib,1)} g).`:''}${f.suc>=10?` Contient ${fmt(f.suc)} g de sucres.`:''}</p>
+ <div class="nav"><button type="button" class="btn petit" id="fMoins">${I.moins}Retirer</button><button type="button" class="btn petit" id="fPlus">${I.plus}Ajouter</button></div>`;
+ vignette($('#fv'),f.id);$('#fMoins').onclick=()=>retirer(f.id);$('#fPlus').onclick=()=>ajouter(f.id);
+}
+function majUI1(){majCompteurs();majFiche();const n=assiette.reduce((s,x)=>s+x.n,0);$('#nbAl').textContent=n?`${n} portion${n>1?'s':''} dans le repas`:"Touche un aliment pour l'ajouter."}
+$('#vider').onclick=()=>{assiette=[];selAl=null;majUI1()};
+$('#compo').onclick=()=>{compo=!compo;$('#compo').setAttribute('aria-pressed',compo)};
+
+/* ---------- Écran 1 : dessin ---------- */
+function scene1(dt){
+ const k=1-Math.exp(-dt*7);
+ for(const it of assiette)it.a=lerp(it.a,1,1-Math.exp(-dt*9));
+ const t=totaux(assiette);
+ AFFI.G=lerp(AFFI.G,t.e?t.pG:0,k);AFFI.P=lerp(AFFI.P,t.e?t.pP:0,k);AFFI.L=lerp(AFFI.L,t.e?t.pL:0,k);AFFI.S=lerp(AFFI.S,t.e?t.pS:0,k);AFFI.e=lerp(AFFI.e,t.e,k);
+ // table
+ boite(20,20,600,640,30,PAL.table);
+ P1=dessinerAssiette(ctx,300,345,240,assiette,{compo,sel:selAl});
+ if(!assiette.length){texte('Ton assiette est vide',300,335,{c:'#8a9183',t:20,w:700});texte('Choisis des aliments dans le menu de droite',300,362,{c:'#9aa192',t:15,w:600})}
+ // énergie
+ const X0=650,X1=980,cx=815,cy=165,R=96;
+ texte("Énergie du repas",cx,34,{t:17,w:800});
+ ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.strokeStyle=PAL.fond2;ctx.lineWidth=30;ctx.stroke();
+ if(AFFI.e>1)miniDonut(ctx,cx,cy,R,{G:AFFI.G/100,P:AFFI.P/100,L:AFFI.L/100},30);
+ // cible (anneau mince)
+ ctx.globalAlpha=.55;miniDonut(ctx,cx,cy,R+24,{G:.5,P:.2,L:.3},6);ctx.globalAlpha=1;
+ texte('cible',cx+R+20,cy-R-6,{t:12,c:PAL.sub,a:'left',w:700});
+ texte(fmt(AFFI.e)+' kJ',cx,cy+4,{t:30,w:800});texte('≈ '+fmt(AFFI.e/4.184)+' Calories',cx,cy+28,{t:14,c:PAL.sub,w:600});
+ const L=[['G','Glucides'],['P','Protéines'],['L','Lipides']];
+ L.forEach(([K,n],i)=>{const y=318+i*74,v=AFFI[K],cib=CIBLE[K],sc=v=>X0+(X1-X0)*clamp(v,0,80)/80;
+  texte(n,X0,y,{a:'left',t:16,w:800,c:COUL[K]});
+  texte(t.e?fmt(v)+' %':'–',X1,y,{a:'right',t:18,w:800});
+  texte(`cible ${cib} %`,X1-62,y,{a:'right',t:12.5,c:PAL.sub,w:600});
+  boite(X0,y+10,X1-X0,18,9,PAL.fond2);
+  ctx.fillStyle=sombre?'rgba(80,200,120,.22)':'rgba(47,158,91,.18)';ctx.fillRect(sc(cib-TOL),y+10,sc(cib+TOL)-sc(cib-TOL),18);
+  if(t.e){ctx.fillStyle=COUL[K];ctx.beginPath();ctx.roundRect(X0,y+12,Math.max(8,sc(v)-X0),14,7);ctx.fill()}
+  ctx.fillStyle=PAL.txt;ctx.fillRect(sc(cib)-1.5,y+5,3,28);
+ });
+ // gras saturés
+ const yS=548,lim=10;texte('Gras saturés',X0,yS,{a:'left',t:14,w:700,c:PAL.sub});texte(t.e?fmt(AFFI.S)+' % de l\'énergie':'–',X1,yS,{a:'right',t:14,w:800,c:t.e&&t.pS>lim?'#d9434a':PAL.txt});
+ const sc2=v=>X0+(X1-X0)*clamp(v,0,25)/25;boite(X0,yS+8,X1-X0,10,5,PAL.fond2);if(t.e){ctx.fillStyle=AFFI.S>lim?'#d9434a':'#2f9e5b';ctx.beginPath();ctx.roundRect(X0,yS+8,Math.max(6,sc2(AFFI.S)-X0),10,5);ctx.fill()}
+ ctx.fillStyle=PAL.txt;ctx.fillRect(sc2(lim)-1,yS+4,2,18);texte('max. 10 %',sc2(lim),yS+34,{t:11.5,c:PAL.sub,w:600});
+ // verdict
+ let v,c;
+ if(!t.e){v='Ajoute des aliments';c='#8a9183'}
+ else{const ec=L.map(([K])=>[K,(K==='G'?t.pG:K==='P'?t.pP:t.pL)-CIBLE[K]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+  if(Math.abs(ec[0][1])<=TOL){v=t.pS>lim?'Équilibré, mais trop de gras saturés':'Repas équilibré!';c=t.pS>lim?'#d98a1c':'#2f9e5b'}
+  else{v=(ec[0][1]>0?'Trop de ':'Pas assez de ')+NOMN[ec[0][0]];c=ec[0][1]>0?'#d9434a':'#d98a1c'}}
+ pastille(v,cx,626,c,{t:16});
+}
+cv.addEventListener('click',ev=>{if(ecran!==1)return;const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left-dx)/echelle,y=(ev.clientY-r.top-dy)/echelle;
+ let best=null,bd=1e9;for(const p of P1){const d=Math.hypot(x-p.x,y-p.y);if(d<p.r&&d<bd){bd=d;best=p}}
+ selAl=best?(selAl===best.it.id?null:best.it.id):null;majFiche()});
+cv.addEventListener('mousemove',ev=>{if(ecran!==1){cv.style.cursor='';return}const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left-dx)/echelle,y=(ev.clientY-r.top-dy)/echelle;cv.style.cursor=P1.some(p=>Math.hypot(x-p.x,y-p.y)<p.r)?'pointer':''});
+
+/* ---------- Écran 2 : Sous la loupe ---------- */
+let loupe='glu',pred2=null,atomesH=false;
+const COLS=[{x:20,nom:'Boisson gazeuse',sous:'Glucides simples (sucres)',al:'boisson',simple:true},{x:510,nom:'Bol de riz brun',sous:'Glucides complexes (amidon) et fibres',al:'rizbrun',simple:false}];
+const IY0=92,IY1=292,COLW=470,HMAX=4;
+let G2={t:0,actif:false,fin:false};
+function initGlu(){
+ G2={t:0,actif:false,fin:false};
+ const r=hasard(21);
+ COLS.forEach(col=>{
+  col.pieces=[];col.enz=[];col.sang=[];col.hist=[{t:0,g:5}];col.gl=5;col.rv=0;col.buf=0;col.abs=0;col.pic=null;col.creux=null;col.gr=r;
+  const X=col.x,rx=()=>X+40+r()*(COLW-80),ry=()=>IY0+30+r()*(IY1-IY0-70);
+  if(col.simple){for(let i=0;i<13;i++)col.pieces.push({u:['g','f'],x:rx(),y:ry(),a:r()*6.28,vx:0,vy:0});for(let i=0;i<8;i++)col.pieces.push({u:['g'],x:rx(),y:ry(),a:r()*6.28,vx:0,vy:0})}
+  else{for(let i=0;i<4;i++)col.pieces.push({u:Array(8).fill('g'),x:X+70+(i%2)*200+r()*60,y:IY0+45+Math.floor(i/2)*70+r()*20,a:(r()-.5)*.6,vx:0,vy:0});
+   for(let i=0;i<2;i++)col.pieces.push({u:Array(6).fill('x'),x:X+90+i*230,y:IY1-40-r()*20,a:(r()-.5)*.5,vx:0,vy:0,fib:1})}
+  for(let i=0;i<4;i++)col.enz.push({x:X+60+i*110,y:IY0+20+r()*150,cible:null,coupe:0,a:0});
+ });
+}
+function libres(col){return col.pieces.filter(p=>p.u.length===1&&!p.fib)}
+function etapeGlu(dh){
+ G2.t+=dh;if(G2.t>=HMAX){G2.t=HMAX;G2.fin=true;G2.actif=false;majExplique()}
+ for(const col of COLS){
+  const r=col.gr,X=col.x;
+  // enzymes
+  for(const e of col.enz){
+   if(!e.cible||!col.pieces.includes(e.cible)||e.cible.u.length<2){const c=col.pieces.filter(p=>p.u.length>1&&!p.fib&&!col.enz.some(o=>o!==e&&o.cible===p&&p.u.length<3));e.cible=c.length?c[Math.floor(r()*c.length)]:null;e.coupe=0}
+   const p=e.cible;
+   if(p){const tx=p.x+Math.cos(p.a)*(p.u.length-1)*9,ty=p.y+Math.sin(p.a)*(p.u.length-1)*9,d=Math.hypot(tx-e.x,ty-e.y);
+    if(d>10){const v=Math.min(d,2600*dh);e.x+=(tx-e.x)/d*v;e.y+=(ty-e.y)/d*v;e.a=Math.atan2(ty-e.y,tx-e.x)}
+    else{e.x=tx;e.y=ty;e.coupe+=dh;const duree=col.simple?.03:.27;
+     if(e.coupe>=duree){e.coupe=0;const t=p.u.pop();const ux=p.x+Math.cos(p.a)*p.u.length*18,uy=p.y+Math.sin(p.a)*p.u.length*18;col.pieces.push({u:[t],x:ux,y:uy,a:r()*6.28,vx:(r()-.5)*200,vy:(r()-.5)*200});
+      if(p.u.length===1&&!p.fib){p.vx=(r()-.5)*200}e.cible=null}}}
+   else{e.x+=(r()-.5)*600*dh;e.y+=(r()-.5)*600*dh}
+   e.x=clamp(e.x,X+16,X+COLW-16);e.y=clamp(e.y,IY0+16,IY1-20);
+  }
+  // déplacement des morceaux
+  for(const p of [...col.pieces]){
+   const n=p.u.length,mono=n===1&&!p.fib,bruit=mono?30000:6000,fr=mono?12:6;
+   p.vx+=(r()-.5)*bruit*dh;p.vy+=(r()-.5)*bruit*dh;p.vx*=Math.exp(-dh*fr);p.vy*=Math.exp(-dh*fr);
+   if(mono)p.vy+=6000*dh;
+   p.x+=p.vx*dh;p.y+=p.vy*dh;p.a+=(r()-.5)*dh*(n===1?6:.6);
+   const L=(n-1)*18,x2=p.x+Math.cos(p.a)*L;
+   if(Math.min(p.x,x2)<X+14){p.x+=X+14-Math.min(p.x,x2);p.vx=Math.abs(p.vx)}
+   if(Math.max(p.x,x2)>X+COLW-14){p.x-=Math.max(p.x,x2)-(X+COLW-14);p.vx=-Math.abs(p.vx)}
+   const y2=p.y+Math.sin(p.a)*L;
+   if(Math.min(p.y,y2)<IY0+14){p.y+=IY0+14-Math.min(p.y,y2);p.vy=Math.abs(p.vy)}
+   const bas=n===1&&!p.fib?IY1+4:IY1-14;
+   if(Math.max(p.y,y2)>bas){if(n===1&&!p.fib){col.pieces.splice(col.pieces.indexOf(p),1);col.sang.push({x:p.x,y:IY1+40+(r()-.5)*24,t:p.u[0]});col.buf+=.16}else{p.y-=Math.max(p.y,y2)-bas;p.vy=-Math.abs(p.vy)}}
+  }
+  for(const s of col.sang)s.x+=900*dh;col.sang=col.sang.filter(s=>s.x<X+COLW-10);
+  // glycémie (modèle simple : le sucre entre, puis le corps le ramène vers la normale, en dépassant un peu)
+  const tr=col.buf*(1-Math.exp(-dh*10));col.buf-=tr;col.gl+=tr;const a=5.5,b=1.8;col.rv+=(a*(col.gl-5)-b*col.rv)*dh;col.gl-=col.rv*dh;
+  col.hist.push({t:G2.t,g:col.gl});
+  if(col.simple){if(!col.pic&&col.hist.length>5&&col.gl<col.hist[col.hist.length-6].g&&col.gl>6)col.pic={t:G2.t,g:col.gl};if(col.pic&&!col.creux&&col.gl<4.4)col.creux={t:G2.t,g:col.gl}}
+ }
+}
+function hexa(c,x,y,r,f,n=6,a0=0){c.beginPath();for(let i=0;i<n;i++){const a=a0+i*2*Math.PI/n-Math.PI/2;c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}c.closePath();c.fillStyle=f;c.fill()}
+const UC={g:'#e9a227',f:'#f2c94c',x:'#7cb342'};
+function dessinerMorceau(p){const n=p.u.length,ca=Math.cos(p.a),sa=Math.sin(p.a);
+ if(n>1){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+ca*(n-1)*18,p.y+sa*(n-1)*18);ctx.strokeStyle=p.fib?'#5b8a2c':'#b8811a';ctx.lineWidth=3;ctx.stroke()}
+ p.u.forEach((t,i)=>{const x=p.x+ca*i*18,y=p.y+sa*i*18;if(t==='f')hexa(ctx,x,y,8.5,UC.f,5);else if(t==='x')hexa(ctx,x,y,8.5,UC.x,6,.5);else hexa(ctx,x,y,8.5,UC.g);hexa(ctx,x,y,3.2,'rgba(255,255,255,.55)',t==='f'?5:6)})}
+function enzyme(e){ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.a);const o=e.coupe>0?.35+.3*Math.abs(Math.sin(G2.t*60)):.45;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,11,o,Math.PI*2-o);ctx.closePath();ctx.fillStyle='#8e6cc8';ctx.fill();ctx.restore()}
+function scene2glu(){
+ for(const col of COLS){const X=col.x;
+  dessinAliment(ctx,col.al,X+30,52,.42);
+  texte(col.nom,X+62,46,{a:'left',t:18,w:800});texte(col.sous,X+62,68,{a:'left',t:13.5,w:600,c:PAL.sub});
+  // intestin
+  boite(X,IY0,COLW,IY1-IY0+6,18,PAL.intestin);texte("Dans l'intestin grêle",X+COLW-12,IY0+18,{a:'right',t:12,w:700,c:PAL.sub});
+  // paroi (cellules)
+  for(let i=0;i<20;i++){ctx.fillStyle=i%2?PAL.paroi:'#e0a898';ctx.beginPath();ctx.roundRect(X+i*COLW/20+1,IY1+6,COLW/20-2,16,5);ctx.fill()}
+  // sang
+  boite(X,IY1+26,COLW,30,12,PAL.sang);
+  for(let i=0;i<9;i++){const x=X+((i*55+G2.t*260)%COLW);E_(ctx,x,IY1+41,9,5,PAL.sang2)}
+  texte('Sang',X+10,IY1+46,{a:'left',t:12,w:800,c:sombre?'#ffb0b0':'#9b2c2c'});
+  for(const s of col.sang)hexa(ctx,s.x,IY1+41+((s.x*7)%10-5),6.5,UC[s.t]);
+  for(const p of col.pieces)dessinerMorceau(p);
+  for(const e of col.enz)enzyme(e);
+  const fb=col.pieces.find(p=>p.fib);if(fb)texte('fibres : non digérées',fb.x+50,fb.y+24,{t:11.5,w:700,c:'#6b9a30'});
+  // graphique
+  const gx=X+44,gy=IY1+82,gw=COLW-56,gh=H-gy-40,gt=t=>gx+gw*t/HMAX,gg=g=>gy+gh-(g-3)/(10.5-3)*gh;
+  texte('Glucose dans le sang (glycémie)',X+8,gy-10,{a:'left',t:13.5,w:800});
+  boite(gx,gy,gw,gh,8,PAL.fond);
+  ctx.fillStyle=sombre?'rgba(80,200,120,.14)':'rgba(47,158,91,.12)';ctx.fillRect(gx,gg(6.2),gw,gg(4.4)-gg(6.2));texte('zone normale',gx+gw-6,gg(4.4)-5,{a:'right',t:11,w:700,c:'#2f9e5b'});
+  for(let h=0;h<=HMAX;h++)texte(h+' h',gt(h),gy+gh+16,{t:11.5,c:PAL.sub,w:600});
+  texte('élevée',gx-6,gg(8.6),{a:'right',t:11,c:PAL.sub,w:600});texte('basse',gx-6,gg(3.6),{a:'right',t:11,c:PAL.sub,w:600});
+  const autre=COLS.find(c=>c!==col);
+  const trace=(h,coul,w,dash)=>{if(h.length<2)return;ctx.beginPath();h.forEach((p,i)=>i?ctx.lineTo(gt(p.t),gg(clamp(p.g,3,10.5))):ctx.moveTo(gt(p.t),gg(clamp(p.g,3,10.5))));ctx.strokeStyle=coul;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([])};
+  trace(autre.hist,PAL.trait,2,[5,5]);trace(col.hist,col.simple?'#e9a227':'#b8811a',3.5);
+  if(col.pic)pastille('Pic rapide',gt(col.pic.t)+8,gg(col.pic.g)-4,'#d98a1c',{t:12,a:'left'});
+  if(col.creux)pastille('Coup de fatigue',gt(col.creux.t),gg(3.4),'#d9434a',{t:12});
+  if(!col.simple&&G2.t>1.6)pastille('Énergie stable et durable',gt(1.6),gg(7.6),'#2f9e5b',{t:12,a:'left'});
+ }
+ // légende
+ hexa(ctx,500,IY0+22,7,UC.g);texte('glucose',500,IY0+42,{t:10.5,w:700,c:PAL.sub});
+ hexa(ctx,500,IY0+64,7,UC.f,5);texte('fructose',500,IY0+84,{t:10.5,w:700,c:PAL.sub});
+ enzyme({x:500,y:IY0+110,a:-Math.PI/2,coupe:0});texte('enzyme',500,IY0+134,{t:10.5,w:700,c:PAL.sub});
+ if(!G2.actif&&!G2.fin&&$('#banner').hidden)pastille('Appuie sur « Manger » pour commencer',W/2,IY0+(IY1-IY0)/2,'rgba(40,46,34,.85)',{t:15});
+}
+
+/* Lipides */
+const LIPS=[{x:20,nom:'Gras saturés',ex:'Beurre, gras de la viande, fromage',tf:34,solide:'Beurre',type:'sat'},
+ {x:345,nom:'Gras insaturés',ex:'Huiles végétales, noix, avocat, poissons gras',tf:-6,solide:"Huile d'olive",type:'ins'},
+ {x:670,nom:'Gras trans',ex:'Huiles partiellement hydrogénées (interdites au Canada depuis 2018)',tf:45,solide:'Shortening (ancien)',type:'trans'}];
+let temp=20;
+function initLip(){const r=hasard(31);for(const L of LIPS){L.o=clamp((L.tf-temp)/4+.5,0,1);L.mol=[];for(let i=0;i<24;i++){const cx=i%3,cy=Math.floor(i/3);L.mol.push({lx:L.x+42+cx*84,ly:612-cy*24,fx:L.x+40+r()*230,fy:440+r()*170,fa:r()*6.28,vx:0,vy:0,va:0})}L.r=r}}
+function etapeLip(dt){for(const L of LIPS){const cible=clamp((L.tf-temp)/4+.5,0,1);L.o=lerp(L.o,cible,1-Math.exp(-dt*2));const ag=.5+Math.max(0,temp+20)/40,r=L.r;
+ for(const m of L.mol){m.vx+=(r()-.5)*900*ag*dt;m.vy+=(r()-.5)*900*ag*dt;m.va+=(r()-.5)*12*ag*dt;m.vx*=Math.exp(-dt*3);m.vy*=Math.exp(-dt*3);m.va*=Math.exp(-dt*3);
+  m.fx+=m.vx*dt;m.fy+=m.vy*dt;m.fa+=m.va*dt;if(m.fx<L.x+40){m.fx=L.x+40;m.vx=Math.abs(m.vx)}if(m.fx>L.x+270){m.fx=L.x+270;m.vx=-Math.abs(m.vx)}if(m.fy<445){m.fy=445;m.vy=Math.abs(m.vy)}if(m.fy>605){m.fy=605;m.vy=-Math.abs(m.vy)}}}}
+function chaine(type,i,n){ // points d'une chaîne d'acide gras (zigzag), avec ou sans pli
+ const pts=[];let x=0,y=0,ang=0;const pli=type==='ins'?.55:0,db=7;
+ for(let k=0;k<n;k++){pts.push([x,y+(k%2?7:-7)*Math.cos(ang)]);if(k===db)ang=pli;x+=16*Math.cos(ang);y+=16*Math.sin(ang)}
+ return pts}
+function dessinerTriglyceride(L,x0,y0,s){
+ const ys=[0,58,116],cC=sombre?'#c9cfd6':'#3c4048',cH=sombre?'#f4f6f8':'#c3cad2';
+ ctx.save();ctx.translate(x0,y0);ctx.scale(s,s);
+ // glycérol
+ ctx.fillStyle=sombre?'rgba(180,140,255,.18)':'rgba(142,108,200,.14)';ctx.beginPath();ctx.roundRect(-16,-18,36,152,12);ctx.fill();
+ L_(ctx,[0,0,0,116],cC,3);for(const y of ys){C_(ctx,0,y,7,cC);C_(ctx,14,y,5.5,'#e0553a')}
+ texte('glycérol',2,152,{t:12,w:700,c:'#8e6cc8'});
+ ys.forEach((y,i)=>{const p=chaine(L.type,i,14).map(([a,b])=>[a+28,b+y]);
+  L_(ctx,[14,y,p[0][0],p[0][1]],cC,2.5);
+  for(let k=0;k<p.length-1;k++){const dbl=L.type!=='sat'&&k===7;const[a,b]=p[k],[c2,d]=p[k+1];
+   if(dbl){const nx=-(d-b),ny=c2-a,ln=Math.hypot(nx,ny);L_(ctx,[a+nx/ln*3,b+ny/ln*3,c2+nx/ln*3,d+ny/ln*3],'#f08a3c',2.6);L_(ctx,[a-nx/ln*3,b-ny/ln*3,c2-nx/ln*3,d-ny/ln*3],'#f08a3c',2.6)}
+   else L_(ctx,[a,b,c2,d],cC,2.5)}
+  p.forEach(([a,b],k)=>{
+   if(atomesH){const db=L.type!=='sat'&&(k===7||k===8);const up=(k%2?1:-1);
+    if(db){const side=L.type==='trans'?(k===7?-1:1):-1;L_(ctx,[a,b,a,b+side*up*14],cH,1.5);C_(ctx,a,b+side*up*14,4.2,cH)}
+    else{for(const sg of[-1,1]){L_(ctx,[a,b,a+sg*6,b+up*13],cH,1.5);C_(ctx,a+sg*6,b+up*13,4.2,cH)}if(k===p.length-1){L_(ctx,[a,b,a+12,b],cH,1.5);C_(ctx,a+13,b,4.2,cH)}}}
+   C_(ctx,a,b,5.2,cC)});
+  if(L.type!=='sat'&&i===1){const[a,b]=p[8];ctx.restore();ctx.save();pastille(L.type==='trans'?'liaison double « trans »':'liaison double : la chaîne plie',x0+(a)*s,y0+(L.type==='trans'?150:205)*s,'#f08a3c',{t:11.5});ctx.translate(x0,y0);ctx.scale(s,s)}
+ });
+ ctx.restore()}
+function petiteMol(L,x,y,a){ctx.save();ctx.translate(x,y);ctx.rotate(a);const col=L.type==='sat'?'#c9a227':L.type==='ins'?'#7cb342':'#d9822b';
+ ctx.strokeStyle=col;ctx.lineWidth=3.2;ctx.lineCap='round';ctx.lineJoin='round';
+ L_(ctx,[-30,-8,-30,8],'#8e6cc8',4);
+ for(const dy of[-8,0,8]){ctx.beginPath();ctx.moveTo(-30,dy);if(L.type==='ins'){ctx.lineTo(0,dy);ctx.lineTo(26,dy+(dy<=0?-14:14))}else{ctx.lineTo(34,dy)}ctx.strokeStyle=col;ctx.stroke()}
+ ctx.restore()}
+function scene2lip(){
+ ctx.save();ctx.translate(0,28);
+ for(const L of LIPS){const X=L.x,w=310;
+  boite(X,20,w,622,22,PAL.fond);
+  texte(L.nom,X+w/2,52,{t:19,w:800});
+  ctx.font=`600 12.5px ${POL}`;const mots=L.ex.split(' ');let lig='',yy=72;for(const m of mots){if(ctx.measureText(lig+m).width>w-30){texte(lig.trim(),X+w/2,yy,{t:12.5,w:600,c:PAL.sub});yy+=16;lig=''}lig+=m+' '}texte(lig.trim(),X+w/2,yy,{t:12.5,w:600,c:PAL.sub});
+  dessinerTriglyceride(L,X+30,128,1);
+  // récipient
+  texte(`${L.solide} à ${fmt(temp)} °C`,X+w/2,415,{t:14,w:800});
+  boite(X+24,425,w-48,200,14,sombre?'rgba(0,0,0,.25)':'rgba(255,255,255,.7)');
+  for(const m of L.mol){const x=lerp(m.fx,m.lx,L.o),y=lerp(m.fy,m.ly,L.o),a=lerp(m.fa,0,L.o);petiteMol(L,x,y,a)}
+  const etat=L.o>.8?'SOLIDE':L.o<.2?'LIQUIDE':'FOND';pastille(etat,X+w/2,L.o>.5?440:600,etat==='SOLIDE'?'#6b7a8a':etat==='LIQUIDE'?'#3f8fd8':'#d98a1c',{t:13});
+  texte(`Fond vers ${L.tf} °C`,X+w/2,644,{t:12,w:700,c:PAL.sub});
+ }
+ ctx.restore()}
+/* Artères */
+let A3={age:15,N:0,Nref:0,hist:[],ref:[],fin:false,ldl:[],gl:[]},sat=15,trans=false,bouge=false;
+function risqueR(s,t,b){return 2.4+.08*(s-7)+(t?.5:0)-(b?.3:0)}
+function n75(r){return Math.max(.04,.12+.7*(r-2.1)/1.3)}
+function initArt(){A3={age:15,N:0,Nref:0,hist:[{a:15,n:0}],ref:[{a:15,n:0}],fin:false,ldl:[],gl:[],evt:null};const r=hasard(41);for(let i=0;i<26;i++)A3.gl.push({x:30+r()*940,y:100+r()*140,v:.8+r()*.4});A3.r=r}
+function etapeArt(dt){
+ if(A3.fin)return;const da=dt*2;const a0=A3.age;A3.age=Math.min(75,A3.age+da);const d=A3.age-a0;
+ A3.N=Math.min(.99,A3.N+n75(risqueR(sat,trans,bouge))*2*(A3.age-15)/3600*d);A3.Nref+=n75(risqueR(7,false,true))*2*(A3.age-15)/3600*d;
+ A3.hist.push({a:A3.age,n:A3.N});A3.ref.push({a:A3.age,n:A3.Nref});
+ if(A3.N>=.85&&!A3.evt){A3.evt='infarctus';A3.fin=true;majExplique()}
+ else if(A3.age>=75){A3.fin=true;majExplique()}
+ const r=A3.r,nl=Math.round(4+12*(risqueR(sat,trans,bouge)-1.8));while(A3.ldl.length<nl)A3.ldl.push({x:30+r()*900,y:110+r()*120,dep:0});if(A3.ldl.length>nl)A3.ldl.length=nl;
+ const flux=A3.evt?0:1-A3.N*.6;
+ for(const g of A3.gl){g.x+=dt*260*g.v*flux;if(g.x>970)g.x=30}
+ for(const l of A3.ldl){l.x+=dt*230*flux;if(l.x>970){l.x=30;l.y=110+r()*120}}
+}
+const PLQ=[{x:300,h:-1,s:1},{x:560,h:1,s:.85},{x:790,h:-1,s:.95}];
+function scene2art(){
+ const AY=170,R0=86,EP=22,N=A3.N;
+ texte("Une artère du cœur (artère coronaire)",30,30,{t:16,w:800,a:'left'});
+ // paroi
+ ctx.fillStyle=PAL.paroi;ctx.fillRect(30,AY-R0-EP,940,EP);ctx.fillRect(30,AY+R0,940,EP);
+ ctx.fillStyle=PAL.sang;ctx.fillRect(30,AY-R0,940,2*R0);
+ // plaques
+ for(const p of PLQ){const h=N*p.s*R0*1.7;if(h<1)continue;ctx.beginPath();const y0=p.h<0?AY-R0:AY+R0;ctx.moveTo(p.x-110,y0);for(let x=-110;x<=110;x+=5){const b=Math.exp(-((x/55)**2));ctx.lineTo(p.x+x,y0-p.h*h*b)}ctx.closePath();ctx.fillStyle='#f1d27a';ctx.fill();
+  const r=hasard(p.x);for(let i=0;i<Math.min(40,h*1.2);i++){const x=(r()-.5)*120,b=Math.exp(-((x/55)**2));C_(ctx,p.x+x,y0-p.h*h*b*r()*.85,3,'#e0b94a')}}
+ for(const g of A3.gl){const y=AY+(g.y-170)*(1-N*.55);E_(ctx,g.x,y,11,7,'#d23c3c');E_(ctx,g.x,y,5,3,'#b02a2a')}
+ for(const l of A3.ldl){const y=AY+(l.y-170)*(1-N*.55);C_(ctx,l.x,y,6,'#f5c542');C_(ctx,l.x-1.5,y-1.5,2,'rgba(255,255,255,.7)')}
+ if(A3.evt){C_(ctx,PLQ[0].x,AY+(1-N)*0,R0*.55,'#7a1620');texte('caillot',PLQ[0].x,AY+5,{t:13,w:800,c:'#fff'})}
+ C_(ctx,60,AY-R0-EP-14,6,'#f5c542');texte('LDL (« mauvais » cholestérol)',72,AY-R0-EP-10,{a:'left',t:12,w:700,c:PAL.sub});
+ E_(ctx,320,AY-R0-EP-14,9,6,'#d23c3c');texte('globule rouge',334,AY-R0-EP-10,{a:'left',t:12,w:700,c:PAL.sub});
+ // coupe
+ const cx=170,cy=490,RC=110,rL=RC*.78;
+ texte("Coupe de l'artère",cx,355,{t:14,w:800});
+ C_(ctx,cx,cy,RC,PAL.paroi);C_(ctx,cx,cy,rL,'#f1d27a');
+ const rl=rL*Math.sqrt(1-N),off=(rL-rl)*.6;C_(ctx,cx,cy+off,rl,A3.evt?'#7a1620':PAL.sang2);
+ pastille(`Passage : ${fmt((1-N)*100)} %`,cx,cy+RC+26,N>.7?'#d9434a':N>.5?'#d98a1c':'#2f9e5b',{t:14});
+ // graphique
+ const gx=380,gy=372,gw=570,gh=230,ga=a=>gx+gw*(a-15)/60,gn=n=>gy+gh-n*gh;
+ texte("Rétrécissement de l'artère selon l'âge",gx,gy-14,{a:'left',t:14,w:800});
+ boite(gx,gy,gw,gh,8,PAL.fond);
+ for(const[n,t,c]of[[.5,'le sang passe moins bien','#d98a1c'],[.7,"douleur à la poitrine à l'effort (angine)",'#d9434a'],[.85,"risque d'infarctus ou d'AVC",'#8e1f2c']]){ctx.fillStyle=c;ctx.globalAlpha=.6;ctx.fillRect(gx,gn(n),gw,1.5);ctx.globalAlpha=1;texte(t,gx+gw-6,gn(n)-4,{a:'right',t:11,w:700,c})}
+ for(let a=15;a<=75;a+=10)texte(a+' ans',ga(a),gy+gh+16,{t:11.5,w:600,c:PAL.sub});
+ for(const n of[0,.5,1])texte(fmt(n*100)+' %',gx-6,gn(n)+4,{a:'right',t:11,w:600,c:PAL.sub});
+ const tr=(h,c,w,d)=>{ctx.beginPath();h.forEach((p,i)=>i?ctx.lineTo(ga(p.a),gn(p.n)):ctx.moveTo(ga(p.a),gn(p.n)));ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(d||[]);ctx.stroke();ctx.setLineDash([])};
+ tr(A3.ref,'#2f9e5b',2.5,[6,5]);tr(A3.hist,'#d9434a',3.5);
+ texte('pointillé : alimentation recommandée et activité physique',gx+8,gy+18,{a:'left',t:11.5,w:700,c:'#2f9e5b'});
+ pastille(`${fmt(A3.age)} ans`,ga(A3.age),gy+gh+38,'#3a3f36',{t:13});
+ if(A3.evt)pastille("Infarctus : un caillot bouche l'artère",500,AY,'#8e1f2c',{t:16});
+}
+
+/* Aliments utilisés seulement dans les exercices */
+Object.assign(F,{
+ pizza:{id:'pizza',n:'Pizza pepperoni',por:'2 pointes',G:70,P:26,L:26,sat:11,suc:6,fib:4},
+ alfredo:{id:'alfredo',n:'Pâtes Alfredo',por:'375 mL',G:60,P:18,L:32,sat:18,suc:4,fib:3},
+ poutine:{id:'poutine',n:'Poutine',por:'portion moyenne',G:75,P:20,L:40,sat:16,suc:2,fib:6},
+ pane:{id:'pane',n:'Poulet pané',por:'4 morceaux',G:18,P:25,L:20,sat:4,suc:0,fib:1},
+ painblanc:{id:'painblanc',n:'Pain blanc',por:'2 tranches',G:26,P:4.5,L:1.6,sat:.4,suc:3,fib:1.2}});
+
+/* ---------- Textes de l'écran 2 ---------- */
+function majExplique(){
+ const el=$('#explique');
+ if(loupe==='glu'){
+  let h='';
+  if(G2.fin&&pred2&&pred2!=='passe')h+=`<p class="verdict ${pred2==='riz'?'ok':'bad'}">${pred2==='riz'?'Bonne prédiction!':'Pas tout à fait : c\'est le riz brun.'}</p>`;
+  h+=`<h2>${G2.fin?'Pourquoi prioriser les glucides complexes?':'Que se passe-t-il?'}</h2>`;
+  if(!G2.actif&&!G2.fin)h+=`<p class="expl" style="margin-top:0">La boisson gazeuse contient des <b class="g">sucres</b> : de petites molécules d'une ou deux unités. Le riz brun contient de l'<b class="g">amidon</b> : de longues chaînes de glucose, et des <b>fibres</b>.</p>`;
+  else h+=`<p class="expl" style="margin-top:0">Pour passer dans le sang, les glucides doivent être en <b>unités simples</b> (glucose, fructose). Les <b>enzymes</b> coupent les liens entre les unités.</p><ul class="expl" style="padding-left:18px;margin:6px 0 0"><li><b>Sucres</b> : presque rien à couper. Ils entrent d'un coup : pic de glycémie, puis la glycémie redescend vite (coup de fatigue).</li><li><b>Amidon</b> : les enzymes coupent la chaîne une unité à la fois. Le glucose entre peu à peu : énergie stable pendant des heures.</li><li><b>Fibres</b> : nos enzymes ne peuvent pas les couper. Elles ralentissent la digestion et aident l'intestin.</li></ul>`;
+  if(G2.fin)h+=`<p class="pourquoi">Les fruits contiennent aussi des sucres, mais avec des fibres, de l'eau et des vitamines : ils restent de bons choix. Ce sont les <b>sucres ajoutés</b> (boissons sucrées, bonbons) qu'il faut limiter.</p>`;
+  el.innerHTML=h;
+ }else if(loupe==='lip'){
+  el.innerHTML=`<h2>Pourquoi certains gras sont solides?</h2><p class="expl" style="margin-top:0">Un lipide (triglycéride) = <b>glycérol</b> + <b>3 acides gras</b>. Tout dépend de la forme des chaînes :</p>
+  <ul class="expl" style="padding-left:18px;margin:6px 0 0"><li><b>Saturés</b> : que des liaisons simples, chaînes <b>droites</b> qui s'empilent serrées : <b>solides</b> à la température de la pièce${temp>=34?` (mais à ${fmt(temp)} °C, le beurre a fondu)`:''}.</li>
+  <li><b>Insaturés</b> : une <b>liaison double</b> plie la chaîne. Les molécules ne peuvent pas s'empiler : <b>liquides</b>. Ils aident à baisser le « mauvais » cholestérol.</li>
+  <li><b>Trans</b> : liaison double, mais les H sont de chaque côté (active « Atomes d'hydrogène ») : la chaîne reste <b>droite</b> et s'empile comme un gras saturé. C'est le pire pour les artères : LDL en hausse, HDL (« bon » cholestérol) en baisse.</li></ul>
+  <p class="pourquoi">Change la température : chaque gras fond à sa propre température.</p>`;
+ }else{
+  const r=risqueR(sat,trans,bouge),niv=r<2.4?['bas','#2f9e5b']:r<2.9?['moyen','#d98a1c']:r<3.4?['élevé','#d9434a']:['très élevé','#8e1f2c'];
+  let h=`<h2>Ce qui se passe dans l'artère</h2><p class="expl" style="margin-top:0">Taux de « mauvais » cholestérol (LDL) dans le sang : <span class="niv" style="display:inline-block;color:#fff;font-weight:800;padding:1px 10px;border-radius:999px;background:${niv[1]}">${niv[0]}</span></p>
+  <p class="expl">Les gras saturés et trans font monter le <b>LDL</b>. Le LDL en trop se dépose dans la paroi des artères et forme des <b>plaques</b> (athérosclérose). L'artère rétrécit et durcit : la pression monte et le cœur reçoit moins de sang.</p>`;
+  if(A3.evt)h+=`<p class="verdict bad" style="margin-top:8px">Infarctus à ${fmt(A3.age)} ans</p><p class="expl">Une plaque s'est brisée et un caillot a bouché l'artère : une partie du muscle du cœur ne reçoit plus d'oxygène. Dans le cerveau, la même chose cause un <b>AVC</b>.</p>`;
+  else if(A3.fin)h+=`<p class="verdict ${A3.N<.5?'ok':'bad'}" style="margin-top:8px">À 75 ans : passage de ${fmt((1-A3.N)*100)} %</p>`;
+  h+=`<p class="pourquoi">Recommandation : moins de <b>10 %</b> de l'énergie en gras saturés, pas de gras trans, et de l'activité physique chaque jour (elle fait monter le « bon » cholestérol, le HDL).</p>`;
+  el.innerHTML=h;
+ }
+}
+function majLoupe(){
+ AE.choisir($('#loupes'),$(`#loupes [data-l="${loupe}"]`));
+ $('#ctlGlu').hidden=loupe!=='glu';$('#ctlLip').hidden=loupe!=='lip';$('#ctlArt').hidden=loupe!=='art';$('#sur2').hidden=loupe!=='lip'||ecran!==2;
+ $('#modele').hidden=ecran!==2;$('#modele').textContent=loupe==='art'?'Ceci est un modèle : effets accélérés et simplifiés':'Ceci est un modèle simplifié';
+ $('#manger').innerHTML=(G2.actif||G2.fin?AE.icones.recommencer.replace('<svg','<svg style="width:19px;height:19px"'):I.lecture)+(G2.actif||G2.fin?'Recommencer la digestion':'Manger les deux collations');
+ if(loupe==='glu'&&pred2===null)poserQ('glu');else if(!$('#banner').hidden&&ecran===2)$('#banner').hidden=true;
+ majExplique();
+}
+$$('#loupes button').forEach(b=>b.onclick=()=>{loupe=b.dataset.l;if(loupe==='art')initArt();if(loupe==='lip')initLip();majLoupe()});
+$('#manger').onclick=()=>{if(G2.actif||G2.fin)initGlu();G2.actif=true;pause=false;AE.pause($('#play'),true);majLoupe()};
+$('#temp').oninput=e=>{temp=+e.target.value;$('#tempo').textContent=fmt(temp)+' °C';majExplique()};
+$('#sat').oninput=e=>{sat=+e.target.value;$('#sato').textContent=sat+' %';majExplique()};
+$('#trans').onclick=()=>{trans=!trans;$('#trans').setAttribute('aria-pressed',trans);majExplique()};
+$('#bouge').onclick=()=>{bouge=!bouge;$('#bouge').setAttribute('aria-pressed',bouge);majExplique()};
+$('#atomesH').onclick=()=>{atomesH=!atomesH;$('#atomesH').setAttribute('aria-pressed',atomesH)};
+$('#icoTemp').innerHTML=I.temp;$('#icoSat').innerHTML=I.gras;$('#icoTrans').innerHTML=I.trans;$('#icoBouge').innerHTML=I.bouge;
+$('#tempo').textContent='20 °C';$('#sato').textContent='15 %';
+
+/* ---------- Questions de départ (prédictions) ---------- */
+const QDEP={
+ assiette:{q:"Dans un repas équilibré, quel nutriment devrait fournir la plus grande part de l'énergie?",ch:[['G','Les glucides'],['P','Les protéines'],['L','Les lipides']],
+  fin:r=>{pred1=r;majFiche()}},
+ glu:{q:"Les deux collations contiennent environ 40 g de glucides. Laquelle te donnera de l'énergie le plus longtemps?",ch:[['boisson','La boisson gazeuse'],['riz','Le bol de riz brun'],['pareil','Les deux pareil']],
+  fin:r=>{pred2=r;initGlu();G2.actif=true;pause=false;AE.pause($('#play'),true);majLoupe()}}
+};
+let qCourante=null;
+function poserQ(k){qCourante=k;const Q=QDEP[k];$('#bq').textContent=Q.q;$('#bchoix').innerHTML=Q.ch.map(([v,t])=>`<button type="button" class="btn" data-r="${v}">${t}</button>`).join('');
+ $$('#bchoix button').forEach(b=>b.onclick=()=>repondreQ(b.dataset.r));$('#banner').hidden=false}
+function repondreQ(r){$('#banner').hidden=true;const k=qCourante;qCourante=null;QDEP[k].fin(r)}
+AE.fermer($('#banner'),()=>repondreQ('passe'));
+
+/* ---------- Exercices ---------- */
+const VQ={L:75,ST:20,fib:28,suc:100,sod:2300};
+function etiquette(e,vedette=[]){const cal=Math.round((4*e.G+4*e.P+9*e.L)/5)*5,p=(v,b)=>Math.round(v/b*100)+' %',ve=k=>vedette.includes(k)?' vedette':'';
+ return`<div class="etiq">${e.nom?`<div class="nom">${e.nom}</div>`:''}<h4>Valeur nutritive</h4><div class="por">pour ${e.por}</div>
+ <div class="cal"><b>Calories ${cal}</b><span>% valeur<br>quotidienne*</span></div>
+ <div class="l${ve('L')}"><span><b>Lipides</b> ${fmt(e.L,1)} g</span><span class="v">${p(e.L,VQ.L)}</span></div>
+ <div class="l ind${ve('ST')}"><span>saturés ${fmt(e.sat,1)} g<br>+ trans ${fmt(e.trans||0,1)} g</span><span class="v">${p(e.sat+(e.trans||0),VQ.ST)}</span></div>
+ <div class="l${ve('G')}"><span><b>Glucides</b> ${fmt(e.G,1)} g</span><span></span></div>
+ <div class="l ind${ve('fib')}"><span>Fibres ${fmt(e.fib||0,1)} g</span><span class="v">${p(e.fib||0,VQ.fib)}</span></div>
+ <div class="l ind${ve('suc')}"><span>Sucres ${fmt(e.suc||0,1)} g</span><span class="v">${p(e.suc||0,VQ.suc)}</span></div>
+ <div class="l${ve('P')}"><span><b>Protéines</b> ${fmt(e.P,1)} g</span><span></span></div>
+ <div class="l"><span><b>Cholestérol</b> ${fmt(e.chol||0)} mg</span><span></span></div>
+ <div class="l${ve('sod')}"><span><b>Sodium</b> ${fmt(e.sod||0)} mg</span><span class="v">${p(e.sod||0,VQ.sod)}</span></div>
+ <div class="bas5">*5 % ou moins c'est <b>peu</b>, 15 % ou plus c'est <b>beaucoup</b></div></div>`}
+const ETQ={
+ barre:{nom:'Barre tendre',por:'1 barre (40 g)',G:20,P:5,L:10,sat:4,fib:1,suc:9,sod:60},
+ arachide:{nom:"Beurre d'arachide",por:'30 mL (32 g)',G:7,P:8,L:16,sat:3,fib:2,suc:3,sod:5},
+ yogourt:{nom:'Yogourt grec nature 0 %',por:'175 g',G:7,P:17,L:.4,sat:.3,trans:0,fib:0,suc:7,chol:10,sod:65},
+ sport:{nom:'Boisson pour sportifs',por:'1 bouteille (591 mL)',G:34,P:0,L:0,sat:0,fib:0,suc:34,sod:300},
+ huile:{nom:"Huile d'olive",por:'15 mL',G:0,P:0,L:14,sat:2,fib:0,suc:0},
+ cerA:{nom:'Céréales A : givrées',por:'250 mL (30 g)',G:26,P:2,L:1,sat:.2,fib:1,suc:12,sod:180},
+ cerB:{nom:'Céréales B : son et avoine',por:'250 mL (30 g)',G:24,P:4,L:1.5,sat:.3,fib:8,suc:5,sod:150},
+ burger:{nom:'Burger double et frites',por:'1 repas',G:110,P:45,L:58,sat:20,trans:1.5,fib:7,suc:12,chol:150,sod:1900}
+};
+const QX=[
+ {situ:"Lis le tableau de la valeur nutritive de cette barre tendre.",etq:['barre'],q:"Quelle est la valeur énergétique d'une barre? (glucides et protéines : 17 kJ/g; lipides : 37 kJ/g)",ch:['795 kJ','595 kJ','1 295 kJ','35 kJ'],bon:0,ved:['G','P','L'],ex:'Glucides : 20 × 17 = 340 kJ. Protéines : 5 × 17 = 85 kJ. Lipides : 10 × 37 = 370 kJ. Total : 795 kJ (environ 190 Calories).'},
+ {situ:"On classe souvent le beurre d'arachide avec les aliments protéinés.",etq:['arachide'],q:"Quel nutriment fournit le plus d'énergie dans le beurre d'arachide?",ch:['Les protéines','Les lipides','Les glucides'],bon:1,ved:['L','P','G'],ex:"Lipides : 16 × 37 = 592 kJ, protéines : 8 × 17 = 136 kJ, glucides : 7 × 17 = 119 kJ. Ce sont surtout des gras insaturés (3 g de saturés sur 16 g) : un bon choix, en petite quantité."},
+ {situ:"Arielle compare des yogourts à l'épicerie.",etq:['yogourt'],q:"Pour les gras saturés et trans, ce yogourt en contient…",ch:['Peu (5 % ou moins de la VQ)','Beaucoup (15 % ou plus de la VQ)','On ne peut pas savoir'],bon:0,ved:['ST'],ex:"2 % de la valeur quotidienne : c'est peu. Et avec 17 g de protéines, c'est une excellente collation."},
+ {situ:"Léo vient de jouer 90 minutes de hockey intense. Il a beaucoup transpiré et il a un autre match dans une heure.",etq:['sport'],q:'Pour Léo, maintenant, cette boisson est…',ch:['Un choix acceptable : ses muscles ont brûlé beaucoup de glucides et il a perdu de l\'eau et du sodium','Un mauvais choix : les sucres sont toujours à éviter','Un mauvais choix : elle contient trop de lipides'],bon:0,ved:['suc','sod'],ex:"Après un effort long et intense, des glucides simples rechargent vite les muscles et le sodium remplace celui perdu en sueur. Le contexte change tout!"},
+ {situ:"Émile joue à des jeux vidéo, assis, depuis 3 heures. Il a soif.",etq:['sport'],q:'Pour Émile, cette même boisson est…',ch:['Un bon choix : elle donne de l\'énergie','Un moins bon choix : il n\'a presque pas dépensé d\'énergie, et ces 34 g de sucres feront monter puis chuter sa glycémie. L\'eau suffit.','Un bon choix : le sodium est bon pour le cerveau'],bon:1,ved:['suc'],ex:"Même aliment, autre contexte : sans effort physique, Émile n'a pas besoin de ces sucres ni de ce sodium. Pour la soif, l'eau est le meilleur choix."},
+ {situ:"Ce midi, Maya a mangé un burger double au fromage avec des frites.",etq:['burger'],repas:[{n:'Pizza pepperoni et boisson gazeuse',it:[['pizza',1],['boisson',1]]},{n:"Riz brun, lentilles, légumes et huile d'olive",it:[['rizbrun',1],['lentilles',1],['brocoli',1],['salade',1],['huile',1]]},{n:'Pâtes Alfredo et pain blanc',it:[['alfredo',1],['painblanc',1]]},{n:'Poulet pané et poutine',it:[['pane',1],['poutine',1]]}],q:'Quel souper complète le mieux sa journée?',ch:['A','B','C','D'],bon:1,ved:['ST','sod'],ex:"Le burger a déjà fourni 108 % de sa valeur quotidienne en gras saturés et trans, et 83 % de son sodium. Au souper, il lui faut des glucides complexes, des fibres, des protéines maigres et des gras insaturés : riz brun, lentilles, légumes et huile d'olive."},
+ {situ:"Zoé a un examen de 3 heures ce matin. Elle veut rester concentrée jusqu'à la fin.",repas:[{n:'Gruau, banane, amandes et lait',it:[['gruau',1],['banane',1],['amandes',1],['lait',1]]},{n:'Pain blanc et boisson gazeuse',it:[['painblanc',1],['boisson',1]]},{n:'Rien : elle n\'a pas faim',it:[]}],q:'Quel déjeuner l\'aide le plus?',ch:['A','B','C'],bon:0,ex:"Le gruau (glucides complexes et fibres), la banane, les amandes et le lait (protéines et gras insaturés) donnent une énergie qui dure. Le pain blanc et la boisson gazeuse font monter la glycémie vite, puis elle chute pendant l'examen. Sans déjeuner, le cerveau manque de glucose."},
+ {situ:"Sophie fait de la musculation après l'école. Au déjeuner et au dîner, elle a surtout mangé des pâtes, du pain et des fruits.",q:'Que devrait-elle surtout ajouter à son souper?',ch:['Des aliments riches en protéines : poulet, poisson, tofu, lentilles ou yogourt grec','Encore plus de pâtes','Une boisson gazeuse','Du beurre'],bon:0,ex:"Ses glucides sont bien couverts. Les protéines servent à construire et réparer les muscles : c'est ce qui manque à sa journée."},
+ {situ:"Ton ami dit : « L'huile d'olive, c'est mauvais, regarde : 19 % de la valeur quotidienne en lipides! »",etq:['huile'],q:'A-t-il raison?',ch:['Oui, tous les lipides sont mauvais','Non : ce sont surtout des gras insaturés, bons pour le cœur, si on en prend en petite quantité','Oui, parce qu\'elle est liquide'],bon:1,ved:['L','ST'],ex:"Sur 14 g de lipides, seulement 2 g sont saturés (10 % de la VQ). Le reste est insaturé : ces gras aident à baisser le « mauvais » cholestérol. On a besoin de lipides chaque jour."},
+ {situ:'Félix veut un déjeuner qui lui donne de l\'énergie toute la matinée.',etq:['cerA','cerB'],q:'Quelles céréales devrait-il choisir?',ch:['Céréales A','Céréales B','Les deux pareil : elles ont presque autant de glucides'],bon:1,ved:['fib','suc'],ex:"Même quantité de glucides, mais B a 8 g de fibres (29 % de la VQ) et moins de sucres. Les fibres et les glucides complexes ralentissent l'arrivée du glucose dans le sang : énergie plus stable."},
+ {situ:'Le dîner de Karim contient 60 g de glucides, 25 g de protéines et 25 g de lipides.',q:'Que faudrait-il ajuster pour qu\'il soit plus équilibré (glucides 50 %, protéines 20 %, lipides 30 %)?',ch:['Moins de lipides et plus de glucides complexes','Plus de lipides','Moins de glucides','Rien : il est parfait'],bon:0,ex:"Glucides : 60 × 17 = 1 020 kJ (43 %). Protéines : 25 × 17 = 425 kJ (18 %). Lipides : 25 × 37 = 925 kJ (39 %). Total : 2 370 kJ. Trop de lipides, pas assez de glucides."},
+ {situ:'Noah est végétarien : il ne mange pas de viande ni de poisson.',q:'Quel aliment remplace le mieux la viande pour lui fournir des protéines?',ch:['Les lentilles','Le riz blanc','La pomme','L\'huile d\'olive'],bon:0,ex:"175 mL de lentilles donnent 13,5 g de protéines, en plus de glucides complexes et de 11 g de fibres. Le tofu, les œufs, les noix et le yogourt grec sont aussi d'excellentes sources."},
+ {situ:'Depuis 2018, le Canada interdit d\'ajouter des huiles partiellement hydrogénées aux aliments.',q:'Pourquoi?',ch:['Elles sont la principale source de gras trans, qui font monter le « mauvais » cholestérol (LDL) et baisser le « bon » (HDL)','Elles goûtent mauvais','Elles contiennent trop de protéines'],bon:0,ex:"Les gras trans ont une liaison double, mais une chaîne droite : solides comme les gras saturés, et encore plus mauvais pour les artères."}
+];
+let EX={i:0,score:0,fait:false};
+function exDemarrer(){EX={i:0,score:0,fait:false};exAfficher()}
+function miniBarres(t){return`<div class="barres3"><span style="width:${t.pG}%;background:var(--glu)"></span><span style="width:${t.pP}%;background:var(--pro)"></span><span style="width:${t.pL}%;background:var(--lip)"></span></div><div class="mini"><b style="color:var(--glu)">G</b> ${fmt(t.pG)} % · <b style="color:var(--pro)">P</b> ${fmt(t.pP)} % · <b style="color:var(--lip)">L</b> ${fmt(t.pL)} %<br>gras saturés : ${fmt(t.pS)} %</div>`}
+function exScene(q,revele){
+ let h=`<div class="situ"><div class="qq">${I.situ}Mise en situation</div><p>${q.situ}</p></div>`;
+ if(q.etq)h+=`<div class="etiqs">${q.etq.map(k=>etiquette(ETQ[k],revele?q.ved||[]:[])).join('')}</div>`;
+ if(q.repas)h+=`<div class="repas">${q.repas.map((r,i)=>{const t=totaux(r.it.map(([id,n])=>({id,n})));return`<figure><canvas data-r="${i}"></canvas><figcaption><span class="lettre">${'ABCD'[i]}</span>${r.n}</figcaption>${revele&&r.it.length?miniBarres(t):''}</figure>`}).join('')}</div>`;
+ $('#exScene').innerHTML=`<div class="ex-in">${h}</div>`;
+ if(q.repas)$$('#exScene canvas').forEach(c=>{const r=q.repas[+c.dataset.r],d=devicePixelRatio||1,w=c.clientWidth||160,hh=c.clientHeight||150;c.width=w*d;c.height=hh*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);const R=Math.min(w,hh)*.4;dessinerAssiette(g,w*.44,hh/2,R,r.it.map(([id,n])=>({id,n,a:1})),{s:1.9})});
+}
+function exAfficher(){
+ const c=$('#exCard');
+ if(EX.i>=QX.length){$('#exScene').innerHTML=`<div class="ex-in"><div class="situ" style="text-align:center"><div class="qq" style="justify-content:center">Résultat</div><p style="font-size:44px;font-weight:800">${EX.score} / ${QX.length}</p></div></div>`;
+  c.innerHTML=`<h2>Résultat</h2><p class="q" style="font-size:34px">${EX.score} / ${QX.length}</p><p class="expl">${EX.score===QX.length?'Parfait!':EX.score>=QX.length*.7?'Très bien!':'Revois les écrans Mon assiette et Sous la loupe, puis réessaie.'}</p><div class="nav"><button class="btn prim" id="exRe">${AE.icones.recommencer.replace('<svg','<svg style="width:19px;height:19px"')}Recommencer</button></div>`;$('#exRe').onclick=exDemarrer;return}
+ const q=QX[EX.i];EX.fait=false;exScene(q,false);
+ c.innerHTML=`<div class="qn"><span>Question ${EX.i+1} sur ${QX.length}</span><b>${EX.score} pt${EX.score>1?'s':''}</b></div><p class="q">${q.q}</p><div class="choix" id="exCh">${q.ch.map((t,i)=>`<button type="button" data-i="${i}">${q.repas?`Repas ${t}`:t}</button>`).join('')}</div><div id="exF"></div>`;
+ $$('#exCh button').forEach(b=>b.onclick=()=>{if(EX.fait)return;EX.fait=true;const i=+b.dataset.i,ok=i===q.bon;b.classList.add(ok?'ok':'bad');$$('#exCh button')[q.bon].classList.add('ok');$$('#exCh button').forEach(x=>x.disabled=true);
+  if(ok)EX.score++;exScene(q,true);
+  $('#exF').innerHTML=`<p class="verdict ${ok?'ok':'bad'}" style="margin-top:12px">${ok?'Bonne réponse!':'Pas tout à fait.'}</p><p class="expl">${q.ex}</p><div class="nav"><button class="btn prim" id="exS">${EX.i+1<QX.length?'Question suivante':'Voir le résultat'}${I.suiv}</button></div>`;
+  $('.qn b').textContent=EX.score+' pt'+(EX.score>1?'s':'');$('#exS').onclick=()=>{EX.i++;exAfficher()}});
+}
+
+/* ---------- Boucle ---------- */
+let dernier=performance.now();
+function boucle(now){
+ const dtr=Math.min(.05,(now-dernier)/1000);dernier=now;
+ const dt=pause?0:dtr*vit;
+ if(ecran===2){if(loupe==='glu'&&G2.actif&&dt>0)etapeGlu(dt*HMAX/40);if(loupe==='lip')etapeLip(dt);if(loupe==='art'&&dt>0)etapeArt(dt)}
+ if(ecran!==3)dessiner(dtr);
+ requestAnimationFrame(boucle);
+}
+function dessiner(dt){
+ const d=devicePixelRatio||1;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+ ctx.setTransform(d*echelle,0,0,d*echelle,d*dx,d*dy);
+ if(ecran===1)scene1(dt);
+ else if(loupe==='glu')scene2glu();else if(loupe==='lip')scene2lip();else scene2art();
+}
+
+/* ---------- Interface ---------- */
+function choisirEcran(e){
+ ecran=e;AE.choisir($('.ae-onglets'),$(`.ae-onglets [data-e="${e}"]`));
+ for(const k of[1,2,3])$('#pan'+k).hidden=k!==e;
+ $('#sur1').hidden=e!==1;$('#sur2').hidden=!(e===2&&loupe==='lip');$('#exScene').hidden=e!==3;cv.hidden=e===3;$('#stage').classList.toggle('ex',e===3);
+ $('#modele').hidden=e!==2;$('#banner').hidden=true;
+ $('.ae-temps').style.display=e===1||e===3?'none':'';
+ if(e===1){if(pred1===null)poserQ('assiette');majUI1()}
+ else if(e===2)majLoupe();
+ else exDemarrer();
+ requestAnimationFrame(dimensionner);
+}
+$$('.ae-onglets>button').forEach(b=>b.onclick=()=>choisirEcran(+b.dataset.e));
+const play=$('#play');AE.pause(play,true);
+const basculer=()=>{if(!$('#banner').hidden)return;pause=!pause;AE.pause(play,!pause)};play.onclick=basculer;AE.espace(basculer);
+$$('.ae-temps [data-v]').forEach(b=>b.onclick=()=>{vit=+b.dataset.v;$$('.ae-temps [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#reset').onclick=()=>{if(ecran===2){if(loupe==='glu'){initGlu();if(pred2!==null){G2.actif=true}}else if(loupe==='lip'){temp=20;$('#temp').value=20;$('#tempo').textContent='20 °C';initLip()}else initArt();pause=false;AE.pause(play,true);majLoupe()}};
+mq.addEventListener('change',e=>{sombre=e.matches;palette()});
+const majLong=()=>$('#wrap').classList.toggle('long',innerWidth>1000&&$('aside').offsetHeight>$('#stage').offsetHeight+1);
+new ResizeObserver(majLong).observe($('aside'));new ResizeObserver(majLong).observe($('#stage'));
+new ResizeObserver(()=>{dimensionner();if(ecran===3&&!$('#exScene').hidden&&EX.i<QX.length)exScene(QX[EX.i],EX.fait)}).observe($('#stage'));
+palette();initGlu();initLip();initArt();majGroupes();majAliments();
+AE.hauteur($('#stage'),{reserve:90,min:460,actif:()=>innerWidth>1000});
+choisirEcran(1);dimensionner();requestAnimationFrame(boucle);
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<script src="../partage.js" defer></script>
+</body>
+</html>
