@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le système digestif</title>
+<meta name="claude:search" content="Animation interactive sur le système digestif pour la 3e secondaire. On suit un repas de la bouche à l’anus et on voit l’amidon, les protéines et les lipides être transformés par les sucs digestifs et leurs enzymes, l’absorption dans l’intestin grêle grâce aux villosités, la diffusion des nutriments vers le sang et la lymphe, et le rôle du gros intestin et de ses bactéries (eau, minéraux, vitamines). Suivi d’exercices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Le système digestif : 3e secondaire, thème « Le système digestif ».
+   5 écrans : 1) Le trajet (un repas de la bouche à l'anus; amidon, protéines et lipides transformés organe par organe)
+              2) Les villosités (même longueur d'intestin, plus de surface de contact = plus d'absorption)
+              3) Vers le sang (diffusion du plus concentré vers le moins concentré; sang et lymphe qui emportent les nutriments)
+              4) Le gros intestin (eau, minéraux, vitamines K et B fabriquées par les bactéries, fibres, transit)
+              5) Exercices (15 questions, aucun indice avant la réponse).
+   Contenu : PFEQ ST 3e secondaire (tube digestif, glandes digestives, transformations mécaniques et chimiques, absorption).
+   Surface de l'intestin grêle : environ 30 m² selon Helander et Fändriks (2014), Scand. J. Gastroenterol. 49(6):681-689. */
+:root{color-scheme:light dark;--ae-accent1:#62b043;--ae-accent2:#2f7d27;
+--ink:light-dark(#1b2230,#eef0f6);--sub:light-dark(#5c6274,#b4b9c8);
+--glass:light-dark(rgba(255,255,255,.5),rgba(28,38,30,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,74,60,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(40,80,30,.14),rgba(0,0,0,.45));
+--ok:#2f9e5b;--bad:#d9434a;--warn:#d98a1c;
+--glu:light-dark(#e07a12,#ffa23d);--pro:light-dark(#4b63e0,#8ea0ff);--lip:light-dark(#b8940c,#f0d040);--aut:light-dark(#1f8f8a,#5fd6cf)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color:var(--ink);min-height:100vh;
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#dcefcf,#17361c) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#ffe6cc,#3d2a10) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 85%,light-dark(#e6f2c4,#24361a) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#ffe9dc,#2e2014) 0,transparent 70%) fixed,light-dark(#f3f6ee,#0f1510);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.ae-entete{padding:8px 22px 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 6px 16px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.prim{background:linear-gradient(180deg,#62b043,#2f7d27);color:#fff;border-color:rgba(255,255,255,.6)}
+.btn svg{width:20px;height:20px}
+button:focus-visible,input:focus-visible{outline:none}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:6px 22px 28px;align-items:start}
+.wrap>.stage{grid-column:1;grid-row:1;height:calc(100vh - 260px);min-height:420px}
+.wrap>aside{grid-column:2;grid-row:1}
+.wrap.long>aside{grid-row:1/span 2}
+.wrap>.notes{grid-column:1/-1;grid-row:2}
+.wrap.long>.notes{grid-column:1}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+aside .card{padding:13px 16px;flex:none}
+aside .pan{display:flex;flex-direction:column;gap:12px}
+[hidden]{display:none!important}
+aside h2{margin:0 0 6px;font-size:16.5px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:14px;margin:0}
+/* Carte de contrôles */
+.ctl{display:flex;flex-direction:column;gap:11px}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(47,125,39,.12),rgba(98,176,67,.2));color:light-dark(#2f7d27,#9fe07f);flex:none}
+.ico svg{width:20px;height:20px}
+.rg label,.bas label{font-weight:700;font-size:14.5px;line-height:1.2}
+.rg output{font-weight:800;font-size:15px;padding:3px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;grid-column:1/-1;width:100%;height:14px;border-radius:7px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.r-nut{background:linear-gradient(90deg,light-dark(#fbe7cf,#4a3418),#e07a12)}
+.r-fib{background:linear-gradient(90deg,light-dark(#e4f2d8,#25381c),#4f9a2e)}
+.r-tr{background:linear-gradient(90deg,#8a5a2b,#c9a36a 50%,#5aa0d8)}
+.bas{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+.inter{position:relative;width:52px;height:30px;border-radius:999px;border:0;background:light-dark(rgba(0,0,0,.14),rgba(255,255,255,.18));cursor:pointer;transition:background .2s;padding:0}
+.inter::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .2s}
+.inter[aria-pressed=true]{background:linear-gradient(180deg,#62b043,#2f7d27)}
+.inter[aria-pressed=true]::after{transform:translateX(22px)}
+.tuiles{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.tuiles.t3{grid-template-columns:repeat(3,1fr)}
+.tuiles.t4{grid-template-columns:repeat(4,1fr)}
+.tuiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:14px;padding:8px 4px;min-height:62px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28));color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;cursor:pointer;text-align:center;transition:background .2s}
+.tuiles button svg{width:28px;height:28px}
+.tuiles button[aria-pressed=true]{background:linear-gradient(180deg,#62b043,#2f7d27);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.navig{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.navig .btn{min-height:44px;padding:0 12px;font-size:15px}
+.navig .n{font-weight:800;font-size:14px;color:var(--sub);text-align:center;font-variant-numeric:tabular-nums}
+/* Fiche de l'étape */
+.etq{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border-radius:999px;margin:8px 0 3px}
+.etq.meca{background:light-dark(rgba(120,90,60,.14),rgba(200,160,120,.2));color:light-dark(#7a5230,#e3c09a)}
+.etq.chim{background:light-dark(rgba(47,125,39,.14),rgba(98,176,67,.22));color:light-dark(#2f7d27,#a6e88a)}
+.etq.abs{background:light-dark(rgba(200,40,60,.12),rgba(255,110,120,.2));color:light-dark(#b0283c,#ff9aa4)}
+.fiche p{margin:0;font-size:14.5px}
+.fiche .rien{color:var(--sub)}
+/* Bilan des nutriments */
+.bil{display:flex;flex-direction:column;gap:7px;font-size:13px}
+.bil .l{display:flex;flex-direction:column;gap:3px}
+.bil .l>b{font-size:13.5px;display:flex;align-items:center;gap:6px}
+.bil .ch{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.bil .ch span{padding:2px 8px;border-radius:999px;background:rgba(128,128,128,.12);color:var(--sub);font-weight:700;line-height:1.3}
+.bil .ch span.on{color:#fff}
+.bil .ch i{font-style:normal;color:var(--sub);font-size:11px}
+.lg{display:inline-flex;vertical-align:-4px}
+.lg svg{width:22px;height:18px}
+/* Résultats */
+.verdict{font-size:17px;font-weight:800;margin:0 0 4px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.expl{font-size:14px;margin:6px 0 0}
+.jauge{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;font-size:14px;margin-top:8px}
+.jauge .bar{grid-column:1/-1;height:12px;border-radius:6px;background:rgba(128,128,128,.16);overflow:hidden}
+.jauge .bar i{display:block;height:100%;border-radius:6px;transition:width .3s}
+.jauge b{font-variant-numeric:tabular-nums}
+.echelle{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:6px}
+.echelle span{text-align:center;font-size:13px;font-weight:800;padding:6px 2px;border-radius:10px;background:rgba(128,128,128,.12);color:var(--sub)}
+.echelle span.on{color:#fff}
+/* Bandeau de prédiction */
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,92%);padding:22px 24px;text-align:center;z-index:3}
+.banner .qq{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sub)}
+.banner h3{margin:6px 0 16px;font-size:20px;line-height:1.3;letter-spacing:-.02em}
+.banner .choix2{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.banner .choix2 .btn{font-size:16px;min-height:50px}
+.modele{position:absolute;right:14px;top:10px;max-width:calc(100% - 200px);padding:5px 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px;background:light-dark(rgba(255,255,255,.82),rgba(34,44,36,.85));box-shadow:0 4px 14px var(--gshadow);font-size:12.5px;line-height:1.3;z-index:2;font-weight:600}
+.surcv{position:absolute;left:12px;bottom:10px;z-index:2;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border-radius:999px;background:light-dark(rgba(255,255,255,.82),rgba(34,44,36,.85));box-shadow:0 4px 14px var(--gshadow);font-size:13.5px;font-weight:700}
+.surcv .inter{width:44px;height:26px}.surcv .inter::after{width:20px;height:20px}.surcv .inter[aria-pressed=true]::after{transform:translateX(18px)}
+/* Exercices */
+.q{font-size:17.5px;font-weight:800;line-height:1.28;letter-spacing:-.01em}
+.qn{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--sub);font-weight:700;margin-bottom:6px}
+.qn b{font-size:15px;color:var(--ink);padding:2px 10px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge)}
+.choix{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.choix button{min-height:44px;border-radius:14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;text-align:left;padding:8px 14px;line-height:1.25}
+.choix button.ok{background:rgba(47,158,91,.25)}
+.choix button.bad{background:rgba(217,67,74,.22)}
+.choix button:disabled{cursor:default}
+.cliq{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:rgba(128,128,128,.1);font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center}
+.cliq svg{width:20px;height:20px;flex:none}
+.nav{display:flex;gap:8px;margin-top:12px}.nav .btn{flex:1}
+/* Notes sous l'animation */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.notes .card{padding:14px 18px}
+.notes h3{margin:0 0 6px;font-size:16.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.notes h3 svg{width:20px;height:20px;color:light-dark(#2f7d27,#9fe07f)}
+.notes p,.notes li{font-size:14.5px;margin:4px 0}
+.notes ul{margin:4px 0 0;padding-left:18px}
+.notes .large{grid-column:1/-1}
+table.rep{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+table.rep th{text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);padding:4px 6px}
+table.rep td{padding:6px;vertical-align:top}
+table.rep tr:nth-child(even) td{background:rgba(128,128,128,.09)}
+.src{font-size:12.5px;color:var(--sub)}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.ctl{gap:8px}.tuiles button{min-height:52px;padding:5px 4px}.tuiles button svg{width:24px;height:24px}.q{font-size:16.5px}.choix button{min-height:40px;font-size:14px;padding:6px 12px}.fiche p{font-size:14px}}
+@media (max-width:1200px) and (min-width:1001px){.wrap{grid-template-columns:minmax(0,1fr) 330px}}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}.wrap>.stage{height:auto!important;aspect-ratio:1000/640;min-height:0}.wrap>aside,.wrap.long>aside{grid-column:1;grid-row:2}.wrap>.notes,.wrap.long>.notes{grid-column:1;grid-row:3}}
+@media(max-width:560px){.ae-entete .ae-onglets{flex-wrap:wrap;border-radius:24px}.ae-entete .ae-onglets>button{flex:1 1 40%;font-size:13px;border-radius:18px}.wrap{padding:6px 10px 24px}.ae-entete{padding:8px 10px 4px}.wrap>.stage{min-height:0}.modele{display:none}}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>Le système digestif</h1>
+    <p class="ae-libelle">Suis un repas de la bouche jusqu'à l'anus : regarde l'amidon, les protéines et les lipides être coupés en petits nutriments, puis passer dans le sang grâce aux villosités de l'intestin grêle. Le gros intestin et ses bactéries s'occupent du reste.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écrans">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4c0 2 3 2 3 4.5S9 13 9 15.5s5 1.5 5 4.5"/><circle cx="12" cy="3" r=".6" fill="currentColor"/><path d="m11.5 18 2.5 2.5 2.5-2.5"/></svg>Le trajet</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20v-9a1.5 1.5 0 0 1 3 0v9M10.5 20V8a1.5 1.5 0 0 1 3 0v12M16 20v-9a1.5 1.5 0 0 1 3 0v9"/></svg>Les villosités</button>
+      <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v14M8 5v14"/><path d="M15 4h5v16h-5z"/><circle cx="5.5" cy="9" r=".8" fill="currentColor"/><circle cx="5.5" cy="14" r=".8" fill="currentColor"/><path d="M10 11.5h3m-1.2-1.4 1.4 1.4-1.4 1.4"/></svg>Vers le sang</button>
+      <button type="button" data-e="4" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V7.5A3.5 3.5 0 0 1 10.5 4h3A3.5 3.5 0 0 1 17 7.5V17a3 3 0 0 1-3 3h-2"/><path d="M7 10H4M7 15H4M17 10h3M17 15h3"/></svg>Le gros intestin</button>
+      <button type="button" data-e="5" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button>
+    </div>
+    <div class="ae-temps" role="group" aria-label="Contrôles du temps">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" data-v="0.5" aria-pressed="false" title="Ralenti">×½</button>
+      <button type="button" class="ae-rond" data-v="1" aria-pressed="true" title="Vitesse normale">×1</button>
+      <button type="button" class="ae-rond" data-v="2" aria-pressed="false" title="Rapide">×2</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" id="reset" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="wrap">
+  <section class="card stage" id="stage">
+    <canvas id="cv" role="img" aria-label="Système digestif"></canvas>
+    <div class="surcv" id="surNoms"><span>Noms des organes</span><button type="button" class="inter" id="noms" aria-pressed="true" aria-label="Noms des organes"></button></div>
+    <div class="modele" id="modele">Ceci est un modèle</div>
+    <div class="card banner" id="banner" hidden>
+      <div class="qq">Prédiction</div>
+      <h3 id="bq"></h3>
+      <div class="choix2" id="bchoix"></div>
+    </div>
+  </section>
+
+  <aside>
+    <!-- Écran 1 : Le trajet -->
+    <div class="pan" id="pan1">
+      <div class="card ctl">
+        <div class="tuiles t4" role="group" aria-label="Nutriments à montrer" id="familles">
+          <button type="button" data-f="g" aria-pressed="true"></button>
+          <button type="button" data-f="p" aria-pressed="true"></button>
+          <button type="button" data-f="l" aria-pressed="true"></button>
+          <button type="button" data-f="a" aria-pressed="true"></button>
+        </div>
+        <div class="bas"><span class="ico" id="icoAuto"></span><label for="auto">Avance toute seule</label><button type="button" class="inter" id="auto" aria-pressed="true" aria-label="Avance toute seule"></button></div>
+        <div class="navig"><button type="button" class="btn" id="prec">Précédent</button><span class="n" id="numEt">1 / 9</span><button type="button" class="btn prim" id="suiv">Suivant</button></div>
+      </div>
+      <div class="card fiche" id="fiche"></div>
+      <div class="card"><h2>Où en sont les nutriments?</h2><div class="bil" id="bilan"></div></div>
+    </div>
+
+    <!-- Écran 2 : Les villosités -->
+    <div class="pan" id="pan2" hidden>
+      <div class="card ctl">
+        <div class="tuiles t4" role="group" aria-label="Paroi de l'intestin B" id="parois">
+          <button type="button" data-w="0" aria-pressed="false"></button>
+          <button type="button" data-w="1" aria-pressed="false"></button>
+          <button type="button" data-w="2" aria-pressed="true"></button>
+          <button type="button" data-w="3" aria-pressed="false"></button>
+        </div>
+        <p class="muted">Choisis la paroi de l'intestin B. L'intestin A reste lisse pour comparer.</p>
+      </div>
+      <div class="card" id="res2"></div>
+    </div>
+
+    <!-- Écran 3 : Vers le sang -->
+    <div class="pan" id="pan3" hidden>
+      <div class="card ctl">
+        <div class="tuiles t3" role="group" aria-label="Nutriment" id="nutris">
+          <button type="button" data-n="g" aria-pressed="true"></button>
+          <button type="button" data-n="a" aria-pressed="false"></button>
+          <button type="button" data-n="l" aria-pressed="false"></button>
+        </div>
+        <div class="rg"><span class="ico" id="icoNut"></span><label for="nut">Nutriments dans l'intestin</label><output id="nuto"></output><input type="range" class="r-nut" id="nut" min="0" max="4" step="1" value="4"></div>
+        <div class="bas"><span class="ico" id="icoCirc"></span><label for="circ">Le sang et la lymphe circulent</label><button type="button" class="inter" id="circ" aria-pressed="true" aria-label="Le sang et la lymphe circulent"></button></div>
+      </div>
+      <div class="card" id="res3"></div>
+    </div>
+
+    <!-- Écran 4 : Le gros intestin -->
+    <div class="pan" id="pan4" hidden>
+      <div class="card ctl">
+        <div class="rg"><span class="ico" id="icoFib"></span><label for="fib">Fibres dans l'alimentation</label><output id="fibo"></output><input type="range" class="r-fib" id="fib" min="0" max="2" step="1" value="1"></div>
+        <div class="rg"><span class="ico" id="icoTr"></span><label for="tr">Vitesse du transit</label><output id="tro"></output><input type="range" class="r-tr" id="tr" min="0" max="2" step="1" value="1"></div>
+        <div class="bas"><span class="ico" id="icoAb"></span><label for="ab">Prend des antibiotiques</label><button type="button" class="inter" id="ab" aria-pressed="false" aria-label="Prend des antibiotiques"></button></div>
+      </div>
+      <div class="card" id="res4"></div>
+    </div>
+
+    <!-- Écran 5 : Exercices -->
+    <div class="pan" id="pan5" hidden>
+      <div class="card" id="exCard"></div>
+    </div>
+  </aside>
+
+  <section class="notes" aria-label="À retenir">
+    <div class="card large"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Les glandes digestives et leurs sucs</h3>
+      <table class="rep">
+        <tr><th>Glande</th><th>Suc digestif</th><th>Ce qu'il fait</th><th>Où</th></tr>
+        <tr><td>Glandes salivaires</td><td>Salive</td><td><b>Amylase salivaire</b> : amidon → maltose</td><td>Bouche</td></tr>
+        <tr><td>Glandes gastriques</td><td>Suc gastrique (acide)</td><td><b>Pepsine</b> : protéines → peptides</td><td>Estomac</td></tr>
+        <tr><td>Foie (bile gardée dans la vésicule biliaire)</td><td>Bile</td><td><b>Pas d'enzyme</b> : sépare les gras en fines gouttelettes (émulsion)</td><td>Intestin grêle</td></tr>
+        <tr><td>Pancréas</td><td>Suc pancréatique</td><td><b>Amylase pancréatique</b> : amidon → maltose · <b>Trypsine</b> : peptides → peptides plus courts · <b>Lipase</b> : lipides → acides gras + glycérol</td><td>Intestin grêle</td></tr>
+        <tr><td>Glandes intestinales</td><td>Suc intestinal</td><td><b>Maltase</b> : maltose → glucose · <b>Peptidases</b> : peptides → acides aminés</td><td>Intestin grêle</td></tr>
+      </table></div>
+    <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><path d="M4 20h16"/></svg>Mécanique ou chimique?</h3>
+      <p><b>Transformation mécanique</b> : l'aliment est coupé, broyé, brassé ou mélangé en plus petits morceaux, mais <b>les molécules ne changent pas</b> (dents, langue, brassage de l'estomac, contractions de l'intestin, bile).</p>
+      <p><b>Transformation chimique</b> : des <b>enzymes</b> coupent les grosses molécules en molécules plus petites (amidon → glucose, protéines → acides aminés, lipides → acides gras et glycérol).</p></div>
+    <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20v-9a1.5 1.5 0 0 1 3 0v9M10.5 20V8a1.5 1.5 0 0 1 3 0v12M16 20v-9a1.5 1.5 0 0 1 3 0v9"/></svg>L'absorption</h3>
+      <p>Dans l'intestin grêle, les nutriments passent à travers la paroi des <b>villosités</b>. Les plis, les villosités et les microvillosités augmentent énormément la <b>surface de contact</b> : environ 30 m², la moitié d'un terrain de badminton (les anciens manuels disaient 200 à 300 m²).</p>
+      <p>Le <b>glucose</b> et les <b>acides aminés</b> passent dans le <b>sang</b>. Les <b>acides gras</b> et le <b>glycérol</b> passent dans la <b>lymphe</b> (vaisseau chylifère), qui rejoint le sang plus loin.</p>
+      <p>Ils diffusent du milieu le plus concentré (l'intestin) vers le moins concentré (le sang), qui les emporte sans arrêt.</p></div>
+    <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V7.5A3.5 3.5 0 0 1 10.5 4h3A3.5 3.5 0 0 1 17 7.5V17a3 3 0 0 1-3 3h-2"/></svg>Le gros intestin</h3>
+      <p>Il absorbe <b>l'eau</b> qui reste et des <b>minéraux</b>. Ses bactéries (la <b>flore intestinale</b>) se nourrissent des <b>fibres</b>, que nous ne pouvons pas digérer, et fabriquent de la <b>vitamine K</b> et certaines <b>vitamines B</b>, qui sont absorbées.</p>
+      <p>Ce qui reste forme les <b>selles</b>, évacuées par l'<b>anus</b>. Un transit trop rapide donne des selles liquides (diarrhée); trop lent, des selles dures (constipation).</p>
+      <p class="src">Sources : Programme de formation de l'école québécoise (ST, 3e sec.); Helander et Fändriks, <i>Scand. J. Gastroenterol.</i>, 2014 (surface de l'intestin).</p></div>
+  </section>
+</main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const sv=(d,vb=24,sw=2)=>`<svg viewBox="0 0 ${vb} ${vb}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+
+/* ---------- Icônes ---------- */
+const I={
+ glu:sv('<path d="M2.5 12 5 9.6h3.4L11 12l-2.6 2.4H5z"/><path d="M13 12l2.6-2.4H19l2.5 2.4L19 14.4h-3.4z"/><path d="M11 12h2"/>'),
+ pro:sv('<circle cx="5" cy="15" r="2.3"/><circle cx="10" cy="9" r="2.3"/><circle cx="15" cy="15" r="2.3"/><circle cx="20" cy="9" r="2.3"/><path d="M6.4 13.2l2.2-2.4M11.4 10.8l2.2 2.4M16.4 13.2l2.2-2.4"/>'),
+ lip:sv('<path d="M5 4v16"/><path d="M5 6h3l2 2 2-2 2 2 2-2 2 2M5 12h3l2 2 2-2 2 2 2-2 2 2M5 18h3l2-2 2 2 2-2 2 2"/>'),
+ aut:sv('<path d="M12 3.5c2.6 3.6 5 6.3 5 9.3a5 5 0 0 1-10 0c0-3 2.4-5.7 5-9.3z"/>'),
+ auto:sv('<path d="M5 12h11M12 7l5 5-5 5"/><path d="M20 5v14"/>'),
+ prec:sv('<path d="M19 12H5M11 6l-6 6 6 6"/>',24,2.4),
+ suiv:sv('<path d="M5 12h14M13 6l6 6-6 6"/>',24,2.4),
+ lisse:sv('<path d="M3 15h18"/><path d="M3 19h18" opacity=".5"/>'),
+ plis:sv('<path d="M3 16c2.5 0 2.5-7 5-7s2.5 7 5 7 2.5-7 5-7 1.5 4 3 4"/>'),
+ vill:sv('<path d="M3 20h18"/><path d="M5 20v-8a1.5 1.5 0 0 1 3 0v8M10.5 20V8a1.5 1.5 0 0 1 3 0v12M16 20v-8a1.5 1.5 0 0 1 3 0v8"/>'),
+ micro:sv('<path d="M3 20h18"/><path d="M9 20V9a3 3 0 0 1 6 0v11"/><path d="M9 11H7M9 14H7M9 17H7M15 11h2M15 14h2M15 17h2M12 6V4M10 6.5 9 5M14 6.5 15 5"/>'),
+ gluc:sv('<path d="M7 8 12 5l5 3v6l-5 3-5-3z"/><path d="M12 11h.01"/>'),
+ aa:sv('<circle cx="12" cy="12" r="5.5"/><path d="M12 9.5v5M9.5 12h5"/>'),
+ gras:sv('<path d="M6 4v16"/><path d="M6 7h3l2 2 2-2 2 2 2-2M6 17h3l2-2 2 2 2-2 2 2"/>'),
+ nut:sv('<path d="M7 8 12 5l5 3v6l-5 3-5-3z"/><path d="M4 20h16"/>'),
+ circ:sv('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>'),
+ fib:sv('<path d="M5 20c4-1 7-5 8-10 .6-3 2.5-5 6-6-1 5-2.5 9-6 12"/><path d="M9 15c-1.5-1-2.5-2.5-3-5"/>'),
+ tr:sv('<path d="M4 12h13M13 7l5 5-5 5"/><path d="M4 7h5M4 17h5"/>'),
+ ab:sv('<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="m9.5 8.5 5 7"/>'),
+ doigt:sv('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10l4.6.8a2 2 0 0 1 1.6 2.3l-.8 4.6A3 3 0 0 1 14.5 20H11a3 3 0 0 1-2.4-1.2L5.6 15a1.5 1.5 0 0 1 2.2-2L9 14.3"/>')
+};
+const nomsF={g:'Glucides',p:'Protéines',l:'Lipides',a:'Eau, minéraux, vitamines, fibres'};
+const tileF={g:['glu','Glucides'],p:['pro','Protéines'],l:['lip','Lipides'],a:['aut','Le reste']};
+$$('#familles button').forEach(b=>{const[i,t]=tileF[b.dataset.f];b.innerHTML=I[i]+t;b.title=nomsF[b.dataset.f]});
+$$('#parois button').forEach(b=>{const[i,t]=[['lisse','Lisse'],['plis','Plis'],['vill','Villosités'],['micro','Micro&shy;villosités']][+b.dataset.w];b.innerHTML=I[i]+t});
+$$('#nutris button').forEach(b=>{const[i,t]={g:['gluc','Glucose'],a:['aa','Acides aminés'],l:['gras','Acides gras et glycérol']}[b.dataset.n];b.innerHTML=I[i]+t});
+$('#icoAuto').innerHTML=I.auto;$('#icoNut').innerHTML=I.nut;$('#icoCirc').innerHTML=I.circ;$('#icoFib').innerHTML=I.fib;$('#icoTr').innerHTML=I.tr;$('#icoAb').innerHTML=I.ab;
+$('#prec').insertAdjacentHTML('afterbegin',I.prec);$('#suiv').insertAdjacentHTML('beforeend',I.suiv);
+
+/* ---------- Canevas ---------- */
+const cv=$('#cv'),ctx=cv.getContext('2d');
+const W=1000,H=640;let echelle=1,dx=0,dy=0;
+const mq=matchMedia('(prefers-color-scheme: dark)');let sombre=mq.matches,PAL;
+function palette(){
+ PAL=sombre?{txt:'#eef0f6',sub:'#b4b9c8',fond:'rgba(24,32,26,.86)',peau:'rgba(255,230,210,.07)',peauB:'rgba(255,230,210,.28)',
+  glu:'#ffa23d',gluF:'#b8640f',pro:['#8ea0ff','#c08cff','#5fc8e8','#ff8cc0','#7ee0a6'],proL:'#8ea0ff',lip:'#f0d040',lipF:'#a88c10',gly:'#c7d0d8',fib:'#6cc44a',fibF:'#3b7d24',
+  eau:'#5fb4ff',min:'#c0c4cc',vit:'#3fd6c8',bac:'#c07ae0',bacF:'#7a3d99',
+  sang:'#e0404f',sangF:'#7a1420',lymphe:'#f2e7a8',lympheF:'#a89a50',
+  muq:'#e58a8a',muqF:'#9c4a50',tube:'#d98b84',tubeF:'#8f4b47',foie:'#a8473f',foieF:'#6a2622',vesi:'#5fa84a',panc:'#e8c07a',pancF:'#a07a3c',gros:'#c99a6a',grosF:'#7d5732',dent:'#f4f1e8',
+  salive:'rgba(140,190,255,.10)',acide:'rgba(255,110,120,.13)',grele:'rgba(240,210,110,.10)',colon:'rgba(170,120,70,.16)',selle:'#6e4a2a'}
+ :{txt:'#1b2230',sub:'#5c6274',fond:'rgba(255,255,255,.9)',peau:'rgba(220,180,150,.16)',peauB:'rgba(170,120,95,.42)',
+  glu:'#e07a12',gluF:'#9c4f05',pro:['#4b63e0','#8c4ad8','#1f97bf','#d0458c','#2a9a5e'],proL:'#4b63e0',lip:'#d9b416',lipF:'#8a7008',gly:'#7d8a96',fib:'#4f9a2e',fibF:'#2c5e17',
+  eau:'#2f86d8',min:'#7d838e',vit:'#159c90',bac:'#9b4fc0',bacF:'#5e2a7a',
+  sang:'#d22b3c',sangF:'#8a1420',lymphe:'#f4ecc0',lympheF:'#b3a35a',
+  muq:'#f0a8a2',muqF:'#b86a66',tube:'#eba49b',tubeF:'#b35f57',foie:'#b9584c',foieF:'#7c3128',vesi:'#6fb35a',panc:'#f2cf8e',pancF:'#b8904c',gros:'#dcb487',grosF:'#94693c',dent:'#ffffff',
+  salive:'rgba(90,150,230,.10)',acide:'rgba(230,80,90,.10)',grele:'rgba(220,180,60,.12)',colon:'rgba(150,100,50,.14)',selle:'#7a5230'};
+}
+function dimensionner(){
+ const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+ echelle=Math.min(r.width/W,r.height/H);dx=(r.width-W*echelle)/2;dy=(r.height-H*echelle)/2;
+}
+const POL='-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif';
+function texte(t,x,y,o={}){ctx.font=`${o.w||700} ${o.t||16}px ${POL}`;ctx.fillStyle=o.c||PAL.txt;ctx.textAlign=o.a||'center';ctx.textBaseline=o.b||'alphabetic';ctx.fillText(t,x,y)}
+function pastille(t,x,y,coul,o={}){ctx.font=`800 ${o.t||13}px ${POL}`;const w=ctx.measureText(t).width+(o.t||13)*1.2,h=(o.t||13)+10;const X=o.a==='left'?x:o.a==='right'?x-w:x-w/2;
+ ctx.fillStyle=coul;ctx.beginPath();ctx.roundRect(X,y-h/2,w,h,h/2);ctx.fill();ctx.fillStyle=o.ct||'#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,X+w/2,y+.5);return w}
+function boite(x,y,w,h,r=18){ctx.fillStyle=PAL.fond;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+/* Texte sur plusieurs lignes; renvoie la hauteur utilisée */
+function paragraphe(t,x,y,larg,o={}){ctx.font=`${o.w||500} ${o.t||15}px ${POL}`;const mots=t.split(' ');let l='',n=0;const lh=(o.t||15)*1.32;
+ ctx.fillStyle=o.c||PAL.txt;ctx.textAlign='left';ctx.textBaseline='alphabetic';
+ for(const m of mots){const e=l?l+' '+m:m;if(ctx.measureText(e).width>larg&&l){ctx.fillText(l,x,y+n*lh);n++;l=m}else l=e}
+ if(l){ctx.fillText(l,x,y+n*lh);n++}return n*lh}
+
+/* ---------- Dessins des molécules ---------- */
+function hexa(x,y,r,f,s){ctx.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}ctx.closePath();ctx.fillStyle=f;ctx.fill();ctx.strokeStyle=s;ctx.lineWidth=1.6;ctx.stroke()}
+function chaineGlu(n,col,colF,r=8.5,pas=19,ondule=4){ // n hexagones liés (amidon, maltose, glucose; ou fibres)
+ const x0=-(n-1)*pas/2;ctx.strokeStyle=colF;ctx.lineWidth=2.4;ctx.beginPath();
+ for(let i=0;i<n;i++){const x=x0+i*pas,y=Math.sin(i*1.3)*ondule;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+ for(let i=0;i<n;i++)hexa(x0+i*pas,Math.sin(i*1.3)*ondule,r,col,colF);
+}
+function chainePro(c,r=6.8,pas=14.5){ // perles = acides aminés
+ const n=c.length,pos=[];
+ if(n>5){for(let i=0;i<n;i++){const k=Math.floor(i/4),j=i%4,jj=k%2?3-j:j;pos.push([(jj-1.5)*pas,(k-(Math.ceil(n/4)-1)/2)*pas*1.05])}} // protéine repliée
+ else for(let i=0;i<n;i++)pos.push([(i-(n-1)/2)*pas,(i%2?-1:1)*3]);
+ ctx.strokeStyle=sombre?'rgba(255,255,255,.55)':'rgba(30,40,60,.55)';ctx.lineWidth=2.2;ctx.beginPath();pos.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+ pos.forEach(([x,y],i)=>{ctx.fillStyle=c[i];ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(x-2,y-2,r*.38,0,7);ctx.fill()});
+}
+function queue(x,y,long=30,amp=4){ctx.beginPath();ctx.moveTo(x,y);const n=6;for(let i=1;i<=n;i++)ctx.lineTo(x+long*i/n,y+(i%2?-amp:amp));ctx.stroke()}
+function glycerol(x,y,h=26){ctx.fillStyle=PAL.gly;ctx.beginPath();ctx.roundRect(x-3.5,y-h/2,7,h,3.5);ctx.fill()}
+function triglyceride(sc=1){ctx.save();ctx.scale(sc,sc);glycerol(-14,0);ctx.strokeStyle=PAL.lip;ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';for(const y of[-9,0,9])queue(-11,y,30,3.4);ctx.restore()}
+function acideGras(){ctx.strokeStyle=PAL.lip;ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';queue(-15,0,30,3.4);ctx.fillStyle=PAL.lipF;ctx.beginPath();ctx.arc(-16,0,3.6,0,7);ctx.fill()}
+function goutte(s){const r=12+9*Math.sqrt(s);const g=ctx.createRadialGradient(-r*.35,-r*.35,r*.1,0,0,r);g.addColorStop(0,sombre?'rgba(255,240,150,.85)':'rgba(255,245,170,.95)');g.addColorStop(1,sombre?'rgba(200,170,30,.7)':'rgba(220,180,30,.75)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.strokeStyle=PAL.lipF;ctx.lineWidth=1.4;ctx.stroke();
+ ctx.strokeStyle=PAL.lipF;ctx.lineWidth=1.6;ctx.globalAlpha*=.55;for(let i=0;i<Math.min(s,6);i++){const a=i*2.4,d=r*.45;queue(Math.cos(a)*d-8,Math.sin(a)*d,16,2)}ctx.globalAlpha/=.55}
+function eauD(r=6){ctx.fillStyle=PAL.eau;ctx.beginPath();ctx.moveTo(0,-r*1.5);ctx.bezierCurveTo(r*.9,-r*.4,r,r*.2,r,r*.4);ctx.arc(0,r*.4,r,0,Math.PI);ctx.bezierCurveTo(-r,r*.2,-r*.9,-r*.4,0,-r*1.5);ctx.fill()}
+function mineral(){ctx.fillStyle=PAL.min;ctx.beginPath();ctx.roundRect(-5,-5,10,10,2);ctx.fill()}
+function vitamine(l){ctx.fillStyle=PAL.vit;ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(9,0);ctx.lineTo(0,9);ctx.lineTo(-9,0);ctx.closePath();ctx.fill();if(l)texte(l,0,.5,{t:10.5,w:800,c:'#fff',b:'middle'})}
+function bacterie(t=0,sc=1){ctx.save();ctx.scale(sc,sc);ctx.fillStyle=PAL.bac;ctx.beginPath();ctx.roundRect(-13,-6,26,12,6);ctx.fill();ctx.strokeStyle=PAL.bacF;ctx.lineWidth=1.4;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(13,0);for(let i=1;i<=8;i++)ctx.lineTo(13+i*1.6,Math.sin(i*1.4+t*9)*2.4);ctx.stroke();ctx.restore()}
+function enzyme(col,ouv=.5){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,13,ouv*.6,Math.PI*2-ouv*.6);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.arc(-4,-6,2.6,0,7);ctx.fill()}
+function bileD(){ctx.fillStyle=PAL.vesi;for(const[x,y,r]of[[0,0,6],[8,-6,4],[-7,6,4.5],[9,7,3.5]]){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}}
+
+/* ---------- Le corps : tube digestif et glandes ---------- */
+const BX=18,BY=10; // décalage du corps dans le canevas
+const TRACT=[[215,78],[215,96],[214,118],[216,146],[219,182],[221,212],[224,236],
+ [244,246],[268,252],[285,268],[288,292],[276,312],[256,322],[238,322],
+ [214,326],[198,336],[198,352],[212,360],[238,356],[258,364],[270,392],
+ [286,410],[160,410],[160,432],[286,432],[286,454],[160,454],[160,476],[286,476],[286,498],[172,498],
+ [150,512],[132,516],[124,494],[123,446],[123,398],[134,382],
+ [200,380],[270,380],[308,386],[316,404],[316,462],[314,512],
+ [300,538],[262,546],[232,548],[218,562],[216,588],[215,606]];
+const LONG=[0];for(let i=1;i<TRACT.length;i++)LONG.push(LONG[i-1]+Math.hypot(TRACT[i][0]-TRACT[i-1][0],TRACT[i][1]-TRACT[i-1][1]));
+function surTrajet(s){s=clamp(s,0,LONG[LONG.length-1]);let i=1;while(i<LONG.length-1&&LONG[i]<s)i++;const u=(s-LONG[i-1])/(LONG[i]-LONG[i-1]||1);return[lerp(TRACT[i-1][0],TRACT[i][0],u),lerp(TRACT[i-1][1],TRACT[i][1],u)]}
+const seg=(a,b)=>{const p=new Path2D();for(let i=a;i<=b;i++)i===a?p.moveTo(...TRACT[i]):p.lineTo(...TRACT[i]);return p};
+const P={
+ oesophage:seg(1,6),
+ duodenum:seg(13,20),grele:seg(13,31),colon:seg(31,46),rectum:seg(45,48),
+ estomac:new Path2D('M224 236C226 214 258 204 288 222C314 238 316 282 300 306C288 326 262 334 244 328C234 325 236 318 246 314C258 306 262 282 250 264C242 254 232 252 224 248Z'),
+ foie:new Path2D('M98 214C120 196 200 196 252 206C268 210 262 230 246 240C222 256 196 268 170 286C150 298 120 300 104 288C90 276 86 230 98 214Z'),
+ vesicule:new Path2D('M188 282C196 276 208 280 206 292C204 302 192 306 186 298C182 292 183 286 188 282Z'),
+ pancreas:new Path2D('M212 340C222 330 250 334 272 330C290 327 306 330 304 338C302 346 282 346 262 348C244 350 230 352 218 352C208 352 204 346 212 340Z'),
+ tete:new Path2D('M215 8C240 8 259 28 259 54C259 80 240 98 215 98C190 98 171 80 171 54C171 28 190 8 215 8Z'),
+ corps:new Path2D('M198 96L198 126C170 132 120 134 98 158C84 176 86 230 88 290C90 380 94 470 100 560C104 610 120 632 140 636L290 636C310 632 326 610 330 560C336 470 340 380 342 290C344 230 346 176 332 158C310 134 260 132 232 126L232 96Z')
+};
+const ORG={ // organes : zone pour les clics, nom, point pour l'étiquette
+ bouche:{nom:'Bouche',pt:[215,78],cote:1,ly:70},
+ salivaires:{nom:'Glandes salivaires',pt:[184,64],cote:-1,ly:56},
+ pharynx:{nom:'Pharynx',pt:[214,112],cote:1,ly:112},
+ oesophage:{nom:'Œsophage',pt:[219,176],cote:1,ly:170},
+ foie:{nom:'Foie',pt:[128,236],cote:-1,ly:228},
+ vesicule:{nom:'Vésicule biliaire',pt:[194,292],cote:-1,ly:300},
+ estomac:{nom:'Estomac',pt:[296,262],cote:1,ly:250},
+ pancreas:{nom:'Pancréas',pt:[296,338],cote:1,ly:330},
+ grele:{nom:'Intestin grêle',pt:[286,456],cote:1,ly:456},
+ gros:{nom:'Gros intestin',pt:[123,430],cote:-1,ly:420},
+ rectum:{nom:'Rectum',pt:[217,580],cote:-1,ly:576},
+ anus:{nom:'Anus',pt:[215,606],cote:1,ly:610}
+};
+const GL=[[184,64,9,7],[192,90,8,6],[246,64,9,7],[238,90,8,6]]; // glandes salivaires (x,y,rx,ry)
+function organeEn(x,y){ // x,y en coordonnées du corps
+ const c=ctx;c.save();c.setTransform(1,0,0,1,0,0);let r=null;const st=(p,w)=>{c.lineWidth=w;return c.isPointInStroke(p,x,y)};
+ if(GL.some(([gx,gy])=>Math.hypot(x-gx,y-gy)<14))r='salivaires';
+ else if(Math.hypot(x-215,y-80)<16)r='bouche';
+ else if(st(P.rectum,26)&&y>552)r=y>598?'anus':'rectum';
+ else if(c.isPointInPath(P.vesicule,x,y)||Math.hypot(x-196,y-292)<14)r='vesicule';
+ else if(c.isPointInPath(P.estomac,x,y))r='estomac';
+ else if(st(P.colon,32))r='gros';
+ else if(c.isPointInPath(P.pancreas,x,y)||st(P.pancreas,10))r='pancreas';
+ else if(st(P.grele,22))r='grele';
+ else if(c.isPointInPath(P.foie,x,y))r='foie';
+ else if(y>98&&y<128&&Math.abs(x-215)<14)r='pharynx';
+ else if(st(P.oesophage,20))r='oesophage';
+ c.restore();return r}
+
+/* Dessine le corps. actifs = organes en vedette (les autres sont estompés); noms = étiquettes */
+function dessinerCorps(actifs,noms,o={}){
+ ctx.save();ctx.translate(BX,BY);
+ const a=k=>!actifs||actifs.includes(k)?1:.3,stroke=(p,c,w,al)=>{ctx.globalAlpha=al;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(p)},fill=(p,c,al,b)=>{ctx.globalAlpha=al;ctx.fillStyle=c;ctx.fill(p);if(b){ctx.strokeStyle=b;ctx.lineWidth=1.6;ctx.stroke(p)}};
+ fill(P.corps,PAL.peau,1,PAL.peauB);fill(P.tete,PAL.peau,1,PAL.peauB);
+ // glandes salivaires
+ for(const[x,y,rx,ry]of GL){ctx.globalAlpha=a('salivaires');ctx.fillStyle=PAL.panc;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()}
+ // bouche (lèvres et dents)
+ ctx.globalAlpha=a('bouche');const ouv=o.mache?(.5+.5*Math.sin(o.t*14))*6:2;ctx.fillStyle=PAL.muqF;ctx.beginPath();ctx.ellipse(215,80,15,4+ouv,0,0,7);ctx.fill();
+ ctx.fillStyle=PAL.dent;ctx.fillRect(204,76-ouv,22,3.2);ctx.fillRect(204,81+ouv,22,3.2);
+ // foie et vésicule
+ fill(P.foie,PAL.foie,a('foie'),PAL.foieF);
+ ctx.globalAlpha=Math.max(a('foie'),a('vesicule'));ctx.strokeStyle=PAL.vesi;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(196,300);ctx.quadraticCurveTo(196,322,200,334);ctx.stroke();
+ fill(P.vesicule,PAL.vesi,a('vesicule'));
+ // pharynx + œsophage
+ const tube=(p,w,k)=>{stroke(p,PAL.tubeF,w+4,a(k));stroke(p,PAL.tube,w,a(k))};
+ ctx.globalAlpha=a('pharynx');ctx.fillStyle=PAL.tube;ctx.beginPath();ctx.roundRect(207,94,16,26,6);ctx.fill();
+ tube(P.oesophage,11,'oesophage');
+ // estomac (avec vagues de brassage)
+ ctx.save();if(o.brasse){const s=1+.035*Math.sin(o.t*5);ctx.translate(266,270);ctx.scale(s,2-s);ctx.translate(-266,-270)}
+ fill(P.estomac,PAL.tube,a('estomac'),PAL.tubeF);ctx.restore();
+ // pancréas
+ fill(P.pancreas,PAL.panc,a('pancreas'),PAL.pancF);
+ ctx.globalAlpha=a('pancreas');ctx.strokeStyle=PAL.pancF;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(214,344);ctx.lineTo(202,342);ctx.stroke();
+ // intestin grêle
+ tube(P.grele,13,'grele');
+ // gros intestin (avec bosselures)
+ ctx.globalAlpha=a('gros');stroke(P.colon,PAL.grosF,30,a('gros'));stroke(P.colon,PAL.gros,25,a('gros'));
+ ctx.strokeStyle=PAL.grosF;ctx.lineWidth=1.3;for(let s=LONG[32]+12;s<LONG[44];s+=17){const[x,y]=surTrajet(s),[x2,y2]=surTrajet(s+1),nx=-(y2-y),ny=x2-x,n=Math.hypot(nx,ny)||1;ctx.beginPath();ctx.moveTo(x+nx/n*11,y+ny/n*11);ctx.lineTo(x-nx/n*11,y-ny/n*11);ctx.stroke()}
+ // appendice
+ ctx.strokeStyle=PAL.gros;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(130,526);ctx.quadraticCurveTo(128,542,138,548);ctx.stroke();
+ // rectum et anus
+ stroke(P.rectum,PAL.grosF,22,Math.max(a('rectum'),a('anus')));stroke(P.rectum,PAL.gros,17,Math.max(a('rectum'),a('anus')));
+ ctx.globalAlpha=1;
+ // bol alimentaire
+ if(o.bol){const[x,y]=o.bol;ctx.fillStyle=sombre?'#c08a52':'#9a6a3a';ctx.beginPath();ctx.arc(x,y,o.bolR||8,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(x-2.5,y-2.5,2.6,0,7);ctx.fill()}
+ // étiquettes
+ if(noms){for(const[k,g]of Object.entries(ORG)){const al=!actifs||actifs.includes(k)||(k==='anus'&&actifs.includes('rectum'))?1:.45;ctx.globalAlpha=al;
+  const lx=g.cote>0?352:78;ctx.strokeStyle=PAL.sub;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(g.pt[0],g.pt[1]);ctx.lineTo(g.cote>0?lx-4:lx+4,g.ly);ctx.stroke();
+  const mots=g.nom.split(' ');if(g.nom.length>12&&mots.length>1){texte(mots[0],lx,g.ly-3,{t:13.5,a:g.cote>0?'left':'right',w:700});texte(mots.slice(1).join(' '),lx,g.ly+12,{t:13.5,a:g.cote>0?'left':'right',w:700})}
+  else texte(g.nom,lx,g.ly+5,{t:13.5,a:g.cote>0?'left':'right',w:700})}ctx.globalAlpha=1}
+ ctx.restore();
+}
+</script>
+<script>
+/* =========================================================
+   Écran 1 : Le trajet (loupe sur les molécules)
+   ========================================================= */
+const LC={x:722,y:284,r:200};               // loupe
+let familles={g:true,p:true,l:true,a:true};
+const ETAPES=[
+ {t:'La bouche',org:['bouche','salivaires'],s:0,fond:'salive',
+  meca:'Les dents coupent et broient les aliments (mastication). La langue les mélange avec la salive pour former le bol alimentaire, puis l\'avale (déglutition).',
+  chim:'La <b>salive</b>, fabriquée par les <b>glandes salivaires</b>, contient l\'<b>amylase salivaire</b>. Elle commence à couper l\'amidon en maltose.',
+  loupe:'L\'amylase salivaire coupe des morceaux de maltose au bout des longues chaînes d\'amidon. Les protéines et les lipides ne changent pas encore.'},
+ {t:'Le pharynx et l\'œsophage',org:['pharynx','oesophage'],s:4,fond:'salive',
+  meca:'Le bol alimentaire passe par le pharynx. L\'œsophage le pousse ensuite jusqu\'à l\'estomac par des contractions en vague (péristaltisme).',
+  chim:null,
+  loupe:'Les molécules ne changent pas : le bol alimentaire ne fait que passer.'},
+ {t:'L\'estomac',org:['estomac'],s:9,fond:'acide',
+  meca:'Les muscles de l\'estomac brassent les aliments avec le suc gastrique. Le mélange devient une bouillie : le chyme.',
+  chim:'Les <b>glandes gastriques</b> fabriquent le <b>suc gastrique</b>, très acide. Sa <b>pepsine</b> coupe les protéines en peptides. L\'acidité arrête l\'amylase salivaire.',
+  loupe:'La pepsine coupe les longues protéines en peptides, de petites chaînes d\'acides aminés.'},
+ {t:'L\'intestin grêle : la bile',org:['foie','vesicule','grele'],s:15,fond:'grele',
+  meca:'La <b>bile</b>, fabriquée par le <b>foie</b> et gardée dans la <b>vésicule biliaire</b>, sépare les grosses gouttes de gras en fines gouttelettes (émulsion). La bile n\'est pas une enzyme.',
+  chim:null,chimNon:'Aucune : les molécules de lipides ne changent pas. Mais les gouttelettes offrent beaucoup plus de surface aux enzymes.',
+  loupe:'La bile sépare la grosse goutte de gras en petites gouttelettes.'},
+ {t:'L\'intestin grêle : le suc pancréatique',org:['pancreas','grele'],s:17,fond:'grele',
+  meca:'Les contractions de l\'intestin grêle mélangent le chyme avec les sucs digestifs.',
+  chim:'Le <b>pancréas</b> envoie le <b>suc pancréatique</b> : l\'<b>amylase pancréatique</b> coupe le reste de l\'amidon en maltose, la <b>trypsine</b> coupe les peptides en plus petits peptides et la <b>lipase</b> coupe les lipides en acides gras et glycérol.',
+  loupe:'Trois enzymes travaillent en même temps : chaque enzyme ne coupe qu\'une sorte de molécule.'},
+ {t:'L\'intestin grêle : le suc intestinal',org:['grele'],s:23,fond:'grele',
+  meca:'Les contractions de l\'intestin grêle font avancer le chyme.',
+  chim:'Les <b>glandes intestinales</b> fabriquent le <b>suc intestinal</b> : la <b>maltase</b> coupe le maltose en glucose et les <b>peptidases</b> coupent les peptides en acides aminés. La digestion chimique est terminée.',
+  loupe:'Il ne reste que de petits nutriments : glucose, acides aminés, acides gras et glycérol. Les fibres, elles, ne sont pas digérées.'},
+ {t:'L\'intestin grêle : l\'absorption',org:['grele'],s:27,fond:'grele',paroi:'villo',
+  meca:'Les nutriments touchent la paroi de l\'intestin grêle, couverte de plis et de villosités.',
+  abs:'Le <b>glucose</b> et les <b>acides aminés</b> passent dans le <b>sang</b>. Les <b>acides gras</b> et le <b>glycérol</b> passent dans la <b>lymphe</b> (vaisseau chylifère). Une grande partie de l\'eau et les vitamines du repas sont aussi absorbées ici.',
+  loupe:'Les petits nutriments traversent la paroi des villosités : vers le sang (rouge) ou vers la lymphe (jaune pâle).'},
+ {t:'Le gros intestin',org:['gros'],s:41,fond:'colon',paroi:'colon',
+  meca:'Le gros intestin fait avancer lentement les restes et les compacte.',
+  abs:'Il absorbe <b>l\'eau</b> qui reste et des <b>minéraux</b>. Ses bactéries (la <b>flore intestinale</b>) mangent les fibres et fabriquent de la <b>vitamine K</b> et des <b>vitamines B</b>, qui sont absorbées aussi.',
+  loupe:'Les bactéries grignotent les fibres et libèrent des vitamines K et B. L\'eau et les minéraux passent dans le sang.'},
+ {t:'Le rectum et l\'anus',org:['rectum','anus'],s:47,fond:'colon',
+  meca:'Les restes non digérés (fibres, bactéries, cellules mortes de la paroi) forment les <b>selles</b>. Le rectum les garde jusqu\'à ce qu\'elles soient évacuées par l\'<b>anus</b> (défécation).',
+  chim:null,
+  loupe:'Il ne reste que des déchets : ils forment les selles, qui seront évacuées.'}
+];
+const BIL=[{g:[0,1],p:[0],l:[0]},{g:[0,1],p:[0],l:[0]},{g:[0,1],p:[1],l:[0]},{g:[0,1],p:[1],l:[1]},{g:[1],p:[1],l:[2]},{g:[2],p:[2],l:[2]},{g:[3],p:[3],l:[3]},{g:[3],p:[3],l:[3]},{g:[3],p:[3],l:[3]}];
+const BILN={g:['Amidon','Maltose','Glucose','Dans le sang'],p:['Protéines','Peptides','Acides aminés','Dans le sang'],l:['Grosses gouttes','Gouttelettes','Acides gras + glycérol','Dans la lymphe']};
+const ENZ=()=>({amyS:'#3d8bd9',pep:'#c2417a',bile:PAL.vesi,amyP:'#2f7fc2',tryp:'#8a4fd0',lip:'#d08a1a',malt:'#1f9c8a',pept:'#5c6bd6',bac:PAL.bac});
+
+let LP={objs:[],spr:[],e:0,phase:'actif',attente:0,dist:0,cible:0,cool:{},cpt:{},comp:0,t:0};
+const dansLoupe=(r=150)=>{const a=Math.random()*7,d=Math.sqrt(Math.random())*r;return[Math.cos(a)*d,Math.sin(a)*d*.8-20]};
+function mk(k,o={}){const[x,y]=dansLoupe();return Object.assign({k,x,y,vx:rnd(-8,8),vy:rnd(-8,8),a:rnd(-.6,.6),va:0,id:Math.random()},o)}
+const aaCoul=()=>PAL.pro[Math.random()*PAL.pro.length|0];
+function repas(){
+ const L=[];for(let i=0;i<3;i++)L.push(mk('g',{n:8}));
+ for(let i=0;i<3;i++)L.push(mk('p',{c:Array.from({length:7},aaCoul)}));
+ L.push(mk('l',{s:4}));L.push(mk('f',{n:6}));
+ for(let i=0;i<5;i++)L.push(mk('e'));for(let i=0;i<3;i++)L.push(mk('m'));for(let i=0;i<2;i++)L.push(mk('v',{lettre:''}));
+ return L}
+const fam=o=>({g:'g',p:'p',l:'l',gl:'l',ag:'l'}[o.k]||'a');
+const pres=(o,dd=24)=>({x:o.x+rnd(-dd,dd),y:o.y+rnd(-dd,dd)});
+/* Règles de chaque étape : enzyme (couleur, nom), test, action (renvoie les nouvelles molécules) */
+function regles(e){
+ const Z=ENZ();
+ const cut=(o,n)=>{const q=Object.assign(mk(o.k),pres(o),{n});o.n-=n;return[q]};
+ const cutP=(o,n)=>{const q=Object.assign(mk('p'),pres(o),{c:o.c.slice(-n)});o.c=o.c.slice(0,-n);return[q]};
+ const absorbe=(o,v)=>{o.abs={t:0,v,x0:o.x,y0:o.y,xc:clamp(o.x,-130,130)};return[]};
+ switch(e){
+  case 0:return[{nom:'Amylase salivaire',c:Z.amyS,test:o=>o.k==='g'&&o.n>=6,max:3,f:o=>cut(o,2)}];
+  case 2:return[{nom:'Pepsine',c:Z.pep,test:o=>o.k==='p'&&o.c.length>=5,f:o=>cutP(o,Math.floor(o.c.length/2))}];
+  case 3:return[{nom:'Bile',c:Z.bile,bile:true,test:o=>o.k==='l'&&o.s>=2,f:o=>{o.s--;return[Object.assign(mk('l'),pres(o,30),{s:1})]}}];
+  case 4:return[{nom:'Amylase pancréatique',c:Z.amyP,test:o=>o.k==='g'&&o.n>=3,f:o=>cut(o,2)},
+   {nom:'Trypsine',c:Z.tryp,test:o=>o.k==='p'&&o.c.length>=3,f:o=>cutP(o,2)},
+   {nom:'Lipase',c:Z.lip,test:o=>o.k==='l'&&o.s===1,f:o=>{o.k='gl';return[0,1,2].map(i=>Object.assign(mk('ag'),{x:o.x+12,y:o.y+(i-1)*12,a:0}))}}];
+  case 5:return[{nom:'Maltase',c:Z.malt,test:o=>o.k==='g'&&o.n===2,f:o=>cut(o,1)},
+   {nom:'Peptidase',c:Z.pept,test:o=>o.k==='p'&&o.c.length>=2,f:o=>cutP(o,1)}];
+  case 6:return[{abs:'sang',test:o=>(o.k==='g'&&o.n===1)||(o.k==='p'&&o.c.length===1)||(o.k==='v'),f:o=>absorbe(o,'sang')},
+   {abs:'lymphe',test:o=>o.k==='gl'||o.k==='ag',f:o=>absorbe(o,'lymphe')},
+   {abs:'sang',test:o=>o.k==='e',max:3,f:o=>absorbe(o,'sang')},{abs:'sang',test:o=>o.k==='m',max:1,f:o=>absorbe(o,'sang')}];
+  case 7:return[{abs:'sang',test:o=>o.k==='e'||o.k==='m',f:o=>absorbe(o,'sang'),lent:1.2},
+   {nom:'Bactéries',c:Z.bac,bac:true,test:o=>o.k==='f'&&o.n>=3,f:o=>{o.n--;return[Object.assign(mk('v'),pres(o,16),{lettre:Math.random()<.5?'K':'B',bact:true})]},lent:1.6},
+   {abs:'sang',test:o=>o.k==='v'&&o.bact&&o.age>1.2,f:o=>absorbe(o,'sang')}];
+  default:return[];
+ }
+}
+let REG=[];
+function initEtape(e){
+ LP.e=e;REG=regles(e);LP.cool={};LP.cpt={};LP.spr=[];LP.phase='actif';LP.attente=0;LP.t=0;
+ if(e===7&&!LP.objs.some(o=>o.k==='b')){for(let i=0;i<6;i++)LP.objs.push(mk('b'));for(let i=0;i<7;i++)LP.objs.push(mk('d',{r:rnd(7,12)}))}
+ if(e===8)LP.comp=0;
+ majFiche();
+}
+/* Applique tout de suite une étape (pour sauter d'une étape à l'autre) */
+function terminer(e){
+ const R=regles(e),cpt={};let fait=true,garde=0;
+ if(e===7&&!LP.objs.some(o=>o.k==='b')){for(let i=0;i<6;i++)LP.objs.push(mk('b'));for(let i=0;i<7;i++)LP.objs.push(mk('d',{r:rnd(7,12)}))}
+ while(fait&&garde++<400){fait=false;
+  R.forEach((r,i)=>{if(r.max&&(cpt[i]||0)>=r.max)return;const o=LP.objs.find(o=>!o.abs&&(r.test.length&&r.test(Object.assign(o,{age:99}))));if(!o)return;
+   cpt[i]=(cpt[i]||0)+1;fait=true;if(r.abs){LP.objs.splice(LP.objs.indexOf(o),1)}else LP.objs.push(...r.f(o))})}
+ LP.objs=LP.objs.filter(o=>!o.abs);
+ if(e===8)LP.comp=1;
+}
+function allerA(e){ // reconstruit l'état juste avant l'étape e
+ LP.objs=repas();LP.comp=0;for(let i=0;i<e;i++)terminer(i);
+ LP.dist=LONG[ETAPES[e].s];LP.cible=LP.dist;initEtape(e);
+}
+function suivante(){
+ if(LP.phase==='trajet')return;
+ if(LP.phase==='actif'){LP.spr=[];LP.objs.forEach(o=>{if(o.abs)o.mort=true});LP.objs=LP.objs.filter(o=>!o.mort);terminer(LP.e);LP.phase='fini'}
+ if(LP.e>=ETAPES.length-1){majFiche();return}
+ LP.phase='trajet';LP.cible=LONG[ETAPES[LP.e+1].s];majFiche();
+}
+function precedente(){if(LP.e>0)allerA(LP.e-1);else allerA(0)}
+
+function majFiche(){
+ const E=ETAPES[LP.e],n=LP.e+1;
+ $('#numEt').textContent=`${n} / ${ETAPES.length}`;$('#prec').disabled=LP.e===0&&LP.phase!=='trajet';$('#suiv').disabled=LP.e===ETAPES.length-1&&LP.phase!=='actif';
+ const enRoute=LP.phase==='trajet'?ETAPES[LP.e+1]:E;
+ const sec=(cl,t,c)=>`<span class="etq ${cl}">${t}</span><p${c?'':' class="rien"'}>${c||'Aucune : cet organe ne fabrique pas de suc digestif.'}</p>`;
+ $('#fiche').innerHTML=`<h2>${LP.phase==='trajet'?'En route vers… ':''}${enRoute.t}</h2>`+sec('meca','Transformation mécanique',enRoute.meca)+
+  (enRoute.abs?sec('abs','Absorption',enRoute.abs):enRoute.chimNon?`<span class="etq chim">Transformation chimique</span><p class="rien">${enRoute.chimNon}</p>`:sec('chim','Transformation chimique',enRoute.chim));
+ const b=BIL[LP.phase==='fini'||LP.phase==='trajet'?LP.e:Math.max(0,LP.e-1)]||BIL[0],cols={g:'var(--glu)',p:'var(--pro)',l:'var(--lip)'};
+ const lg={g:'<svg viewBox="0 0 22 18"><path d="M7 4.5 11 2.2l4 2.3v4.6l-4 2.3-4-2.3z" fill="currentColor"/></svg>',p:'<svg viewBox="0 0 22 18"><circle cx="6" cy="9" r="4" fill="currentColor"/><circle cx="15" cy="9" r="4" fill="currentColor" opacity=".6"/></svg>',l:'<svg viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 2v14"/><path d="M3 5h4l3 2 3-2 3 2 3-2M3 13h4l3-2 3 2 3-2 3 2"/></svg>'};
+ $('#bilan').innerHTML=['g','p','l'].map(f=>`<div class="l"><b style="color:${cols[f]}"><span class="lg">${lg[f]}</span> ${nomsF[f]}</b><div class="ch">${BILN[f].map((t,i)=>`${i?'<i>›</i>':''}<span class="${b[f].includes(i)?'on':''}" style="${b[f].includes(i)?`background:${cols[f]}`:''}">${t}</span>`).join('')}</div></div>`).join('')+
+  `<div class="l"><b style="color:var(--aut)">Fibres</b><div class="ch"><span${LP.e>=7?' class="on" style="background:var(--aut)"':''}>Jamais digérées : nourriture des bactéries du gros intestin</span></div></div>`;
+}
+
+function etape1(dt){
+ LP.t+=dt;
+ if(LP.phase==='trajet'){LP.dist=Math.min(LP.cible,LP.dist+dt*170);if(LP.dist>=LP.cible){initEtape(LP.e+1)}}
+ else if(LP.phase==='actif'){
+  REG.forEach((r,i)=>{
+   LP.cool[i]=(LP.cool[i]||0)-dt;if(LP.cool[i]>0)return;if(r.max&&(LP.cpt[i]||0)>=r.max)return;
+   const actifs=LP.spr.filter(s=>s.r===i).length;if(!r.abs&&actifs>=2)return;
+   const c=LP.objs.filter(o=>!o.cible&&!o.abs&&r.test(o));if(!c.length)return;
+   const o=c[Math.random()*c.length|0];LP.cpt[i]=(LP.cpt[i]||0)+1;
+   if(r.abs){r.f(o);LP.cool[i]=.28*(r.lent||1);return}
+   o.cible=true;const an=Math.random()*7;LP.spr.push({r:i,o,x:Math.cos(an)*(LC.r+20),y:Math.sin(an)*(LC.r+20),t:0,etat:0});LP.cool[i]=.5*(r.lent||1)});
+  const restants=REG.some((r,i)=>!(r.max&&(LP.cpt[i]||0)>=r.max)&&LP.objs.some(o=>!o.abs&&r.test(o)));
+  if(!restants&&!LP.spr.length&&!LP.objs.some(o=>o.abs)&&LP.t>1.5){LP.phase='fini';LP.attente=0;majFiche()}
+ }else if(LP.phase==='fini'){LP.attente+=dt;if($('#auto').getAttribute('aria-pressed')==='true'&&LP.attente>3.2&&LP.e<ETAPES.length-1)suivante()}
+ if(LP.e===8)LP.comp=Math.min(1,LP.comp+dt*.35);
+ // enzymes qui se déplacent
+ for(const s of LP.spr){const r=REG[s.r];
+  if(s.etat===0){s.t+=dt*1.3;const k=1-Math.exp(-dt*5);s.x=lerp(s.x,s.o.x-14,k);s.y=lerp(s.y,s.o.y,k);if(s.t>=1&&Math.hypot(s.x-s.o.x+14,s.y-s.o.y)<12){LP.objs.push(...r.f(s.o));s.o.cible=false;s.etat=1;s.t=0;s.vx=rnd(-60,60);s.vy=rnd(-60,60)}}
+  else{s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt}}
+ LP.spr=LP.spr.filter(s=>s.etat===0||s.t<.8);
+ // molécules qui flottent
+ const paroi=ETAPES[LP.e].paroi&&LP.phase!=='trajet',ymax=paroi?LC.r*.36:LC.r*.62,brasse=LP.e===2&&LP.phase!=='trajet';
+ for(const o of LP.objs){o.age=(o.age||0)+dt;
+  if(o.abs){o.abs.t+=dt*.7;const u=o.abs.t;const yw=LC.r*.58;if(u<1){o.x=lerp(o.abs.x0,o.abs.xc,u);o.y=lerp(o.abs.y0,yw,u*u)}else{o.y=yw+(u-1)*90;o.x+=(o.abs.v==='sang'?40:15)*dt}continue}
+  if(o.cible){o.vx*=.9;o.vy*=.9}
+  o.vx+=rnd(-30,30)*dt;o.vy+=rnd(-30,30)*dt;if(brasse){o.vx+=-o.y*.25*dt*3;o.vy+=o.x*.25*dt*3}
+  if(LP.comp>0){o.vx+=(-o.x)*LP.comp*dt*.8;o.vy+=(-o.y)*LP.comp*dt*.8}
+  const vm=brasse?45:18,v=Math.hypot(o.vx,o.vy);if(v>vm){o.vx*=vm/v;o.vy*=vm/v}
+  o.x+=o.vx*dt;o.y+=o.vy*dt;o.a+=o.va*dt;o.va=clamp(o.va+rnd(-1,1)*dt,-.4,.4);
+  const lim=LC.r-40;if(o.x<-lim){o.x=-lim;o.vx=Math.abs(o.vx)}if(o.x>lim){o.x=lim;o.vx=-Math.abs(o.vx)}if(o.y<-lim+10){o.y=-lim+10;o.vy=Math.abs(o.vy)}if(o.y>ymax){o.y=ymax;o.vy=-Math.abs(o.vy)}
+ }
+ LP.objs=LP.objs.filter(o=>!o.abs||o.abs.t<1.9);
+}
+function dessinerMol(o){
+ ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.a);
+ if(o.abs&&o.abs.t>1)ctx.globalAlpha*=clamp(1.9-o.abs.t,0,1);
+ switch(o.k){
+  case'g':chaineGlu(o.n,PAL.glu,PAL.gluF);break;
+  case'p':chainePro(o.c);break;
+  case'l':o.s>=2?goutte(o.s):(goutte(1),triglyceride(.75));break;
+  case'gl':glycerol(0,0);break;
+  case'ag':acideGras();break;
+  case'f':chaineGlu(o.n,PAL.fib,PAL.fibF,8,17,0);break;
+  case'e':ctx.rotate(-o.a);eauD();break;
+  case'm':mineral();break;
+  case'v':ctx.rotate(-o.a);vitamine(o.lettre);break;
+  case'b':bacterie(LP.t+o.id*9);break;
+  case'd':ctx.fillStyle=PAL.selle;ctx.beginPath();ctx.ellipse(0,0,o.r,o.r*.75,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.arc(-o.r*.3,-o.r*.25,o.r*.28,0,7);ctx.fill();break;
+ }
+ ctx.restore();
+}
+function dessinerLoupe(){
+ const E=ETAPES[LP.e],R=LC.r,enRoute=LP.phase==='trajet';
+ ctx.save();ctx.translate(LC.x,LC.y);
+ ctx.fillStyle=PAL.fond;ctx.beginPath();ctx.arc(0,0,R+8,0,7);ctx.fill();
+ ctx.save();ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.clip();
+ ctx.fillStyle=PAL[E.fond];ctx.fillRect(-R,-R,2*R,2*R);
+ if(LP.e===2&&!enRoute)pastille('Très acide (pH ≈ 2)',0,-R+34,'#c2417a',{t:12.5});
+ // paroi de l'intestin
+ if(E.paroi&&!enRoute){const y0=R*.5;
+  ctx.fillStyle=PAL.muq;ctx.beginPath();ctx.moveTo(-R,R);
+  if(E.paroi==='villo'){for(let x=-R;x<=R;x+=46){ctx.lineTo(x,y0+40);ctx.lineTo(x+6,y0+4);ctx.quadraticCurveTo(x+17,y0-26,x+28,y0+4);ctx.lineTo(x+34,y0+40)}}
+  else{for(let x=-R;x<=R;x+=8)ctx.lineTo(x,y0+20+Math.sin(x/30)*6)}
+  ctx.lineTo(R,R);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=PAL.sang;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-R,y0+62);ctx.lineTo(R,y0+62);ctx.stroke();
+  if(E.paroi==='villo'){ctx.lineWidth=3;for(let x=-R;x<=R;x+=46){ctx.beginPath();ctx.moveTo(x+12,y0+62);ctx.lineTo(x+12,y0+2);ctx.quadraticCurveTo(x+17,y0-14,x+22,y0+2);ctx.lineTo(x+22,y0+62);ctx.stroke()}
+   ctx.strokeStyle=PAL.lympheF;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-R,y0+84);ctx.lineTo(R,y0+84);ctx.stroke();ctx.strokeStyle=PAL.lymphe;ctx.lineWidth=4;ctx.stroke();
+   texte('Sang',-R*.55,y0+57,{t:12.5,c:PAL.sang,w:800});texte('Lymphe',-R*.15,y0+80,{t:12.5,c:PAL.lympheF,w:800});}
+  else texte('Sang',-R*.4,y0+57,{t:12.5,c:PAL.sang,w:800});
+ }
+ // selles qui se forment
+ if(LP.e===8&&LP.comp>0){ctx.globalAlpha=LP.comp*.85;ctx.fillStyle=PAL.selle;ctx.beginPath();ctx.ellipse(0,0,lerp(R*.9,110,LP.comp),lerp(R*.8,80,LP.comp),0,0,7);ctx.fill();ctx.globalAlpha=1}
+ for(const o of LP.objs){const f=fam(o);ctx.globalAlpha=familles[f]?1:.12;dessinerMol(o)}ctx.globalAlpha=1;
+ // enzymes
+ for(const s of LP.spr){const r=REG[s.r];ctx.save();ctx.translate(s.x,s.y);ctx.globalAlpha=s.etat?clamp(1-s.t/.8,0,1):1;
+  if(r.bile)bileD();else if(r.bac)bacterie(LP.t,1.1);else enzyme(r.c,s.etat?.2:.5+.4*Math.sin(LP.t*12));
+  texte(r.nom,0,26,{t:12,w:800,c:r.c});ctx.restore()}
+ ctx.restore();
+ ctx.strokeStyle=sombre?'rgba(255,255,255,.35)':'rgba(40,60,40,.25)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.stroke();
+ ctx.restore();
+ // titre de la loupe
+ pastille(enRoute?'En route…':'Dans la loupe : '+E.t.replace(/^L'intestin grêle : .*/,'l\'intestin grêle').replace(/^(La|Le|L')\s?/,m=>m.toLowerCase()),LC.x,LC.y-LC.r-22,sombre?'#3f7f2c':'#2f7d27',{t:14});
+}
+function scene1(dt){
+ const E=ETAPES[LP.e],enRoute=LP.phase==='trajet';
+ const bol=surTrajet(LP.dist);
+ dessinerCorps(enRoute?null:E.org,noms,{bol,mache:LP.e===0&&!enRoute&&LP.phase==='actif',brasse:LP.e===2&&!enRoute,t:LP.t,bolR:LP.e>=7?10:8});
+ // trait de la loupe vers le bol
+ const bx=bol[0]+BX,by=bol[1]+BY,an=Math.atan2(by-LC.y,bx-LC.x);
+ ctx.strokeStyle=sombre?'rgba(255,255,255,.3)':'rgba(40,60,40,.3)';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(LC.x+Math.cos(an)*(LC.r+8),LC.y+Math.sin(an)*(LC.r+8));ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='rgba(255,255,255,0)';ctx.strokeStyle=sombre?'rgba(255,255,255,.6)':'rgba(40,60,40,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,14,0,7);ctx.stroke();
+ dessinerLoupe();
+ // légende de la loupe
+ boite(470,LC.y+LC.r+22,512,640-LC.y-LC.r-30,16);
+ const tx=enRoute?'Le bol alimentaire avance dans le tube digestif.':E.loupe;
+ paragraphe(tx,488,LC.y+LC.r+46,480,{t:14.5,w:600});
+ // points d'étape
+ for(let i=0;i<ETAPES.length;i++){const x=LC.x-(ETAPES.length-1)*9+i*18,y=LC.y-LC.r-48;ctx.fillStyle=i<LP.e||(i===LP.e&&LP.phase!=='actif')?(sombre?'#7cc85a':'#2f7d27'):i===LP.e?(sombre?'#c8e6b8':'#8cc47a'):(sombre?'rgba(255,255,255,.2)':'rgba(0,0,0,.15)');ctx.beginPath();ctx.arc(x,y,i===LP.e?6:4.5,0,7);ctx.fill()}
+}
+</script>
+<script>
+/* =========================================================
+   Écran 2 : Les villosités (même longueur, plus de surface)
+   ========================================================= */
+const V={sig:55,vx:46,X0:24,X1:830,lanes:[{y0:78,type:0},{y0:356,type:2}],p:[],t:0,pred:null,verdict:false};
+const VBASE=170,VPAS=22;
+function profil(type,x,y0){
+ const base=y0+VBASE;if(type===0)return base;
+ const pli=base-54*(.5-.5*Math.cos(2*Math.PI*(x-V.X0)/150));if(type===1)return pli;
+ const u=((x-V.X0)%VPAS+VPAS)%VPAS;if(u<6||u>16)return pli;const d=(u-11)/5;return pli-40-6*Math.sqrt(Math.max(0,1-d*d));
+}
+function surface(type){if(type===0)return 1;let L=0,p=profil(type,V.X0,0);for(let x=V.X0+.5;x<=V.X1;x+=.5){const q=profil(type,x,0);L+=Math.hypot(.5,q-p);p=q}return L/(V.X1-V.X0)*(type===3?4:1)}
+const SURF=[0,1,2,3].map(surface);
+const PABS=[.08,.08,.08,.4];
+function initV(){V.p=[];V.t=0;V.lanes.forEach(l=>{l.abs=0;l.out=0;l.acc=0});V.verdict=false}
+function etape2(dt){
+ V.t+=dt;
+ V.lanes.forEach((l,li)=>{
+  l.acc+=dt*9;while(l.acc>=1){l.acc--;V.p.push({l:li,x:V.X0+4,y:l.y0+14+Math.random()*100,c:Math.random()*3|0,abs:null})}
+ });
+ const sous=4,h=dt/sous;
+ for(const q of V.p){const l=V.lanes[q.l];
+  if(q.abs){q.abs+=dt;if(q.abs<.5){q.y=lerp(q.y,l.y0+VBASE+24,1-Math.exp(-dt*10))}else q.x+=70*dt;continue}
+  for(let s=0;s<sous;s++){
+   const ox=q.x,oy=q.y;q.x+=V.vx*h+rnd(-1,1)*60*Math.sqrt(h);q.y+=(Math.random()+Math.random()+Math.random()-1.5)*V.sig*Math.sqrt(h);
+   if(q.y<l.y0+8)q.y=2*(l.y0+8)-q.y;
+   const hw=profil(l.type,q.x,l.y0);
+   if(q.y>hw){if(Math.random()<PABS[l.type]){q.abs=.001;l.abs++;break}q.x=ox;q.y=Math.min(oy,hw-.5)}
+   if(q.x>V.X1){q.dehors=true;l.out++;break}
+  }
+ }
+ V.p=V.p.filter(q=>!q.dehors&&!(q.abs>2.2));
+ if(V.pred&&!V.verdict&&V.lanes[1].abs+V.lanes[1].out>=110){V.verdict=true;majRes2()}
+ if(((V.t*4)|0)!==((V.t*4-dt*4)|0))majRes2();
+}
+function dessinerParoi(l,lab){
+ const y0=l.y0,t=l.type,base=y0+VBASE;
+ boite(V.X0-8,y0-30,V.X1-V.X0+16,VBASE+90,18);
+ ctx.fillStyle=PAL.grele;ctx.fillRect(V.X0,y0,V.X1-V.X0,VBASE);
+ // paroi
+ ctx.beginPath();ctx.moveTo(V.X0,base+50);for(let x=V.X0;x<=V.X1;x+=1)ctx.lineTo(x,profil(t,x,y0));ctx.lineTo(V.X1,base+50);ctx.closePath();ctx.fillStyle=PAL.muq;ctx.fill();
+ if(t===3){ctx.save();ctx.beginPath();for(let x=V.X0;x<=V.X1;x+=1)ctx.lineTo(x,profil(t,x,y0));ctx.strokeStyle=PAL.muqF;ctx.lineWidth=5;ctx.setLineDash([1.2,2]);ctx.stroke();ctx.restore()}
+ // capillaires
+ ctx.strokeStyle=PAL.sang;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(V.X0,base+26);ctx.lineTo(V.X1,base+26);ctx.stroke();
+ if(t>=2){ctx.lineWidth=2;ctx.globalAlpha=.7;for(let x=V.X0;x<V.X1-VPAS;x+=VPAS){const xm=x+11,top=profil(t,xm,y0);ctx.beginPath();ctx.moveTo(xm-2.5,base+24);ctx.lineTo(xm-2.5,top+8);ctx.lineTo(xm+2.5,top+8);ctx.lineTo(xm+2.5,base+24);ctx.stroke()}ctx.globalAlpha=1}
+ texte(lab,V.X0+4,y0-9,{t:15,a:'left',w:800});
+ texte(['Paroi lisse','Avec des plis','Plis + villosités','Plis + villosités + microvillosités'][t],V.X0+150,y0-9,{t:14,a:'left',w:600,c:PAL.sub});
+ texte('Sang',V.X0+6,base+46,{t:12.5,a:'left',w:800,c:PAL.sang});
+ // flèche du chyme
+ ctx.strokeStyle=PAL.sub;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(V.X1-80,y0+16);ctx.lineTo(V.X1-20,y0+16);ctx.lineTo(V.X1-28,y0+10);ctx.moveTo(V.X1-20,y0+16);ctx.lineTo(V.X1-28,y0+22);ctx.stroke();
+ texte('Chyme',V.X1-86,y0+21,{t:12.5,a:'right',w:700,c:PAL.sub});
+ // résultats
+ const tot=l.abs+l.out,pc=tot?Math.round(l.abs/tot*100):0,X=V.X1+18,Y=y0-30;
+ boite(X,Y,W-X-10,VBASE+90,18);
+ texte('Absorbés',X+(W-X-10)/2,Y+28,{t:13.5,w:700,c:PAL.sub});
+ texte(tot>=10?pc+' %':'…',X+(W-X-10)/2,Y+70,{t:36,w:800});
+ const bw=W-X-40;ctx.fillStyle=sombre?'rgba(255,255,255,.12)':'rgba(0,0,0,.08)';ctx.beginPath();ctx.roundRect(X+15,Y+86,bw,12,6);ctx.fill();
+ ctx.fillStyle=sombre?'#7cc85a':'#2f7d27';ctx.beginPath();ctx.roundRect(X+15,Y+86,bw*(tot?l.abs/tot:0),12,6);ctx.fill();
+ texte(`${l.abs} dans le sang`,X+15,Y+122,{t:13,a:'left',w:700,c:PAL.sang});
+ texte(`${l.out} perdus`,X+15,Y+142,{t:13,a:'left',w:700,c:PAL.sub});
+ if(V.pred!==null)texte(`Surface ×${SURF[t].toFixed(1).replace('.',',')}`,X+15,Y+170,{t:13.5,a:'left',w:800});
+ if(t===3){ // loupe sur les microvillosités
+  const cx=X+(W-X-10)/2,cy=Y+212,r=30;ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.clip();ctx.fillStyle=PAL.grele;ctx.fillRect(cx-r,cy-r,2*r,2*r);
+  ctx.fillStyle=PAL.muq;ctx.fillRect(cx-r,cy,2*r,r);for(let x=cx-r;x<cx+r;x+=5){ctx.beginPath();ctx.roundRect(x,cy-12,3,14,1.5);ctx.fill()}ctx.restore();
+  ctx.strokeStyle=PAL.sub;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke()}
+}
+function scene2(){
+ dessinerParoi(V.lanes[0],'A');dessinerParoi(V.lanes[1],'B');
+ const col=[PAL.glu,PAL.pro[0],PAL.lip];
+ for(const q of V.p){ctx.globalAlpha=q.abs>1.4?clamp((2.2-q.abs)/.8,0,1):1;ctx.fillStyle=q.abs?PAL.sang:col[q.c];ctx.beginPath();ctx.arc(q.x,q.y,3.6,0,7);ctx.fill()}ctx.globalAlpha=1;
+}
+function majRes2(){
+ if(V.pred===null){$('#res2').innerHTML='<h2>Pourquoi des villosités?</h2><p class="muted">Fais d\'abord ta prédiction.</p>';return}
+ const[A,B]=V.lanes,pa=A.abs+A.out?A.abs/(A.abs+A.out):0,pb=B.abs+B.out?B.abs/(B.abs+B.out):0;
+ const noms=['une paroi lisse','des plis','des villosités','des microvillosités'];
+ let h=`<h2>Pourquoi des villosités?</h2>`;
+ if(V.pred&&V.verdict){const bon=B.type===0?'pareil':pb>pa+.05?'B':pa>pb+.05?'A':'pareil';h+=`<p class="verdict ${V.pred===bon?'ok':'bad'}">${V.pred===bon?'Bonne prédiction!':'Pas tout à fait.'}</p>`}
+ h+=B.type===0?`<p class="expl" style="margin-top:0">Les deux parois sont lisses : elles absorbent à peu près la même chose. Choisis une autre paroi pour B.</p>`
+  :`<p class="expl" style="margin-top:0">Les deux bouts d'intestin ont la <b>même longueur</b>. Mais avec ${noms[B.type]}, la paroi de B a <b>${SURF[B.type].toFixed(1).replace('.',',')} fois plus de surface de contact</b> dans ce modèle : les nutriments la touchent plus souvent et sont mieux absorbés avant de sortir.</p>`;
+ h+=`<p class="expl">Dans le vrai intestin grêle, les plis, les villosités et les microvillosités donnent une surface d'environ <b>30 m²</b>, la moitié d'un terrain de badminton, dans un tube d'environ 3 cm de diamètre.</p>`;
+ $('#res2').innerHTML=h;
+}
+
+/* =========================================================
+   Écran 3 : Vers le sang (diffusion)
+   ========================================================= */
+const D={sig:220,cL:0,cP:0,arr:.3,nut:'g',p:[],rbc:[],flux:0,fluxN:0,acc:0,t:0,pred:null,Y0:84,Y1:604};
+const ZX={lum:[30,370],cel:[370,450],int1:[450,520],pres:[520,610],int2:[610,660],loin:[660,740]};
+const CIBLES=[6,18,36,62,100],NUTN=['Presque rien','Peu','Moyen','Beaucoup','Énormément'];
+function initD(){D.cL=CIBLES[+$('#nut').value]/340;D.cP=D.cL*.1;D.p=[];D.flux=0;D.fluxN=0;D.t=0;D.rbc=Array.from({length:14},(_,i)=>({y:D.Y0+i*38,x:rnd(535,595)}));
+ const n=CIBLES[+$('#nut').value];for(let i=0;i<n;i++)D.p.push({x:rnd(40,360),y:rnd(D.Y0+6,D.Y1-6)});
+ const c=n/340,rem=(a,b,f)=>{for(let i=0;i<Math.round(c*(b-a)*f);i++)D.p.push({x:rnd(a,b),y:rnd(D.Y0+4,D.Y1-4)})};
+ rem(370,450,.6);rem(450,520,.4);rem(520,610,D.nut==='l'?.05:.12)}
+function zone(x){for(const k in ZX)if(x>=ZX[k][0]&&x<ZX[k][1])return k;return x<30?'lum':'loin'}
+function etape3(dt){
+ D.t+=dt;const circ=$('#circ').getAttribute('aria-pressed')==='true',lip=D.nut==='l',cible=CIBLES[+$('#nut').value];
+ // l'intestin reçoit toujours du chyme : on garde la quantité choisie
+ const nl=D.p.filter(q=>q.x<370).length;D.acc+=dt;
+ if(D.acc>.08){D.acc=0;if(nl<cible)D.p.push({x:rnd(32,60),y:rnd(D.Y0+6,D.Y1-6)});else if(nl>cible+3){const i=D.p.findIndex(q=>q.x<120);if(i>=0)D.p.splice(i,1)}}
+ // le sang qui arrive contient déjà un peu de glucose ou d'acides aminés
+ if(circ&&!lip&&Math.random()<dt*D.arr)D.p.push({x:rnd(525,605),y:D.Y0+2});
+ const perm={370:.55,450:.6,520:.5,610:0,660:0,740:0},sig=D.sig,sous=3,h=dt/sous;
+ for(const q of D.p){
+  for(let s=0;s<sous;s++){
+   const ox=q.x;let nx=q.x+(Math.random()+Math.random()+Math.random()-1.5)*sig*Math.sqrt(h),ny=q.y+(Math.random()+Math.random()+Math.random()-1.5)*sig*Math.sqrt(h);
+   const z=zone(q.x);if(circ&&z==='pres')ny+=(lip?60:150)*h;
+   for(const b of[370,450,520,610,660,740]){if((ox<b)!==(nx<b)){if(Math.random()>=perm[b])nx=ox;else if(b===520)D.flux+=nx>520?1:-1;break}}
+   if(nx<30)nx=60-nx;if(nx>738)nx=738;
+   if(ny<D.Y0){if(circ&&zone(nx)==='pres')ny=D.Y0+1;else ny=2*D.Y0-ny}
+   if(ny>D.Y1){if(circ&&zone(nx)==='pres'){q.parti=true;break}ny=2*D.Y1-ny}
+   q.x=nx;q.y=ny}
+ }
+ D.p=D.p.filter(q=>!q.parti);
+ if(circ)for(const r of D.rbc){r.y+=150*dt;if(r.y>D.Y1+12){r.y=D.Y0-12;r.x=rnd(535,595)}}
+ D.fluxN=lerp(D.fluxN,D.flux/dt,1-Math.exp(-dt*.35));D.flux=0;{const c=concentrations(),k=1-Math.exp(-dt*.7);D.cL=lerp(D.cL,c.lum,k);D.cP=lerp(D.cP,c.pres,k)}
+ if(((D.t*3)|0)!==((D.t*3-dt*3)|0))majRes3();
+}
+const sensD=()=>D.cL>D.cP*1.3+.004?1:D.cP>D.cL*1.3+.004?-1:0;
+function concentrations(){const c=k=>D.p.filter(q=>zone(q.x)===k).length/(ZX[k][1]-ZX[k][0]);return{lum:c('lum'),pres:c('pres')}}
+function scene3(){
+ const Y0=D.Y0,Y1=D.Y1,hh=Y1-Y0,lip=D.nut==='l';
+ boite(16,Y0-40,738,hh+56,18);
+ ctx.fillStyle=PAL.grele;ctx.fillRect(30,Y0,340,hh);
+ ctx.fillStyle=sombre?'rgba(255,200,180,.05)':'rgba(255,220,200,.35)';ctx.fillRect(450,Y0,70,hh);ctx.fillRect(610,Y0,50,hh);
+ // cellules de la paroi
+ for(let i=0;i<6;i++){const y=Y0+i*hh/6;ctx.fillStyle=PAL.muq;ctx.beginPath();ctx.roundRect(371,y+1.5,78,hh/6-3,8);ctx.fill();
+  ctx.fillStyle=PAL.muqF;ctx.beginPath();ctx.ellipse(418,y+hh/12,9,12,0,0,7);ctx.fill();
+  ctx.fillStyle=PAL.muq;for(let k=0;k<8;k++){ctx.beginPath();ctx.roundRect(361,y+6+k*(hh/6-12)/8,12,3.2,1.6);ctx.fill()}}
+ // vaisseaux : celui qui reçoit ce nutriment est le plus proche (capillaire pour le glucose et les acides aminés, chylifère pour les lipides)
+ const circ=$('#circ').getAttribute('aria-pressed')==='true',xs=lip?660:520,xl=lip?520:660;
+ ctx.fillStyle=sombre?'rgba(224,64,79,.22)':'rgba(210,43,60,.14)';ctx.fillRect(xs,Y0,xs===520?90:80,hh);
+ ctx.strokeStyle=PAL.sang;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(xs,Y0);ctx.lineTo(xs,Y1);ctx.moveTo(xs+(xs===520?90:80),Y0);ctx.lineTo(xs+(xs===520?90:80),Y1);ctx.stroke();
+ for(const r of D.rbc){const x=lip?lerp(668,732,(r.x-535)/60):r.x;ctx.fillStyle=PAL.sang;ctx.beginPath();ctx.ellipse(x,r.y,lip?10:11,6,0,0,7);ctx.fill();ctx.fillStyle=PAL.sangF;ctx.beginPath();ctx.ellipse(x,r.y,5,2.4,0,0,7);ctx.fill()}
+ const wl=xl===520?90:80;ctx.fillStyle=sombre?'rgba(242,231,168,.16)':'rgba(240,226,150,.4)';ctx.fillRect(xl,Y0,wl,hh);
+ ctx.strokeStyle=PAL.lympheF;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(xl,Y0);ctx.lineTo(xl,Y1);ctx.moveTo(xl+wl,Y0);ctx.lineTo(xl+wl,Y1);ctx.stroke();
+ if(circ){for(const[x,c]of[[xs+(xs===520?45:40),PAL.sang],[xl+wl/2,PAL.lympheF]]){ctx.strokeStyle=c;ctx.lineWidth=2.5;const y=Y1-26;ctx.beginPath();ctx.moveTo(x,y-18);ctx.lineTo(x,y);ctx.lineTo(x-6,y-7);ctx.moveTo(x,y);ctx.lineTo(x+6,y-7);ctx.stroke()}}
+ // étiquettes
+ texte('Intérieur de l\'intestin grêle',200,Y0-14,{t:14,w:800});
+ texte('Cellules',410,Y0-14,{t:13,w:800});
+ texte('Sang',xs+(xs===520?45:40),Y0-14,{t:14,w:800,c:PAL.sang});
+ texte('Lymphe',xl+wl/2,Y0-14,{t:14,w:800,c:sombre?PAL.lymphe:PAL.lympheF});
+ // particules
+ for(const q of D.p){ctx.save();ctx.translate(q.x,q.y);
+  if(D.nut==='g'){ctx.scale(.62,.62);hexa(0,0,8.5,PAL.glu,PAL.gluF)}else if(D.nut==='a'){ctx.fillStyle=PAL.proL;ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill()}
+  else{ctx.fillStyle=PAL.lip;ctx.beginPath();ctx.arc(0,0,4.6,0,7);ctx.fill();ctx.strokeStyle=PAL.lipF;ctx.lineWidth=1.2;ctx.stroke()}ctx.restore()}
+ // concentrations
+ const c={lum:D.cL,pres:D.cP},X=770,Wd=W-X-12;boite(X,Y0-40,Wd,hh+56,18);
+ texte('Concentration',X+Wd/2,Y0-12,{t:14,w:800});
+ const cols=[['lum','Intestin',{g:PAL.glu,a:PAL.proL,l:PAL.lip}[D.nut]],['pres',lip?'Lymphe':'Sang',lip?PAL.lympheF:PAL.sang]];const mx=CIBLES[4]/340*1.05;
+ cols.forEach(([k,n,cl],i)=>{const bx=X+22+i*((Wd-44)/2+6),bw=(Wd-56)/2,v=clamp(c[k]/mx,0,1),bh=hh-80;
+  ctx.fillStyle=sombre?'rgba(255,255,255,.08)':'rgba(0,0,0,.06)';ctx.beginPath();ctx.roundRect(bx,Y0+20,bw,bh,10);ctx.fill();
+  ctx.fillStyle=cl;ctx.beginPath();ctx.roundRect(bx,Y0+20+bh*(1-v),bw,bh*v,10);ctx.fill();texte(n,bx+bw/2,Y0+bh+42,{t:13,w:800})});
+ // flèche du sens de la diffusion
+ const sens=sensD();if(sens){const d=sens,x0=lip?470:470,yA=Y0+hh/2;ctx.fillStyle=sombre?'rgba(124,200,90,.9)':'rgba(47,125,39,.9)';
+  ctx.save();ctx.translate(485,yA);ctx.scale(d,1);ctx.beginPath();ctx.moveTo(-40,-9);ctx.lineTo(14,-9);ctx.lineTo(14,-20);ctx.lineTo(40,0);ctx.lineTo(14,20);ctx.lineTo(14,9);ctx.lineTo(-40,9);ctx.closePath();ctx.fill();ctx.restore()}
+}
+function majRes3(){
+ if(D.pred===null){$('#res3').innerHTML='<h2>Vers le sang</h2><p class="muted">Réponds d\'abord à la question.</p>';return}
+ const c=concentrations(),lip=D.nut==='l',k='pres',nom={g:'glucose',a:'acides aminés',l:'acides gras et glycérol'}[D.nut],vers=lip?'la lymphe':'le sang';
+ const circ=$('#circ').getAttribute('aria-pressed')==='true',f=D.fluxN,sens=sensD();
+ let h=D.predTxt||'';h+=`<h2>${sens>0?'Ça entre!':sens<0?'Ça ressort!':'Presque à l\'équilibre'}</h2>`;
+ h+=`<div class="jauge"><span>Passent vers ${vers}</span><b>${sens===0?'≈ 0':(f>=0?'+':'−')+Math.abs(f).toFixed(1).replace('.',',')} par seconde</b></div>`;
+ if(sens>0)h+=`<p class="expl">Il y a plus de ${nom} dans l'intestin que dans ${vers} : ${lip?'ils diffusent':D.nut==='a'?'ils diffusent':'il diffuse'} du milieu <b>le plus concentré</b> vers le <b>moins concentré</b>.${circ?` ${lip?'La lymphe':'Le sang'} les emporte sans arrêt : la concentration y reste basse, donc ça continue d'entrer.`:''}</p>`;
+ else if(sens<0)h+=`<p class="expl">Maintenant, il y en a plus dans ${vers} que dans l'intestin : la diffusion se fait dans l'autre sens! La diffusion va toujours du plus concentré vers le moins concentré.</p>`;
+ else h+=`<p class="expl">Les concentrations sont presque égales : il en entre autant qu'il en ressort. ${!circ?`C'est pour ça que ${lip?'la lymphe':'le sang'} doit circuler : en emportant les nutriments, ${lip?'elle':'il'} garde une concentration plus basse que dans l'intestin.`:''}</p>`;
+ h+=`<p class="expl">${lip?'Les acides gras et le glycérol passent dans la <b>lymphe</b> (vaisseau chylifère), qui les amène au sang plus loin.':'Le glucose et les acides aminés passent dans les <b>capillaires sanguins</b> de la villosité.'}</p>`;
+ h+=`<p class="muted" style="margin-top:8px">Ceci est un modèle : en réalité, des protéines de transport aident aussi certains nutriments à traverser les membranes.</p>`;
+ $('#res3').innerHTML=h;
+}
+
+/* =========================================================
+   Écran 4 : Le gros intestin
+   ========================================================= */
+const G={X0:92,X1:905,Y0:215,Y1:465,lumps:[],gouttes:[],fibres:[],bact:[],vits:[],acc:0,accF:0,t:0,vitTot:0};
+function paramG(){const fib=+$('#fib').value,tr=+$('#tr').value,ab=$('#ab').getAttribute('aria-pressed')==='true';
+ const v=[16,32,70][tr]*[.85,1,1.15][fib]*(ab?1.35:1),k=.027*[1.1,1,.85][fib]*(ab?.85:1);
+ const w=Math.exp(-k*(G.X1-G.X0)/v);return{fib,tr,ab,v,k,w,sel:w>.66?0:w>=.38?1:2,nb:ab?3:14,prod:(ab?3:14)*[.15,.35,.6][fib]}}
+function initG(){G.lumps=[];G.gouttes=[];G.fibres=[];G.vits=[];G.bact=[];G.t=0;const p=paramG();
+ for(let x=G.X0;x<G.X1;x+=26)G.lumps.push({x:x+rnd(0,20),y:rnd(G.Y0+30,G.Y1-30),r:rnd(14,22)});
+ for(let i=0;i<p.nb;i++)G.bact.push({x:rnd(G.X0,G.X1),y:rnd(G.Y0+30,G.Y1-30),a:rnd(0,7),vie:1});
+ for(let i=0;i<[4,9,16][p.fib];i++)G.fibres.push({x:rnd(G.X0,G.X1),y:rnd(G.Y0+30,G.Y1-30),n:3+(Math.random()*3|0),a:rnd(-.5,.5)})}
+const eauX=(x,p)=>Math.exp(-p.k*(x-G.X0)/p.v);
+function etape4(dt){
+ const p=paramG();G.t+=dt;
+ // restes qui avancent
+ G.acc+=dt*p.v/26;while(G.acc>=1){G.acc--;G.lumps.push({x:G.X0-10,y:rnd(G.Y0+30,G.Y1-30),r:rnd(14,22)})}
+ G.accF+=dt*p.v/26*[.12,.3,.55][p.fib];while(G.accF>=1){G.accF--;G.fibres.push({x:G.X0-10,y:rnd(G.Y0+30,G.Y1-30),n:3+(Math.random()*3|0),a:rnd(-.5,.5)})}
+ for(const l of G.lumps){l.x+=p.v*dt;l.y+=Math.sin(G.t*2+l.r)*4*dt;
+  if(Math.random()<dt*p.k*eauX(l.x,p)*55){const haut=l.y<(G.Y0+G.Y1)/2;G.gouttes.push({x:l.x,y:l.y,ty:haut?G.Y0-6:G.Y1+6,t:0,m:Math.random()<.18})}}
+ G.lumps=G.lumps.filter(l=>l.x<G.X1+30);
+ for(const f of G.fibres){f.x+=p.v*dt;f.a+=rnd(-.3,.3)*dt}G.fibres=G.fibres.filter(f=>f.x<G.X1+30&&f.n>0);
+ for(const g of G.gouttes){g.t+=dt;g.y=lerp(g.y,g.ty,1-Math.exp(-dt*2.2));g.x+=p.v*.4*dt}G.gouttes=G.gouttes.filter(g=>g.t<1.8);
+ // bactéries : moins nombreuses avec les antibiotiques
+ const viv=G.bact.filter(b=>!b.meurt);if(viv.length>p.nb)viv.slice(p.nb).forEach(b=>b.meurt=true);
+ for(let n=viv.length;n<p.nb;n++)G.bact.push({x:rnd(G.X0,G.X1),y:rnd(G.Y0+30,G.Y1-30),a:rnd(0,7),vie:.01});
+ for(const b of G.bact){if(b.meurt)b.vie-=dt*.7;else b.vie=Math.min(1,b.vie+dt);
+  b.a+=rnd(-2,2)*dt;b.x+=Math.cos(b.a)*22*dt+p.v*.35*dt;b.y+=Math.sin(b.a)*22*dt;if(b.x>G.X1-10)b.x=G.X0+10;if(b.y<G.Y0+24||b.y>G.Y1-24)b.a=-b.a;b.y=clamp(b.y,G.Y0+24,G.Y1-24);
+  if(!b.meurt&&b.vie>.9)for(const f of G.fibres)if(Math.hypot(f.x-b.x,f.y-b.y)<28&&Math.random()<dt*[.6,.8,1][p.fib]*1.4){f.n--;G.vitTot++;G.vits.push({x:f.x,y:f.y,l:Math.random()<.5?'K':'B',t:0,ty:f.y<(G.Y0+G.Y1)/2?G.Y0-6:G.Y1+6});break}}
+ G.bact=G.bact.filter(b=>b.vie>0);
+ for(const v of G.vits){v.t+=dt;if(v.t>.8)v.y=lerp(v.y,v.ty,1-Math.exp(-dt*2))}G.vits=G.vits.filter(v=>v.t<2.6);
+ if(((G.t*3)|0)!==((G.t*3-dt*3)|0))majRes4();
+}
+function scene4(){
+ const p=paramG(),{X0,X1,Y0,Y1}=G,mid=(Y0+Y1)/2;
+ boite(20,Y0-120,W-40,Y1-Y0+230,22);
+ // paroi et capillaires
+ for(const y of[Y0-34,Y1+6]){ctx.fillStyle=PAL.muq;ctx.beginPath();ctx.roundRect(X0-20,y,X1-X0+40,28,10);ctx.fill();ctx.strokeStyle=PAL.sang;ctx.lineWidth=3.5;ctx.beginPath();for(let x=X0-10;x<=X1+10;x+=4)ctx.lineTo(x,y+14+Math.sin(x/22)*5);ctx.stroke()}
+ // contenu : de liquide (à gauche) à solide (à droite)
+ const gr=ctx.createLinearGradient(X0,0,X1,0);for(let i=0;i<=8;i++){const x=X0+(X1-X0)*i/8,w=eauX(x,p);gr.addColorStop(i/8,couleurSelle(w,.55))}
+ ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(X0,Y0);for(let x=X0;x<=X1;x+=6)ctx.lineTo(x,Y0+6*Math.sin((x-X0)/55*Math.PI)**2);ctx.lineTo(X1,Y1);for(let x=X1;x>=X0;x-=6)ctx.lineTo(x,Y1-6*Math.sin((x-X0)/55*Math.PI)**2);ctx.closePath();ctx.fill();
+ ctx.save();ctx.beginPath();ctx.rect(X0,Y0-30,X1-X0,Y1-Y0+60);ctx.clip();
+ for(const l of G.lumps){const w=eauX(l.x,p);ctx.fillStyle=couleurSelle(w,.9);ctx.beginPath();ctx.ellipse(l.x,l.y,l.r*(.62+.38*w),l.r*(.55+.3*w),0,0,7);ctx.fill()}
+ for(const f of G.fibres){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.a);ctx.scale(.75,.75);chaineGlu(f.n,PAL.fib,PAL.fibF,8,17,0);ctx.restore()}
+ for(const b of G.bact){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);ctx.globalAlpha=clamp(b.vie,0,1);bacterie(G.t+b.x*.01,.8);ctx.restore()}ctx.globalAlpha=1;
+ for(const g of G.gouttes){ctx.save();ctx.translate(g.x,g.y);ctx.globalAlpha=clamp(1.8-g.t,0,1);g.m?mineral():eauD(5);ctx.restore()}
+ for(const v of G.vits){ctx.save();ctx.translate(v.x,v.y);ctx.globalAlpha=clamp(2.6-v.t,0,1);vitamine(v.l);ctx.restore()}ctx.globalAlpha=1;ctx.restore();
+ // flèche et étiquettes
+ texte('Arrive de l\'intestin grêle',X0-10,Y0-60,{t:14,a:'left',w:800});texte('liquide',X0-10,Y0-42,{t:13,a:'left',w:600,c:PAL.sub});
+ texte('Vers le rectum',X1+10,Y0-60,{t:14,a:'right',w:800});texte(['selles liquides','selles normales','selles dures'][p.sel],X1+10,Y0-42,{t:13,a:'right',w:700,c:['#2f86d8',sombre?'#7cc85a':'#2f7d27','#b0283c'][p.sel]});
+ ctx.strokeStyle=PAL.sub;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(X0+250,Y0-55);ctx.lineTo(X1-200,Y0-55);ctx.lineTo(X1-210,Y0-63);ctx.moveTo(X1-200,Y0-55);ctx.lineTo(X1-210,Y0-47);ctx.stroke();
+ texte('Sang',X0-14,Y0-14,{t:12.5,a:'right',w:800,c:PAL.sang});texte('Sang',X0-14,Y1+26,{t:12.5,a:'right',w:800,c:PAL.sang});
+ // légende
+ const ly=Y1+62;let x=X0;const item=(f,t)=>{ctx.save();ctx.translate(x+10,ly);f();ctx.restore();texte(t,x+26,ly+5,{t:13,a:'left',w:700});ctx.font=`700 13px ${POL}`;x+=ctx.measureText(t).width+52};
+ item(()=>eauD(5),'Eau');item(mineral,'Minéraux');item(()=>{ctx.scale(.6,.6);chaineGlu(2,PAL.fib,PAL.fibF,8,17,0)},'Fibres');item(()=>bacterie(G.t,.7),'Bactéries (flore intestinale)');item(()=>vitamine('K'),'Vitamines K et B');
+}
+function couleurSelle(w,a){const c1=sombre?[170,160,120]:[222,205,150],c2=sombre?[110,72,40]:[122,82,48],u=clamp(w,0,1);return`rgba(${c1.map((c,i)=>Math.round(lerp(c2[i],c,u))).join(',')},${a})`}
+function majRes4(){
+ const p=paramG(),ech=['Liquides','Normales','Dures'],col=['#2f86d8','#2f9e5b','#b0283c'];
+ let h=`<h2>Ce qui sort du gros intestin</h2><div class="echelle">${ech.map((t,i)=>`<span class="${i===p.sel?'on':''}" style="${i===p.sel?`background:${col[i]}`:''}">${t}</span>`).join('')}</div>`;
+ h+=`<div class="jauge"><span>Eau réabsorbée par le gros intestin</span><b>${Math.round((1-p.w)*100)} %</b><div class="bar"><i style="width:${(1-p.w)*100}%;background:#2f86d8"></i></div></div>`;
+ h+=`<div class="jauge"><span>Vitamines K et B fabriquées</span><b>${p.prod<2?'Très peu':p.prod<4?'Peu':p.prod<6?'Bien':'Beaucoup'}</b><div class="bar"><i style="width:${p.prod/8.4*100}%;background:var(--aut)"></i></div></div>`;
+ const T=[`Le transit est trop rapide : le gros intestin n'a pas le temps d'absorber l'eau. Les selles sont liquides (<b>diarrhée</b>) et on perd de l'eau et des minéraux.`,`Le gros intestin a le temps d'absorber l'eau qui reste : les selles sont normales.`,`Le transit est trop lent : le gros intestin absorbe trop d'eau. Les selles deviennent dures et difficiles à évacuer (<b>constipation</b>).`][p.sel];
+ h+=`<p class="expl">${T}</p>`;
+ h+=`<p class="expl">${['Peu de fibres : les bactéries ont moins à manger, elles fabriquent moins de vitamines, et le transit ralentit.','Les fibres ne sont pas digérées par nos enzymes, mais elles nourrissent les bactéries.','Beaucoup de fibres : elles retiennent un peu d\'eau, aident les selles à avancer et nourrissent beaucoup de bactéries.'][p.fib]}</p>`;
+ if(p.ab)h+=`<p class="expl">Les <b>antibiotiques</b> tuent aussi une partie des bonnes bactéries : elles fabriquent moins de vitamines K et B, et le transit peut s'accélérer.</p>`;
+ $('#res4').innerHTML=h;
+}
+</script>
+<script>
+/* =========================================================
+   Écran 5 : Exercices
+   ========================================================= */
+const EXO=280; // le corps est centré dans l'écran des exercices
+const QS=[
+ {org:'estomac',q:'Clique sur l\'organe où commence la digestion chimique des protéines.',ex:'Dans l\'estomac, la pepsine du suc gastrique coupe les protéines en peptides.'},
+ {org:'foie',q:'Clique sur l\'organe qui fabrique la bile.',ex:'Le foie fabrique la bile. La vésicule biliaire la garde, puis la libère dans l\'intestin grêle.'},
+ {org:'pancreas',q:'Clique sur la glande qui fabrique un suc contenant de l\'amylase, de la trypsine et de la lipase.',ex:'C\'est le pancréas : son suc pancréatique est versé dans l\'intestin grêle.'},
+ {org:'grele',q:'Clique sur l\'organe où la plupart des nutriments passent dans le sang.',ex:'Dans l\'intestin grêle, grâce à ses plis, ses villosités et ses microvillosités.'},
+ {org:'gros',q:'Clique sur l\'organe où des bactéries fabriquent de la vitamine K et des vitamines B.',ex:'Les bactéries du gros intestin (la flore intestinale) mangent les fibres et fabriquent ces vitamines.'},
+ {org:'bouche',aussi:['salivaires'],q:'Clique sur l\'endroit où commence la digestion chimique de l\'amidon.',ex:'Dans la bouche : l\'amylase salivaire commence à couper l\'amidon en maltose.'},
+ {q:'Les dents qui broient un morceau de pomme, c\'est une transformation…',ch:['Mécanique','Chimique'],bon:0,lieu:'bouche',ex:'Les morceaux sont plus petits, mais les molécules ne changent pas : c\'est mécanique.'},
+ {q:'La bile sépare une grosse goutte de gras en fines gouttelettes. C\'est une transformation…',ch:['Mécanique : les molécules de lipides ne changent pas','Chimique : la bile est une enzyme qui coupe les lipides'],bon:0,lieu:'vesicule',ex:'La bile n\'est pas une enzyme. Elle fait des gouttelettes (émulsion); c\'est la lipase qui coupe ensuite les lipides.'},
+ {q:'À la fin de la digestion, l\'amidon est transformé en…',ch:['Glucose','Acides aminés','Acides gras et glycérol','Maltose'],bon:0,lieu:'grele',ex:'L\'amidon devient du maltose (amylases), puis du glucose (maltase du suc intestinal).'},
+ {q:'À la fin de la digestion, les protéines sont transformées en…',ch:['Glucose','Acides aminés','Acides gras et glycérol'],bon:1,lieu:'grele',ex:'La pepsine, la trypsine et les peptidases coupent les protéines en acides aminés.'},
+ {q:'Pourquoi les villosités aident-elles l\'absorption?',ch:['Elles augmentent la surface de contact avec les nutriments','Elles coupent les aliments en petits morceaux','Elles fabriquent les enzymes digestives','Elles ralentissent le sang'],bon:0,lieu:'grele',ex:'Plus de surface de contact : les nutriments touchent la paroi plus souvent et passent plus vite dans le sang.'},
+ {q:'Pourquoi le glucose passe-t-il de l\'intestin grêle vers le sang?',ch:['Il est plus concentré dans l\'intestin que dans le sang','Il est plus concentré dans le sang que dans l\'intestin','Le cœur l\'aspire comme une paille'],bon:0,lieu:'grele',ex:'La diffusion va du milieu le plus concentré vers le moins concentré.'},
+ {q:'Si le sang arrêtait de circuler dans une villosité, que se passerait-il?',ch:['Le sang deviendrait aussi concentré que l\'intestin et l\'absorption s\'arrêterait','Le glucose entrerait encore plus vite','Rien ne changerait'],bon:0,lieu:'grele',ex:'Le sang qui circule emporte les nutriments : sa concentration reste basse, donc ça continue d\'entrer.'},
+ {q:'Où vont les acides gras et le glycérol absorbés dans une villosité?',ch:['Dans la lymphe (vaisseau chylifère)','Directement dans les selles','Dans l\'estomac'],bon:0,lieu:'grele',ex:'Ils passent dans la lymphe, qui rejoint le sang plus loin.'},
+ {q:'Pourquoi les fibres sont-elles importantes, même si nos enzymes ne les digèrent pas?',ch:['Elles nourrissent les bactéries du gros intestin et aident les selles à avancer','Elles sont transformées en glucose dans l\'estomac','Elles passent dans le sang'],bon:0,lieu:'gros',ex:'Les fibres arrivent intactes au gros intestin : elles nourrissent la flore intestinale et facilitent le transit.'},
+ {q:'Le transit d\'une personne est très rapide. Que se passe-t-il dans son gros intestin?',ch:['Il n\'a pas le temps d\'absorber l\'eau : les selles sont liquides','Il absorbe trop d\'eau : les selles sont dures','Il digère les protéines en acides aminés'],bon:0,lieu:'gros',ex:'C\'est la diarrhée : on perd de l\'eau et des minéraux. Il faut bien s\'hydrater.'},
+ {q:'Pourquoi l\'amylase salivaire arrête-t-elle de fonctionner dans l\'estomac?',ch:['Le suc gastrique est trop acide','Il n\'y a plus d\'amidon','La bile la détruit'],bon:0,lieu:'estomac',ex:'Le suc gastrique est très acide (pH d\'environ 2) : l\'amylase salivaire ne fonctionne plus.'}
+];
+let EX={i:0,score:0,fait:false,ordre:[],clic:null};
+function exDemarrer(){EX={i:0,score:0,fait:false,ordre:shuffle(QS.map((_,i)=>i)),clic:null};exAfficher()}
+const ptsTxt=n=>n+' pt'+(n>1?'s':'');
+function exAfficher(){
+ const c=$('#exCard');EX.clic=null;
+ if(EX.i>=QS.length){const pct=EX.score/QS.length;
+  c.innerHTML=`<h2>Résultat</h2><p class="q" style="font-size:34px">${EX.score} / ${QS.length}</p><p class="expl">${pct===1?'Parfait!':pct>=.7?'Très bien!':'Revois les écrans Le trajet, Les villosités, Vers le sang et Le gros intestin, puis réessaie.'}</p><div class="nav"><button class="btn prim" id="exRe">${AE.icones.recommencer.replace('<svg','<svg style="width:19px;height:19px"')}Recommencer</button></div>`;$('#exRe').onclick=exDemarrer;return}
+ const q=QS[EX.ordre[EX.i]];EX.fait=false;
+ let h=`<div class="qn"><span>Question ${EX.i+1} sur ${QS.length}</span><b>${ptsTxt(EX.score)}</b></div><p class="q">${q.q}</p>`;
+ if(q.org)h+=`<p class="cliq">${I.doigt}Clique sur le dessin.</p>`;
+ else{q.mel=shuffle(q.ch.map((_,i)=>i));h+=`<div class="choix" id="exCh">${q.mel.map(i=>`<button type="button" data-i="${i}">${q.ch[i]}</button>`).join('')}</div>`}
+ c.innerHTML=h+`<div id="exF"></div>`;
+ if(!q.org)$$('#exCh button').forEach(b=>b.onclick=()=>{if(EX.fait)return;const i=+b.dataset.i,ok=i===q.bon;b.classList.add(ok?'ok':'bad');$(`#exCh [data-i="${q.bon}"]`).classList.add('ok');$$('#exCh button').forEach(x=>x.disabled=true);exFin(ok)});
+}
+function exFin(ok){
+ const q=QS[EX.ordre[EX.i]];EX.fait=true;if(ok)EX.score++;
+ $('#exF').innerHTML=`<p class="verdict ${ok?'ok':'bad'}" style="margin-top:12px">${ok?'Bonne réponse!':'Pas tout à fait.'}</p><p class="expl">${q.org&&!ok?`C'est ${{estomac:'l\'estomac',foie:'le foie',pancreas:'le pancréas',grele:'l\'intestin grêle',gros:'le gros intestin',bouche:'la bouche'}[q.org]}. `:''}${q.ex}</p><div class="nav"><button class="btn prim" id="exS">${EX.i+1<QS.length?'Question suivante':'Voir le résultat'}${I.suiv}</button></div>`;
+ $('.qn b').textContent=ptsTxt(EX.score);$('#exS').onclick=()=>{EX.i++;exAfficher()};
+}
+function scene5(){
+ const q=EX.i<QS.length?QS[EX.ordre[EX.i]]:null,cle=q&&(q.org||q.lieu);
+ ctx.save();ctx.translate(EXO,0);
+ dessinerCorps(EX.fait&&cle?[cle,...(q.aussi||[])]:null,EX.fait,{t:0});
+ if(EX.clic){ctx.fillStyle=EX.clic.ok?'#2f9e5b':'#d9434a';ctx.beginPath();ctx.arc(EX.clic.x+BX,EX.clic.y+BY,9,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke()}
+ ctx.restore();
+}
+
+/* =========================================================
+   Interface
+   ========================================================= */
+let ecran=1,pause=false,vit=1,noms=true,bannerCb=null;
+function banniere(q,choix,cb){$('#bq').textContent=q;$('#bchoix').innerHTML=choix.map(([k,t])=>`<button type="button" class="btn" data-r="${k}">${t}</button>`).join('');
+ $$('#bchoix button').forEach(b=>b.onclick=()=>repondre(b.dataset.r));bannerCb=cb;$('#banner').hidden=false;pause=true;AE.pause($('#play'),false)}
+function repondre(r){$('#banner').hidden=true;pause=false;AE.pause($('#play'),true);const f=bannerCb;bannerCb=null;f&&f(r)}
+AE.fermer($('#banner'),()=>repondre('passe'));
+function choisirEcran(e){
+ ecran=e;AE.choisir($('.ae-onglets'),$(`.ae-onglets [data-e="${e}"]`));
+ for(const k of[1,2,3,4,5])$('#pan'+k).hidden=k!==e;
+ $('#banner').hidden=true;bannerCb=null;$('#surNoms').hidden=e!==1;
+ const md={1:'Ceci est un modèle : molécules simplifiées',2:'Ceci est un modèle : surfaces simplifiées',4:'Ceci est un modèle : transit accéléré'}[e];$('#modele').hidden=!md;if(md)$('#modele').textContent=md;
+ pause=false;AE.pause($('#play'),true);
+ if(e===1){allerA(0)}
+ else if(e===2){initV();majRes2();if(V.pred===null)banniere('Les intestins A et B ont la même longueur et reçoivent les mêmes nutriments. Lequel en absorbera le plus?',[['A','A (paroi lisse)'],['B','B (avec des villosités)'],['pareil','Les deux pareil']],r=>{V.pred=r==='passe'?false:r;V.lanes[1].type=2;AE.choisir($('#parois'),$('#parois [data-w="2"]'));initV();majRes2()})}
+ else if(e===3){initD();majRes3();if(D.pred===null)banniere('Pourquoi le glucose passe-t-il de l\'intestin grêle vers le sang?',[['conc','Il y en a plus dans l\'intestin que dans le sang'],['paille','Le sang l\'aspire comme une paille'],['besoin','Le glucose sait que le corps en a besoin']],r=>{D.pred=r;D.predTxt=r==='passe'?'':r==='conc'?'<p class="verdict ok">Bonne réponse!</p>':'<p class="verdict bad">Pas tout à fait : c\'est une question de concentration. Regarde!</p>';majRes3()})}
+ else if(e===4){initG();majRes4()}
+ else exDemarrer();
+ requestAnimationFrame(dimensionner);
+}
+$$('.ae-onglets>button').forEach(b=>b.onclick=()=>choisirEcran(+b.dataset.e));
+$$('#familles button').forEach(b=>b.onclick=()=>{const f=b.dataset.f;familles[f]=!familles[f];b.setAttribute('aria-pressed',familles[f])});
+const bascule=(id,fn)=>$(id).onclick=()=>{const v=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',v);fn&&fn(v)};
+bascule('#auto');bascule('#noms',v=>noms=v);bascule('#circ',()=>majRes3());bascule('#ab',()=>majRes4());
+$('#suiv').onclick=suivante;$('#prec').onclick=precedente;
+$$('#parois button').forEach(b=>b.onclick=()=>{V.lanes[1].type=+b.dataset.w;AE.choisir($('#parois'),b);initV();majRes2()});
+$$('#nutris button').forEach(b=>b.onclick=()=>{D.nut=b.dataset.n;AE.choisir($('#nutris'),b);initD();majRes3()});
+const majNut=()=>{$('#nuto').textContent=NUTN[+$('#nut').value]};$('#nut').oninput=()=>{majNut();majRes3()};majNut();
+const majG=()=>{$('#fibo').textContent=['Peu','Moyen','Beaucoup'][+$('#fib').value];$('#tro').textContent=['Lent','Normal','Rapide'][+$('#tr').value]};
+$('#fib').oninput=()=>{majG();majRes4()};$('#tr').oninput=()=>{majG();majRes4()};majG();
+cv.addEventListener('click',ev=>{const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left-dx)/echelle,y=(ev.clientY-r.top-dy)/echelle;
+ if(ecran===1){const o=organeEn(x-BX,y-BY);if(!o)return;const i=ETAPES.findIndex(E=>E.org.includes(o)||(o==='foie'&&E.org.includes('vesicule')));if(i>=0)allerA(i)}
+ if(ecran===5&&!EX.fait&&EX.i<QS.length){const q=QS[EX.ordre[EX.i]];if(!q.org)return;const lx=x-EXO-BX,ly=y-BY,o=organeEn(lx,ly);if(!o)return;
+  const ok=o===q.org||(q.aussi||[]).includes(o);EX.clic={x:lx,y:ly,ok};exFin(ok)}});
+cv.addEventListener('mousemove',ev=>{if(ecran!==1&&ecran!==5){cv.style.cursor='';return}const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left-dx)/echelle,y=(ev.clientY-r.top-dy)/echelle;
+ const o=ecran===1?organeEn(x-BX,y-BY):organeEn(x-EXO-BX,y-BY);cv.style.cursor=o&&(ecran===1||!EX.fait)?'pointer':''});
+const play=$('#play');AE.pause(play,true);
+const basculer=()=>{if(!$('#banner').hidden)return;pause=!pause;AE.pause(play,!pause)};play.onclick=basculer;AE.espace(basculer);
+$$('.ae-temps [data-v]').forEach(b=>b.onclick=()=>{vit=+b.dataset.v;$$('.ae-temps [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#reset').onclick=()=>{if(ecran===2)V.pred=null;if(ecran===3){D.pred=null;D.predTxt=''}choisirEcran(ecran)};
+mq.addEventListener('change',e=>{sombre=e.matches;palette()});
+
+/* ---------- Boucle ---------- */
+let dernier=performance.now();
+function boucle(now){
+ const dtr=Math.min(.05,(now-dernier)/1000);dernier=now;const dt=pause?0:dtr*vit;
+ if(dt>0){if(ecran===1)etape1(dt);else if(ecran===2)etape2(dt);else if(ecran===3)etape3(dt);else if(ecran===4)etape4(dt)}
+ const d=devicePixelRatio||1;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(d*echelle,0,0,d*echelle,d*dx,d*dy);
+ if(ecran===1)scene1(dt);else if(ecran===2)scene2();else if(ecran===3)scene3();else if(ecran===4)scene4();else scene5();
+ requestAnimationFrame(boucle);
+}
+palette();
+AE.hauteur($('#stage'),{reserve:90,min:420,actif:()=>innerWidth>1000});
+const majLong=()=>$('#wrap').classList.toggle('long',innerWidth>1000&&$('aside').offsetHeight>$('#stage').offsetHeight+1);
+new ResizeObserver(majLong).observe($('aside'));new ResizeObserver(majLong).observe($('#stage'));
+new ResizeObserver(()=>dimensionner()).observe($('#stage'));
+choisirEcran(1);dimensionner();requestAnimationFrame(boucle);
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<script src="../partage.js" defer></script>
+</body>
+</html>
