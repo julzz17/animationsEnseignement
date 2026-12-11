@@ -187,7 +187,7 @@
     var niveau = "";
     try { niveau = sessionStorage.getItem("niveau-courant") || ""; } catch (e) {}
     if (!/^[0-9a-z]+$/.test(niveau)) {
-      var dossier = decodeURIComponent(location.pathname).match(/\/(\d+(?:re|e)) secondaire\/[^\/]*$/);
+      var dossier = decodeURIComponent(location.pathname).match(/\/(\d+(?:re|e)) secondaire\/[^\/]*$/) || (/\/Chimie\/[^\/]*$/.test(decodeURIComponent(location.pathname)) ? [0, 'chimie'] : null);
       niveau = dossier ? dossier[1] : "";
     }
     retour.href = new URL("index.html" + (niveau ? "#" + niveau : ""), racine).toString();

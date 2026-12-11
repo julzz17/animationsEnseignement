@@ -576,11 +576,25 @@
             ]
           }
         ]
+      },
+      {
+        // Cours de chimie (5e secondaire), dossier « Chimie/ »
+        id: "chimie",
+        nom: "Chimie",
+        themes: [
+          {
+            nom: "L’énergie et les transformations", icone: "energie",
+            animations: [
+              { titre: "L’enthalpie et le bilan énergétique", description: "Briser et former des liaisons, endo ou exo, diagramme énergétique et énergie d’activation", fichier: "Chimie/L'enthalpie et le bilan énergétique.html", icone: "ΔH" }
+            ]
+          }
+        ]
       }
     ];
 
     // Icônes des thèmes (dessins SVG de 24 × 24, traits arrondis). Clé = valeur de « icone » d'un thème.
     const ICONES_THEMES = {
+      energie: '<path d="M3.5 3.5v17h17"/><path d="M6 11.5h2.5c2.2 0 2.6-6 4.5-6s2.4 9.5 4.6 9.5H20"/><path d="M17 11.5v3.5" stroke-dasharray="1.4 2"/>',
       espace: '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.8" transform="rotate(-22 12 12)"/><circle class="plein" cx="19.6" cy="7.4" r="1.4"/>',
       evolution: '<path d="M12 21V11"/><path d="M12 15c-3.5 0-6-2.2-6-5.5 3.5 0 6 2.2 6 5.5Z"/><path d="M12 11c0-3.6 2.4-6.5 6-6.5 0 3.6-2.4 6.5-6 6.5Z"/>',
       spheres: '<path d="M2.5 20 9 8.5l3.6 6.2L15.2 11l6.3 9Z"/><path d="m7.2 11.7 1.8 1.2 1.6-1.1"/>',
@@ -609,7 +623,8 @@
       "2e": [175, 95, 215],
       "3e": [350, 215, 315],
       "4e": [205, 245, 170],
-      "5e": [265, 320, 200]
+      "5e": [265, 320, 200],
+      "chimie": [22, 330, 45]
     };
 
     const levelsEl = document.getElementById("levels");

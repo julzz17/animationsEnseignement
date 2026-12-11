@@ -48,7 +48,7 @@
     var chemin = null;
     try { chemin = decoder(location.hash.slice(1)); } catch (e) {}
     // Seulement une page d'animation de ce site (ex. « 1re secondaire/Titre.html »).
-    if (!chemin || !/^[1-5]e?r?e? secondaire\/[^\/\\]+\.html$/.test(chemin) || /\.\./.test(chemin)) return erreur();
+    if (!chemin || !/^([1-5]e?r?e? secondaire|Chimie|Physique)\/[^\/\\]+\.html$/.test(chemin) || /\.\./.test(chemin)) return erreur();
 
     var cadre = document.createElement("iframe");
     cadre.src = "../" + chemin.split("/").map(encodeURIComponent).join("/");

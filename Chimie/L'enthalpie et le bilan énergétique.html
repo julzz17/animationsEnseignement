@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'enthalpie et le bilan énergétique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../commun/entete.css">
+<script src="../commun/entete.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* L'enthalpie et le bilan énergétique : Chimie (5e secondaire), thème « L'énergie et les transformations ».
+   Basée sur les diapos 3.1 L'enthalpie et 3.2 Le bilan énergétique de Julien, la PDA (diagramme énergétique,
+   énergie d'activation, variation d'enthalpie) et Allô Prof (« Le diagramme énergétique »).
+   5 écrans : 1) Endo ou exo? (système / environnement, prédiction d'abord)
+              2) Briser et former (bilan énergétique avec les énergies de liaison, diagramme en escalier)
+              3) Diagramme énergétique (Hr, Hp, Hca, ΔH, Ea, réaction inverse; poignées à glisser en mode Libre)
+              4) Énergie d'activation (collisions efficaces ou non, température, catalyseur, vitesse)
+              5) Exercices (Lire / Construire / Bilan / Quantité), aucun indice avant la réponse. */
+:root{color-scheme:light dark;--ae-accent1:#f07a3c;--ae-accent2:#c2410c;
+--ink:light-dark(#1d1b26,#f1eef6);--sub:light-dark(#5e5a6e,#b4aec4);
+--glass:light-dark(rgba(255,255,255,.5),rgba(36,30,44,.55));--glass2:light-dark(rgba(255,255,255,.72),rgba(66,58,82,.55));
+--gedge:light-dark(rgba(255,255,255,.92),rgba(255,255,255,.16));--gshadow:light-dark(rgba(90,40,20,.14),rgba(0,0,0,.45));
+--ok:#2f9e5b;--bad:#d9434a;--exo:light-dark(#d9480f,#ff8a4c);--endo:light-dark(#1c6fd1,#62a8ff);--ea:light-dark(#b7791f,#f5c04a);--hca:light-dark(#7c3aed,#b79cff)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color:var(--ink);min-height:100vh;
+background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#fbd9c4,#4a1d0c) 0,transparent 70%),radial-gradient(42vw 38vw at 96% 4%,light-dark(#e6dcff,#2b1d5a) 0,transparent 70%),radial-gradient(48vw 44vw at 70% 85%,light-dark(#ffe6c9,#4a2a08) 0,transparent 70%),radial-gradient(44vw 44vw at 12% 92%,light-dark(#f6d6e4,#3e1230) 0,transparent 70%) fixed,light-dark(#f7f1ee,#130f16);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
+button,input{font-family:inherit}
+.ae-entete{padding:8px 22px 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;padding:0 20px;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;border:1px solid var(--gedge);background:var(--glass2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:0 6px 16px var(--gshadow),inset 0 1px 0 var(--gedge);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.prim{background:linear-gradient(180deg,#f07a3c,#c2410c);color:#fff;border-color:rgba(255,255,255,.6)}
+.btn svg{width:20px;height:20px}
+button:focus-visible,input:focus-visible{outline:none}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:6px 22px 28px;align-items:start}
+.wrap>.stage{grid-column:1;grid-row:1;height:calc(100vh - 260px);min-height:420px}
+.wrap>aside{grid-column:2;grid-row:1}
+.wrap.long>aside{grid-row:1/span 2}
+.wrap>.notes{grid-column:1/-1;grid-row:2}
+.wrap.long>.notes{grid-column:1}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
+.stage{position:relative;min-height:0;overflow:hidden;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+aside .card{padding:13px 16px;flex:none}
+aside .pan{display:flex;flex-direction:column;gap:12px}
+aside .pan[hidden],[hidden]{display:none!important}
+aside h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.muted{color:var(--sub);font-size:14px;margin:0}
+/* Carte de contrôles */
+.ctl{display:flex;flex-direction:column;gap:12px}
+.rg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:light-dark(rgba(194,65,12,.12),rgba(240,122,60,.2));color:light-dark(#c2410c,#ffb48a);flex:none}
+.ico svg{width:20px;height:20px}
+.rg label{font-weight:700;font-size:14.5px;line-height:1.2}
+.rg output{font-weight:800;font-size:15px;padding:3px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;grid-column:1/-1;width:100%;height:14px;border-radius:7px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.r-t{background:linear-gradient(90deg,#4f8fe8,#f2c14e,#e5483a)}
+.r-ea{background:linear-gradient(90deg,light-dark(#fbeccb,#4a3a14),#e0a020)}
+.r-h{background:linear-gradient(90deg,#3d8be0,light-dark(#e8e4ee,#3c3648),#e86a2c)}
+.r-hca{background:linear-gradient(90deg,light-dark(#ece4ff,#2e2448),#8b5cf6)}
+.tuiles{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.tuiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:14px;padding:8px 4px;min-height:64px;background:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.28));color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;cursor:pointer;text-align:center;transition:background .2s}
+.tuiles button svg{width:28px;height:28px}
+.tuiles button small{font-weight:600;font-size:11.5px;opacity:.8}
+.tuiles button[aria-pressed=true]{background:linear-gradient(180deg,#f07a3c,#c2410c);color:#fff;box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.tuiles.t3{grid-template-columns:repeat(3,1fr)}
+.ctl .btn.prim{width:100%;min-height:50px;font-size:17px}
+.duo{display:flex;gap:8px}.duo .btn{flex:1;padding:0 12px}
+/* Interrupteurs */
+.bas{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;font-size:14.5px}
+.bas .lb{flex:1}
+.bas input{position:absolute;opacity:0;pointer-events:none}
+.bas .sw{width:46px;height:28px;border-radius:999px;background:light-dark(rgba(0,0,0,.15),rgba(255,255,255,.18));position:relative;flex:none;transition:background .2s}
+.bas .sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .2s}
+.bas input:checked+.sw{background:linear-gradient(180deg,#f07a3c,#c2410c)}
+.bas input:checked+.sw::after{transform:translateX(18px)}
+/* Calculs */
+.eq{display:flex;flex-direction:column;gap:1px;padding:7px 10px;border-radius:12px;background:rgba(128,128,128,.1);margin-top:6px}
+.eq span{font-size:12.5px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+.eq b{font-size:15.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.eq small{font-size:13.5px;color:var(--sub);font-weight:600}
+.eq.cle{background:light-dark(rgba(194,65,12,.1),rgba(240,122,60,.15))}
+.lig{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-variant-numeric:tabular-nums;padding:2px 0;transition:opacity .3s}
+.lig.att{opacity:.3}
+.lig b{font-weight:800}
+.abs{color:var(--endo)}.deg{color:var(--exo)}
+.badge{display:inline-block;padding:3px 11px;border-radius:999px;font-weight:800;font-size:14px;color:#fff}
+.badge.exo{background:#d9480f}.badge.endo{background:#1c6fd1}
+.verdict{font-size:17px;font-weight:800;margin:0 0 4px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.expl{font-size:14px;margin:6px 0 0}
+table.tab{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+table.tab td{padding:3px 6px}
+table.tab td:last-child{text-align:right;font-weight:800}
+table.tab tr:nth-child(odd){background:rgba(128,128,128,.09)}
+/* Bandeau de prédiction (sur l'animation) */
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,92%);padding:22px 24px;text-align:center;z-index:3}
+.banner .qq{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sub)}
+.banner h3{margin:6px 0 16px;font-size:20px;line-height:1.3;letter-spacing:-.02em}
+.banner .choix2{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.banner .choix2 .btn{font-size:16.5px;min-height:52px}
+.modele{position:absolute;left:14px;bottom:12px;max-width:330px;padding:7px 12px;border-radius:14px;background:light-dark(rgba(255,255,255,.82),rgba(40,34,50,.85));box-shadow:0 4px 14px var(--gshadow);font-size:12.5px;line-height:1.35;z-index:2;pointer-events:none}
+.modele b{font-size:12.5px}
+/* Exercices */
+.q{font-size:17px;font-weight:800;line-height:1.28;letter-spacing:-.01em}
+.qn{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--sub);font-weight:700;margin-bottom:6px}
+.qn b{font-size:15px;color:var(--ink);padding:2px 10px;border-radius:999px;background:var(--glass2);border:1px solid var(--gedge)}
+.choix{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.choix button{min-height:44px;border-radius:14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;text-align:left;padding:8px 14px;line-height:1.25}
+.choix button.ok{background:rgba(47,158,91,.25)}
+.choix button.bad{background:rgba(217,67,74,.22)}
+.choix button:disabled{cursor:default}
+.rep{display:flex;gap:8px;align-items:center;margin-top:12px}
+.rep input{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);font-size:20px;font-weight:800;padding:0 14px;font-variant-numeric:tabular-nums;width:100%}
+.rep .u{font-weight:800;font-size:17px}
+.rep input.ok{background:rgba(47,158,91,.22)}.rep input.bad{background:rgba(217,67,74,.2)}
+.nav{display:flex;gap:8px;margin-top:12px}.nav .btn{flex:1}
+.ae-onglets .sous{display:inline-flex;align-items:center;gap:3px;margin-left:-14px;padding:4px 5px 4px 12px;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#f07a3c,#c2410c);box-shadow:0 4px 12px var(--gshadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.ae-onglets .sous[hidden]{display:none}
+.grp-ex{display:inline-flex;align-items:stretch}
+.ae-onglets:has(.sous:not([hidden])) [data-e="5"]{border-radius:999px 0 0 999px;padding-right:20px}
+.ae-onglets .sous button{min-height:34px;padding:0 12px;font-size:13.5px;color:#fff;background:rgba(255,255,255,.16);border-radius:999px}
+.ae-onglets .sous button:hover{background:rgba(255,255,255,.26)}
+.ae-onglets .sous button[aria-pressed=true]{background:#8a2c07;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+/* Notes sous l'animation */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notes .card{padding:14px 18px}
+.notes h3{margin:0 0 6px;font-size:16.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.notes h3 svg{width:20px;height:20px;color:light-dark(#c2410c,#ffb48a);flex:none}
+.notes p,.notes li{font-size:14.5px;margin:4px 0}
+.notes ul{margin:4px 0 0;padding-left:18px}
+.formule{font-size:19px;font-weight:800;text-align:center;padding:8px;border-radius:12px;background:light-dark(rgba(194,65,12,.1),rgba(240,122,60,.15));margin:6px 0}
+footer.bas-page{grid-column:1/-1;text-align:center;font-size:12px;color:var(--sub);opacity:.75;padding:4px 0 0}
+@media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.tuiles button{min-height:54px;padding:5px 4px}.tuiles button svg{width:24px;height:24px}.eq{padding:5px 10px}.q{font-size:16px}.choix button{min-height:40px;font-size:14px;padding:6px 12px}}
+@media (max-width:1200px) and (min-width:1001px){.wrap{grid-template-columns:minmax(0,1fr) 330px}}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}.wrap>.stage{height:62vh!important}.wrap>aside,.wrap.long>aside{grid-column:1;grid-row:2}.wrap>.notes,.wrap.long>.notes{grid-column:1;grid-row:3}}
+@media(max-width:560px){.grp-ex:has(.sous:not([hidden])){flex:1 1 100%}.grp-ex{flex:1 1 40%;min-width:0;flex-direction:column}.grp-ex>button{width:100%}.ae-onglets:has(.sous:not([hidden])) .grp-ex>[data-e="5"]{border-radius:18px 18px 0 0;padding-right:15px}.ae-onglets .sous{margin:0;padding:4px;min-width:0;max-width:100%;border-radius:0 0 18px 18px;justify-content:stretch;flex-wrap:wrap}.ae-onglets .sous button{flex:1;white-space:normal;font-size:12.5px;line-height:1.1}.ae-entete .ae-onglets{flex-wrap:wrap;border-radius:24px}.ae-entete .ae-onglets>button{flex:1 1 40%;font-size:13px;border-radius:18px}}
+</style>
+</head>
+<body>
+<header class="ae-entete">
+  <div class="ae-titre">
+    <a class="retour-selecteur" href="../index.html" title="Retour au sélectionneur d'animations"><span aria-hidden="true">←</span> Toutes les animations</a>
+    <h1>L'enthalpie et le bilan énergétique</h1>
+    <p class="ae-libelle">Briser des liaisons demande de l'énergie, en former en libère. Selon le bilan, la réaction absorbe de l'énergie (endothermique) ou en dégage (exothermique) : le diagramme énergétique permet de tout lire, ΔH et l'énergie d'activation.</p>
+  </div>
+  <div class="ae-actions">
+    <div class="ae-seg ae-onglets" role="group" aria-label="Écrans">
+      <button type="button" data-e="1" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 9v6"/><path d="M18 5l2-2M18 5l2 2M6 19l-2 2M6 19l-2-2" opacity=".7"/></svg>Endo ou exo?</button>
+      <button type="button" data-e="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2.6"/><circle cx="19" cy="12" r="2.6"/><path d="M7.6 12h2.6M13.8 12h2.6"/><path d="m11 8.5 1-2 1 2M11 15.5l1 2 1-2"/></svg>Liaisons</button>
+      <button type="button" data-e="3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3.5v17h17"/><path d="M5.5 11h3c2.2 0 2.6-5.5 4.5-5.5s2.3 9.5 4.5 9.5h2.5"/></svg>Diagramme</button>
+      <button type="button" data-e="4" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5c3 0 4-1.5 5.5-6s2.5-8 4-8 2.5 3.5 4 8 2.5 6 5.5 6"/><circle cx="7.3" cy="9.3" r="2" fill="currentColor"/></svg>Activation</button>
+      <span class="grp-ex"><button type="button" data-e="5" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 9 1.6 1.6L12.5 7.5M8 15.5l1.6 1.6 2.9-3.1M14.5 9.5H17M14.5 16H17"/></svg>Exercices</button><span class="sous" id="choixEx" role="group" aria-label="Choix des exercices" hidden><button type="button" data-ex="lire" aria-pressed="true">Lire</button><button type="button" data-ex="construire" aria-pressed="false">Construire</button><button type="button" data-ex="bilan" aria-pressed="false">Bilan</button><button type="button" data-ex="quantite" aria-pressed="false">Quantité</button></span></span>
+    </div>
+    <div class="ae-temps" role="group" aria-label="Contrôles du temps">
+      <button type="button" class="ae-rond pause" id="play"></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" data-v="1" aria-pressed="true" title="Vitesse normale">×1</button>
+      <button type="button" class="ae-rond" data-v="3" aria-pressed="false" title="Trois fois plus vite">×3</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ae-rond" id="reset" data-ae-icone="recommencer" title="Recommencer" aria-label="Recommencer"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="wrap">
+  <section class="card stage" id="stage">
+    <canvas id="cv" role="img" aria-label="Animation de l'enthalpie"></canvas>
+    <div class="modele" id="modele"></div>
+    <div class="card banner" id="banner" hidden>
+      <div class="qq">Prédiction</div>
+      <h3 id="bq"></h3>
+      <div class="choix2" id="bchoix"></div>
+    </div>
+  </section>
+
+  <aside>
+    <!-- Écran 1 : Endo ou exo? -->
+    <div class="pan" id="pan1">
+      <div class="card ctl">
+        <div class="tuiles" role="group" aria-label="Transformation" id="t1"></div>
+        <button type="button" class="btn prim" id="go1"></button>
+      </div>
+      <div class="card" id="info1"></div>
+    </div>
+
+    <!-- Écran 2 : Briser et former -->
+    <div class="pan" id="pan2" hidden>
+      <div class="card ctl">
+        <div class="tuiles t3" role="group" aria-label="Réaction" id="t2"></div>
+        <div class="duo"><button type="button" class="btn prim" id="go2"></button><button type="button" class="btn" id="pas2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14l9-7z" fill="currentColor" stroke="none"/><path d="M18 5v14"/></svg>Pas à pas</button></div>
+      </div>
+      <div class="card" id="bilan2"></div>
+      <div class="card"><h2>Énergies de liaison (kJ/mol)</h2><table class="tab" id="tabLiaisons"></table><p class="muted" style="font-size:12.5px;margin-top:6px">Valeurs moyennes : celles de ton manuel peuvent différer un peu.</p></div>
+    </div>
+
+    <!-- Écran 3 : Diagramme énergétique -->
+    <div class="pan" id="pan3" hidden>
+      <div class="card ctl">
+        <div class="tuiles" role="group" aria-label="Exemple" id="t3"></div>
+        <div id="curs3">
+          <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h7"/><circle cx="16" cy="9" r="3"/><path d="M4 17h16" opacity=".35"/></svg></span><label for="sHr">Enthalpie des réactifs</label><output id="oHr"></output><input type="range" class="r-h" id="sHr" min="-600" max="600" step="10" value="0"></div>
+          <div class="rg" style="margin-top:10px"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h16" opacity=".35"/><circle cx="8" cy="17" r="3"/><path d="M13 17h7"/></svg></span><label for="sHp">Enthalpie des produits</label><output id="oHp"></output><input type="range" class="r-h" id="sHp" min="-600" max="600" step="10" value="-300"></div>
+          <div class="rg" style="margin-top:10px"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19c3 0 4-2 5.5-7S11 5 12 5s2 2 3.5 7 2.5 7 5.5 7"/><circle cx="12" cy="5" r="1.6" fill="currentColor"/></svg></span><label for="sHc">Complexe activé</label><output id="oHc"></output><input type="range" class="r-hca" id="sHc" min="-400" max="1000" step="10" value="250"></div>
+          <p class="muted" style="font-size:12.5px;margin-top:8px">Tu peux aussi glisser les points du diagramme.</p>
+        </div>
+        <label class="bas"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H5M8 4 5 7l3 3M4 17h15M16 14l3 3-3 3"/></svg></span><span class="lb">Réaction inverse</span><input type="checkbox" id="inv3"><span class="sw"></span></label>
+        <label class="bas"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg></span><span class="lb">Montrer ΔH et Ea</span><input type="checkbox" id="fl3" checked><span class="sw"></span></label>
+      </div>
+      <div class="card" id="info3"></div>
+    </div>
+
+    <!-- Écran 4 : Énergie d'activation -->
+    <div class="pan" id="pan4" hidden>
+      <div class="card ctl">
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 9v6"/></svg></span><label for="sT">Température</label><output id="oT"></output><input type="range" class="r-t" id="sT" min="-20" max="300" step="5" value="25"></div>
+        <div class="rg"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5c3 0 4-1.5 5.5-6s2.5-8 4-8 2.5 3.5 4 8 2.5 6 5.5 6"/><path d="M12 9v10" stroke-dasharray="2 2.5"/></svg></span><label for="sEa">Énergie d'activation</label><output id="oEa"></output><input type="range" class="r-ea" id="sEa" min="20" max="100" step="5" value="70"></div>
+        <label class="bas"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5c3 0 4-1.5 5.5-6s2.5-8 4-8 2.5 3.5 4 8 2.5 6 5.5 6"/><path d="M5 19.5c3 0 4.5-1.5 5.5-4s1.3-3.5 2-3.5 1.4 1.5 2.4 3.6 2.8 3.9 5.6 3.9" stroke-dasharray="2.2 2"/></svg></span><span class="lb">Ajouter un catalyseur</span><input type="checkbox" id="cat4"><span class="sw"></span></label>
+      </div>
+      <div class="card" id="info4"><h2>Vitesse de la réaction</h2><canvas id="courbe" style="width:100%;height:120px;display:block"></canvas><div id="stat4"></div></div>
+    </div>
+
+    <!-- Écran 5 : Exercices -->
+    <div class="pan" id="pan5" hidden>
+      <div class="card" id="exCard"></div>
+    </div>
+  </aside>
+
+  <section class="notes" aria-label="À retenir">
+  <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>L'enthalpie (H)</h3>
+    <p>L'<b>enthalpie</b> est la somme des énergies <b>cinétique</b> (mouvement) et <b>potentielle</b> (liaisons, attractions) de toutes les particules d'un système. C'est en quelque sorte son énergie interne.</p>
+    <p>On ne peut pas la mesurer directement : on mesure sa <b>variation</b>, ΔH, la quantité d'énergie échangée entre le système et son environnement pendant une transformation, à température et à pression constantes (chaleur de réaction, en kJ).</p>
+    <div class="formule">ΔH = H<sub>p</sub> − H<sub>r</sub></div></div>
+  <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 9v6"/></svg>Endothermique ou exothermique</h3>
+    <ul><li><b class="abs">ΔH &gt; 0, endothermique</b> : H<sub>p</sub> &gt; H<sub>r</sub>. La réaction absorbe de l'énergie; la température de l'environnement diminue. Ex. : 2 HgO + 181,4 kJ → 2 Hg + O₂.</li>
+    <li><b class="deg">ΔH &lt; 0, exothermique</b> : H<sub>p</sub> &lt; H<sub>r</sub>. La réaction dégage de l'énergie; la température de l'environnement augmente. Ex. : 4 Fe + 3 O₂ → 2 Fe₂O₃ + 1648 kJ.</li></ul></div>
+  <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2.6"/><circle cx="19" cy="12" r="2.6"/><path d="M7.6 12h2.6M13.8 12h2.6"/></svg>Le bilan énergétique</h3>
+    <p>Briser une liaison <b>absorbe</b> de l'énergie (+). Former une liaison <b>dégage</b> de l'énergie (−).</p>
+    <div class="formule" style="font-size:16px">Bilan = énergie absorbée + énergie dégagée</div>
+    <p>Ex. : CH₄ + 2 O₂ → CO₂ + 2 H₂O : 2642 kJ + (−3358 kJ) = −716 kJ. Le bilan est la variation d'enthalpie ΔH.</p></div>
+  <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5c3 0 4-1.5 5.5-6s2.5-8 4-8 2.5 3.5 4 8 2.5 6 5.5 6"/></svg>Le diagramme énergétique</h3>
+    <ul><li>Axe vertical : H (kJ). Axe horizontal : progression de la réaction. Réactifs à gauche, produits à droite.</li>
+    <li>Par convention, on attribue 0 kJ aux réactifs si leur enthalpie n'est pas connue.</li>
+    <li><b>Énergie d'activation</b> : E<sub>a</sub> = H<sub>ca</sub> − H<sub>r</sub>, l'énergie minimale pour former le <b>complexe activé</b> (amas instable d'atomes aux liaisons affaiblies). Plus E<sub>a</sub> est petite, plus la réaction est rapide.</li>
+    <li><b>Réaction inverse</b> : on lit le diagramme de droite à gauche. ΔH change de signe; E<sub>a inverse</sub> = H<sub>ca</sub> − H<sub>p</sub>.</li></ul></div>
+  <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>ΔH et quantité de matière</h3>
+    <div class="formule">ΔH<sub>réaction</sub> = ΔH<sub>molaire</sub> × n</div>
+    <p>Ex. : N₂ + 3 H₂ → 2 NH₃, ΔH = −45,9 kJ/mol de NH₃. Produire 10,00 mol de NH₃ : −45,9 kJ/mol × 10,00 mol = −459 kJ, donc 459 kJ libérés.</p></div>
+  <footer class="bas-page">Sources : diapos « L'enthalpie » et « Le bilan énergétique »; Allô Prof, « Le diagramme énergétique ». Les énergies d'activation de l'écran 4 sont fictives (modèle).</footer>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,ecran=1,pause=false,vit=1,serie='lire';
+const FONT='-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif';
+const f=(px,w=600)=>`${w} ${px}px ${FONT}`;
+const mq=matchMedia('(prefers-color-scheme: dark)');let sombre=mq.matches,P={};
+function palette(){P=sombre?{ink:'#f1eef6',sub:'#b4aec4',grid:'rgba(255,255,255,.12)',axe:'rgba(255,255,255,.6)',exo:'#ff8a4c',endo:'#62a8ff',ea:'#f5c04a',hca:'#b79cff',courbe:'#c4b5fd',pan:'rgba(255,255,255,.05)',sys:'rgba(255,255,255,.07)',envP:'rgba(225,220,240,.5)',ok:'#4ade80',liaison:'#d8d4e2',pill:'rgba(40,34,52,.88)',reac:'#a78bfa',prod:'#2dd4bf',quanta:'#f5a524',ext:'rgba(255,255,255,.35)'}
+:{ink:'#1d1b26',sub:'#5e5a6e',grid:'rgba(0,0,0,.08)',axe:'rgba(0,0,0,.6)',exo:'#d9480f',endo:'#1c6fd1',ea:'#b7791f',hca:'#7c3aed',courbe:'#6d28d9',pan:'rgba(0,0,0,.035)',sys:'rgba(255,255,255,.6)',envP:'rgba(80,75,100,.42)',ok:'#2f9e5b',liaison:'#4a4656',pill:'rgba(255,255,255,.92)',reac:'#8b5cf6',prod:'#0d9488',quanta:'#e8930c',ext:'rgba(0,0,0,.3)'}}
+const fmt=(v,d=0)=>{const s=(Math.round(Math.abs(v)*10**d)/10**d).toFixed(d).replace('.',',');const [e,dd]=s.split(',');return e.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(dd?','+dd:'')};
+const sg=(v,d=0)=>(v>0?'+':v<0?'−':'')+fmt(v,d);
+const sgn=(v,d=0)=>(v<0?'−':'')+fmt(v,d);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const rint=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+
+/* ---------- Outils de dessin ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
+function T(s,x,y,o={}){ctx.font=f(o.px||14,o.w||600);ctx.fillStyle=o.c||P.ink;ctx.textAlign=o.a||'left';ctx.textBaseline=o.b||'middle';ctx.fillText(s,x,y)}
+function larg(s,px,w){ctx.font=f(px,w);return ctx.measureText(s).width}
+function pil(s,x,y,o={}){const px=o.px||13,w=larg(s,px,o.w||700),pad=7,h=px+9;let X=o.a==='center'?x-w/2-pad:o.a==='right'?x-w-2*pad:x;X=clamp(X,2,W-w-2*pad-2);ctx.globalAlpha=o.al??1;rr(X,y-h/2,w+2*pad,h,h/2);ctx.fillStyle=o.bg||P.pill;ctx.fill();T(s,X+pad,y+.5,{px,w:o.w||700,c:o.c||P.ink});ctx.globalAlpha=1;return{x:X,w:w+2*pad}}
+function fleche(x1,y1,x2,y2,col,lw=2.6,tete=10){const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<3)return;const h=Math.min(tete,L*.55);ctx.strokeStyle=ctx.fillStyle=col;ctx.lineWidth=lw;ctx.lineCap='round';ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-Math.cos(a)*h*.7,y2-Math.sin(a)*h*.7);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h);ctx.lineTo(x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h);ctx.closePath();ctx.fill()}
+function tirets(x1,y1,x2,y2,col,lw=1.3){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([])}
+function thermo(x,y,h,niv,col){/* thermomètre dessiné : x centre, y haut, h hauteur, niv 0..1 */
+ const r=11,tw=10;ctx.fillStyle=sombre?'rgba(255,255,255,.12)':'rgba(0,0,0,.08)';rr(x-tw/2-3,y-3,tw+6,h+6,8);ctx.fill();ctx.beginPath();ctx.arc(x,y+h+r-2,r+3,0,7);ctx.fill();
+ ctx.fillStyle=sombre?'#2a2533':'#fff';rr(x-tw/2,y,tw,h,6);ctx.fill();ctx.beginPath();ctx.arc(x,y+h+r-2,r,0,7);ctx.fill();
+ ctx.fillStyle=col;const hh=clamp(niv,0,1)*h;rr(x-tw/2+2.5,y+h-hh,tw-5,hh+6,3);ctx.fill();ctx.beginPath();ctx.arc(x,y+h+r-2,r-3,0,7);ctx.fill()}
+
+/* ---------- Atomes et molécules ---------- */
+const ATOMES={H:{r:.3,c:['#f4f4f7','#eeeef3'],t:'#3a3a44'},C:{r:.42,c:['#34343c','#5d5d68'],t:'#fff'},O:{r:.4,c:['#e5484d','#ef5a5f'],t:'#fff'},N:{r:.4,c:['#3b6fe0','#5b8cf0'],t:'#fff'},Cl:{r:.47,c:['#25a35c','#34b86d'],t:'#fff'}};
+function atome(e,x,y,u,al=1){const A=ATOMES[e],r=A.r*u*1.22;ctx.globalAlpha=al;ctx.fillStyle=A.c[sombre?1:0];ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+ const g=ctx.createRadialGradient(x-r*.4,y-r*.45,r*.05,x-r*.2,y-r*.2,r*1.05);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fill();
+ if(e==='H'){ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=1;ctx.stroke()}
+ if(r>8)T(e,x,y+.5,{px:Math.max(9,r*(e==='Cl'?.78:.95)),w:800,c:A.t,a:'center'});ctx.globalAlpha=1}
+function liaison(x1,y1,x2,y2,o,u,al=1,col){const L=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/L,ny=(x2-x1)/L,d=u*.13;const offs=o===1?[0]:o===2?[-d,d]:[-1.6*d,0,1.6*d];ctx.globalAlpha=al;ctx.strokeStyle=col||P.liaison;ctx.lineWidth=Math.max(2,u*.08);ctx.lineCap='round';for(const k of offs){ctx.beginPath();ctx.moveTo(x1+nx*k,y1+ny*k);ctx.lineTo(x2+nx*k,y2+ny*k);ctx.stroke()}ctx.globalAlpha=1}
+const MOL={
+ CH4:{a:[['C',0,0],['H',0,-1],['H',1,0],['H',0,1],['H',-1,0]],l:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},
+ O2:{a:[['O',-.58,0],['O',.58,0]],l:[[0,1,2]]},
+ CO2:{a:[['O',-1.12,0],['C',0,0],['O',1.12,0]],l:[[0,1,2],[1,2,2]]},
+ H2O:{a:[['O',0,-.28],['H',-.8,.38],['H',.8,.38]],l:[[0,1,1],[0,2,1]]},
+ H2:{a:[['H',-.4,0],['H',.4,0]],l:[[0,1,1]]},
+ Cl2:{a:[['Cl',-.62,0],['Cl',.62,0]],l:[[0,1,1]]},
+ HCl:{a:[['H',-.55,0],['Cl',.48,0]],l:[[0,1,1]]},
+ N2:{a:[['N',-.55,0],['N',.55,0]],l:[[0,1,3]]},
+ NO:{a:[['N',-.56,0],['O',.56,0]],l:[[0,1,2]]},
+ NH3:{a:[['N',0,-.12],['H',0,-1.08],['H',-.9,.42],['H',.9,.42]],l:[[0,1,1],[0,2,1],[0,3,1]]}
+};
+const LIAISONS={'C–H':413,'O=O':495,'C=O':745,'O–H':467,'H–H':436,'Cl–Cl':243,'H–Cl':432,'N≡N':945,'N=O':630,'N–H':391};
+function nomLiaison(a,b,o){const s=['–','=','≡'][o-1];return LIAISONS[a+s+b]?a+s+b:b+s+a}
+const R2=[
+ {id:'ch4',nom:'Combustion du méthane',court:'Méthane',eq:'CH₄ + 2 O₂ → CO₂ + 2 H₂O',r:['CH4','O2','O2'],p:['CO2','H2O','H2O']},
+ {id:'h2o',nom:"Synthèse de l'eau",court:"Synthèse de l'eau",eq:'2 H₂ + O₂ → 2 H₂O',r:['H2','H2','O2'],p:['H2O','H2O']},
+ {id:'hcl',nom:"Synthèse du chlorure d'hydrogène",court:"Chlorure d'hydrogène",eq:'H₂ + Cl₂ → 2 HCl',r:['H2','Cl2'],p:['HCl','HCl']},
+ {id:'nh3',nom:"Synthèse de l'ammoniac",court:'Ammoniac',eq:'N₂ + 3 H₂ → 2 NH₃',r:['N2','H2','H2','H2'],p:['NH3','NH3']},
+ {id:'no',nom:"Formation du monoxyde d'azote",court:"Monoxyde d'azote",eq:'N₂ + O₂ → 2 NO',r:['N2','O2'],p:['NO','NO']},
+ {id:'dec',nom:"Décomposition de l'eau",court:"Décomposition de l'eau",eq:'2 H₂O → 2 H₂ + O₂',r:['H2O','H2O'],p:['H2','H2','O2']}
+];
+function rangee(keys){const ms=keys.map(k=>{const m=MOL[k];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[e,x,y]of m.a){const r=ATOMES[e].r;x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r)}return{k,m,x0,x1,y0,y1}});
+ const gap=.6,ex=1.3;const tot=ms.reduce((s,o)=>s+(o.x1-o.x0)*ex,0)+gap*(ms.length-1);let x=-tot/2;for(const o of ms){const w=(o.x1-o.x0)*ex;o.cx=x+w/2-(o.x0+o.x1)/2;x+=w+gap}
+ return{ms,tot,haut:Math.max(...ms.map(o=>(o.y1-o.y0)*ex))}}
+function bilanDe(R){let abs=0,deg=0;const ga=new Map(),gd=new Map();for(const k of R.r){const m=MOL[k];for(const[i,j,o]of m.l){const n=nomLiaison(m.a[i][0],m.a[j][0],o);abs+=LIAISONS[n];ga.set(n,(ga.get(n)||0)+1)}}
+ for(const k of R.p){const m=MOL[k];for(const[i,j,o]of m.l){const n=nomLiaison(m.a[i][0],m.a[j][0],o);deg+=LIAISONS[n];gd.set(n,(gd.get(n)||0)+1)}}return{abs,deg:-deg,dH:abs-deg,ga,gd}}
+/* dessine les deux rangées (réactifs, produits) d'une équation, sans animation (exercices) */
+function dessinerRangee(keys,cx,cy,u){const R=rangee(keys);for(const o of R.ms){const pts=o.m.a.map(([e,x,y])=>[cx+(o.cx+x)*u,cy+y*u]);for(const[i,j,ord]of o.m.l)liaison(pts[i][0],pts[i][1],pts[j][0],pts[j][1],ord,u);o.m.a.forEach(([e],i)=>atome(e,pts[i][0],pts[i][1],u))}return R}
+</script>
+<script>
+/* =========================================================
+   Écran 1 : Endo ou exo? (système et environnement)
+   ========================================================= */
+const R1=[
+ {id:'fer',nom:'Chaufferette',sous:'Oxydation du fer',eq:'4 Fe + 3 O₂ → 2 Fe₂O₃',dH:-1648,ex:'4 Fe + 3 O₂ → 2 Fe₂O₃ + 1648 kJ',
+  ic:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="9" width="18" height="18" rx="4"/><path d="M12 6c0-1.5 1.5-1.5 1.5-3M16 6c0-1.5 1.5-1.5 1.5-3M20 6c0-1.5 1.5-1.5 1.5-3"/><path d="M11 15h10M11 20h10" opacity=".55"/></svg>'},
+ {id:'hgo',nom:'Oxyde de mercure',sous:'Décomposition',eq:'2 HgO → 2 Hg + O₂',dH:181.4,dec:1,ex:'2 HgO + 181,4 kJ → 2 Hg + O₂',
+  ic:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4h7M13.5 4v7l-6 10a2.5 2.5 0 0 0 2.2 3.8h12.6A2.5 2.5 0 0 0 24.5 21l-6-10V4"/><path d="M16 28.5c-1.6 0-2.5-1-2.5-2.2 0-1.5 1.6-2 2.5-3.6.9 1.6 2.5 2.1 2.5 3.6 0 1.2-.9 2.2-2.5 2.2z" fill="currentColor" stroke="none" opacity=".7"/></svg>'},
+ {id:'nh3',nom:'Ammoniac',sous:'Synthèse',eq:'N₂ + 3 H₂ → 2 NH₃',dH:-91.8,dec:1,ex:'N₂ + 3 H₂ → 2 NH₃ + 91,8 kJ',
+  ic:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="15" r="4.5"/><circle cx="16" cy="5.5" r="2.5"/><circle cx="7.5" cy="21.5" r="2.5"/><circle cx="24.5" cy="21.5" r="2.5"/><path d="M16 10.5V8M12.3 17.6 9.6 19.9M19.7 17.6l2.7 2.3"/></svg>'},
+ {id:'froid',nom:'Sac réfrigérant',sous:'Dissolution (physique)',eq:'NH₄NO₃(s) → NH₄⁺(aq) + NO₃⁻(aq)',dH:25.7,dec:1,ex:'NH₄NO₃(s) + 25,7 kJ → NH₄⁺(aq) + NO₃⁻(aq)',
+  ic:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4v24M5.6 10l20.8 12M5.6 22l20.8-12"/><path d="m12.5 5.5 3.5 3 3.5-3M12.5 26.5l3.5-3 3.5 3M4.6 14.2l4.6-1.1-1.4-4.4M27.4 17.8l-4.6 1.1 1.4 4.4M7.8 23.3l1.4-4.4-4.6-1.1M24.2 8.7l-1.4 4.4 4.6 1.1"/></svg>'}
+];
+const S1={R:R1[0],sys:[],env:[],q:[],n:0,run:false,fini:false,T:0,pred:{},tc:0,L:null,k:1,dT:0};
+const NS1=16;
+function quanta1(R){return Math.max(1,Math.round(Math.log2(Math.abs(R.dH)/12)))}
+function layout1(){const xT=96,xd=W-180,mx0=150,mx1=xd-24;const bw=Math.min(300,(mx1-mx0)*.55),bh=Math.min(250,H*.48);const bx=(mx0+mx1)/2-bw/2,by=H/2-bh/2+8;return{xT,xd,mx0,mx1,bx,by,bw,bh}}
+function init1(){const L=layout1();S1.L=L;S1.n=0;S1.run=false;S1.fini=false;S1.T=0;S1.q=[];S1.tc=0;S1.k=quanta1(S1.R);
+ const dev=Math.min(14,4+Math.abs(S1.R.dH)/160)*Math.sign(S1.R.dH)*-1;S1.dT=dev/(NS1*S1.k);
+ S1.sys=[];for(let i=0;i<NS1;i++){const c=i%4,r=Math.floor(i/4);S1.sys.push({fx:(c+.5)/4,fy:(r+.5)/4,ph:rnd(0,7),p:0,et:0})}
+ S1.env=[];let essais=0;while(S1.env.length<80&&essais<5000){essais++;const x=rnd(L.mx0-40,L.mx1+10),y=rnd(20,H-20);if(x>L.bx-14&&x<L.bx+L.bw+14&&y>L.by-14&&y<L.by+L.bh+14)continue;const a=rnd(0,7);S1.env.push({x,y,vx:Math.cos(a),vy:Math.sin(a),fl:0,fc:null})}
+ maj1Info(true)}
+function vEnv(){return 34*Math.max(.25,1+S1.T*.11)}
+function posSys(p){const L=S1.L;return{x:L.bx+18+p.fx*(L.bw-36)+Math.sin(p.ph)*3,y:L.by+34+p.fy*(L.bh-52)+Math.cos(p.ph*1.3)*3}}
+function maj1(d){const L=S1.L;if(!L)return;const v=vEnv();
+ for(const p of S1.env){p.x+=p.vx*v*d;p.y+=p.vy*v*d;if(p.x<L.mx0-40){p.x=L.mx0-40;p.vx=Math.abs(p.vx)}if(p.x>L.mx1+10){p.x=L.mx1+10;p.vx=-Math.abs(p.vx)}if(p.y<16){p.y=16;p.vy=Math.abs(p.vy)}if(p.y>H-16){p.y=H-16;p.vy=-Math.abs(p.vy)}
+  if(p.x>L.bx-8&&p.x<L.bx+L.bw+8&&p.y>L.by-8&&p.y<L.by+L.bh+8){const dl=p.x-(L.bx-8),dr=L.bx+L.bw+8-p.x,dt=p.y-(L.by-8),db=L.by+L.bh+8-p.y,m=Math.min(dl,dr,dt,db);if(m===dl){p.x=L.bx-8;p.vx=-Math.abs(p.vx)}else if(m===dr){p.x=L.bx+L.bw+8;p.vx=Math.abs(p.vx)}else if(m===dt){p.y=L.by-8;p.vy=-Math.abs(p.vy)}else{p.y=L.by+L.bh+8;p.vy=Math.abs(p.vy)}}
+  if(p.fl>0)p.fl-=d}
+ for(const p of S1.sys){p.ph+=d*(2+S1.T*.05);if(p.et>0)p.et-=d}
+ if(S1.run){S1.tc+=d;if(S1.tc>.55&&S1.n<NS1){S1.tc=0;const libres=S1.sys.filter(p=>!p.p);const s=pick(libres);s.p=1;s.et=.6;S1.n++;
+   for(let i=0;i<S1.k;i++){const e=pick(S1.env);if(S1.R.dH<0)S1.q.push({de:s,a:e,t:-i*.12,d:1});else{S1.q.push({de:e,a:s,t:-i*.12,d:1});e.fl=.9;e.fc='f';S1.T+=S1.dT}}}
+  if(S1.n>=NS1&&!S1.q.length){S1.run=false;S1.fini=true;maj1Info(true)}}
+ for(const q of S1.q){q.t+=d/q.d;if(q.t>=1&&!q.fait){q.fait=1;if(S1.R.dH<0){q.a.fl=.9;q.a.fc='c';S1.T+=S1.dT}}}
+ S1.q=S1.q.filter(q=>q.t<1)}
+function dessiner1(){const L=S1.L;if(!L)return;const R=S1.R;
+ T('Environnement',L.mx0-34,24,{px:15,w:800,c:P.sub});
+ for(const p of S1.env){ctx.fillStyle=p.fl>0?(p.fc==='c'?'#ef4444':P.endo):P.envP;ctx.beginPath();ctx.arc(p.x,p.y,p.fl>0?5:3.6,0,7);ctx.fill()}
+ // système
+ rr(L.bx,L.by,L.bw,L.bh,22);ctx.fillStyle=P.sys;ctx.fill();ctx.strokeStyle=P.ext;ctx.lineWidth=1.5;ctx.stroke();
+ T('Système',L.bx+14,L.by+16,{px:13.5,w:800,c:P.sub});T(R.eq,L.bx+L.bw/2,L.by-16,{px:Math.min(17,W/55),w:800,a:'center'});
+ for(const p of S1.sys){const q=posSys(p);ctx.fillStyle=p.p?P.prod:P.reac;ctx.beginPath();ctx.arc(q.x,q.y,p.et>0?10+p.et*4:10,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(q.x-3,q.y-3,3.2,0,7);ctx.fill()}
+ const ly=L.by+L.bh-12;ctx.fillStyle=P.reac;ctx.beginPath();ctx.arc(L.bx+20,ly,5,0,7);ctx.fill();T('Réactifs',L.bx+29,ly,{px:12,w:700,c:P.sub});const lx=L.bx+29+larg('Réactifs',12,700)+16;ctx.fillStyle=P.prod;ctx.beginPath();ctx.arc(lx,ly,5,0,7);ctx.fill();T('Produits',lx+9,ly,{px:12,w:700,c:P.sub});
+ // paquets d'énergie
+ for(const q of S1.q){if(q.t<0)continue;const a=q.de.fx!==undefined?posSys(q.de):q.de,b=q.a.fx!==undefined?posSys(q.a):q.a;const t=ease(clamp(q.t,0,1));const x=lerp(a.x,b.x,t),y=lerp(a.y,b.y,t)-Math.sin(t*Math.PI)*30;ctx.fillStyle=P.quanta;ctx.beginPath();ctx.arc(x,y,5.5,0,7);ctx.fill()}
+ // thermomètre de l'environnement
+ const th=Math.min(260,H-170),ty=H/2-th/2-10;const niv=.42+S1.T/34;thermo(L.xT-14,ty,th,niv,'#e5483a');
+ ctx.strokeStyle=P.sub;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(L.xT-24,ty+th*(1-.42));ctx.lineTo(L.xT-30,ty+th*(1-.42));ctx.stroke();T('départ',L.xT-33,ty+th*(1-.42),{px:11.5,w:700,c:P.sub,a:'right'});
+ T('Température',L.xT-14,ty+th+38,{px:12,w:800,c:P.sub,a:'center'});
+ if(Math.abs(S1.T)>.3){const up=S1.T>0;fleche(L.xT+14,ty+th*.55,L.xT+14,ty+th*.55+(up?-34:34),up?P.exo:P.endo,3,10)}
+ // enthalpie du système
+ const x0=L.xd+16,x1=W-22,yR=H/2+(R.dH<0?-40:50),len=50+Math.min(1,Math.abs(R.dH)/1700)*(H*.26),yP=yR+(R.dH<0?len:-len),prog=S1.n/NS1;const yC=yR+(yP-yR)*prog;
+ rr(L.xd,22,W-L.xd-12,H-44,18);ctx.fillStyle=P.pan;ctx.fill();
+ T('Enthalpie du système',(L.xd+W-12)/2,42,{px:13,w:800,c:P.sub,a:'center'});
+ ctx.strokeStyle=P.axe;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0,60);ctx.lineTo(x0,H-40);ctx.stroke();fleche(x0,70,x0,58,P.axe,1.6,8);T('H',x0+8,64,{px:13,w:800,c:P.sub});
+ const bx=x0+26,bw=Math.min(54,x1-bx-60);
+ ctx.fillStyle=sombre?'rgba(183,156,255,.25)':'rgba(124,58,237,.16)';ctx.fillRect(bx,yC,bw,H-40-yC);
+ ctx.strokeStyle=prog<1?P.reac:P.prod;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(bx-6,yC);ctx.lineTo(bx+bw+6,yC);ctx.stroke();
+ tirets(x0,yR,bx+bw+8,yR,P.sub);T('Hr',bx+bw+12,yR,{px:13,w:800,c:P.sub});
+ if(S1.fini){tirets(x0,yP,bx+bw+8,yP,P.sub);T('Hp',bx+bw+12,yP,{px:13,w:800,c:P.sub});const ax=x1-14;fleche(ax,yR,ax,yP,R.dH<0?P.exo:P.endo,3,11);T('ΔH',ax-6,(yR+yP)/2,{px:14,w:800,c:R.dH<0?P.exo:P.endo,a:'right'});
+  pil(sg(R.dH,R.dec||0)+' kJ',(L.xd+W-12)/2,H-24,{px:13,c:R.dH<0?P.exo:P.endo,a:'center'})}}
+function maj1Info(force){const R=S1.R,el=$('#info1');const pr=S1.pred[R.id];
+ const go=$('#go1');go.disabled=S1.run;go.innerHTML=S1.run?'Transformation en cours':(S1.fini?AE.icones.recommencer.replace('<svg','<svg style="width:19px;height:19px"')+'Refaire la transformation':AE.icones.lecture.replace('<svg','<svg style="width:19px;height:19px"')+'Démarrer la transformation');
+ if(!S1.fini){el.innerHTML=`<h2>${R.sous} : ${R.nom.toLowerCase()}</h2><p class="muted">${R.eq}</p><p class="expl">${S1.run?'Observe les paquets d\'énergie (points orange), la température de l\'environnement et l\'enthalpie du système.':'Le <b>système</b>, ce sont les substances qui réagissent. L\'<b>environnement</b>, c\'est tout le reste (l\'air, l\'eau, ta main…).'}</p>`;return}
+ const exo=R.dH<0;const v=pr&&pr!=='passe'?((pr==='aug')===exo?'<p class="verdict ok">Bonne prédiction!</p>':'<p class="verdict bad">Ce n\'était pas ta prédiction.</p>'):'';
+ el.innerHTML=`${v}<h2>${exo?'Réaction exothermique':(R.id==='froid'?'Transformation endothermique':'Réaction endothermique')} <span class="badge ${exo?'exo':'endo'}">ΔH ${sg(R.dH,R.dec||0)} kJ</span></h2>
+ <div class="eq cle"><span>Avec l'énergie dans l'équation</span><b>${R.ex}</b></div>
+ <ul style="margin:8px 0 0;padding-left:18px;font-size:14px">
+ <li>Les produits ont une enthalpie <b>${exo?'inférieure':'supérieure'}</b> à celle des réactifs (H<sub>p</sub> ${exo?'&lt;':'&gt;'} H<sub>r</sub>).</li>
+ <li>La transformation <b class="${exo?'deg':'abs'}">${exo?'dégage':'absorbe'}</b> de l'énergie.</li>
+ <li>La température de l'environnement <b>${exo?'augmente':'diminue'}</b>.</li>
+ <li>ΔH = H<sub>p</sub> − H<sub>r</sub> est <b>${exo?'négatif':'positif'}</b>.</li></ul>
+ ${R.id==='froid'?'<p class="expl muted">La variation d\'enthalpie existe aussi pour une transformation physique comme la dissolution (ΔH en kJ/mol de NH₄NO₃).</p>':''}`}
+function choisir1(R){S1.R=R;$$('#t1 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===R.id));init1();demander1()}
+function demander1(){const R=S1.R;if(S1.pred[R.id]){banniere(null);return}
+ banniere({q:`Pendant cette transformation, la température de l'environnement va…`,choix:[['aug','Augmenter'],['dim','Diminuer']],fn:c=>{S1.pred[R.id]=c;lancer1()}})}
+function lancer1(){if(S1.fini||S1.n)init1();S1.run=true;maj1Info(true)}
+
+/* =========================================================
+   Écran 2 : Briser et former (bilan énergétique)
+   ========================================================= */
+const S2={R:R2[0],pred:{},run:false,pas:false,k:0,tau:0,fini:false,sig:''};
+function construire2(R){const A=rangee(R.r),B=rangee(R.p);const ra=[],pa=[],rIdx=[],pIdx=[];
+ A.ms.forEach((o,mi)=>{rIdx[mi]=[];o.m.a.forEach(([e,x,y],ai)=>{rIdx[mi][ai]=ra.length;ra.push({e,x,y,mi,cx:o.cx})})});
+ B.ms.forEach((o,mi)=>{pIdx[mi]=[];o.m.a.forEach(([e,x,y],ai)=>{pIdx[mi][ai]=pa.length;pa.push({e,x,y,mi,cx:o.cx})})});
+ const atoms=[],parEl={};ra.forEach((a,i)=>{(parEl[a.e]??={r:[],p:[]}).r.push(i)});pa.forEach((a,i)=>parEl[a.e].p.push(i));
+ for(const e in parEl){const Lr=parEl[e];Lr.r.sort((i,j)=>(ra[i].cx+ra[i].x)-(ra[j].cx+ra[j].x));Lr.p.sort((i,j)=>(pa[i].cx+pa[i].x)-(pa[j].cx+pa[j].x));Lr.r.forEach((ri,k)=>{const g=atoms.length;atoms.push({e,r:ra[ri],p:pa[Lr.p[k]]});ra[ri].g=g;pa[Lr.p[k]].g=g})}
+ const br=[],fo=[],nbR=A.ms.map(()=>0),nbP=B.ms.map(()=>0);
+ A.ms.forEach((o,mi)=>o.m.l.forEach(([i,j,ord])=>{const n=nomLiaison(o.m.a[i][0],o.m.a[j][0],ord);br.push({a:ra[rIdx[mi][i]].g,b:ra[rIdx[mi][j]].g,o:ord,n,E:LIAISONS[n],mi});nbR[mi]++}));
+ B.ms.forEach((o,mi)=>o.m.l.forEach(([i,j,ord])=>{const n=nomLiaison(o.m.a[i][0],o.m.a[j][0],ord);fo.push({a:pa[pIdx[mi][i]].g,b:pa[pIdx[mi][j]].g,o:ord,n,E:LIAISONS[n],mi});nbP[mi]++}));
+ const steps=[...br.map((b,i)=>({t:'b',i,d:1.05})),{t:'m',d:1.5},...fo.map((b,i)=>({t:'f',i,d:1.05}))];
+ Object.assign(S2,{A,B,atoms,br,fo,nbR,nbP,steps,im:br.length,k:0,tau:0,run:false,fini:false,bil:bilanDe(R)})}
+function fait2(idx){const st=S2.steps[idx];if(!st)return false;return S2.k>idx||(S2.k===idx&&S2.tau>=(st.t==='b'?.62:.35)*st.d)}
+function etat2(){let abs=0,deg=0;const fb=S2.nbR.map(()=>0),ff=S2.nbP.map(()=>0);S2.br.forEach((b,i)=>{if(fait2(i)){abs+=b.E;fb[b.mi]++}});S2.fo.forEach((b,i)=>{if(fait2(S2.im+1+i)){deg+=b.E;ff[b.mi]++}});return{abs,deg,fb,ff}}
+function pos2(et){const out=[];const k=S2.k;for(const a of S2.atoms){const r=a.r,p=a.p;const fr=k>=S2.im?1:et.fb[r.mi]/S2.nbR[r.mi],fp=k<=S2.im?0:et.ff[p.mi]/S2.nbP[p.mi];
+  const rx=r.cx+r.x*(1+.42*fr),ry=r.y*(1+.42*fr),px=p.cx+p.x*(1+.42*(1-fp)),py=p.y*(1+.42*(1-fp));
+  if(k<S2.im)out.push([rx,ry]);else if(k===S2.im){const u=ease(clamp(S2.tau/S2.steps[k].d,0,1));out.push([lerp(rx,px,u),lerp(ry,py,u)])}else out.push([px,py])}
+ const st=S2.steps[k];if(st&&st.t==='b'&&S2.tau<.62*st.d){const b=S2.br[st.i];const A=out[b.a],B=out[b.b];const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,v=Math.sin(S2.tau*45)*.07*Math.min(1,S2.tau*3);out[b.a]=[A[0]-dx/L*v,A[1]-dy/L*v];out[b.b]=[B[0]+dx/L*v,B[1]+dy/L*v]}
+ return out}
+function dessiner2(){if(!S2.atoms)return;const R=S2.R,et=etat2();const vert=W<560;const xs1=vert?W:W*.6,hs=vert?H*.56:H;
+ T(R.nom,18,26,{px:15,w:800,c:P.sub});T(R.eq,18,52,{px:clamp(W/42,16,22),w:800});T(vert?'Modèle simplifié':'Modèle : en réalité, les liaisons se brisent et se forment en même temps.',18,76,{px:12,w:600,c:P.sub});
+ const ey=hs-40;rr(14,ey-18,xs1-24,36,18);ctx.fillStyle=P.pan;ctx.fill();T('Environnement',30,ey,{px:13,w:800,c:P.sub});
+ const largeur=Math.max(S2.A.tot,S2.B.tot)*1.12;const u=Math.min((xs1-40)/largeur,(hs-180)/Math.max(S2.A.haut,S2.B.haut,2)/1.25,58);const cx=(14+xs1-10)/2,cy=(96+ey-24)/2;
+ const pts=pos2(et).map(([x,y])=>[cx+x*u,cy+y*u]);
+ // liaisons
+ const k=S2.k;
+ if(k<=S2.im)S2.br.forEach((b,i)=>{if(fait2(i))return;liaison(pts[b.a][0],pts[b.a][1],pts[b.b][0],pts[b.b][1],b.o,u)});
+ if(k>S2.im)S2.fo.forEach((b,i)=>{const idx=S2.im+1+i;if(!fait2(idx))return;const st=S2.steps[idx];const al=k>idx?1:clamp((S2.tau/st.d-.35)/.2,0,1);liaison(pts[b.a][0],pts[b.a][1],pts[b.b][0],pts[b.b][1],b.o,u,al)});
+ S2.atoms.forEach((a,i)=>atome(a.e,pts[i][0],pts[i][1],u));
+ // paquet d'énergie de l'étape en cours
+ const st=S2.steps[k];
+ if(st&&st.t!=='m'){const b=st.t==='b'?S2.br[st.i]:S2.fo[st.i];const mx=(pts[b.a][0]+pts[b.b][0])/2,my=(pts[b.a][1]+pts[b.b][1])/2;const r=S2.tau/st.d;
+  if(st.t==='b'){if(r>.05&&r<.66){const t=ease(clamp((r-.05)/.55,0,1));const y=lerp(ey-6,my,t);ctx.fillStyle=P.endo;ctx.beginPath();ctx.arc(mx,y,8,0,7);ctx.fill();pil('+'+b.E+' kJ',mx+14,y,{px:13,c:P.endo})}
+   pil(b.n+' : liaison brisée',mx,Math.max(100,my-u*1.15),{px:13,a:'center',al:clamp(r*4,0,1)})}
+  else{if(r>.35&&r<.98){const t=ease(clamp((r-.35)/.6,0,1));const y=lerp(my,ey-6,t);ctx.fillStyle=P.exo;ctx.beginPath();ctx.arc(mx,y,8,0,7);ctx.fill();pil('−'+b.E+' kJ',mx+14,y,{px:13,c:P.exo})}
+   pil(b.n+' : liaison formée',mx,Math.max(100,my-u*1.15),{px:13,a:'center',al:clamp((r-.25)*4,0,1)})}}
+ if(st&&st.t==='m')pil('Les atomes séparés se réarrangent',cx,108,{px:13.5,a:'center'});
+ if(!S2.run&&S2.k===0&&!banniereOuverte())pil('Appuie sur Lancer ou Pas à pas',cx,108,{px:13.5,a:'center',c:P.sub});
+ // diagramme en escalier
+ const x0=vert?62:xs1+48,x1=W-18,y0=vert?hs+34:40,y1=H-50;if(vert)rr(14,hs+4,W-28,H-hs-18,18);else rr(xs1+6,14,W-xs1-18,H-28,18);ctx.fillStyle=P.pan;ctx.fill();
+ const top=S2.bil.abs,bas=Math.min(0,S2.bil.dH),span=top-bas;const ymin=bas-span*.1,ymax=top+span*.12;const Y=v=>y1-(v-ymin)/(ymax-ymin)*(y1-y0);
+ ctx.strokeStyle=P.axe;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0,y1+8);ctx.lineTo(x0,y0-10);ctx.stroke();fleche(x0,y0,x0,y0-12,P.axe,1.6,8);T('H (kJ)',x0+6,y0-12,{px:12.5,w:800,c:P.sub});
+ const n=S2.br.length+S2.fo.length,cw=(x1-x0-16)/(n+2.4),X=j=>x0+10+j*cw;
+ const tick=(v,lab)=>{T(lab,x0-6,Y(v),{px:11.5,w:700,c:P.sub,a:'right'})};
+ tirets(x0,Y(0),x1,Y(0),P.grid,1);tick(0,'0');
+ ctx.lineWidth=3;ctx.lineCap='round';
+ let lev=0;ctx.strokeStyle=P.reac;ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(X(1),Y(0));ctx.stroke();
+ const lab=(s,x,y,c)=>{if(cw>30)T(s,x,y,{px:11,w:800,c,a:'center'})};
+ S2.br.forEach((b,i)=>{const r=S2.k>i?1:S2.k===i?clamp((S2.tau/S2.steps[i].d-.05)/.57,0,1):0;if(r<=0)return;const v=lev+b.E*r;fleche(X(i+1),Y(lev),X(i+1),Y(v),P.endo,2.4,8);if(r>=1){ctx.strokeStyle=P.ink;ctx.globalAlpha=.55;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(i+1),Y(lev+b.E));ctx.lineTo(X(i+2),Y(lev+b.E));ctx.stroke();ctx.globalAlpha=1}lev+=b.E*r});
+ if(S2.k>=S2.im){tick(top,fmt(top));tirets(x0,Y(top),X(S2.im+1),Y(top),P.grid,1);T('Atomes séparés',X(S2.im+1),Y(top)-14,{px:12,w:800,c:P.sub,a:'center'})}
+ let lv=top;S2.fo.forEach((b,i)=>{const idx=S2.im+1+i;const r=S2.k>idx?1:S2.k===idx?clamp((S2.tau/S2.steps[idx].d-.35)/.6,0,1):0;if(r<=0)return;const j=S2.br.length+1+i;const v=lv-b.E*r;fleche(X(j),Y(lv),X(j),Y(v),P.exo,2.4,8);if(r>=1){const last=i===S2.fo.length-1;ctx.strokeStyle=last?P.prod:P.ink;ctx.globalAlpha=last?1:.55;ctx.lineWidth=last?3:2;ctx.beginPath();ctx.moveTo(X(j),Y(lv-b.E));ctx.lineTo(X(j+1.2),Y(lv-b.E));ctx.stroke();ctx.globalAlpha=1}lv-=b.E*r});
+ T('Réactifs',X(.5),Y(0)+(S2.bil.dH<0?-14:16),{px:12,w:800,c:P.reac,a:'center'});
+ if(S2.fini){const dH=S2.bil.dH,c=dH<0?P.exo:P.endo,xe=X(n+1.2),xa=Math.min(x1-8,xe+cw*.9);tick(dH,sgn(dH));T('Produits',X(n+.6),Y(dH)+(dH<0?16:-14),{px:12,w:800,c:P.prod,a:'center'});tirets(X(1),Y(0),xa+4,Y(0),P.sub);fleche(xa,Y(0),xa,Y(dH),c,3.2,11);pil('ΔH = '+sg(dH)+' kJ',xa-4,(Y(0)+Y(dH))/2,{px:14,c,a:'right'})}
+ T('Progression de la réaction',x1,y1+22,{px:12,w:700,c:P.sub,a:'right'})}
+function maj2(d){if(!S2.run)return;S2.tau+=d;const st=S2.steps[S2.k];if(st&&S2.tau>=st.d){S2.tau=0;S2.k++;if(S2.k>=S2.steps.length){S2.run=false;S2.fini=true}else if(S2.pas)S2.run=false}majBilan2()}
+function majBilan2(){const et=etat2();const sig=S2.R.id+'|'+et.abs+'|'+et.deg+'|'+S2.fini+'|'+S2.pred[S2.R.id]+'|'+S2.run;if(sig===S2.sig)return;S2.sig=sig;
+ const B=S2.bil,cnt=(lst,deb)=>{const m=new Map();lst.forEach((b,i)=>{if(fait2(deb+i))m.set(b.n,(m.get(b.n)||0)+1)});return m},ca=cnt(S2.br,0),cd=cnt(S2.fo,S2.im+1);
+ let h='<h2>Bilan énergétique</h2>';
+ h+='<div class="eq"><span>Liaisons brisées : énergie absorbée</span>';for(const[n,c]of B.ga)h+=`<div class="lig ${ca.get(n)===c?'':'att'}"><span>${c} × ${n} : ${c} × ${LIAISONS[n]}</span><b class="abs">+${fmt(c*LIAISONS[n])} kJ</b></div>`;h+=`<div class="lig"><span>Total</span><b class="abs">+${fmt(et.abs)} kJ</b></div></div>`;
+ h+='<div class="eq"><span>Liaisons formées : énergie dégagée</span>';for(const[n,c]of B.gd)h+=`<div class="lig ${cd.get(n)===c?'':'att'}"><span>${c} × ${n} : ${c} × ${LIAISONS[n]}</span><b class="deg">−${fmt(c*LIAISONS[n])} kJ</b></div>`;h+=`<div class="lig"><span>Total</span><b class="deg">${et.deg?'−':''}${fmt(et.deg)} kJ</b></div></div>`;
+ if(S2.fini){const exo=B.dH<0;const pr=S2.pred[S2.R.id];const v=pr&&pr!=='passe'?((pr==='deg')===exo?'<p class="verdict ok" style="margin-top:8px">Bonne prédiction!</p>':'<p class="verdict bad" style="margin-top:8px">Ce n\'était pas ta prédiction.</p>'):'';
+  h+=`${v}<div class="eq cle"><span>Bilan = absorbée + dégagée</span><b>${fmt(B.abs)} kJ + (−${fmt(-B.deg)} kJ) = ${sgn(B.dH)} kJ</b><small>${exo?'Former les nouvelles liaisons libère plus d\'énergie qu\'il en faut pour briser les anciennes.':'Briser les liaisons demande plus d\'énergie que ce que libère la formation des nouvelles.'}</small></div><p style="margin:8px 0 0"><span class="badge ${exo?'exo':'endo'}">${exo?'Exothermique':'Endothermique'} : ΔH = ${sg(B.dH)} kJ</span></p>`}
+ $('#bilan2').innerHTML=h;
+ const go=$('#go2');go.innerHTML=(S2.fini?AE.icones.recommencer:AE.icones.lecture).replace('<svg','<svg style="width:19px;height:19px"')+(S2.fini?'Revoir':'Lancer');go.disabled=S2.run&&!S2.pas;
+ $('#tabLiaisons').innerHTML=[...new Set([...B.ga.keys(),...B.gd.keys()])].map(n=>`<tr><td>${n}</td><td>${LIAISONS[n]}</td></tr>`).join('')}
+function choisir2(R){S2.R=R;$$('#t2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===R.id));construire2(R);S2.sig='';majBilan2();demander2()}
+function demander2(apres){const R=S2.R;if(S2.pred[R.id]){banniere(null);apres&&apres();return}
+ banniere({q:'Au total, cette réaction va-t-elle absorber ou dégager de l\'énergie?',sous:R.eq,choix:[['abs','Absorber (endothermique)'],['deg','Dégager (exothermique)']],fn:c=>{S2.pred[R.id]=c;S2.sig='';(apres||(()=>lancer2(false)))()}})}
+function lancer2(pas){if(!S2.pred[S2.R.id]){demander2(()=>lancer2(pas));return}if(S2.fini)construire2(S2.R);S2.pas=pas;S2.run=true;S2.sig='';majBilan2()}
+</script>
+<script>
+/* =========================================================
+   Diagramme énergétique (écrans 3, 4 et exercices)
+   ========================================================= */
+function hval(t,Hr,Hca,Hp){if(t<.28)return Hr;if(t<.5){const u=(t-.28)/.22;return Hr+(Hca-Hr)*(1-Math.cos(Math.PI*u))/2}if(t<.72){const u=(t-.5)/.22;return Hca+(Hp-Hca)*(1-Math.cos(Math.PI*u))/2}return Hp}
+/* o : x0,y0,x1,y1, Hr,Hp,Hca, lr,lp, inv, fl (flèches), ymin,ymax, dec, poignees:[clés], fantome (Hca sans catalyseur), bille (0..1), temp, ticks */
+function diagramme(o){const{x0,y0,x1,y1}=o;const px0=x0+8,px1=x1-6;const X=t=>px0+t*(px1-px0),Y=v=>y1-(v-o.ymin)/(o.ymax-o.ymin)*(y1-y0),V=y=>o.ymin+(y1-y)/(y1-y0)*(o.ymax-o.ymin);
+ const{Hr,Hp,Hca}=o,dec=o.dec||0;
+ // axes
+ ctx.strokeStyle=P.axe;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x0,y1+6);ctx.lineTo(x0,y0-8);ctx.stroke();fleche(x0,y0-2,x0,y0-14,P.axe,1.8,9);
+ ctx.beginPath();ctx.moveTo(x0-4,y1);ctx.lineTo(x1,y1);ctx.stroke();
+ T('H (kJ)',x0+8,y0-10,{px:13,w:800,c:P.sub});
+ const pg=o.inv?'← Progression de la réaction inverse':'Progression de la réaction →';T(pg,o.inv?x0+10:x1,y1+18,{px:12.5,w:700,c:P.sub,a:o.inv?'left':'right'});
+ // repères sur l'axe
+ const nR=o.inv?'Hp':'Hr',nP=o.inv?'Hr':'Hp';
+ const marques=[{v:Hr,n:nR},{v:Hp,n:nP},{v:Hca,n:'Hca'}];if(o.fantome!=null)marques.push({v:o.fantome,n:''});
+ if(o.zero&&!marques.some(m=>Math.abs(m.v)<1e-6))marques.push({v:0,n:''});
+ marques.sort((a,b)=>Y(a.v)-Y(b.v));let prev=-1e9;for(const m of marques){m.y=Math.max(Y(m.v),prev+17);prev=m.y}
+ for(const m of marques){T(fmt(m.v,dec).replace(/^/,m.v<0?'−':''),x0-8,m.y,{px:12,w:700,c:P.sub,a:'right'});if(m.n)T(m.n,x0-8-larg((m.v<0?'−':'')+fmt(m.v,dec),12,700)-6,m.y,{px:11.5,w:800,c:m.n==='Hca'?P.hca:P.sub,a:'right'})}
+ if(o.grille){const pas=[50,100,200,250,500,1000].find(p=>(o.ymax-o.ymin)/p<=12);ctx.strokeStyle=P.grid;ctx.lineWidth=1;for(let v=Math.ceil(o.ymin/pas)*pas;v<=o.ymax;v+=pas){ctx.beginPath();ctx.moveTo(x0,Y(v));ctx.lineTo(x1,Y(v));ctx.stroke()}}
+ tirets(x0,Y(Hr),X(.04),Y(Hr),P.sub,1);tirets(x0,Y(Hp),X(.72),Y(Hp),P.sub,1);tirets(x0,Y(Hca),X(.5),Y(Hca),P.hca,1);
+ if(o.fantome!=null)tirets(x0,Y(o.fantome),X(.5),Y(o.fantome),P.sub,1);
+ // courbes
+ const trace=(hc,col,lw,dash)=>{ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.lineJoin='round';ctx.beginPath();for(let i=0;i<=120;i++){const t=.04+i/120*.92;const y=Y(hval(t,Hr,hc,Hp));i?ctx.lineTo(X(t),y):ctx.moveTo(X(t),y)}ctx.stroke();ctx.setLineDash([])};
+ if(o.fantome!=null){trace(o.fantome,P.sub,2.2,[6,6]);T('Sans catalyseur',X(.5),Y(o.fantome)-14,{px:12,w:700,c:P.sub,a:'center'})}
+ trace(Hca,P.courbe,4);
+ // espèces
+ const lab=(t,v,nom,role,bas)=>{if(nom&&nom!==role){const y=bas?Y(v)+32:Y(v)-14;T(nom,X(t),y,{px:14,w:800,a:'center'});T(role,X(t),y-17,{px:11.5,w:700,c:P.sub,a:'center'})}else T(role,X(t),bas?Y(v)+18:Y(v)-14,{px:13,w:800,c:P.sub,a:'center'})};
+ const dessous=(cote)=>{const hR=o.inv?Hp:Hr,hP=o.inv?Hr:Hp;const prodCote=o.inv?'g':'d';return o.fl&&cote===prodCote&&hR>hP};lab(.12,Hr,o.lr,o.inv?'Produits':'Réactifs',dessous('g'));lab(.86,Hp,o.lp,o.inv?'Réactifs':'Produits',dessous('d'));
+ T('Complexe activé',X(.5),Y(Hca)-((o.poignees||[]).includes('Hca')?32:16),{px:12.5,w:800,c:P.hca,a:'center'});
+ // flèches
+ if(o.fl){const hR=o.inv?Hp:Hr,hP=o.inv?Hr:Hp,dH=hP-hR,Ea=Hca-hR,cH=dH<0?P.exo:P.endo;
+  const xe=X(o.inv?.635:.365);fleche(xe,Y(hR),xe,Y(Hca),P.ea,2.8,10);pil('Ea = '+fmt(Ea,dec)+' kJ',xe+(o.inv?8:-8),(Y(hR)+Y(Hca))/2,{px:13,c:P.ea,a:o.inv?'left':'right'});
+  const xd=X(o.inv?.025:.975);tirets(X(o.inv?.28:.72),Y(hR),xd+(o.inv?-6:6),Y(hR),cH,1.6);
+  if(Math.abs(dH)>1e-6){fleche(xd,Y(hR),xd,Y(hP),cH,3,11);pil('ΔH = '+sg(dH,dec)+' kJ',xd+(o.inv?10:-10),(Y(hR)+Y(hP))/2,{px:13.5,c:cH,a:o.inv?'left':'right'})}
+  if(o.temp){const exo=dH<0;const s=exo?'Exothermique : la température de l\'environnement augmente':dH>0?'Endothermique : la température de l\'environnement diminue':'ΔH = 0';pil(s,x1,y0+6,{px:12.5,a:'right',c:exo?P.exo:P.endo})}}
+ // poignées
+ for(const k of o.poignees||[]){const t=k==='Hr'?.22:k==='Hp'?.78:.5,v=o[k];ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(t),Y(v),10,0,7);ctx.fill();ctx.strokeStyle=k==='Hca'?P.hca:P.courbe;ctx.lineWidth=3.5;ctx.stroke();
+  ctx.strokeStyle=k==='Hca'?P.hca:P.courbe;ctx.lineWidth=2;for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(X(t)-4,Y(v)+s*15);ctx.lineTo(X(t),Y(v)+s*19);ctx.lineTo(X(t)+4,Y(v)+s*15);ctx.stroke()}}
+ // bille
+ if(o.bille!=null){const t=o.inv?.96-o.bille*.92:.04+o.bille*.92,v=hval(t,Hr,Hca,Hp);const c=o.bille<.5?P.reac:P.prod;ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(t),Y(v)-9,8,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.arc(X(t)-2.5,Y(v)-11.5,2.6,0,7);ctx.fill()}
+ return{X,Y,V,px0,px1}}
+
+/* ---------- Écran 3 ---------- */
+const PRE3={
+ libre:{nom:'Libre',Hr:0,Hp:-300,Hca:250,lr:'Réactifs',lp:'Produits',ymin:-700,ymax:1100,edit:true,
+  ic:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h5c3 0 3.5-12 7-12s4 6 7 6h5"/><circle cx="16" cy="10" r="2.6" fill="currentColor"/><path d="M16 4v2M16 14v2" opacity=".6"/></svg>'},
+ eau:{nom:"Décomposition de l'eau",Hr:0,Hp:571.6,Hca:1856,lr:'2 H₂O',lp:'2 H₂ + O₂',ymin:-250,ymax:2150,dec:1,eqd:'2 H₂O → 2 H₂ + O₂',eqi:'2 H₂ + O₂ → 2 H₂O',nomi:"Synthèse de l'eau",
+  ic:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4s-7 8-7 13a7 7 0 0 0 14 0c0-5-7-13-7-13z"/><path d="M12.5 18a3.5 3.5 0 0 0 3.5 3.5"/></svg>'},
+ ccl4:{nom:'Tétrachloro­méthane',Hr:0,Hp:-692,Hca:2624,lr:'CH₄ + 4 Cl₂',lp:'CCl₄ + 4 HCl',ymin:-1050,ymax:2950,eqd:'CH₄ + 4 Cl₂ → CCl₄ + 4 HCl',eqi:'CCl₄ + 4 HCl → CH₄ + 4 Cl₂',
+  ic:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="4"/><circle cx="16" cy="5.5" r="2.6"/><circle cx="16" cy="26.5" r="2.6"/><circle cx="5.5" cy="16" r="2.6"/><circle cx="26.5" cy="16" r="2.6"/><path d="M16 12V8.1M16 20v3.9M12 16H8.1M20 16h3.9"/></svg>'}
+};
+const S3={k:'libre',inv:false,fl:true,s:0,drag:null,g:null};
+function v3(){return PRE3[S3.k]}
+function dessiner3(d){const p=v3();S3.s=(S3.s+d/4.2)%1;const s=S3.s;const b=s<.12?0:s>.88?1:(s-.12)/.76;
+ const x0=Math.max(96,W*.1),y0=60,x1=W-24,y1=H-46;
+ S3.g=diagramme({x0,y0,x1,y1,Hr:p.Hr,Hp:p.Hp,Hca:p.Hca,lr:S3.inv?p.lr:p.lr,lp:p.lp,inv:S3.inv,fl:S3.fl,ymin:p.ymin,ymax:p.ymax,dec:p.dec,grille:true,poignees:p.edit?['Hr','Hp','Hca']:[],bille:ease(b),temp:true,zero:true});
+ const eq=p.eqd?(S3.inv?p.eqi:p.eqd):(S3.inv?'Produits → Réactifs (réaction inverse)':'Réactifs → Produits');T(eq,18,24,{px:16,w:800});
+ const t=S3.inv?.96-ease(b)*.92:.04+ease(b)*.92;if(Math.abs(t-.5)<.07)pil('Liaisons affaiblies : amas instable d\'atomes',S3.g.X(.5),S3.g.Y(p.Hca)+26,{px:12.5,a:'center',c:P.hca})}
+function majInfo3(){const p=v3();const hR=S3.inv?p.Hp:p.Hr,hP=S3.inv?p.Hr:p.Hp,dH=hP-hR,Ea=p.Hca-hR,dec=p.dec||0;
+ $('#oHr').textContent=sgn(p.Hr)+' kJ';$('#oHp').textContent=sgn(p.Hp)+' kJ';$('#oHc').textContent=sgn(p.Hca)+' kJ';
+ $('#sHr').value=p.Hr;$('#sHp').value=p.Hp;$('#sHc').value=p.Hca;$('#curs3').hidden=!p.edit;
+ const nom=p.eqd?(S3.inv?(p.nomi||'Réaction inverse'):p.nom.replace('­','')):(S3.inv?'Réaction inverse':'Réaction directe');
+ if(!S3.fl){$('#info3').innerHTML=`<h2>${nom}</h2><p class="muted">Lis le diagramme : trouve ΔH et l'énergie d'activation, puis active « Montrer ΔH et Ea » pour vérifier.</p>`;return}
+ const exo=dH<0;$('#info3').innerHTML=`<h2>${nom} <span class="badge ${exo?'exo':'endo'}">${exo?'Exothermique':dH>0?'Endothermique':'ΔH = 0'}</span></h2>
+ <div class="eq"><span>Variation d'enthalpie</span><b>ΔH = H<sub>p</sub> − H<sub>r</sub> = ${sgn(hP,dec)} − (${sgn(hR,dec)}) = ${sg(dH,dec)} kJ</b></div>
+ <div class="eq"><span>Énergie d'activation</span><b>E<sub>a</sub> = H<sub>ca</sub> − H<sub>r</sub> = ${sgn(p.Hca,dec)} − (${sgn(hR,dec)}) = ${fmt(Ea,dec)} kJ</b></div>
+ <div class="eq cle"><span>Réaction ${S3.inv?'directe':'inverse'} (lue dans l'autre sens)</span><b>ΔH = ${sg(-dH,dec)} kJ · E<sub>a</sub> = ${fmt(p.Hca-hP,dec)} kJ</b></div>
+ <p class="expl">${exo?'Les produits ont moins d\'enthalpie que les réactifs : l\'énergie en trop est dégagée, la température de l\'environnement augmente.':dH>0?'Les produits ont plus d\'enthalpie que les réactifs : la réaction absorbe de l\'énergie, la température de l\'environnement diminue.':''}</p>`}
+function choisir3(k){S3.k=k;$$('#t3 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===k));majInfo3()}
+function regler3(k,v){const p=PRE3.libre;p[k]=v;if(k!=='Hca')p.Hca=Math.max(p.Hca,Math.max(p.Hr,p.Hp)+10);else p.Hca=Math.max(v,Math.max(p.Hr,p.Hp)+10);majInfo3()}
+
+/* ---------- Écran 4 : collisions ---------- */
+const S4={mol:[],T:25,Ea:70,cat:false,col:0,eff:0,balls:[],eclats:[],hist:[],prev:null,t:0,tStat:0,box:null,s:1,nouveau:0};
+const K4=.00092,SIG0=85;
+function sig4(){return SIG0*Math.sqrt((S4.T+273)/298)*S4.s}
+function eaEff(){return S4.cat?Math.round(S4.Ea*.5):S4.Ea}
+function box4(){return{x:16,y:44,w:W*.5-24,h:H-60}}
+function init4(garder){const B=box4();S4.box=B;S4.s=clamp(Math.min(B.w,B.h)/420,.7,1.25);if(garder&&S4.hist.length>8)S4.prev={h:S4.hist,lab:S4.lab};S4.lab=`${S4.T} °C, Ea ${eaEff()} kJ`;
+ S4.mol=[];S4.col=0;S4.eff=0;S4.balls=[];S4.eclats=[];S4.hist=[];S4.t=0;const R=13*S4.s,n=40,cols=Math.ceil(Math.sqrt(n*B.w/B.h)),rows=Math.ceil(n/cols);const cells=melange([...Array(cols*rows).keys()]).slice(0,n);const sg=sig4();
+ cells.forEach((c,i)=>{const cx=c%cols,cy=Math.floor(c/cols);S4.mol.push({x:B.x+(cx+.5)*B.w/cols+rnd(-4,4),y:B.y+(cy+.5)*B.h/rows+rnd(-4,4),vx:gauss()*sg,vy:gauss()*sg,k:i%2?'A':'B',th:rnd(0,7),w:rnd(-2,2)})});S4.R=R}
+function maj4(d){if(!S4.box)return;const B=S4.box,R=S4.R;S4.t+=d;let n=Math.ceil(d/.012);const h=d/n;
+ for(let s=0;s<n;s++){for(const m of S4.mol){m.x+=m.vx*h;m.y+=m.vy*h;m.th+=m.w*h;if(m.x<B.x+R){m.x=B.x+R;m.vx=Math.abs(m.vx)}if(m.x>B.x+B.w-R){m.x=B.x+B.w-R;m.vx=-Math.abs(m.vx)}if(m.y<B.y+R){m.y=B.y+R;m.vy=Math.abs(m.vy)}if(m.y>B.y+B.h-R){m.y=B.y+B.h-R;m.vy=-Math.abs(m.vy)}}
+  const M=S4.mol;for(let i=0;i<M.length;i++)for(let j=i+1;j<M.length;j++){const a=M[i],b=M[j];const dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;if(d2>4*R*R||d2<1e-6)continue;const dist=Math.sqrt(d2),nx=dx/dist,ny=dy/dist;const vn=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+   const ov=(2*R-dist)/2;a.x+=nx*ov;a.y+=ny*ov;b.x-=nx*ov;b.y-=ny*ov;if(vn>=0)continue;a.vx-=vn*nx;a.vy-=vn*ny;b.vx+=vn*nx;b.vy+=vn*ny;
+   if((a.k==='A'&&b.k==='B')||(a.k==='B'&&b.k==='A')){const E=K4*Math.pow(vn/S4.s,2);S4.col++;const ok=E>=eaEff();if(ok){a.k=b.k='AB';S4.eff++}S4.balls.push({E:Math.min(E,140),ok,t:0});if(S4.balls.length>9)S4.balls.shift();S4.eclats.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,ok,t:0})}}}
+ // thermostat : la température reste constante
+ let ke=0;for(const m of S4.mol)ke+=m.vx*m.vx+m.vy*m.vy;const cible=2*sig4()**2*S4.mol.length;if(ke>0){const fct=Math.sqrt(1+Math.min(1,d/.4)*(cible/ke-1));for(const m of S4.mol){m.vx*=fct;m.vy*=fct}}
+ for(const b of S4.balls)b.t+=d/1.5;S4.balls=S4.balls.filter(b=>b.t<1);for(const e of S4.eclats)e.t+=d/.5;S4.eclats=S4.eclats.filter(e=>e.t<1);
+ S4.tStat+=d;if(S4.tStat>.25){S4.tStat=0;const nAB=S4.mol.filter(m=>m.k==='AB').length;if(S4.t<120)S4.hist.push([S4.t,nAB/S4.mol.length]);stat4();courbe4()}
+ if(S4.nouveau>0){S4.nouveau-=d/Math.max(vit,1);if(S4.nouveau<=0)init4(true)}}
+const COUL4={A:'#5b8cf0',B:'#f2b632'};
+function dessiner4(){const B=S4.box;if(!B)return;const R=S4.R,r=7.2*S4.s;
+ rr(B.x,B.y,B.w,B.h,18);ctx.fillStyle=P.pan;ctx.fill();T('A₂ + B₂ → 2 AB',B.x+4,24,{px:16,w:800});
+ for(const m of S4.mol){const c=Math.cos(m.th)*r*.78,s=Math.sin(m.th)*r*.78;const cols=m.k==='A'?[COUL4.A,COUL4.A]:m.k==='B'?[COUL4.B,COUL4.B]:[COUL4.A,COUL4.B];
+  [[m.x-c,m.y-s,cols[0]],[m.x+c,m.y+s,cols[1]]].forEach(([x,y,col])=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(x-2,y-2,r*.35,0,7);ctx.fill()})}
+ for(const e of S4.eclats){ctx.strokeStyle=e.ok?P.ok:P.sub;ctx.globalAlpha=1-e.t;ctx.lineWidth=2.4;for(let i=0;i<8;i++){const a=i*Math.PI/4,r1=8+e.t*10,r2=r1+7;ctx.beginPath();ctx.moveTo(e.x+Math.cos(a)*r1,e.y+Math.sin(a)*r1);ctx.lineTo(e.x+Math.cos(a)*r2,e.y+Math.sin(a)*r2);ctx.stroke()}ctx.globalAlpha=1}
+ // diagramme
+ const x0=W*.5+58,y0=66,x1=W-20,y1=H-46,Ea=eaEff();
+ const g=diagramme({x0,y0,x1,y1,Hr:0,Hp:-30,Hca:Ea,lr:'A₂ + B₂',lp:'2 AB',fl:true,ymin:-55,ymax:150,fantome:S4.cat?S4.Ea:null});
+ for(const b of S4.balls){let t;const p=b.t;if(b.ok)t=.12+ease(p)*.76;else{const u=Math.acos(clamp(1-2*b.E/Ea,-1,1))/Math.PI;const tm=.28+.22*u;t=p<.5?lerp(.12,tm,ease(p*2)):lerp(tm,.12,ease((p-.5)*2))}
+  const v=hval(t,0,Ea,-30);ctx.globalAlpha=Math.min(1,(1-p)*4);ctx.fillStyle=b.ok?P.ok:(sombre?'#8f88a3':'#9a94ab');ctx.beginPath();ctx.arc(g.X(t),g.Y(v)-8,7,0,7);ctx.fill();ctx.globalAlpha=1}
+ const L=[['Collision efficace',P.ok],['Collision inefficace',sombre?'#8f88a3':'#9a94ab']];let lx=x0+10;for(const[s,c]of L){ctx.fillStyle=c;ctx.beginPath();ctx.arc(lx,24,6,0,7);ctx.fill();T(s,lx+10,24,{px:12,w:700,c:P.sub});lx+=larg(s,12,700)+32}}
+function stat4(){const pc=S4.col?Math.round(100*S4.eff/S4.col):0,nAB=S4.mol.filter(m=>m.k==='AB').length;
+ $('#stat4').innerHTML=`<div class="lig"><span>Collisions A₂ – B₂</span><b>${S4.col}</b></div><div class="lig"><span>Collisions efficaces</span><b style="color:var(--ok)">${S4.eff} (${pc} %)</b></div><div class="lig"><span>Produit formé</span><b>${Math.round(100*nAB/S4.mol.length)} %</b></div>
+ <p class="expl muted" style="font-size:13px">Une collision est <b>efficace</b> seulement si son énergie atteint l'énergie d'activation. Plus il y a de collisions efficaces chaque seconde, plus la réaction est rapide. Modèle : énergies fictives; un thermostat garde la température constante.</p>`}
+function courbe4(){const c=$('#courbe');const r=c.getBoundingClientRect();if(!r.width)return;const dp=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(r.width*dp)){c.width=r.width*dp;c.height=r.height*dp}const g=c.getContext('2d');g.setTransform(dp,0,0,dp,0,0);const w=r.width,h=r.height;g.clearRect(0,0,w,h);
+ const x0=42,y0=8,x1=w-6,y1=h-20;const tmax=Math.max(30,Math.ceil(Math.max(S4.t,S4.prev?S4.prev.h.at(-1)[0]:0)/10)*10);
+ g.strokeStyle=P.axe;g.lineWidth=1.2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y1);g.lineTo(x1,y1);g.stroke();g.font=f(10.5,700);g.fillStyle=P.sub;g.textAlign='right';g.textBaseline='middle';g.fillText('100 %',x0-3,y0+2);g.fillText('0',x0-3,y1);g.textAlign='right';g.fillText('temps (s) '+tmax,x1,y1+12);g.textAlign='left';g.fillText('Produit formé',x0+5,y0+4);
+ const tr=(pts,col,dash)=>{g.strokeStyle=col;g.lineWidth=2.4;g.setLineDash(dash||[]);g.beginPath();pts.forEach(([t,v],i)=>{const x=x0+t/tmax*(x1-x0),y=y1-v*(y1-y0);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.setLineDash([])};
+ if(S4.prev){tr(S4.prev.h,P.sub,[4,4]);const l=S4.prev.h.at(-1);g.fillStyle=P.sub;g.textAlign='right';g.fillText('avant : '+S4.prev.lab,x1,y1-10)}
+ tr(S4.hist,P.ok)}
+</script>
+<script>
+/* =========================================================
+   Écran 5 : Exercices
+   ========================================================= */
+const NEX=6;
+const QTE=[
+ {eq:'N₂ + 3 H₂ → 2 NH₃',dHm:-45.9,X:'NH₃',M:17.04,role:'p',verbe:'la production'},
+ {eq:'2 H₂ + O₂ → 2 H₂O',dHm:-241.8,X:'H₂O',M:18.02,role:'p',verbe:'la production'},
+ {eq:'2 HgO → 2 Hg + O₂',dHm:90.7,X:'HgO',M:216.59,role:'r',verbe:'la décomposition'},
+ {eq:'6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂',dHm:2803,X:'C₆H₁₂O₆',M:180.16,role:'p',verbe:'la production'},
+ {eq:'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O',dHm:-2044,X:'C₃H₈',M:44.10,role:'r',verbe:'la combustion'}
+];
+const EX={serie:'lire',i:0,score:0,qs:[],rep:null,fin:false};
+function genDiag(){const Hr=pick([0,0,0,0,100,200,-100,-200]);const dH=pick([-1,1])*rint(5,60)*10;const Hp=Hr+dH;const Hca=Math.max(Hr,Hp)+rint(6,45)*10;return{Hr,Hp,Hca}}
+function bornes(d){const lo=Math.min(d.Hr,d.Hp,0),hi=Math.max(d.Hca,0),s=hi-lo;return{ymin:lo-s*.15,ymax:hi+s*.12}}
+function genSerie(s){const qs=[];
+ if(s==='lire'){const types=melange(['dH','type','ea','temp','eaInv','hca']);for(const ty of types){const d=genDiag();qs.push({ty,d,...bornes(d)})}}
+ if(s==='construire'){for(let i=0;i<NEX;i++){const dH=pick([-1,1])*rint(5,50)*10;let Ea=rint(8,50)*10;if(dH>0)Ea=Math.max(Ea,dH+rint(5,30)*10);const forme=i%3;qs.push({ty:'cons',cible:{Hr:0,Hp:dH,Hca:Ea},forme,Hp:0,Hca:120,ymin:-700,ymax:1100})}}
+ if(s==='bilan'){const rs=melange(R2);const tys=['abs','deg','bilan','bilan','abs','deg'];for(let i=0;i<NEX;i++)qs.push({ty:tys[i],R:rs[i%rs.length]});}
+ if(s==='quantite'){const its=melange(QTE).concat(melange(QTE)).slice(0,NEX);its.forEach((it,i)=>{const ty=['n','n','m','inv','m','inv'][i];let n=pick([2.5,3,4,5,6,7.5,8,10,12,15,0.5,0.25]);let m=Math.round(pick([5,10,25,50,100,250])*100)/100;qs.push({ty,it,n,m,E:Math.round(Math.abs(it.dHm)*n*10)/10})})}
+ return qs}
+function exDemarrer(){EX.serie=serie;EX.i=0;EX.score=0;EX.qs=genSerie(serie);EX.rep=null;EX.fin=false;renderEx()}
+function bonneRep(q){switch(q.ty){case'dH':return q.d.Hp-q.d.Hr;case'ea':return q.d.Hca-q.d.Hr;case'eaInv':return q.d.Hca-q.d.Hp;case'hca':return q.d.Hca;
+ case'abs':return bilanDe(q.R).abs;case'deg':return bilanDe(q.R).deg;case'bilan':return bilanDe(q.R).dH;
+ case'n':return Math.abs(q.it.dHm)*q.n;case'm':return Math.abs(q.it.dHm)*q.m/q.it.M;case'inv':return q.E/Math.abs(q.it.dHm)}}
+function enonce(q){const lib=q.it&&(q.it.dHm<0?'libérée':'absorbée');
+ switch(q.ty){case'dH':return'Quelle est la variation d\'enthalpie (ΔH) de cette réaction?';case'ea':return'Quelle est l\'énergie d\'activation de cette réaction?';case'eaInv':return'Quelle est l\'énergie d\'activation de la réaction inverse?';case'hca':return'Quelle est l\'enthalpie du complexe activé?';
+ case'type':return'Cette réaction est-elle endothermique ou exothermique?';case'temp':return'Pendant cette réaction, la température de l\'environnement…';
+ case'cons':{const c=q.cible;if(q.forme===0)return`Trace le diagramme : H<sub>r</sub> = 0 kJ, ΔH = ${sg(c.Hp)} kJ et E<sub>a</sub> = ${fmt(c.Hca)} kJ.`;if(q.forme===1)return`Trace le diagramme d'une réaction ${c.Hp<0?'exothermique qui dégage':'endothermique qui absorbe'} ${fmt(Math.abs(c.Hp))} kJ. Son énergie d'activation est de ${fmt(c.Hca)} kJ (H<sub>r</sub> = 0 kJ).`;return`Trace le diagramme : H<sub>r</sub> = 0 kJ, H<sub>p</sub> = ${sgn(c.Hp)} kJ et l'énergie d'activation de la réaction <b>inverse</b> est de ${fmt(c.Hca-c.Hp)} kJ.`}
+ case'abs':return'Quelle quantité d\'énergie est absorbée pour briser toutes les liaisons des réactifs?';case'deg':return'Quelle quantité d\'énergie est dégagée par la formation des liaisons des produits? (avec son signe)';case'bilan':return'Quel est le bilan énergétique (ΔH) de cette réaction?';
+ case'n':return`Quelle quantité d'énergie est ${lib} par ${q.it.verbe} de ${fmt(q.n,2).replace(/,?0+$/,'')} mol de ${q.it.X}?`;
+ case'm':return`Quelle quantité d'énergie est ${lib} par ${q.it.verbe} de ${fmt(q.m)} g de ${q.it.X}? (M = ${fmt(q.it.M,2)} g/mol)`;
+ case'inv':return`Combien de moles de ${q.it.X} faut-il pour que ${fmt(q.E,1).replace(/,0$/,'')} kJ soient ${q.it.dHm<0?'libérés':'absorbés'}?`}}
+function corrige(q){const d=q.d;switch(q.ty){case'dH':return`ΔH = H<sub>p</sub> − H<sub>r</sub> = ${sgn(d.Hp)} − (${sgn(d.Hr)}) = ${sg(d.Hp-d.Hr)} kJ`;case'ea':return`E<sub>a</sub> = H<sub>ca</sub> − H<sub>r</sub> = ${sgn(d.Hca)} − (${sgn(d.Hr)}) = ${fmt(d.Hca-d.Hr)} kJ`;case'eaInv':return`Pour la réaction inverse, on part des produits : E<sub>a</sub> = H<sub>ca</sub> − H<sub>p</sub> = ${sgn(d.Hca)} − (${sgn(d.Hp)}) = ${fmt(d.Hca-d.Hp)} kJ`;case'hca':return`Le complexe activé est au sommet de la courbe : H<sub>ca</sub> = ${sgn(d.Hca)} kJ.`;
+ case'type':case'temp':{const exo=d.Hp<d.Hr;return`H<sub>p</sub> ${exo?'&lt;':'&gt;'} H<sub>r</sub>, donc ΔH ${exo?'&lt;':'&gt;'} 0 : réaction ${exo?'exothermique, l\'énergie est dégagée et la température de l\'environnement augmente':'endothermique, l\'énergie est absorbée et la température de l\'environnement diminue'}.`}
+ case'cons':{const c=q.cible;return`Réponse : H<sub>p</sub> = ${sgn(c.Hp)} kJ et H<sub>ca</sub> = ${sgn(c.Hca)} kJ (E<sub>a</sub> = ${fmt(c.Hca)} kJ, E<sub>a inverse</sub> = ${fmt(c.Hca-c.Hp)} kJ).`}
+ case'abs':case'deg':case'bilan':{const B=bilanDe(q.R);const la=[...B.ga].map(([n,c])=>`${c} × ${LIAISONS[n]} (${n})`).join(' + '),ld=[...B.gd].map(([n,c])=>`${c} × ${LIAISONS[n]} (${n})`).join(' + ');
+  if(q.ty==='abs')return`Absorbée = ${la} = +${fmt(B.abs)} kJ`;if(q.ty==='deg')return`Dégagée = −(${ld}) = −${fmt(-B.deg)} kJ`;return`Absorbée : +${fmt(B.abs)} kJ. Dégagée : −${fmt(-B.deg)} kJ. Bilan = ${fmt(B.abs)} + (−${fmt(-B.deg)}) = ${sgn(B.dH)} kJ`}
+ case'n':return`ΔH<sub>réaction</sub> = ΔH<sub>molaire</sub> × n = ${sgn(q.it.dHm,1)} kJ/mol × ${fmt(q.n,2).replace(/,?0+$/,'')} mol = ${sgn(q.it.dHm*q.n,1)} kJ, donc ${fmt(Math.abs(q.it.dHm*q.n),1)} kJ ${q.it.dHm<0?'libérés':'absorbés'}.`;
+ case'm':{const n=q.m/q.it.M;return`n = m / M = ${fmt(q.m)} g ÷ ${fmt(q.it.M,2)} g/mol = ${fmt(n,3)} mol; énergie = ${fmt(Math.abs(q.it.dHm),1)} kJ/mol × ${fmt(n,3)} mol = ${fmt(Math.abs(q.it.dHm)*n,1)} kJ.`}
+ case'inv':return`n = énergie ÷ |ΔH<sub>molaire</sub>| = ${fmt(q.E,1)} kJ ÷ ${fmt(Math.abs(q.it.dHm),1)} kJ/mol = ${fmt(q.E/Math.abs(q.it.dHm),2)} mol.`}}
+function lireNombre(s){s=String(s).replace(/\s/g,'').replace(',','.').replace(/[−–]/g,'-');if(!/^[-+]?\d*\.?\d+$/.test(s))return NaN;return parseFloat(s)}
+function renderEx(){const c=$('#exCard');
+ if(EX.fin){const pct=EX.score/NEX;c.innerHTML=`<h2>Résultat</h2><p class="q" style="font-size:34px">${EX.score} / ${NEX}</p><p class="expl">${pct===1?'Parfait!':pct>=.7?'Très bien!':'Revois les écrans précédents, puis réessaie.'}</p><div class="nav"><button class="btn prim" id="exRe">${AE.icones.recommencer.replace('<svg','<svg style="width:19px;height:19px"')}Nouvelle série</button></div>`;$('#exRe').onclick=exDemarrer;return}
+ const q=EX.qs[EX.i];let h=`<div class="qn"><span>Question ${EX.i+1} sur ${NEX}</span><b>${EX.score} pt${EX.score>1?'s':''}</b></div><div class="q">${enonce(q)}</div>`;
+ if(q.ty==='type'||q.ty==='temp'){const ch=q.ty==='type'?[['endo','Endothermique'],['exo','Exothermique']]:[['aug','Augmente'],['dim','Diminue'],['pareil','Ne change pas']];h+=`<div class="choix">${ch.map(([k,s])=>`<button type="button" data-c="${k}">${s}</button>`).join('')}</div>`}
+ else if(q.ty==='cons'){h+=`<p class="muted" style="margin-top:8px">Glisse les points des produits et du complexe activé sur le diagramme.</p><div class="eq"><span>Ton diagramme</span><b id="consVal"></b></div><div class="nav"><button class="btn prim" id="exV">Valider</button></div>`}
+ else{const u=q.ty==='inv'?'mol':'kJ';h+=`<div class="rep"><input id="exIn" inputmode="decimal" autocomplete="off" placeholder="Ta réponse"><span class="u">${u}</span></div><div class="nav"><button class="btn prim" id="exV">Valider</button></div>`}
+ h+='<div id="exFb"></div>';c.innerHTML=h;
+ if(q.ty==='cons')majCons();
+ $$('#exCard .choix button').forEach(b=>b.onclick=()=>{if(EX.rep)return;const exo=q.d.Hp<q.d.Hr;const bon=q.ty==='type'?(exo?'exo':'endo'):(exo?'aug':'dim');const ok=b.dataset.c===bon;$$('#exCard .choix button').forEach(x=>{x.disabled=true;if(x.dataset.c===bon)x.classList.add('ok')});if(!ok)b.classList.add('bad');repondre(ok,'')});
+ const v=$('#exV');if(v)v.onclick=valider;const inp=$('#exIn');if(inp){inp.focus({preventScroll:true});inp.onkeydown=e=>{if(e.key==='Enter')valider()}}}
+function majCons(){const q=EX.qs[EX.i],el=$('#consVal');if(el&&q)el.innerHTML=`H<sub>r</sub> = 0 kJ · H<sub>p</sub> = ${sgn(q.Hp)} kJ · H<sub>ca</sub> = ${sgn(q.Hca)} kJ`}
+function valider(){const q=EX.qs[EX.i];if(EX.rep)return;
+ if(q.ty==='cons'){const c=q.cible;const ok=Math.abs(q.Hp-c.Hp)<=10&&Math.abs(q.Hca-c.Hca)<=10;repondre(ok,ok?'':(Math.abs(q.Hp-c.Hp)>10?'Vérifie le niveau des produits. ':'')+(Math.abs(q.Hca-c.Hca)>10?'Vérifie la hauteur du complexe activé.':''));return}
+ const inp=$('#exIn'),v=lireNombre(inp.value);if(isNaN(v)){inp.classList.add('bad');setTimeout(()=>inp.classList.remove('bad'),500);return}
+ const a=bonneRep(q),tol=['n','m','inv'].includes(q.ty)?Math.max(.02*Math.abs(a),.01):0.51;let ok;let note='';
+ if(['n','m'].includes(q.ty))ok=Math.abs(Math.abs(v)-a)<=tol;else ok=Math.abs(v-a)<=tol;
+ if(!ok&&Math.abs(Math.abs(v)-Math.abs(a))<=tol&&a!==0)note='Attention au signe! ';
+ inp.disabled=true;inp.classList.add(ok?'ok':'bad');repondre(ok,note)}
+function repondre(ok,note){const q=EX.qs[EX.i];EX.rep={ok};if(ok)EX.score++;
+ $('#exFb').innerHTML=`<p class="verdict ${ok?'ok':'bad'}" style="margin-top:12px">${ok?'Bonne réponse!':'Pas tout à fait.'}</p><p class="expl">${note}${corrige(q)}</p><div class="nav"><button class="btn prim" id="exN">${EX.i<NEX-1?'Question suivante':'Voir le résultat'}</button></div>`;
+ const v=$('#exV');if(v)v.parentElement.remove();
+ $('#exN').onclick=()=>{EX.i++;EX.rep=null;if(EX.i>=NEX)EX.fin=true;renderEx()};$('.qn b').textContent=EX.score+' pt'+(EX.score>1?'s':'')}
+function dessiner5(){if(EX.fin){T('Série terminée : '+EX.score+' / '+NEX,W/2,H/2,{px:26,w:800,a:'center'});return}const q=EX.qs[EX.i];if(!q)return;
+ const x0=Math.max(96,W*.1),y0=56,x1=W-24,y1=H-46;
+ if(['dH','type','ea','temp','eaInv','hca'].includes(q.ty)){diagramme({x0,y0,x1,y1,...q.d,lr:'Réactifs',lp:'Produits',ymin:q.ymin,ymax:q.ymax,grille:true,fl:!!EX.rep,temp:!!EX.rep,zero:true})}
+ else if(q.ty==='cons'){S5g=diagramme({x0,y0,x1,y1,Hr:0,Hp:q.Hp,Hca:q.Hca,lr:'Réactifs',lp:'Produits',ymin:q.ymin,ymax:q.ymax,grille:true,fl:false,poignees:EX.rep?[]:['Hp','Hca'],zero:true});
+  if(EX.rep){const c=q.cible;ctx.globalAlpha=.9;ctx.strokeStyle=P.ok;ctx.lineWidth=2.6;ctx.setLineDash([7,6]);ctx.beginPath();for(let i=0;i<=120;i++){const t=.04+i/120*.92;const y=S5g.Y(hval(t,0,c.Hca,c.Hp));i?ctx.lineTo(S5g.X(t),y):ctx.moveTo(S5g.X(t),y)}ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;pil('Diagramme attendu',x1,y0+6,{px:12.5,a:'right',c:P.ok})}}
+ else if(['abs','deg','bilan'].includes(q.ty)){const R=q.R;T(R.nom,18,26,{px:15,w:800,c:P.sub});T(R.eq,W/2,62,{px:Math.min(26,W/30),w:800,a:'center'});const A=rangee(R.r),B=rangee(R.p);const wmax=(W*.88)/(A.tot+B.tot+2.2);const u=Math.min(wmax,(H-210)/3,52);const cy=(100+H-120)/2+10;const tot=(A.tot+B.tot+2.2)*u;const cxA=W/2-tot/2+A.tot*u/2,cxB=W/2+tot/2-B.tot*u/2;dessinerRangee(R.r,cxA,cy,u);dessinerRangee(R.p,cxB,cy,u);fleche(cxA+A.tot*u/2+u*.4,cy,cxB-B.tot*u/2-u*.4,cy,P.ink,3,12);
+  const B2=bilanDe(R),noms=[...new Set([...B2.ga.keys(),...B2.gd.keys()])];const s=noms.map(n=>`${n} : ${LIAISONS[n]} kJ/mol`).join('     ');pil('Énergies de liaison   '+s,W/2,H-40,{px:13.5,a:'center'})}
+ else{const it=q.it;T(it.eq,W/2,H*.34,{px:Math.min(30,W/26),w:800,a:'center'});pil(`ΔH = ${sgn(it.dHm,1)} kJ/mol de ${it.X}`,W/2,H*.34+46,{px:17,a:'center',c:it.dHm<0?P.exo:P.endo});
+  T('ΔH réaction = ΔH molaire × n',W/2,H*.62,{px:16,w:700,c:P.sub,a:'center'});if(q.ty==='m')T('n = m / M',W/2,H*.62+26,{px:16,w:700,c:P.sub,a:'center'})}}
+let S5g=null;
+
+/* =========================================================
+   Bannière de prédiction, écrans, temps, glisser
+   ========================================================= */
+let banFn=null;
+function banniereOuverte(){return!$('#banner').hidden}
+function banniere(o){const b=$('#banner');if(!o){b.hidden=true;banFn=null;return}$('#bq').innerHTML=o.q+(o.sous?`<div class="muted" style="font-size:16px;margin-top:6px;font-weight:700">${o.sous}</div>`:'');banFn=o.fn;
+ $('#bchoix').innerHTML=o.choix.map(([k,s])=>`<button type="button" class="btn" data-k="${k}">${s}</button>`).join('');$$('#bchoix button').forEach(x=>x.onclick=()=>{b.hidden=true;const fn=banFn;banFn=null;fn&&fn(x.dataset.k)});b.hidden=false}
+AE.fermer($('#banner'),()=>{const fn=banFn;$('#banner').hidden=true;banFn=null;fn&&fn('passe')});
+const MODELES={1:'<b>Modèle :</b> chaque point orange représente un paquet d\'énergie; l\'écart de température est exagéré.'};
+function choisirEcran(e){ecran=e;AE.choisir($('.ae-onglets'),$(`.ae-onglets [data-e="${e}"]`));$$('.ae-onglets .sous button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ex===serie));
+ $('#choixEx').hidden=e!==5;for(let i=1;i<=5;i++)$('#pan'+i).hidden=i!==e;
+ const m=$('#modele');m.innerHTML=MODELES[e]||'';m.hidden=!MODELES[e];banniere(null);
+ requestAnimationFrame(()=>{dimensionner();if(e===1){if(!S1.L||S1.Lw!==W){init1();S1.Lw=W}demander1()}if(e===2){if(!S2.atoms)choisir2(S2.R);else demander2()}if(e===3)majInfo3();if(e===4){if(!S4.box||S4.bw!==W){init4(false);S4.bw=W}stat4();courbe4()}if(e===5&&!EX.qs.length)exDemarrer()})}
+function dimensionner(){const r=$('#stage').getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);if(!r.width)return;W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0)}
+let tPrev=performance.now();
+function boucle(t){const dt=Math.min(.05,(t-tPrev)/1000);tPrev=t;const d=pause?0:dt*vit;ctx.clearRect(0,0,W,H);
+ try{if(ecran===1){maj1(d);dessiner1()}else if(ecran===2){maj2(d);dessiner2()}else if(ecran===3)dessiner3(d);else if(ecran===4){maj4(d);dessiner4()}else dessiner5()}catch(err){console.error(err)}
+ requestAnimationFrame(boucle)}
+// Glisser les poignées (écran 3 Libre et exercices Construire)
+let glisse=null;
+function poignees(){if(ecran===3&&v3().edit&&S3.g)return{g:S3.g,cles:['Hr','Hp','Hca'],obj:PRE3.libre};if(ecran===5){const q=EX.qs[EX.i];if(q&&q.ty==='cons'&&!EX.rep&&S5g)return{g:S5g,cles:['Hp','Hca'],obj:q}}return null}
+function ptr(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+cv.addEventListener('pointerdown',e=>{const P2=poignees();if(!P2)return;const p=ptr(e);let best=null,bd=30;for(const k of P2.cles){const t=k==='Hr'?.22:k==='Hp'?.78:.5;const v=k==='Hr'?(P2.obj.Hr??0):P2.obj[k];const dd=Math.hypot(P2.g.X(t)-p.x,P2.g.Y(v)-p.y);if(dd<bd){bd=dd;best=k}}if(best){glisse={k:best,...P2};cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+cv.addEventListener('pointermove',e=>{const P2=poignees();if(!glisse){const p=ptr(e);let sur=false;if(P2)for(const k of P2.cles){const t=k==='Hr'?.22:k==='Hp'?.78:.5;const v=k==='Hr'?(P2.obj.Hr??0):P2.obj[k];if(Math.hypot(P2.g.X(t)-p.x,P2.g.Y(v)-p.y)<30)sur=true}cv.style.cursor=sur?'grab':'';return}
+ const p=ptr(e);let v=Math.round(glisse.g.V(p.y)/10)*10;
+ if(ecran===3){const lim={Hr:[-600,600],Hp:[-600,600],Hca:[-400,1000]}[glisse.k];regler3(glisse.k,clamp(v,...lim))}
+ else{const q=glisse.obj;if(glisse.k==='Hp'){q.Hp=clamp(v,-650,650);q.Hca=Math.max(q.Hca,Math.max(0,q.Hp)+10)}else q.Hca=clamp(v,Math.max(0,q.Hp)+10,1050);majCons()}});
+const fin=()=>{glisse=null};cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
+
+/* ---------- Remplissage de l'interface ---------- */
+$('#t1').innerHTML=R1.map(R=>`<button type="button" data-id="${R.id}" aria-pressed="false">${R.ic}${R.nom}<small>${R.sous}</small></button>`).join('');
+$$('#t1 button').forEach(b=>b.onclick=()=>choisir1(R1.find(R=>R.id===b.dataset.id)));$('#t1 button').setAttribute('aria-pressed','true');
+$('#go1').onclick=()=>{if(!S1.pred[S1.R.id]){demander1();return}lancer1()};
+const icoMol=R=>{const els=[...new Set(R.r.flatMap(k=>MOL[k].a.map(a=>a[0])))];return`<svg viewBox="0 0 32 32" aria-hidden="true">${els.map((e,i)=>`<circle cx="${16+(i-(els.length-1)/2)*9}" cy="16" r="${e==='H'?4.5:6}" fill="${ATOMES[e].c[0]}" stroke="rgba(0,0,0,.25)" stroke-width="${e==='H'?1:0}"/>`).join('')}</svg>`};
+$('#t2').innerHTML=R2.map(R=>`<button type="button" data-id="${R.id}" aria-pressed="false">${icoMol(R)}${R.court}<small>${R.eq}</small></button>`).join('');$('#t2').classList.remove('t3');
+$$('#t2 button').forEach(b=>b.onclick=()=>choisir2(R2.find(R=>R.id===b.dataset.id)));$('#t2 button').setAttribute('aria-pressed','true');
+$('#go2').onclick=()=>lancer2(false);$('#pas2').onclick=()=>{if(S2.run&&!S2.pas)return;lancer2(true)};
+$('#t3').innerHTML=Object.entries(PRE3).map(([k,p])=>`<button type="button" data-id="${k}" aria-pressed="${k==='libre'}">${p.ic}${p.nom}</button>`).join('');
+$$('#t3 button').forEach(b=>b.onclick=()=>choisir3(b.dataset.id));
+$('#sHr').oninput=e=>regler3('Hr',+e.target.value);$('#sHp').oninput=e=>regler3('Hp',+e.target.value);$('#sHc').oninput=e=>regler3('Hca',+e.target.value);
+$('#inv3').onchange=e=>{S3.inv=e.target.checked;S3.s=0;majInfo3()};$('#fl3').onchange=e=>{S3.fl=e.target.checked;majInfo3()};
+const maj4Ctl=()=>{$('#oT').textContent=S4.T+' °C';$('#oEa').textContent=S4.Ea+' kJ'+(S4.cat?' → '+eaEff()+' kJ':'')};
+$('#sT').oninput=e=>{S4.T=+e.target.value;maj4Ctl();S4.nouveau=.8};$('#sEa').oninput=e=>{S4.Ea=+e.target.value;maj4Ctl();S4.nouveau=.8};$('#cat4').onchange=e=>{S4.cat=e.target.checked;maj4Ctl();S4.nouveau=.3};maj4Ctl();
+$$('.ae-onglets>button,.grp-ex>button').forEach(b=>b.onclick=()=>choisirEcran(+b.dataset.e));
+$$('#choixEx button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();serie=b.dataset.ex;AE.choisir($('#choixEx'),b);if(ecran!==5)choisirEcran(5);exDemarrer()});
+const play=$('#play');AE.pause(play,true);
+const basculer=()=>{pause=!pause;AE.pause(play,!pause)};play.onclick=basculer;AE.espace(basculer);
+$$('.ae-temps [data-v]').forEach(b=>b.onclick=()=>{vit=+b.dataset.v;$$('.ae-temps [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#reset').onclick=()=>{if(ecran===1){init1();demander1()}else if(ecran===2){construire2(S2.R);S2.sig='';majBilan2()}else if(ecran===3){Object.assign(PRE3.libre,{Hr:0,Hp:-300,Hca:250});S3.s=0;majInfo3()}else if(ecran===4)init4(true);else exDemarrer()};
+mq.addEventListener('change',e=>{sombre=e.matches;palette();courbe4()});
+
+palette();
+AE.hauteur($('#stage'),{reserve:90,min:440,actif:()=>innerWidth>1000});
+const majLong=()=>$('#wrap').classList.toggle('long',innerWidth>1000&&$('aside').offsetHeight>$('#stage').offsetHeight+1);
+new ResizeObserver(majLong).observe($('aside'));new ResizeObserver(majLong).observe($('#stage'));
+new ResizeObserver(()=>{const w=W;dimensionner();if(W!==w){if(ecran===1){init1();S1.Lw=W}if(ecran===4){init4(false);S4.bw=W}}}).observe($('#stage'));
+choisirEcran(1);dimensionner();requestAnimationFrame(boucle);
+</script>
+<style>
+  .retour-selecteur {
+    display: flex; width: fit-content; grid-column: 1 / -1; align-items: center; gap: 6px;
+    margin: 0 0 10px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gedge); background: var(--glass2);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 2px 10px var(--gshadow), inset 0 1px 0 var(--gedge);
+    color: inherit; text-decoration: none; opacity: .9;
+    font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit;
+    letter-spacing: 0; text-transform: none;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+  .retour-selecteur:hover { opacity: 1; }
+  @media print { .retour-selecteur { display: none; } }
+</style>
+<script src="../partage.js" defer></script>
+</body>
+</html>

@@ -9,7 +9,7 @@ from PIL import Image
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 with sync_playwright() as pw:
     b=pw.chromium.launch()
-    for f in sorted(glob.glob("*secondaire/*.html")):
+    for f in sorted(glob.glob("*secondaire/*.html")+glob.glob("Chimie/*.html")):
         for mode, dossier in (("dark","apercus"), ("light","apercus-clair")):
             pg=b.new_page(viewport={"width":1280,"height":800}, color_scheme=mode)
             fails=[]
