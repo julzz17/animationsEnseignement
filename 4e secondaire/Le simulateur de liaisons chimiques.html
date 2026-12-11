@@ -145,6 +145,7 @@ sub,sup{font-size:.68em;line-height:0}
 .sous{margin:2px 0 -4px;font-size:12.5px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.06em}
 .tuile.ion .sym{width:auto;min-width:44px;padding:0 6px;font-size:14px;font-weight:800}
 .tuile.ion .sym.metal{background:var(--metal)}.tuile.ion .sym.nonmetal{background:var(--nonmetal)}.tuile.ion .sym.poly{background:light-dark(#f7d2a6,#6b4416)}
+.predire{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.predire .btn{border-radius:14px}
 .bientot{display:grid;place-items:center;text-align:center;padding:30px;color:var(--sub);font-size:17px;font-weight:650}
 @media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}}
 @media (max-width:1000px){body{overflow:auto;height:auto}.wrap{grid-template-columns:1fr}.stage{height:70vh}#e1 .stage{height:84vh}aside{overflow:visible}.pred{width:min(380px,90%)}}
@@ -341,7 +342,43 @@ sub,sup{font-size:.68em;line-height:0}
     </div>
   </aside>
 </main>
-<main class="wrap" id="e5" hidden><section class="card stage bientot">Le bac à sable arrive bientôt.</section><aside></aside></main>
+<!-- Écran 5 : Bac à sable (STE) -->
+<main class="wrap" id="e5" hidden>
+  <section class="card stage">
+    <canvas id="cv5" role="img" aria-label="Bac à sable : n'importe quels atomes en notation de Lewis"></canvas>
+    <div class="flash off" id="flash5"></div>
+  </section>
+  <aside>
+    <div class="card ctl">
+      <h2>Contrôle</h2>
+      <div class="tuiles" id="tuiles5"></div>
+      <div class="ae-seg petit plein" id="mode5" role="group" aria-label="Notation de Lewis"><button type="button" data-m="detaille" aria-pressed="true">Lewis détaillé</button><button type="button" data-m="simplifie" aria-pressed="false">Lewis simplifié</button></div>
+      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="12" r="4"/><circle cx="17.5" cy="12" r="3"/><path d="M11 12h3.5"/></svg>Vue en boules<input type="checkbox" id="boules5"></label>
+      <label class="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Compter les électrons<input type="checkbox" id="compter5" checked></label>
+      <p class="astuce">Glisse les électrons toi-même, ou fais ta prédiction puis touche <b>Lier pour moi</b>.</p>
+    </div>
+    <div class="card">
+      <h2>Quel type de liaison ?</h2>
+      <div class="etat" id="pred5" style="margin-top:0"><span id="pred5Txt"></span></div>
+      <div class="predire cache" id="predBtns5"><button type="button" class="btn" data-t="ionique">Ionique</button><button type="button" class="btn" data-t="covalente">Covalente</button></div>
+      <div class="rangee" style="margin-top:10px"><button type="button" class="btn" id="annuler5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Annuler</button><button type="button" class="btn plein" id="lier5" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/><path d="M11 12h2"/></svg>Lier pour moi</button></div>
+    </div>
+    <div class="card" aria-live="polite">
+      <h2>Ce que tu as construit</h2>
+      <div class="formule" id="f5" hidden></div>
+      <div class="nom" id="nom5" hidden></div>
+      <div class="etat" id="etat5"></div>
+    </div>
+    <div class="card">
+      <h2>À retenir</h2>
+      <ul class="ret">
+        <li><b>Métal + non-métal</b> → transfert d'électrons → <b>liaison ionique</b> (un sel).</li>
+        <li><b>Non-métal + non-métal</b> → partage d'électrons → <b>liaison covalente</b> (une molécule).</li>
+        <li>Les <b>gaz inertes</b> ont déjà une couche pleine : ils ne font pas de liaison.</li>
+      </ul>
+    </div>
+  </aside>
+</main>
 <main class="wrap" id="e6" hidden><section class="card stage bientot">Les exercices arrivent bientôt.</section><aside></aside></main>
 
 <!-- Sélecteur d'atome (tableau périodique + recherche) -->
@@ -638,7 +675,7 @@ const RACINE={H:"hydrure",B:"borure",C:"carbure",N:"nitrure",O:"oxyde",F:"fluoru
 const ORD_COV=["B","Si","C","P","N","H","S","I","Br","Cl","O","F"];
 const NOMS_COV={H2O:"Eau",NH3:"Ammoniac",CH4:"Méthane",H2:"Dihydrogène",O2:"Dioxygène",N2:"Diazote",F2:"Difluor",Cl2:"Dichlore",Br2:"Dibrome",I2:"Diiode",
  CO2:"Dioxyde de carbone",HCN:"Cyanure d'hydrogène",H2O2:"Peroxyde d'hydrogène",C2H4:"Éthène (éthylène)",C2H6:"Éthane",C2H2:"Éthyne (acétylène)",CH2O:"Méthanal",CH4O:"Méthanol",
- H2S:"Sulfure de dihydrogène",HF:"Fluorure d'hydrogène",HCl:"Chlorure d'hydrogène",HBr:"Bromure d'hydrogène",HI:"Iodure d'hydrogène",PH3:"Phosphine",SiH4:"Silane",N2H4:"Hydrazine",C3H8:"Propane"};
+ H2S:"Sulfure de dihydrogène",HF:"Fluorure d'hydrogène",HCl:"Chlorure d'hydrogène",HBr:"Bromure d'hydrogène",HI:"Iodure d'hydrogène",PH3:"Phosphine",SiH4:"Silane",N2H4:"Hydrazine",C3H8:"Propane",C2H6O:"Éthanol (ou un autre arrangement)",CCl4:"Tétrachlorure de carbone",CH3Cl:"Chlorométhane",OF2:"Difluorure d'oxygène",NCl3:"Trichlorure d'azote",PCl3:"Trichlorure de phosphore",SCl2:"Dichlorure de soufre",CS2:"Disulfure de carbone",BF3:"Trifluorure de bore",BCl3:"Trichlorure de bore",SiCl4:"Tétrachlorure de silicium",SiO2:"Dioxyde de silicium (le sable)"};
 function prefixe(n,mot){if(n<=1)return mot;let p=PREF[n];if(/^o/.test(mot)&&/a$/.test(p))p=p.slice(0,-1);if(/^o/.test(mot)&&p==="mono")p="mon";return p+mot}
 function nomBinaire(a,na,b,nb,ionique){ // a = premier symbole (métal ou moins électronégatif), b = second
  const second=prefixe(nb,RACINE[b]||E[BY[b].z].n.toLowerCase()+"ure"),premier=E[BY[a].z].n.toLowerCase();
@@ -954,16 +991,116 @@ function majMode4(){if(prog==="ST")mode4="ions";$("#segMode4").classList.toggle(
  document.querySelectorAll("#e4 .m-transfert").forEach(x=>x.classList.toggle("cache",mode4!=="transfert"));document.querySelectorAll("#e4 .m-ions").forEach(x=>x.classList.toggle("cache",mode4!=="ions"));
  cv4.classList.toggle("cache",mode4!=="transfert");cv4b.classList.toggle("cache",mode4!=="ions");if(mode4==="ions")majIons();else maj4()}
 $("#segMode4").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;mode4=b.dataset.m;majMode4()});
+
+/* ================= Écran 5 : Bac à sable (STE) ================= */
+/* Liaisons covalentes automatiques : repris du simulateur de molécules (2e sec.), avec les valences 8 − électrons de valence */
+function assembler(v){
+  const n=v.length;
+  const lourds=[...Array(n).keys()].filter(i=>v[i]>=2),bouts=[...Array(n).keys()].filter(i=>v[i]===1);
+  const k=lourds.length,T=bouts.length,S=lourds.reduce((s,i)=>s+v[i],0);
+  if(k===0){const bonds=[],seuls=[];for(let i=0;i<T;i+=2){if(i+1<T&&!bonds.length)bonds.push([bouts[i],bouts[i+1],1]);else{seuls.push(bouts[i]);if(i+1<T)seuls.push(bouts[i+1])}}
+    return{ok:T===2,bonds,seuls,libres:T===1?{[bouts[0]]:1}:{}}}
+  const b=(S-T)/2;
+  const essai=(exact,alea)=>{
+    const rem=v.slice(),bonds=[],idx=new Map();
+    const ajoute=(i,j)=>{const key=i<j?i+","+j:j+","+i;if(idx.has(key))idx.get(key)[2]++;else{const x=[i,j,1];idx.set(key,x);bonds.push(x)}rem[i]--;rem[j]--};
+    const ord=lourds.slice().sort((x,y)=>v[y]-v[x]||(alea?Math.random()-.5:x-y));
+    const places=[ord[0]];
+    for(const i of ord.slice(1)){const c=places.filter(p=>rem[p]>=1);if(!c.length)return null;
+      const max=Math.max(...c.map(p=>rem[p]));const cs=c.filter(p=>rem[p]===max);ajoute(cs[alea?Math.floor(Math.random()*cs.length):0],i);places.push(i)}
+    let extra=exact?b-(k-1):Infinity;
+    const plusLiens=()=>{ // doubler/tripler une liaison existante, sinon fermer un anneau
+      let best=null,bs=-1;for(const x of bonds){if(v[x[0]]<2||v[x[1]]<2||x[2]>=3)continue;const s=Math.min(rem[x[0]],rem[x[1]]);if(s>=1&&(s>bs||(s===bs&&alea&&Math.random()<.5))){bs=s;best=x}}
+      if(best){ajoute(best[0],best[1]);return true}
+      for(let a=0;a<k;a++)for(let c=a+1;c<k;c++){const i=lourds[a],j=lourds[c];if(rem[i]>=1&&rem[j]>=1&&!idx.has((i<j?i+","+j:j+","+i))){ajoute(i,j);return true}}
+      return false};
+    if(exact){while(extra>0){if(!plusLiens())return null;extra--}}
+    const seuls=[];
+    for(const t of bouts){const c=lourds.filter(i=>rem[i]>=1);if(!c.length){seuls.push(t);continue}
+      const max=Math.max(...c.map(i=>rem[i]));const i=c.find(i=>rem[i]===max);ajoute(i,t)}
+    if(!exact){while(plusLiens());}
+    const libres={};lourds.forEach(i=>{if(rem[i]>0)libres[i]=rem[i]});
+    return{bonds,seuls,libres}};
+  if(Number.isInteger(b)&&b>=k-1&&(k>1||b===0)){
+    for(let t=0;t<80;t++){const r=essai(true,t>0);if(r&&!r.seuls.length&&!Object.keys(r.libres).length)return{ok:true,...r}}}
+  // Pas possible : on montre ce qui arrive quand on lie tout ce qu'on peut
+  const r=essai(false,false);
+  // les « bouts » restés seuls peuvent se lier entre eux (une autre molécule)
+  return{ok:false,...r}}
+
+
+function placerGrille(n,bonds){ // dispose un arbre (ou presque) sur la grille; null si impossible
+ const vois=[...Array(n)].map(()=>[]);for(const[i,j]of bonds){vois[i].push(j);vois[j].push(i)}
+ const deg=vois.map(x=>x.length),pos=Array(n).fill(null),occ=new Map(),k=(x,y)=>x+","+y;
+ const r=deg.indexOf(Math.max(...deg));pos[r]=[0,0];occ.set(k(0,0),r);const file=[[r,null]];
+ while(file.length){const[a,dirP]=file.shift();const[x,y]=pos[a];const ordre=dirP==null?[1,3,2,0]:[dirP,(dirP+1)%4,(dirP+3)%4,(dirP+2)%4];
+  const L=vois[a].filter(b=>!pos[b]).sort((p,q)=>deg[q]-deg[p]);
+  for(const b of L){let ok=false;for(const d of ordre){const nx=x+DIR[d][0],ny=y+DIR[d][1];if(occ.has(k(nx,ny)))continue;pos[b]=[nx,ny];occ.set(k(nx,ny),b);file.push([b,d]);ok=true;break}if(!ok)return null}}
+ for(const[i,j]of bonds){if(!pos[i]||!pos[j])return null;if(Math.abs(pos[i][0]-pos[j][0])+Math.abs(pos[i][1]-pos[j][1])!==1)return null}
+ if(pos.some(p=>!p))return null;return pos}
+function defIoniqueListe(L){ // L = symboles; métaux d'abord
+ const a=L.slice().sort((x,y)=>(E[BY[x].z].cat==="metal"?0:1)-(E[BY[y].z].cat==="metal"?0:1)).map((s,i,T)=>[s,i*2-(T.length-1),0]);
+ const besoin=a.map(([s])=>E[BY[s].z].cat==="metal"?0:s==="H"?1:8-valence(BY[s].z)),t=[];
+ a.forEach(([s],i)=>{if(E[BY[s].z].cat!=="metal")return;for(let k=0;k<valence(BY[s].z);k++){let j=-1,m=0;besoin.forEach((b,jj)=>{if(b>m){m=b;j=jj}});if(j<0)break;besoin[j]--;t.push([i,j])}});
+ return{a,t,besoin}}
+const fl5=$("#flash5"),cv5=$("#cv5");
+const B5=creerBanc(cv5,fl5,{change:()=>maj5(),vide:"Ajoute des atomes avec le menu de droite"});
+const TUILES5=["H","C","N","O","F","Cl","S","P","Na","K","Mg","Ca","Al","Li","Ne"];
+$("#tuiles5").innerHTML=TUILES5.map(s=>tuile(s)).join("")+TUILE_TAB("plus5");
+$("#tuiles5").addEventListener("click",ev=>{const t=ev.target.closest(".tuile");if(!t)return;
+ if(t.id==="plus5"){ouvrirFen("Ajoute un atome",z=>B5.ajouter(z));return}B5.ajouter(BY[t.dataset.s].z)});
+$("#annuler5").addEventListener("click",()=>B5.annuler());
+$("#mode5").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;B5.B.mode=b.dataset.m;AE.choisir($("#mode5"),b)});
+$("#boules5").addEventListener("change",ev=>{B5.B.boules=ev.target.checked});
+$("#compter5").addEventListener("change",ev=>{B5.B.compter=ev.target.checked});
+let pred5=null,cle5="";
+function typeAttendu(){const A=B5.B.atoms.filter(a=>!B5.noble(a));const m=A.filter(a=>B5.metal(a)).length,n=A.length-m;
+ if(!A.length)return"aucune";if(m&&n)return"ionique";if(n>=2||(n===1&&false))return"covalente";if(m>=2)return"metallique";return"aucune"}
+function pourquoi(t){const A=B5.B.atoms;const mets=[...new Set(A.filter(a=>B5.metal(a)).map(a=>E[a.z].s))],nons=[...new Set(A.filter(a=>!B5.metal(a)&&!B5.noble(a)).map(a=>E[a.z].s))],nob=[...new Set(A.filter(a=>B5.noble(a)).map(a=>E[a.z].s))];
+ const L=x=>x.join(", ");let h="";
+ if(t==="ionique")h=`Il y a un <b>métal</b> (${L(mets)}) et un <b>non-métal</b> (${L(nons)}) : le métal <b>donne</b> ses électrons de valence au non-métal. C'est une <b>liaison ionique</b>.`;
+ else if(t==="covalente")h=`Il n'y a que des <b>non-métaux</b> (${L(nons)}) : aucun ne veut perdre ses électrons, alors ils les <b>partagent</b>. C'est une <b>liaison covalente</b>.`;
+ else if(t==="metallique")h=`Il n'y a que des métaux : ils forment une liaison métallique, qui n'est pas au programme ici.`;
+ else h=`Un atome seul (ou un gaz inerte) ne fait pas de liaison.`;
+ if(nob.length&&t!=="aucune")h+=` ${L(nob)} : gaz inerte, déjà stable, il reste seul.`;return h}
+function majPred5(){const t=typeAttendu(),k=B5.B.atoms.map(a=>a.z).sort().join();if(k&&k!==cle5){cle5=k;pred5=null}
+ const box=$("#pred5"),ok=t==="ionique"||t==="covalente";$("#predBtns5").classList.toggle("cache",!ok||pred5!==null);
+ if(!ok){$("#pred5Txt").innerHTML=B5.B.atoms.length?pourquoi(t):"Ajoute au moins deux atomes, puis prédis le type de liaison.";box.className="etat";return}
+ if(pred5===null){$("#pred5Txt").innerHTML="À ton avis, quel type de liaison ces atomes vont-ils former ?";box.className="etat";return}
+ box.className="etat "+(pred5===t?"ok":"non");$("#pred5Txt").innerHTML=(pred5===t?"<b>Exact !</b> ":"<b>Pas tout à fait.</b> ")+pourquoi(t)}
+$("#predBtns5").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;pred5=b.dataset.t;majPred5();$("#lier5").disabled=false});
+$("#lier5").addEventListener("click",()=>{const t=typeAttendu();
+ if(t==="ionique"){const L=B5.B.atoms.map(a=>E[a.z].s),d=defIoniqueListe(L);
+  if(B5.B.bonds.length){flash(fl5,"Retire d'abord les liaisons covalentes (Recommencer) : un atome ne fait pas les deux ici.",false,3600);return}
+  B5.montrer({a:d.a,t:d.t},true);
+  const reste=d.a.reduce((s,[x],i)=>s+(E[BY[x].z].cat==="metal"?valence(BY[x].z)-d.t.filter(([m])=>m===i).length:0),0),manque=d.besoin.reduce((s,b)=>s+b,0);
+  if(reste)setTimeout(()=>flash(fl5,`Il reste ${reste} électron${reste>1?"s":""} de métal à donner : ajoute un non-métal.`,false,4200),600+d.t.length*650);
+  else if(manque)setTimeout(()=>flash(fl5,`Il manque ${manque} électron${manque>1?"s":""} aux non-métaux : ajoute un métal.`,false,4200),600+d.t.length*650);return}
+ if(t==="covalente"){const A=B5.B.atoms.filter(a=>!B5.noble(a)),v=A.map(a=>a.z===1?1:a.z===5?3:8-valence(a.z));
+  if(A.some(a=>a.perdu||a.gagne.length)){flash(fl5,"Recommence d'abord : il y a des ions.",false,3000);return}
+  if(A.length>12){flash(fl5,"Trop d'atomes pour que je les lie moi-même (12 au plus).");return}
+  const r=assembler(v);const pos=placerGrille(A.length,r.bonds);
+  if(!pos){flash(fl5,"Je n'arrive pas à dessiner cette molécule sur la grille. Essaie de la construire toi-même !",false,4000);return}
+  const nob=B5.B.atoms.filter(a=>B5.noble(a)),mx=Math.max(...pos.map(p=>p[0]));
+  B5.montrer({a:A.map((a,i)=>[E[a.z].s,pos[i][0],pos[i][1]]).concat(nob.map((a,i)=>[E[a.z].s,mx+2+i*2,0])),b:r.bonds});
+  if(!r.ok)setTimeout(()=>flash(fl5,"Ces atomes ne peuvent pas tous compléter leur octet ensemble : ajoute ou retire des atomes.",false,4200),600+r.bonds.length*420);return}
+ flash(fl5,pourquoi(t).replace(/<[^>]+>/g,""),false,4000)});
+let dernier5="";
+function maj5(){const d=decrire(B5);$("#f5").innerHTML=d.f?fHTML(d.f):"";$("#f5").hidden=!d.f;
+ $("#nom5").innerHTML=d.nom?d.nom+(d.courant?`<span class="muted" style="display:block;font-weight:600">On dit aussi : ${d.courant.toLowerCase()}</span>`:""):(d.f?"Pas de nom dans ce simulateur":"");$("#nom5").hidden=!d.f;
+ const el=$("#etat5");el.className="etat"+(d.etat?" "+d.etat:"");el.innerHTML=d.html;$("#annuler5").disabled=!B5.B.histo.length;
+ if(d.etat==="ok"&&d.f&&dernier5!==d.f){dernier5=d.f;flash(fl5,"Bravo ! "+indices(d.f),true)}if(d.etat!=="ok")dernier5="";
+ majPred5();$("#lier5").disabled=pred5===null&&["ionique","covalente"].includes(typeAttendu())}
 /* ================= Navigation ================= */
 let ecran=1;
 function allerA(n){ecran=n;for(let i=1;i<=6;i++)$("#e"+i).hidden=i!==n;document.querySelectorAll("#onglets button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.e===n))}
 $("#onglets").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)allerA(+b.dataset.e)});
-$("#recommencer").addEventListener("click",()=>{if(ecran===1)choisir1(S1.z);else if(ecran===2)init2(S2.z);else if(ecran===3){B3.vider();cible3=null;majIdees3()}else if(ecran===4){B4.vider();cible4=null;majIdees4();S4.ions=[];majIons()}});
+$("#recommencer").addEventListener("click",()=>{if(ecran===1)choisir1(S1.z);else if(ecran===2)init2(S2.z);else if(ecran===3){B3.vider();cible3=null;majIdees3()}else if(ecran===4){B4.vider();cible4=null;majIdees4();S4.ions=[];majIons()}else if(ecran===5){B5.vider()}});
 let tPrec=performance.now();
 function boucle(t){const dt=Math.min(.05,(t-tPrec)/1000);tPrec=t;
- if(ecran===1)dessin1(dt);else if(ecran===2)dessin2(dt);else if(ecran===3)B3.dessiner(dt);else if(ecran===4){if(mode4==="transfert")B4.dessiner(dt);else dessin4b(dt)}
+ if(ecran===1)dessin1(dt);else if(ecran===2)dessin2(dt);else if(ecran===3)B3.dessiner(dt);else if(ecran===4){if(mode4==="transfert")B4.dessiner(dt);else dessin4b(dt)}else if(ecran===5)B5.dessiner(dt);
  requestAnimationFrame(boucle)}
-majProg();majIdees4();choisir1(11);init2(11);maj3();majIdees3();requestAnimationFrame(boucle);
+majProg();majIdees4();choisir1(11);init2(11);maj3();majIdees3();maj5();requestAnimationFrame(boucle);
 </script>
 <style>
   .retour-selecteur {
