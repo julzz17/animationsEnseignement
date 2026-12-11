@@ -30,11 +30,19 @@ background:radial-gradient(40vw 40vw at 4% 8%,light-dark(#cfe0fb,#12274a) 0,tran
 font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.005em}
 button,input{font-family:inherit}
 .ae-entete{padding:8px 22px 4px}
-.wrap{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:4px 22px 16px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:4px 22px 28px;align-items:start}
+/* Mise en page (Julien, 2026-12-10) : si la colonne de contrôles est plus longue que l'animation, le contenu du dessous
+   reste dans la largeur de l'animation; sinon il passe sous les deux colonnes. */
+.wrap>.stage{grid-column:1;grid-row:1;height:calc(100vh - 260px);min-height:420px}
+.wrap>aside{grid-column:2;grid-row:1}
+.wrap.long{grid-template-rows:auto 1fr}
+.wrap.long>aside{grid-row:1/span 2}
+.wrap>.legende-bas{grid-column:1/-1;grid-row:2}
+.wrap.long>.legende-bas{grid-column:1}
 .card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gedge);box-shadow:0 12px 30px var(--gshadow),inset 0 1px 0 var(--gedge);border-radius:24px}
 .stage{position:relative;min-height:0;overflow:hidden}
 .stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+aside{display:flex;flex-direction:column;gap:12px}
 aside[hidden],.panneau[hidden]{display:none}
 .panneau{display:flex;flex-direction:column;gap:12px}
 aside .card{padding:13px 16px}
@@ -116,11 +124,11 @@ ul.ret li{margin:3px 0}
 .points{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
 .points i{width:16px;height:6px;border-radius:3px;background:rgba(128,128,128,.3)}
 .points i.bon{background:var(--vert)}.points i.mauvais{background:var(--rouge)}.points i.cour{background:var(--bleu)}
-.legende-bas{margin:0 22px 22px;padding:14px 18px}
+.legende-bas{padding:14px 18px}
 .legende-bas h2{margin:0 0 6px;font-size:16px}.legende-bas p{margin:6px 0;font-size:14.5px;color:var(--sub);max-width:980px}.legende-bas b{color:var(--ink)}
 @media (max-height:800px){.ae-libelle{display:none}aside{gap:8px}aside .card{padding:10px 14px}.ctl{gap:8px}#graphe{height:128px}}
 @media (max-width:600px){.flash{top:auto;bottom:10px}.surdessin{flex-direction:row}.tg{font-size:12.5px;padding:5px 7px 5px 8px}.tg input{width:32px;height:19px}.tg input::after{width:13px;height:13px}.tg input:checked::after{transform:translateX(13px)}}
-@media (max-width:1000px){.wrap{height:auto!important;grid-template-columns:1fr}.stage{height:64vh}aside{overflow:visible}}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}.wrap>.stage{height:64vh!important}.wrap>aside,.wrap.long>aside{grid-column:1;grid-row:2}.wrap>.legende-bas,.wrap.long>.legende-bas{grid-column:1;grid-row:3}}
 </style>
 </head>
 <body>
@@ -147,7 +155,7 @@ ul.ret li{margin:3px 0}
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="wrap">
   <section class="card stage" id="stage">
     <canvas id="cv" role="img" aria-label="Montage de poulies : une personne ou un treuil hisse une charge"></canvas>
     <div class="surdessin" id="surdessin">
@@ -238,12 +246,12 @@ ul.ret li{margin:3px 0}
       </div>
     </div>
   </aside>
-</main>
 <section class="card legende-bas">
   <h2>Pourquoi des kilogrammes plutôt que des newtons?</h2>
   <p>Par défaut, l'animation affiche des <b>masses</b> (kg) : « on tire comme pour soulever 10 kg ». En 2e secondaire, les élèves se représentent beaucoup mieux une masse qu'une force en newtons : tout le monde sait ce que veut dire soulever un sac de 10 kg. Ce qu'on veut leur faire comprendre ici, c'est le <b>partage de la charge entre les brins</b> (charge ÷ nombre de brins) et la <b>longueur de corde à tirer</b>, pas la conversion des unités.</p>
   <p>C'est un raccourci : une force se mesure en réalité en <b>newtons (N)</b>. Sur Terre, une masse de 1 kg a un poids d'environ 9,8 N. La bascule <b>En kilogrammes</b>, sur l'animation, permet de passer aux newtons pour les élèves prêts à faire le lien.</p>
 </section>
+</main>
 
 <script>
 "use strict";
@@ -769,7 +777,9 @@ $("#reset").onclick=()=>{if(ecran===2)$("#scenResultat").hidden=true;reinit()};
 addEventListener("resize",()=>{drawGraphe()});
 
 majControles();majUnites();choisirEcran(1);requestAnimationFrame(boucle);
-AE.hauteur($(".wrap"),{reserve:90,min:460,actif:()=>innerWidth>1000});
+AE.hauteur($("#stage"),{reserve:90,min:420,actif:()=>innerWidth>1000});
+const majLong=()=>$("#wrap").classList.toggle("long",innerWidth>1000&&$("aside").offsetHeight>$("#stage").offsetHeight+1);
+new ResizeObserver(majLong).observe($("aside"));new ResizeObserver(majLong).observe($("#stage"));
 </script>
 <style>
   .retour-selecteur {
